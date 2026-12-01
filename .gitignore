@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Node / frontend
+node_modules/
+frontend/.svelte-kit/
+frontend/build/
+
+# Local config and secrets
+.env
+.env.*
+!.env.example
+
+# Spike output
+spike/results/*.raw.txt
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
