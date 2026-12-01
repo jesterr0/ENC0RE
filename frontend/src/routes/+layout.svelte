@@ -1,0 +1,93 @@
+<script lang="ts">
+	import '../app.css';
+	import favicon from '#lib/assets/favicon.svg';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { api } from '#lib/api.ts';
+	import { applySession, loadSession, session } from '#lib/session.svelte.ts';
+	import type { LayoutProps } from './$types';
+
+	let { children }: LayoutProps = $props();
+	let loadError = $state<string | null>(null);
+
+	const PUBLIC_PATHS = ['/login', '/setup'];
+
+	$effect(() => {
+		loadSession().catch((e) => (loadError = e.message));
+	});
+
+	// Route guard: setup first, then login, then the app.
+	$effect(() => {
+		if (!session.loaded || !session.info) return;
+		const path = page.url.pathname;
+		if (session.info.needs_setup) {
+			if (path !== '/setup') goto('/setup', { replace: true });
+		} else if (!session.info.user) {
+			if (path !== '/login') goto('/login', { replace: true });
+		} else if (PUBLIC_PATHS.includes(path) || path === '/') {
+			goto('/browse', { replace: true });
+		}
+	});
+
+	async function logout() {
+		await api.logout();
+		applySession(await api.session());
+	}
+</script>
+
+<svelte:head>
+	<link rel="icon" href={favicon} />
+	<title>{session.info?.group_name ? `${session.info.group_name} · Claims` : 'Claims'}</title>
+</svelte:head>
+
+{#if loadError}
+	<main class="center">
+		<p class="error">Could not reach the server: {loadError}</p>
+	</main>
+{:else if !session.loaded}
+	<main class="center"><p class="muted">Loading…</p></main>
+{:else}
+	{#if session.info?.user}
+		<header>
+			<a class="brand" href="/browse">{session.info.group_name || 'Claims'}</a>
+			<nav aria-label="Main">
+				<a href="/browse" aria-current={page.url.pathname === '/browse' ? 'page' : undefined}
+					>Browse</a
+				>
+			</nav>
+			<span class="user muted">{session.info.user.username}</span>
+			<button class="secondary" onclick={logout}>Sign out</button>
+		</header>
+	{/if}
+	{@render children()}
+{/if}
+
+<style>
+	header {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		padding: 0.75rem 1.5rem;
+		border-bottom: 1px solid var(--border);
+		background: var(--surface);
+	}
+	.brand {
+		font-weight: 650;
+		color: var(--text);
+		text-decoration: none;
+	}
+	nav {
+		display: flex;
+		gap: 1rem;
+		flex: 1;
+	}
+	nav a[aria-current='page'] {
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.center {
+		display: grid;
+		place-items: center;
+		min-height: 60vh;
+	}
+</style>

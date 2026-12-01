@@ -1,0 +1,136 @@
+/* Design tokens. Light/dark pairs use light-dark() with a prefers-color-scheme
+   fallback for browsers that support color-scheme but not light-dark(). */
+:root {
+	--bg-light: #f7f7f8;
+	--bg-dark: #121316;
+	--surface-light: #ffffff;
+	--surface-dark: #1b1d21;
+	--text-light: #1d1f23;
+	--text-dark: #e7e8ea;
+	--muted-light: #5c6270;
+	--muted-dark: #a3a8b3;
+	--border-light: #d9dbe0;
+	--border-dark: #33363d;
+	--accent-light: #3346c7;
+	--accent-dark: #9aa8ff;
+	--accent-text-light: #ffffff;
+	--accent-text-dark: #10143a;
+	--danger-light: #b3261e;
+	--danger-dark: #ffb4ab;
+
+	--bg: var(--bg-light);
+	--surface: var(--surface-light);
+	--text: var(--text-light);
+	--muted: var(--muted-light);
+	--border: var(--border-light);
+	--accent: var(--accent-light);
+	--accent-text: var(--accent-text-light);
+	--danger: var(--danger-light);
+
+	@media (prefers-color-scheme: dark) {
+		--bg: var(--bg-dark);
+		--surface: var(--surface-dark);
+		--text: var(--text-dark);
+		--muted: var(--muted-dark);
+		--border: var(--border-dark);
+		--accent: var(--accent-dark);
+		--accent-text: var(--accent-text-dark);
+		--danger: var(--danger-dark);
+	}
+
+	@supports (color: light-dark(white, black)) {
+		--bg: light-dark(var(--bg-light), var(--bg-dark));
+		--surface: light-dark(var(--surface-light), var(--surface-dark));
+		--text: light-dark(var(--text-light), var(--text-dark));
+		--muted: light-dark(var(--muted-light), var(--muted-dark));
+		--border: light-dark(var(--border-light), var(--border-dark));
+		--accent: light-dark(var(--accent-light), var(--accent-dark));
+		--accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+		--danger: light-dark(var(--danger-light), var(--danger-dark));
+	}
+
+	color-scheme: light dark;
+	accent-color: var(--accent);
+	font-family: system-ui, sans-serif;
+	line-height: 1.5;
+	background: var(--bg);
+	color: var(--text);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
+
+a {
+	color: var(--accent);
+}
+
+button,
+input,
+select {
+	font: inherit;
+}
+
+input,
+select {
+	padding: 0.4rem 0.5rem;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	background: var(--surface);
+	color: var(--text);
+}
+
+button {
+	padding: 0.45rem 0.9rem;
+	border: 1px solid var(--accent);
+	border-radius: 6px;
+	background: var(--accent);
+	color: var(--accent-text);
+	cursor: pointer;
+}
+
+button.secondary {
+	background: transparent;
+	color: var(--accent);
+}
+
+button:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	padding: 1.5rem;
+}
+
+.error {
+	color: var(--danger);
+}
+
+.muted {
+	color: var(--muted);
+}
+
+.stack {
+	display: grid;
+	gap: 0.9rem;
+}
+
+.field {
+	display: grid;
+	gap: 0.25rem;
+}

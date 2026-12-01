@@ -1,0 +1,22 @@
+import adapter from '@sveltejs/adapter-static';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+// The backend serves this build as a single-page app (see backend/src/claims/web/app.py),
+// so every unknown path falls back to index.html.
+export default defineConfig({
+	plugins: [
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =>
+					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+			},
+			adapter: adapter({ fallback: 'index.html' })
+		})
+	],
+	server: {
+		// `pnpm dev` talks to a backend started with `uv run claims web --port 8080`.
+		proxy: { '/api': 'http://localhost:8080' }
+	}
+});
