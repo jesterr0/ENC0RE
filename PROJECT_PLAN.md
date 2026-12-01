@@ -13,7 +13,7 @@
 | Deployment | One group per installation. Publish a common upstream application image and a Compose setup. Several installations can share metadata services while maintaining independent members, rules, releases, and claims. |
 | Application | FastAPI backend, SvelteKit frontend built with the static adapter, PostgreSQL, SQLAlchemy, and Alembic. Serve the built frontend and API under one origin. Use one backend codebase with web and worker entry points. |
 | Tooling | Python 3.12 or later managed with uv. Node LTS with pnpm. Pin versions in lockfiles. Ruff for Python lint and format. Pytest against a real PostgreSQL instance, not SQLite. |
-| Auth and identity | Local accounts with username and password, hashed with Argon2. Members join through manager-issued invite links. Use server-side sessions in an HttpOnly, SameSite=Lax cookie with CSRF protection on state-changing requests. A first-run setup command or screen creates the initial manager account and is disabled once one exists. Keep the identity layer behind an interface so an OIDC or Discord login can be added later without changing member records. |
+| Auth and identity | Local accounts with username and password, hashed with Argon2. Members join through manager-issued invite links. Use server-side sessions in an HttpOnly, SameSite=Lax cookie with CSRF protection on state-changing requests. A first-run setup command or screen creates the initial manager account and is disabled once one exists. Password resets use one-time links that a manager issues, the same mechanism as invites. The first release sends no email. Keep the identity layer behind an interface so an OIDC or Discord login can be added later without changing member records. |
 | Catalog | Use TMDB-Service for the populated movie and TV catalog. Support an existing service or one started with the deployment. Changes to its public read interface can be made in its own repository. |
 | IMDb | Optional. An operator can finish setup with TMDB-Service alone. When enabled, use IMDb-Service for dataset-backed search, ratings, and bulk lookups. The core always accepts and stores known IMDb IDs. Keep dataset ingestion in IMDb-Service. |
 | Claim scope | Movies and individual seasons. A group chooses the supported scopes and release variants. Reserve a path for a future episode capability. Expose it only once creation, matching, and overlap rules support it end to end. |
@@ -29,7 +29,7 @@ Do not design for these beyond what is noted. Each needs its own scope document 
 - The optional site modules (Tools, News, Forum) until milestone 2 passes.
 - Group-specific adapters, data imports, or site migrations. These are out of scope for the project entirely, not deferred. Each group builds its own adapter against the extension interface.
 - External login providers. Only the extension point in the identity layer.
-- Outbound member notifications such as email or Discord. In-app notices only, plus the completion consumer interface.
+- Outbound member notifications such as email or Discord, including self-service password reset by email. In-app notices and manager-issued reset links only. Mail or Discord can arrive later as notification channels on the milestone 3 event system.
 
 ## Member and manager workflows
 
@@ -85,6 +85,8 @@ Draft the release source and completion consumer interfaces at the start of mile
 | Completion consumer | Subscribe to versioned completion events. Document event IDs, retry behavior, and possible redelivery. Keep credentials and consumer-specific delivery state separate from claim records. |
 | Extension-owned changes | Extensions own their settings and any private storage and migrations. The core owns claim mutations and the public event schema. Specify compatibility and deprecation windows before publishing the first stable interface. |
 
+**Request sources (milestone 5).** A third interface, added after the release source interface has been proven and published. A request source polls a tracker's request list and submits normalized requests: source ID, title identity or external IDs, scope, requested variant when known, and request time. It reuses the release source machinery: checkpoints, external-ID resolution, and replay handling. Requests are read-only signals. Browse and Suggestions show a "Requested" badge and filter, a request is marked fulfilled when a matching release is sighted, and requests that resolve to no catalog title go to operator review. Requests never create or change claims. The interface is additive (a minor version of the extension contract), so adapters written for the first stable contract keep working.
+
 Treat installed Python extensions as trusted server software. Keep credentials in deployment secrets. Use extension-specific credentials for external services and keep secrets out of event payloads and operator logs. Publish a compatibility test suite for independently maintained adapters.
 
 ## Optional site modules
@@ -118,7 +120,8 @@ Every milestone's exit check must be covered by automated tests that run in CI a
 | 2. Member workflow | Invites, group settings, branding (name, logo, favicon, palette), catalog UI, Suggestions, variant rules, claim creation, limits, expiry, renewal, cancellation, and history. | Competing claims yield one owner. Separate variants remain independently claimable. Season-only rules, claim limits, and the existing-release rule apply in the UI and API. An expired claim frees its variant and keeps its history. |
 | 3. Release automation | Release source and consumer interface drafts, sightings, default parser, matching, completion transactions, operator review, background retries, and independent reference adapter. | An eligible season pack completes a season claim exactly once. A single episode, ambiguous variant, untrusted sighting, or tolerance-window sighting leaves it open. Restarting a worker or replaying input preserves the outcome. |
 | 4. Distribution and upgrades | Versioned packages and images, install guide, configuration reference, extension guide, backup and restore procedure, and upgrade compatibility tests. | Install an extension outside the core checkout, create a claim, upgrade the core, and complete it through the same extension. Verify settings and prior history survive. |
-| 5. Optional modules | Sequence Tools, News, and Forum by demand. | Each enabled module passes its own workflow check. |
+| 5. Request sources | Request source interface (minor contract version), request storage, Browse and Suggestions badge and filter, fulfillment on matching sighting, operator review for unresolved requests, and a reference request adapter with synthetic input. | An adapter installed outside the core submits requests. They appear on the matching movie or season, a matching release marks them fulfilled exactly once, an unresolvable request appears in review, and replaying input changes nothing. Adapters built only against the milestone 4 contract still load. |
+| 6. Optional modules | Sequence Tools, News, and Forum by demand. | Each enabled module passes its own workflow check. |
 
 ## Public release gate
 
