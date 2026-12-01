@@ -23,6 +23,8 @@
 	// Svelte binds number inputs as numbers; an empty input gives null/undefined.
 	let limit = $state<number | null | undefined>(null);
 	let releaseRule = $state<'warn' | 'block'>('warn');
+	let lifetime = $state<number | null | undefined>(null);
+	let reminder = $state<number | null | undefined>(3);
 
 	// Profile editor (a working copy of the current definition)
 	let attributes = $state<AttributeDef[]>([]);
@@ -67,6 +69,8 @@
 		scopes = [...g.scopes];
 		limit = g.active_limit;
 		releaseRule = g.existing_release_rule;
+		lifetime = g.lifetime_days;
+		reminder = g.reminder_days;
 		attributes = structuredClone(g.profile.definition.attributes);
 		enabled = new Set(g.profile.variants.map((v) => v.key));
 		preview = null;
@@ -101,7 +105,16 @@
 		const active_limit = typeof limit === 'number' && limit > 0 ? limit : null;
 		run(
 			async () =>
-				load(await api.updateGroup({ name, scopes, active_limit, existing_release_rule: releaseRule })),
+				load(
+					await api.updateGroup({
+						name,
+						scopes,
+						active_limit,
+						existing_release_rule: releaseRule,
+						lifetime_days: typeof lifetime === 'number' && lifetime > 0 ? lifetime : null,
+						reminder_days: typeof reminder === 'number' && reminder >= 0 ? reminder : 3
+					})
+				),
 			'Group settings saved.'
 		);
 	}
@@ -192,6 +205,17 @@
 					<input id="active-limit" type="number" inputmode="numeric" min="1" max="1000"
 						bind:value={limit} placeholder="No limit" aria-describedby="limit-hint" />
 					<small id="limit-hint" class="muted">Leave empty for no limit.</small>
+				</div>
+				<div class="field">
+					<label for="lifetime">Claim lifetime (days)</label>
+					<input id="lifetime" type="number" inputmode="numeric" min="1" max="3650"
+						bind:value={lifetime} placeholder="Never expire" aria-describedby="lifetime-hint" />
+					<small id="lifetime-hint" class="muted">Empty: never. Applies to new claims and renewals.</small>
+				</div>
+				<div class="field">
+					<label for="reminder">Remind before expiry (days)</label>
+					<input id="reminder" type="number" inputmode="numeric" min="0" max="365"
+						bind:value={reminder} disabled={!lifetime} />
 				</div>
 				<div class="field">
 					<label for="release-rule">When a release already exists</label>

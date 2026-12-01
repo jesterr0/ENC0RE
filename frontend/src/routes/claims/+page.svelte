@@ -1,83 +1,168 @@
 <script lang="ts">
 	import { api, type ClaimInfo } from '#lib/api.ts';
+	import { session } from '#lib/session.svelte.ts';
 
+	type Action = { kind: 'release' | 'extend'; claim: ClaimInfo };
+
+	const isManager = $derived(session.info?.user?.role === 'manager');
+	let view = $state<'mine' | 'all'>('mine');
 	let claims = $state<ClaimInfo[] | null>(null);
 	let error = $state<string | null>(null);
-	let pending = $state<ClaimInfo | null>(null);
+	let notice = $state<string | null>(null);
+	let action = $state<Action | null>(null);
+	let actionError = $state<string | null>(null);
 	let dialog: HTMLDialogElement;
+
+	const expiring = $derived((claims ?? []).filter((c) => c.expiring_soon));
+	const ownClaim = $derived(action?.claim.member === session.info?.user?.username);
 
 	async function reload() {
 		try {
-			claims = await api.myClaims();
+			claims = view === 'all' ? await api.activeClaims() : await api.myClaims();
 		} catch (e) {
 			error = (e as Error).message;
 		}
 	}
 
 	$effect(() => {
+		void view;
+		claims = null;
 		reload();
 	});
 
-	function askCancel(claim: ClaimInfo) {
-		pending = claim;
-		dialog.showModal();
-	}
-
-	async function onClose() {
-		const choice = dialog.returnValue;
-		dialog.returnValue = '';
-		if (choice !== 'release' || !pending) return;
+	async function renew(c: ClaimInfo) {
 		error = null;
+		notice = null;
 		try {
-			await api.cancelClaim(pending.id);
+			const r = await api.renewClaim(c.id);
+			notice = `Renewed ${c.title} until ${date(r.expires_at)}.`;
 			await reload();
 		} catch (e) {
 			error = (e as Error).message;
 		}
 	}
 
+	function ask(kind: Action['kind'], claim: ClaimInfo) {
+		action = { kind, claim };
+		actionError = null;
+		dialog.showModal();
+	}
+
+	async function submitAction(event: SubmitEvent) {
+		event.preventDefault();
+		if (!action) return;
+		const form = new FormData(event.currentTarget as HTMLFormElement);
+		const reason = String(form.get('reason') ?? '');
+		try {
+			if (action.kind === 'release') await api.cancelClaim(action.claim.id, reason);
+			else await api.extendClaim(action.claim.id, Number(form.get('days')), reason);
+			dialog.close();
+			await reload();
+		} catch (e) {
+			actionError = (e as Error).message;
+		}
+	}
+
 	function scope(c: ClaimInfo) {
 		return c.media_type === 'movie' ? 'Movie' : `Season ${c.season_number}`;
+	}
+
+	function date(value: string | null) {
+		return value ? new Date(value).toLocaleDateString() : '';
 	}
 </script>
 
 <main>
-	<h1>My claims</h1>
+	<h1>{view === 'all' ? 'All active claims' : 'My claims'}</h1>
+	{#if isManager}
+		<div class="tabs" role="group" aria-label="Whose claims">
+			<button type="button" class:secondary={view !== 'mine'} aria-pressed={view === 'mine'}
+				onclick={() => (view = 'mine')}>Mine</button>
+			<button type="button" class:secondary={view !== 'all'} aria-pressed={view === 'all'}
+				onclick={() => (view = 'all')}>Everyone</button>
+		</div>
+	{/if}
+
+	{#if view === 'mine' && expiring.length}
+		<p class="warning" role="status">
+			{expiring.length === 1 ? '1 claim expires' : `${expiring.length} claims expire`} soon. Renew to keep
+			{expiring.length === 1 ? 'it' : 'them'}.
+		</p>
+	{/if}
+	{#if notice}<p class="ok" role="status">{notice}</p>{/if}
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
+
 	{#if claims === null}
 		<p class="muted">Loading…</p>
 	{:else if claims.length === 0}
-		<p class="muted">No active claims. <a href="/browse">Find something to claim.</a></p>
+		<p class="muted">
+			No active claims.{#if view === 'mine'}
+				<a href="/browse">Find something to claim.</a>{/if}
+		</p>
 	{:else}
 		<ul class="list">
 			{#each claims as c (c.id)}
-				<li class="card">
+				<li class="card" class:soon={c.expiring_soon}>
 					<div>
 						<strong>{c.title}</strong>
 						<span class="muted">· {scope(c)} · {c.variant_label}</span>
-						<div class="muted small">Claimed {new Date(c.created_at).toLocaleDateString()}</div>
+						<div class="muted small">
+							{#if view === 'all'}{c.member} · {/if}Claimed {date(c.created_at)}
+							{#if c.expires_at}
+								· <span class:due={c.expiring_soon}>expires {date(c.expires_at)}</span>
+							{/if}
+						</div>
 					</div>
-					<button type="button" class="secondary" onclick={() => askCancel(c)}>Release</button>
+					<div class="actions">
+						{#if view === 'mine' && c.expires_at}
+							<button type="button" onclick={() => renew(c)}>Renew</button>
+						{/if}
+						{#if view === 'all' && c.expires_at}
+							<button type="button" class="secondary" onclick={() => ask('extend', c)}>Extend</button>
+						{/if}
+						<button type="button" class="secondary" onclick={() => ask('release', c)}>Release</button>
+					</div>
 				</li>
 			{/each}
 		</ul>
 	{/if}
 </main>
 
-<dialog bind:this={dialog} aria-labelledby="release-title" onclose={onClose}>
-	<h1 id="release-title">Release this claim?</h1>
-	{#if pending}
+<dialog bind:this={dialog} aria-labelledby="action-title" onclose={() => (action = null)}>
+	{#if action}
+		<h1 id="action-title">
+			{action.kind === 'extend' ? 'Extend this claim?' : 'Release this claim?'}
+		</h1>
 		<p>
-			<strong>{pending.title}</strong> · {scope(pending)} · {pending.variant_label}. Anyone can claim it
-			again. Your claim stays in history as cancelled.
+			<strong>{action.claim.title}</strong> · {scope(action.claim)} · {action.claim.variant_label}
+			{#if !ownClaim}<span class="muted"> · claimed by {action.claim.member}</span>{/if}
 		</p>
+		{#if action.kind === 'release'}
+			<p class="muted">Anyone can claim it again. The claim stays in history as cancelled.</p>
+		{/if}
+		<form method="dialog" class="stack" onsubmit={submitAction}>
+			{#if action.kind === 'extend'}
+				<div class="field">
+					<label for="extend-days">Extra days</label>
+					<input id="extend-days" name="days" type="number" inputmode="numeric" min="1" max="365"
+						value="7" required />
+				</div>
+			{/if}
+			{#if action.kind === 'extend' || !ownClaim}
+				<div class="field">
+					<label for="action-reason">Reason (recorded in the claim's history)</label>
+					<input id="action-reason" name="reason" maxlength="500" required autocomplete="off" />
+				</div>
+			{/if}
+			{#if actionError}<p class="error" role="alert">{actionError}</p>{/if}
+			<div class="row-end">
+				<!-- The dialog guide puts initial focus on the safe action of a destructive confirm. -->
+				<!-- svelte-ignore a11y_autofocus -->
+				<button type="button" class="secondary" autofocus onclick={() => dialog.close()}>Keep</button>
+				<button type="submit">{action.kind === 'extend' ? 'Extend' : 'Release'}</button>
+			</div>
+		</form>
 	{/if}
-	<form method="dialog" class="actions">
-		<!-- The dialog guide puts initial focus on the safe action of a destructive confirm. -->
-		<!-- svelte-ignore a11y_autofocus -->
-		<button value="keep" class="secondary" autofocus>Keep</button>
-		<button value="release">Release</button>
-	</form>
 </dialog>
 
 <style>
@@ -85,6 +170,11 @@
 		max-width: 48rem;
 		margin: 0 auto;
 		padding: 1rem 1.5rem 3rem;
+	}
+	.tabs {
+		display: flex;
+		gap: 0.4rem;
+		margin-bottom: 1rem;
 	}
 	.list {
 		list-style: none;
@@ -97,18 +187,35 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 1rem;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+	.list li.soon {
+		border-left: 4px solid var(--danger);
+	}
+	.actions,
+	.row-end {
+		display: flex;
+		gap: 0.5rem;
+		justify-content: end;
 	}
 	.small {
 		font-size: 0.85rem;
 	}
+	.due {
+		color: var(--danger);
+		font-weight: 600;
+	}
+	.warning {
+		border-left: 4px solid var(--danger);
+		padding: 0.5rem 0.75rem;
+		background: var(--surface);
+	}
+	.ok {
+		color: var(--accent);
+	}
 	dialog h1 {
 		font-size: 1.25rem;
 		margin: 0 0 0.75rem;
-	}
-	.actions {
-		display: flex;
-		justify-content: end;
-		gap: 0.5rem;
 	}
 </style>

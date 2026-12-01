@@ -123,6 +123,8 @@ export interface Group {
 	scopes: Scope[];
 	active_limit: number | null;
 	existing_release_rule: 'warn' | 'block';
+	lifetime_days: number | null;
+	reminder_days: number;
 	profile: { version: number; definition: ProfileDef; variants: ProfileVariant[] };
 }
 
@@ -186,6 +188,8 @@ export interface ClaimInfo extends WorkRef {
 	state: 'active' | 'completed' | 'canceled' | 'expired';
 	created_at: string;
 	renewed_at: string | null;
+	expires_at: string | null;
+	expiring_soon: boolean;
 	closed_at: string | null;
 	close_reason: string | null;
 }
@@ -255,6 +259,8 @@ export const api = {
 		scopes?: Scope[];
 		active_limit?: number | null;
 		existing_release_rule?: 'warn' | 'block';
+		lifetime_days?: number | null;
+		reminder_days?: number;
 	}) =>
 		request<Group>('PATCH', '/group', patch),
 	previewProfile: (def: ProfileDef) =>
@@ -276,6 +282,10 @@ export const api = {
 	cancelClaim: (id: number, reason?: string) =>
 		request<ClaimInfo>('POST', `/claims/${id}/cancel`, { reason: reason || null }),
 	myClaims: () => request<ClaimInfo[]>('GET', '/me/claims'),
+	activeClaims: () => request<ClaimInfo[]>('GET', '/claims/active'),
+	renewClaim: (id: number) => request<ClaimInfo>('POST', `/claims/${id}/renew`),
+	extendClaim: (id: number, days: number, reason: string) =>
+		request<ClaimInfo>('POST', `/claims/${id}/extend`, { days, reason }),
 
 	linkInfo: (token: string) => request<LinkInfo>('GET', `/links/${encodeURIComponent(token)}`),
 	acceptInvite: (token: string, username: string, password: string) =>
