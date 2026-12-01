@@ -1,0 +1,152 @@
+"""Milestone 2.5: Suggestions (has-variant, hide, undo) and claim history."""
+
+import pytest
+from sqlalchemy import delete
+
+from claims.models import CatalogSeason, CatalogTitle, Release
+from tests.conftest import login, make_user
+
+V1080, V2160 = "res=1080p", "res=2160p"
+
+
+@pytest.fixture
+def catalog(db):
+    db.add_all(
+        [
+            CatalogTitle(media_type="tv", tmdb_id=1, title="Show One", popularity=9.0),
+            CatalogSeason(series_id=1, season_number=1),
+            CatalogSeason(series_id=1, season_number=2),
+            CatalogTitle(media_type="movie", tmdb_id=1, title="Movie One", popularity=5.0),
+            CatalogTitle(media_type="movie", tmdb_id=2, title="Movie Two", popularity=4.0),
+            # Season 1 has a 1080p release, so it is a "has 1080p, needs 2160p" suggestion.
+            Release(
+                media_type="tv", tmdb_id=1, season_number=1, variant_key=V1080, title_snapshot="r"
+            ),
+        ]
+    )
+    db.commit()
+
+
+def units(r):
+    assert r.status_code == 200, r.text
+    return [(i["tmdb_id"], i["season_number"]) for i in r.json()["items"]]
+
+
+def test_has_variant_suggestions(client, db, catalog):
+    make_user(db, "ann")
+    login(client, "ann")
+    params = {"media_type": "tv", "variant": V2160}
+    assert units(client.get("/api/suggestions", params=params)) == [(1, 1), (1, 2)]
+    has = client.get("/api/suggestions", params={**params, "has_variant": V1080})
+    assert units(has) == [(1, 1)]
+    same = client.get("/api/suggestions", params={**params, "has_variant": V2160})
+    assert same.status_code == 422
+    bad = client.get("/api/suggestions", params={**params, "has_variant": "res=8k"})
+    assert bad.status_code == 422
+
+
+def test_hide_and_undo_is_per_member(client, db, catalog):
+    make_user(db, "ann")
+    make_user(db, "bob")
+    login(client, "ann")
+    params = {"media_type": "movie", "variant": V1080}
+    work = {"media_type": "movie", "tmdb_id": 1, "variant_key": V1080}
+
+    assert client.post("/api/suggestions/hide", json=work).status_code == 204
+    assert client.post("/api/suggestions/hide", json=work).status_code == 204  # idempotent
+    assert units(client.get("/api/suggestions", params=params)) == [(2, None)]
+    hidden = client.get("/api/suggestions/hidden").json()
+    assert [(h["tmdb_id"], h["title"]) for h in hidden] == [(1, "Movie One")]
+    # Hidden for 1080p only; still suggested for 2160p.
+    assert (1, None) in units(client.get("/api/suggestions", params={**params, "variant": V2160}))
+
+    client.cookies.clear()
+    login(client, "bob")
+    assert units(client.get("/api/suggestions", params=params)) == [(1, None), (2, None)]
+
+    client.cookies.clear()
+    login(client, "ann")
+    assert client.post("/api/suggestions/unhide", json=work).status_code == 204
+    assert units(client.get("/api/suggestions", params=params)) == [(1, None), (2, None)]
+    assert client.get("/api/suggestions/hidden").json() == []
+
+
+def test_suggestions_exclude_claimed_work(client, db, catalog):
+    make_user(db, "ann")
+    login(client, "ann")
+    client.post("/api/claims", json={"media_type": "movie", "tmdb_id": 2, "variant_key": V1080})
+    params = {"media_type": "movie", "variant": V1080}
+    assert units(client.get("/api/suggestions", params=params)) == [(1, None)]
+
+
+def test_history_lists_every_state(client, db, catalog):
+    make_user(db, "ann")
+    make_user(db, "boss", role="manager")
+    login(client, "ann")
+    first = client.post(
+        "/api/claims", json={"media_type": "movie", "tmdb_id": 1, "variant_key": V1080}
+    ).json()["id"]
+    client.post(f"/api/claims/{first}/cancel", json={})
+    second = client.post(
+        "/api/claims", json={"media_type": "movie", "tmdb_id": 2, "variant_key": V1080}
+    ).json()["id"]
+
+    page = client.get("/api/claims/history").json()
+    assert page["total"] == 2
+    assert [(c["id"], c["state"]) for c in page["items"]] == [
+        (second, "active"),
+        (first, "canceled"),
+    ]
+    only = client.get("/api/claims/history", params={"state": "canceled"}).json()
+    assert [c["id"] for c in only["items"]] == [first]
+
+    client.cookies.clear()
+    login(client, "boss")
+    assert client.get("/api/claims/history").json()["total"] == 0  # boss has none
+    assert client.get("/api/claims/history", params={"everyone": True}).json()["total"] == 2
+    assert client.get("/api/claims/history", params={"member": "ANN"}).json()["total"] == 2
+    paged = client.get("/api/claims/history", params={"everyone": True, "page_size": 1, "page": 2})
+    assert [c["id"] for c in paged.json()["items"]] == [first]
+
+
+def test_claim_detail_has_events_with_actors(client, db, catalog):
+    make_user(db, "ann")
+    make_user(db, "boss", role="manager")
+    login(client, "ann")
+    cid = client.post(
+        "/api/claims", json={"media_type": "movie", "tmdb_id": 1, "variant_key": V1080}
+    ).json()["id"]
+    client.cookies.clear()
+    login(client, "boss")
+    client.post(f"/api/claims/{cid}/cancel", json={"reason": "Stale"})
+
+    detail = client.get(f"/api/claims/{cid}").json()
+    assert [(e["kind"], e["actor"], e["reason"]) for e in detail["events"]] == [
+        ("created", "ann", None),
+        ("canceled", "boss", "Stale"),
+    ]
+    assert client.get("/api/claims/9999").status_code == 404
+
+
+def test_title_history_survives_catalog_removal(client, db, catalog):
+    make_user(db, "ann")
+    login(client, "ann")
+    for season in (2, 1):
+        client.post(
+            "/api/claims",
+            json={"media_type": "tv", "tmdb_id": 1, "season_number": season, "variant_key": V2160},
+        )
+
+    h = client.get("/api/titles/tv/1/history").json()
+    assert h["title"] == "Show One" and h["seasons"] == [1, 2]
+    assert [c["season_number"] for c in h["claims"]] == [1, 2]
+    assert [r["season_number"] for r in h["releases"]] == [1]
+    assert h["claims"][0]["events"][0]["kind"] == "created"
+
+    db.execute(delete(CatalogSeason))
+    db.execute(delete(CatalogTitle))
+    db.commit()
+    gone = client.get("/api/titles/tv/1/history").json()
+    assert gone["title"] == "Show One" and gone["seasons"] == [] and len(gone["claims"]) == 2
+
+    assert client.get("/api/titles/movie/999/history").status_code == 404

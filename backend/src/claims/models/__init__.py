@@ -11,7 +11,14 @@ from claims.models.catalog import (
 from claims.models.links import LINK_KINDS, AccessLink
 from claims.models.settings import InstanceSetting, VariantProfile
 from claims.models.users import ROLES, User, UserSession
-from claims.models.work import CLAIM_EVENT_KINDS, CLAIM_STATES, Claim, ClaimEvent, Release
+from claims.models.work import (
+    CLAIM_EVENT_KINDS,
+    CLAIM_STATES,
+    Claim,
+    ClaimEvent,
+    HiddenSuggestion,
+    Release,
+)
 
 __all__ = [
     "LINK_KINDS",
@@ -27,6 +34,7 @@ __all__ = [
     "CatalogTitleGenre",
     "Claim",
     "ClaimEvent",
+    "HiddenSuggestion",
     "InstanceSetting",
     "Release",
     "User",

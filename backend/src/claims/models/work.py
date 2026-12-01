@@ -130,3 +130,30 @@ class Release(Base):
             "variant_key",
         ),
     )
+
+
+class HiddenSuggestion(Base):
+    """A unit of work one member chose not to see in Suggestions (undo deletes it)."""
+
+    __tablename__ = "hidden_suggestion"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"))
+    media_type: Mapped[str] = mapped_column(String(8))
+    tmdb_id: Mapped[int] = mapped_column(BigInteger)
+    season_number: Mapped[int | None] = mapped_column(Integer)
+    variant_key: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint("media_type IN ('movie', 'tv')", name="media_type"),
+        Index(
+            "uq_hidden_suggestion_work",
+            "user_id",
+            "media_type",
+            "tmdb_id",
+            text("coalesce(season_number, -1)"),
+            "variant_key",
+            unique=True,
+        ),
+    )

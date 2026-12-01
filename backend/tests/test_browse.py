@@ -14,7 +14,14 @@ import pytest
 from sqlalchemy import text
 
 from claims.catalog.browse import BrowseQuery, browse
-from claims.models import CatalogSeason, CatalogTitle, CatalogTitleGenre, Claim, Release
+from claims.models import (
+    CatalogSeason,
+    CatalogTitle,
+    CatalogTitleGenre,
+    Claim,
+    HiddenSuggestion,
+    Release,
+)
 from tests.conftest import login, make_user
 
 VARIANTS = ("res=1080p", "res=2160p")
@@ -55,9 +62,21 @@ def dataset(db):
 
     units = [("movie", t.tmdb_id, None) for t in titles if t.media_type == "movie"]
     units += [("tv", s.series_id, s.season_number) for s in seasons]
-    released, active = set(), {}
+    released, active, hidden = set(), {}, set()
     for mt, tid, sn in units:
         for v in VARIANTS:
+            if rng.random() < 0.15:
+                # Hidden by alice; independent of state, so some hidden units are open.
+                hidden.add((alice.id, mt, tid, sn, v))
+                db.add(
+                    HiddenSuggestion(
+                        user_id=alice.id,
+                        media_type=mt,
+                        tmdb_id=tid,
+                        season_number=sn,
+                        variant_key=v,
+                    )
+                )
             roll = rng.random()
             key = (mt, tid, sn, v)
             if roll < 0.2:
@@ -105,6 +124,8 @@ def dataset(db):
         "seasons": seasons,
         "released": released,
         "active": active,
+        "hidden": hidden,
+        "alice": alice.id,
     }
 
 
@@ -130,6 +151,13 @@ def reference(data, q: BrowseQuery) -> list[tuple]:
         if q.year_to is not None and (year is None or year > q.year_to):
             continue
         key = (q.media_type, tid, sn, q.variant_key)
+        if (
+            q.has_variant is not None
+            and (q.media_type, tid, sn, q.has_variant) not in data["released"]
+        ):
+            continue
+        if q.hidden_for is not None and (q.hidden_for, *key) in data["hidden"]:
+            continue
         released = key in data["released"]
         claimed_by = data["active"].get(key)
         if q.availability == "needs" and (released or claimed_by):
@@ -184,6 +212,36 @@ def test_paging_matches_reference(
     assert totals == {len(expected)}
     assert got == expected
     assert len(set(got)) == len(got), "a unit appeared on two pages"
+
+
+SUGGESTION_CASES = list(
+    itertools.product(("movie", "tv"), VARIANTS, (False, True), (False, True), (None, 18))
+)
+
+
+@pytest.mark.parametrize("media_type,variant,has_other,hide,genre", SUGGESTION_CASES)
+def test_suggestion_filters_match_reference(
+    db, dataset, media_type, variant, has_other, hide, genre
+):
+    other = next(v for v in VARIANTS if v != variant)
+    q = BrowseQuery(
+        media_type=media_type,
+        variant_key=variant,
+        availability="needs",
+        genre_id=genre,
+        has_variant=other if has_other else None,
+        hidden_for=dataset["alice"] if hide else None,
+        page_size=5,
+    )
+    expected = reference(dataset, q)
+    got, totals = page_through(db, q)
+    assert totals == {len(expected)}
+    assert got == expected
+    if has_other or hide:
+        unfiltered = reference(
+            dataset, BrowseQuery(**{**q.__dict__, "has_variant": None, "hidden_for": None})
+        )
+        assert len(expected) < len(unfiltered), "filter had no effect on this dataset"
 
 
 def test_dataset_exercises_the_hard_cases(dataset):

@@ -8,7 +8,9 @@ Units of work:
 * tv     -> one row per season, number > 0 (specials optional)
 
 A unit "needs" a variant when it has no release and no active claim for that
-variant. Results are ordered by popularity (descending, NULLs last), then
+variant. Suggestions add two filters: `has_variant` keeps units that already
+have a release of another variant ("has 1080p, needs 2160p"), and `hidden_for`
+drops units a member hid from their Suggestions. Results are ordered by popularity (descending, NULLs last), then
 tmdb_id, then season_number, which is stable across pages.
 """
 
@@ -35,6 +37,10 @@ class BrowseQuery:
     year_from: int | None = None
     year_to: int | None = None
     include_specials: bool = False
+    # Keep only units with a release of this variant.
+    has_variant: str | None = None
+    # Drop units this user hid from Suggestions for variant_key.
+    hidden_for: int | None = None
     page: int = 1
     page_size: int = 50
 
@@ -108,6 +114,21 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         "r.media_type = t.media_type AND r.tmdb_id = t.tmdb_id"
         f" AND coalesce(r.season_number, -1) = {season_expr} AND r.variant_key = :variant"
     )
+
+    if q.has_variant is not None:
+        where.append(
+            "EXISTS (SELECT 1 FROM release h WHERE h.media_type = t.media_type"
+            f" AND h.tmdb_id = t.tmdb_id AND coalesce(h.season_number, -1) = {season_expr}"
+            " AND h.variant_key = :has_variant)"
+        )
+        params["has_variant"] = q.has_variant
+    if q.hidden_for is not None:
+        where.append(
+            "NOT EXISTS (SELECT 1 FROM hidden_suggestion x WHERE x.user_id = :hidden_for"
+            " AND x.media_type = t.media_type AND x.tmdb_id = t.tmdb_id"
+            f" AND coalesce(x.season_number, -1) = {season_expr} AND x.variant_key = :variant)"
+        )
+        params["hidden_for"] = q.hidden_for
 
     if q.availability == "needs":
         where.append(
