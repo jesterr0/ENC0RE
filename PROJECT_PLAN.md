@@ -2,7 +2,7 @@
 
 **First release goal.** A group can install the platform, configure the releases its members can claim, connect a tracker adapter it maintains, and upgrade the core while keeping its adapter, settings, and history. The primary member workflow is to find a title, declare work in progress, and have the claim cleared automatically when the matching release appears.
 
-**Status.** Milestones 0 and 1 are done. Milestone 2 is next. Site-specific integrations and migrations are separate projects.
+**Status.** Milestones 0 and 1 are done. Milestone 2 is next. The codebase is fully group-agnostic. It contains no group names, group-specific tracker code, or group-specific imports.
 
 **How to read this plan.** Items in the decision tables are settled unless they appear under [Open questions](#open-questions). Do not build anything listed under [Not in the first release](#not-in-the-first-release). When a requirement is unclear, stop and add it to Open questions instead of choosing silently.
 
@@ -17,7 +17,7 @@
 | Catalog | Use TMDB-Service for the populated movie and TV catalog. Support an existing service or one started with the deployment. Changes to its public read interface can be made in its own repository. |
 | IMDb | Optional. An operator can finish setup with TMDB-Service alone. When enabled, use IMDb-Service for dataset-backed search, ratings, and bulk lookups. The core always accepts and stores known IMDb IDs. Keep dataset ingestion in IMDb-Service. |
 | Claim scope | Movies and individual seasons. A group chooses the supported scopes and release variants. Reserve a path for a future episode capability. Expose it only once creation, matching, and overlap rules support it end to end. |
-| Customization | Persist group rules and branding as instance settings. Install trusted extension packages independently of the upstream source tree. Keep group names and tracker-specific rules out of the core. |
+| Customization | Every group runs the same upstream code. Managers set group rules and branding in the UI, stored as instance settings: site name, logo, favicon, and a light and dark color palette. Uploaded images live in a media volume, served from the same origin. Optional `CLAIMS_BRANDING_*` environment variables seed the initial branding on first run, and UI changes override them. Tracker integrations are always separately installed extension packages. No group names, tracker-specific rules, or group-specific code live in this repository. |
 
 ## Not in the first release
 
@@ -27,7 +27,7 @@ Do not design for these beyond what is noted. Each needs its own scope document 
 - Points, credits, or leaderboards. The completion record is the future source of truth for credit, so nothing else is needed now.
 - Multiple groups in one installation.
 - The optional site modules (Tools, News, Forum) until milestone 2 passes.
-- Site-specific adapters, data mapping, and migration.
+- Group-specific adapters, data imports, or site migrations. These are out of scope for the project entirely, not deferred. Each group builds its own adapter against the extension interface.
 - External login providers. Only the extension point in the identity layer.
 - Outbound member notifications such as email or Discord. In-app notices only, plus the completion consumer interface.
 
@@ -115,10 +115,10 @@ Every milestone's exit check must be covered by automated tests that run in CI a
 | --- | --- | --- |
 | 0. Catalog spike | Time-boxed query experiment described above. | `docs/decisions/0001-catalog-boundary.md` records the chosen boundary, measurements, and required TMDB-Service version. |
 | 1. Scaffold | Web app, worker entry point, frontend, schema migrations, auth with first-run setup, local Compose deployment, CI, and the chosen catalog boundary. | A clean installation creates its first manager and connects to TMDB-Service. A multi-page availability query returns correct results for both movies and seasons. |
-| 2. Member workflow | Invites, group settings, catalog UI, Suggestions, variant rules, claim creation, limits, expiry, renewal, cancellation, and history. | Competing claims yield one owner. Separate variants remain independently claimable. Season-only rules, claim limits, and the existing-release rule apply in the UI and API. An expired claim frees its variant and keeps its history. |
+| 2. Member workflow | Invites, group settings, branding (name, logo, favicon, palette), catalog UI, Suggestions, variant rules, claim creation, limits, expiry, renewal, cancellation, and history. | Competing claims yield one owner. Separate variants remain independently claimable. Season-only rules, claim limits, and the existing-release rule apply in the UI and API. An expired claim frees its variant and keeps its history. |
 | 3. Release automation | Release source and consumer interface drafts, sightings, default parser, matching, completion transactions, operator review, background retries, and independent reference adapter. | An eligible season pack completes a season claim exactly once. A single episode, ambiguous variant, untrusted sighting, or tolerance-window sighting leaves it open. Restarting a worker or replaying input preserves the outcome. |
 | 4. Distribution and upgrades | Versioned packages and images, install guide, configuration reference, extension guide, backup and restore procedure, and upgrade compatibility tests. | Install an extension outside the core checkout, create a claim, upgrade the core, and complete it through the same extension. Verify settings and prior history survive. |
-| 5. Optional modules and existing sites | Sequence Tools, News, and Forum by group demand. After core readiness, separately scope adapters, data mapping, and migration rehearsals. | Each enabled module passes its own workflow check. Each migration reconciles members, active claims, release history, credits where applicable, and existing tool integrations before cutover. |
+| 5. Optional modules | Sequence Tools, News, and Forum by demand. | Each enabled module passes its own workflow check. |
 
 ## Public release gate
 
