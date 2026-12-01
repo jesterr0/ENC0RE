@@ -1,0 +1,70 @@
+SELECT s.id, ss.season_number FROM public.series s JOIN public.series_seasons ss ON ss.series_id = s.id WHERE ss.season_number > 0 AND EXISTS (SELECT 1 FROM public.series_genres_assoc ga WHERE ga.series_id = s.id AND ga.genre_id = 18) AND NOT EXISTS (SELECT 1 FROM claims.claim c WHERE c.state = 'active'
+              AND c.media_type = 'tv' AND c.tmdb_id = s.id
+              AND coalesce(c.season_number, -1) = ss.season_number AND c.variant_key = 'res=2160p')
+          AND NOT EXISTS (SELECT 1 FROM claims.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = s.id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=2160p') AND EXISTS (SELECT 1 FROM claims.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = s.id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=1080p') ORDER BY s.popularity DESC, s.id, ss.season_number LIMIT 50 OFFSET 0
+
+Limit  (cost=4988.68..5025.55 rows=50 width=20) (actual time=27.293..29.840 rows=50.00 loops=1)
+  Buffers: shared hit=14008
+  ->  Nested Loop Anti Join  (cost=4988.68..38255.27 rows=45112 width=20) (actual time=27.293..29.837 rows=50.00 loops=1)
+        Join Filter: (COALESCE(c.season_number, '-1'::integer) = ss.season_number)
+        Buffers: shared hit=14008
+        ->  Nested Loop Anti Join  (cost=4988.40..23829.45 rows=45134 width=20) (actual time=27.284..29.716 rows=50.00 loops=1)
+              Buffers: shared hit=13908
+              ->  Nested Loop  (cost=4988.11..8851.54 rows=45791 width=20) (actual time=27.274..29.571 rows=62.00 loops=1)
+                    Join Filter: (ss.season_number = COALESCE(r_1.season_number, '-1'::integer))
+                    Rows Removed by Join Filter: 713
+                    Buffers: shared hit=13778
+                    ->  Gather Merge  (cost=4987.68..5427.34 rows=3775 width=36) (actual time=27.262..29.375 rows=62.00 loops=1)
+                          Workers Planned: 2
+                          Workers Launched: 2
+                          Buffers: shared hit=13591
+                          ->  Sort  (cost=3987.66..3991.59 rows=1573 width=36) (actual time=6.661..6.663 rows=20.67 loops=3)
+                                Sort Key: s.popularity DESC, s.id, (COALESCE(r_1.season_number, '-1'::integer))
+                                Sort Method: quicksort  Memory: 311kB
+                                Buffers: shared hit=13591
+                                Worker 0:  Sort Method: quicksort  Memory: 25kB
+                                Worker 1:  Sort Method: quicksort  Memory: 25kB
+                                ->  Nested Loop  (cost=1.34..3904.14 rows=1573 width=36) (actual time=0.020..6.246 rows=1304.67 loops=3)
+                                      Buffers: shared hit=13555
+                                      ->  Merge Join  (cost=0.92..2632.07 rows=1838 width=20) (actual time=0.019..4.476 rows=1304.67 loops=3)
+                                            Merge Cond: (ga.series_id = r_1.tmdb_id)
+                                            Buffers: shared hit=764
+                                            ->  Parallel Index Only Scan using spike_series_genres_by_genre on series_genres_assoc ga  (cost=0.42..1859.80 rows=28549 width=8) (actual time=0.006..1.608 rows=22513.00 loops=3)
+                                                  Index Cond: (genre_id = 18)
+                                                  Heap Fetches: 0
+                                                  Index Searches: 1
+                                                  Buffers: shared hit=263
+                                            ->  Materialize  (cost=0.29..1364.22 rows=9673 width=16) (actual time=0.034..5.013 rows=11515.00 loops=1)
+                                                  Storage: Memory  Maximum Storage: 17kB
+                                                  Buffers: shared hit=501
+                                                  ->  Unique  (cost=0.29..1340.04 rows=9673 width=16) (actual time=0.029..3.963 rows=11515.00 loops=1)
+                                                        Buffers: shared hit=501
+                                                        ->  Index Scan using release_work on release r_1  (cost=0.29..1284.80 rows=11047 width=16) (actual time=0.029..2.396 rows=11515.00 loops=1)
+                                                              Index Cond: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text))
+                                                              Index Searches: 1
+                                                              Buffers: shared hit=501
+                                      ->  Index Scan using series_pkey on series s  (cost=0.42..0.69 rows=1 width=16) (actual time=0.001..0.001 rows=1.00 loops=3914)
+                                            Index Cond: (id = ga.series_id)
+                                            Index Searches: 3914
+                                            Buffers: shared hit=12791
+                    ->  Index Only Scan using spike_seasons_by_series on series_seasons ss  (cost=0.43..0.76 rows=12 width=12) (actual time=0.002..0.002 rows=12.50 loops=62)
+                          Index Cond: ((series_id = s.id) AND (season_number > 0))
+                          Heap Fetches: 0
+                          Index Searches: 62
+                          Buffers: shared hit=187
+              ->  Index Scan using release_work on release r  (cost=0.29..0.33 rows=1 width=12) (actual time=0.002..0.002 rows=0.19 loops=62)
+                    Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = s.id) AND (COALESCE(season_number, '-1'::integer) = ss.season_number) AND (variant_key = 'res=2160p'::text))
+                    Index Searches: 62
+                    Buffers: shared hit=130
+        ->  Index Scan using claim_one_active on claim c  (cost=0.28..0.31 rows=1 width=12) (actual time=0.002..0.002 rows=0.00 loops=50)
+              Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = s.id) AND (variant_key = 'res=2160p'::text))
+              Index Searches: 50
+              Buffers: shared hit=100
+Planning:
+  Buffers: shared hit=88
+Planning Time: 2.872 ms
+Execution Time: 29.928 ms

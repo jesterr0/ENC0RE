@@ -1,0 +1,27 @@
+SELECT s.id, ss.season_number FROM tmdb.series s JOIN tmdb.series_seasons ss ON ss.series_id = s.id WHERE ss.season_number > 0 AND EXISTS (SELECT 1 FROM tmdb.series_genres_assoc ga WHERE ga.series_id = s.id AND ga.genre_id = 37) AND NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'tv' AND c.tmdb_id = s.id
+              AND coalesce(c.season_number, -1) = ss.season_number AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = s.id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=1080p') ORDER BY s.popularity DESC, s.id, ss.season_number LIMIT 50 OFFSET 0
+
+Limit  (cost=29297.63..29357.73 rows=50 width=20) (actual time=128.564..128.941 rows=50.00 loops=1)
+  Buffers: shared hit=423
+  ->  Nested Loop Anti Join  (cost=29297.63..49285.63 rows=16628 width=20) (actual time=128.563..128.938 rows=50.00 loops=1)
+        Join Filter: (COALESCE(c.season_number, '-1'::integer) = ss.season_number)
+        Rows Removed by Join Filter: 3
+        Buffers: shared hit=423
+        ->  Nested Loop Anti Join  (cost=29297.35..43935.80 rows=16738 width=20) (actual time=128.553..128.827 rows=52.00 loops=1)
+              Buffers: shared hit=317
+              ->  Foreign Scan  (cost=29297.06..36583.14 rows=22318 width=20) (actual time=128.520..128.527 rows=145.00 loops=1)
+                    Relations: ((series s) INNER JOIN (series_seasons ss)) SEMI JOIN (series_genres_assoc ga)
+              ->  Index Scan using release_work on release r  (cost=0.29..0.33 rows=1 width=12) (actual time=0.002..0.002 rows=0.64 loops=145)
+                    Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = s.id) AND (COALESCE(season_number, '-1'::integer) = ss.season_number) AND (variant_key = 'res=1080p'::text))
+                    Index Searches: 145
+                    Buffers: shared hit=317
+        ->  Index Scan using claim_one_active on claim c  (cost=0.28..0.31 rows=1 width=12) (actual time=0.002..0.002 rows=0.10 loops=52)
+              Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = s.id) AND (variant_key = 'res=1080p'::text))
+              Index Searches: 52
+              Buffers: shared hit=106
+Planning Time: 4.916 ms
+Execution Time: 129.545 ms

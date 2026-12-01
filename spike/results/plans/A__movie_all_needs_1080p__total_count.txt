@@ -1,0 +1,37 @@
+SELECT count(*) FROM public.movie m WHERE NOT EXISTS (SELECT 1 FROM claims.claim c WHERE c.state = 'active'
+              AND c.media_type = 'movie' AND c.tmdb_id = m.id
+              AND coalesce(c.season_number, -1) = -1 AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM claims.release r
+              WHERE r.media_type = 'movie' AND r.tmdb_id = m.id
+              AND coalesce(r.season_number, -1) = -1 AND r.variant_key = 'res=1080p')
+
+Finalize Aggregate  (cost=26094.56..26094.57 rows=1 width=8) (actual time=102.006..107.144 rows=1.00 loops=1)
+  Buffers: shared hit=6141
+  ->  Gather  (cost=26094.34..26094.55 rows=2 width=8) (actual time=101.862..107.140 rows=3.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=6141
+        ->  Partial Aggregate  (cost=25094.34..25094.35 rows=1 width=8) (actual time=81.613..81.614 rows=1.00 loops=3)
+              Buffers: shared hit=6141
+              ->  Merge Anti Join  (cost=1.14..24064.81 rows=411814 width=0) (actual time=1.013..70.734 rows=327156.00 loops=3)
+                    Merge Cond: (m.id = c.tmdb_id)
+                    Buffers: shared hit=6141
+                    ->  Merge Anti Join  (cost=0.87..22985.13 rows=411815 width=8) (actual time=0.924..48.430 rows=327307.67 loops=3)
+                          Merge Cond: (m.id = r.tmdb_id)
+                          Buffers: shared hit=4894
+                          ->  Parallel Index Only Scan using movie_pkey on movie m  (cost=0.42..20143.09 rows=416667 width=8) (actual time=0.051..21.776 rows=333333.33 loops=3)
+                                Heap Fetches: 0
+                                Index Searches: 1
+                                Buffers: shared hit=2738
+                          ->  Index Scan using release_work on release r  (cost=0.29..1722.91 rows=11643 width=8) (actual time=0.097..3.557 rows=18071.67 loops=3)
+                                Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+                                Index Searches: 3
+                                Buffers: shared hit=2156
+                    ->  Index Scan using claim_one_active on claim c  (cost=0.28..50.12 rows=3 width=8) (actual time=0.059..0.261 rows=455.00 loops=3)
+                          Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+                          Index Searches: 3
+                          Buffers: shared hit=1247
+Planning:
+  Buffers: shared hit=16
+Planning Time: 0.247 ms
+Execution Time: 107.172 ms

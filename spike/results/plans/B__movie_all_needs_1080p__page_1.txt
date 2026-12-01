@@ -1,0 +1,33 @@
+SELECT t.tmdb_id, NULL::int FROM catalog_title t WHERE t.media_type = 'movie' AND NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'movie' AND c.tmdb_id = t.tmdb_id
+              AND coalesce(c.season_number, -1) = -1 AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'movie' AND r.tmdb_id = t.tmdb_id
+              AND coalesce(r.season_number, -1) = -1 AND r.variant_key = 'res=1080p') ORDER BY t.popularity DESC, t.tmdb_id LIMIT 50 OFFSET 0
+
+Limit  (cost=1.00..23.29 rows=50 width=20) (actual time=0.247..2.042 rows=50.00 loops=1)
+  Buffers: shared hit=887
+  ->  Nested Loop Anti Join  (cost=1.00..441604.16 rows=990449 width=20) (actual time=0.247..2.039 rows=50.00 loops=1)
+        Join Filter: (c.tmdb_id = t.tmdb_id)
+        Rows Removed by Join Filter: 22812
+        Buffers: shared hit=887
+        ->  Nested Loop Anti Join  (cost=0.72..396983.53 rows=990452 width=16) (actual time=0.022..0.310 rows=51.00 loops=1)
+              Buffers: shared hit=472
+              ->  Index Only Scan using catalog_title_new_media_type_popularity_tmdb_id_idx on catalog_title t  (cost=0.43..78257.05 rows=1003800 width=16) (actual time=0.011..0.022 rows=173.00 loops=1)
+                    Index Cond: (media_type = 'movie'::text)
+                    Heap Fetches: 0
+                    Index Searches: 1
+                    Buffers: shared hit=4
+              ->  Index Scan using release_work on release r  (cost=0.29..0.32 rows=1 width=8) (actual time=0.002..0.002 rows=0.71 loops=173)
+                    Index Cond: ((media_type = 'movie'::text) AND (tmdb_id = t.tmdb_id) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+                    Index Searches: 173
+                    Buffers: shared hit=468
+        ->  Materialize  (cost=0.28..50.30 rows=3 width=8) (actual time=0.001..0.016 rows=447.31 loops=51)
+              Storage: Memory  Maximum Storage: 31kB
+              Buffers: shared hit=415
+              ->  Index Scan using claim_one_active on claim c  (cost=0.28..50.28 rows=3 width=8) (actual time=0.035..0.162 rows=455.00 loops=1)
+                    Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+                    Index Searches: 1
+                    Buffers: shared hit=415
+Planning Time: 0.189 ms
+Execution Time: 2.072 ms

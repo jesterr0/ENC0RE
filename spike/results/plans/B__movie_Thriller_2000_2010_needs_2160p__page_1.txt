@@ -1,0 +1,41 @@
+SELECT t.tmdb_id, NULL::int FROM catalog_title t WHERE t.media_type = 'movie' AND EXISTS (SELECT 1 FROM catalog_title_genre g WHERE g.media_type = 'movie' AND g.genre_id = 53 AND g.tmdb_id = t.tmdb_id) AND t.release_date >= '2000-01-01' AND t.release_date < '2011-01-01' AND NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'movie' AND c.tmdb_id = t.tmdb_id
+              AND coalesce(c.season_number, -1) = -1 AND c.variant_key = 'res=2160p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'movie' AND r.tmdb_id = t.tmdb_id
+              AND coalesce(r.season_number, -1) = -1 AND r.variant_key = 'res=2160p') ORDER BY t.popularity DESC, t.tmdb_id LIMIT 50 OFFSET 0
+
+Limit  (cost=1.43..890.60 rows=50 width=20) (actual time=0.361..3.939 rows=50.00 loops=1)
+  Buffers: shared hit=7423
+  ->  Nested Loop Anti Join  (cost=1.43..234690.20 rows=13197 width=20) (actual time=0.360..3.935 rows=50.00 loops=1)
+        Join Filter: (c.tmdb_id = t.tmdb_id)
+        Rows Removed by Join Filter: 16200
+        Buffers: shared hit=7423
+        ->  Nested Loop Anti Join  (cost=1.15..234445.48 rows=13197 width=16) (actual time=0.170..2.618 rows=50.00 loops=1)
+              Buffers: shared hit=7128
+              ->  Nested Loop  (cost=0.86..230000.84 rows=13242 width=16) (actual time=0.055..2.496 rows=61.00 loops=1)
+                    Buffers: shared hit=6995
+                    ->  Index Scan using catalog_title_new_media_type_popularity_tmdb_id_idx on catalog_title t  (cost=0.43..83276.05 rows=116236 width=16) (actual time=0.017..1.363 rows=561.00 loops=1)
+                          Index Cond: (media_type = 'movie'::text)
+                          Filter: ((release_date >= '2000-01-01'::date) AND (release_date < '2011-01-01'::date))
+                          Rows Removed by Filter: 4722
+                          Index Searches: 1
+                          Buffers: shared hit=5311
+                    ->  Index Only Scan using catalog_title_genre_new_pkey on catalog_title_genre g  (cost=0.43..1.26 rows=1 width=8) (actual time=0.002..0.002 rows=0.11 loops=561)
+                          Index Cond: ((media_type = 'movie'::text) AND (genre_id = 53) AND (tmdb_id = t.tmdb_id))
+                          Heap Fetches: 0
+                          Index Searches: 561
+                          Buffers: shared hit=1684
+              ->  Index Scan using release_work on release r  (cost=0.29..0.34 rows=1 width=8) (actual time=0.002..0.002 rows=0.18 loops=61)
+                    Index Cond: ((media_type = 'movie'::text) AND (tmdb_id = t.tmdb_id) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=2160p'::text))
+                    Index Searches: 61
+                    Buffers: shared hit=133
+        ->  Materialize  (cost=0.28..46.77 rows=1 width=8) (actual time=0.001..0.013 rows=324.00 loops=50)
+              Storage: Memory  Maximum Storage: 27kB
+              Buffers: shared hit=295
+              ->  Index Scan using claim_one_active on claim c  (cost=0.28..46.76 rows=1 width=8) (actual time=0.037..0.144 rows=324.00 loops=1)
+                    Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=2160p'::text))
+                    Index Searches: 1
+                    Buffers: shared hit=295
+Planning Time: 0.562 ms
+Execution Time: 3.973 ms

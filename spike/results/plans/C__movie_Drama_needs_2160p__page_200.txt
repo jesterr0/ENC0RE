@@ -1,0 +1,30 @@
+SELECT m.id, NULL::int FROM tmdb.movie m WHERE EXISTS (SELECT 1 FROM tmdb.movie_genres_assoc ga WHERE ga.movie_id = m.id AND ga.genre_id = 18) AND NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'movie' AND c.tmdb_id = m.id
+              AND coalesce(c.season_number, -1) = -1 AND c.variant_key = 'res=2160p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'movie' AND r.tmdb_id = m.id
+              AND coalesce(r.season_number, -1) = -1 AND r.variant_key = 'res=2160p') ORDER BY m.popularity DESC, m.id LIMIT 50 OFFSET 9950
+
+Limit  (cost=68140.67..68179.28 rows=50 width=20) (actual time=734.031..735.186 rows=50.00 loops=1)
+  Buffers: shared hit=25357
+  ->  Nested Loop Anti Join  (cost=60455.85..297055.55 rows=306340 width=20) (actual time=489.269..734.932 rows=10000.00 loops=1)
+        Join Filter: (c.tmdb_id = m.id)
+        Rows Removed by Join Filter: 3249583
+        Buffers: shared hit=25357
+        ->  Nested Loop Anti Join  (cost=60455.57..292413.46 rows=306355 width=16) (actual time=489.052..514.007 rows=10058.00 loops=1)
+              Buffers: shared hit=25062
+              ->  Foreign Scan  (cost=60455.28..177799.09 rows=359436 width=16) (actual time=489.021..494.421 rows=11709.00 loops=1)
+                    Relations: (movie m) SEMI JOIN (movie_genres_assoc ga)
+              ->  Index Scan using release_work on release r  (cost=0.29..0.32 rows=1 width=8) (actual time=0.001..0.001 rows=0.14 loops=11709)
+                    Index Cond: ((media_type = 'movie'::text) AND (tmdb_id = m.id) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=2160p'::text))
+                    Index Searches: 11709
+                    Buffers: shared hit=25062
+        ->  Materialize  (cost=0.28..46.77 rows=1 width=8) (actual time=0.000..0.009 rows=323.09 loops=10058)
+              Storage: Memory  Maximum Storage: 27kB
+              Buffers: shared hit=295
+              ->  Index Scan using claim_one_active on claim c  (cost=0.28..46.76 rows=1 width=8) (actual time=0.047..0.167 rows=324.00 loops=1)
+                    Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=2160p'::text))
+                    Index Searches: 1
+                    Buffers: shared hit=295
+Planning Time: 1.970 ms
+Execution Time: 741.627 ms

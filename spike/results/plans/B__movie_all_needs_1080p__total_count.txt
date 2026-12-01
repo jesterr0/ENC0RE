@@ -1,0 +1,41 @@
+SELECT count(*) FROM catalog_title t WHERE t.media_type = 'movie' AND NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'movie' AND c.tmdb_id = t.tmdb_id
+              AND coalesce(c.season_number, -1) = -1 AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'movie' AND r.tmdb_id = t.tmdb_id
+              AND coalesce(r.season_number, -1) = -1 AND r.variant_key = 'res=1080p')
+
+Finalize Aggregate  (cost=38315.36..38315.37 rows=1 width=8) (actual time=141.635..147.460 rows=1.00 loops=1)
+  Buffers: shared hit=14479 read=6171 written=182
+  ->  Gather  (cost=38315.14..38315.35 rows=2 width=8) (actual time=141.321..147.455 rows=3.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=14479 read=6171 written=182
+        ->  Partial Aggregate  (cost=37315.14..37315.15 rows=1 width=8) (actual time=122.819..122.821 rows=1.00 loops=3)
+              Buffers: shared hit=14479 read=6171 written=182
+              ->  Hash Anti Join  (cost=1178.53..36283.42 rows=412687 width=0) (actual time=5.797..110.085 rows=327156.00 loops=3)
+                    Hash Cond: (t.tmdb_id = c.tmdb_id)
+                    Buffers: shared hit=14479 read=6171 written=182
+                    ->  Hash Anti Join  (cost=1128.21..31022.93 rows=412688 width=8) (actual time=5.482..80.540 rows=327307.67 loops=3)
+                          Hash Cond: (t.tmdb_id = r.tmdb_id)
+                          Buffers: shared hit=13178 read=6171 written=182
+                          ->  Parallel Seq Scan on catalog_title t  (cost=0.00..24615.00 rows=418250 width=8) (actual time=0.137..41.041 rows=333333.33 loops=3)
+                                Filter: (media_type = 'movie'::text)
+                                Rows Removed by Filter: 66667
+                                Buffers: shared hit=12194 read=6171 written=182
+                          ->  Hash  (cost=981.24..981.24 rows=11758 width=8) (actual time=5.306..5.306 rows=18077.00 loops=3)
+                                Buckets: 32768 (originally 16384)  Batches: 1 (originally 1)  Memory Usage: 963kB
+                                Buffers: shared hit=984
+                                ->  Seq Scan on release r  (cost=0.00..981.24 rows=11758 width=8) (actual time=0.266..3.792 rows=18077.00 loops=3)
+                                      Filter: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+                                      Rows Removed by Filter: 19251
+                                      Buffers: shared hit=984
+                    ->  Hash  (cost=50.28..50.28 rows=3 width=8) (actual time=0.310..0.310 rows=455.00 loops=3)
+                          Buckets: 1024  Batches: 1  Memory Usage: 26kB
+                          Buffers: shared hit=1301
+                          ->  Index Scan using claim_one_active on claim c  (cost=0.28..50.28 rows=3 width=8) (actual time=0.092..0.269 rows=455.00 loops=3)
+                                Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+                                Index Searches: 3
+                                Buffers: shared hit=1301
+Planning Time: 0.222 ms
+Execution Time: 147.586 ms

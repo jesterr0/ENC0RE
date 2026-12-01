@@ -1,0 +1,26 @@
+SELECT count(*) FROM tmdb.movie m WHERE NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'movie' AND c.tmdb_id = m.id
+              AND coalesce(c.season_number, -1) = -1 AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'movie' AND r.tmdb_id = m.id
+              AND coalesce(r.season_number, -1) = -1 AND r.variant_key = 'res=1080p')
+
+Aggregate  (cost=248620.75..248620.76 rows=1 width=8) (actual time=494.325..494.326 rows=1.00 loops=1)
+  Buffers: shared hit=1101
+  ->  Merge Anti Join  (cost=100.99..247370.92 rows=499930 width=0) (actual time=2.865..460.110 rows=981468.00 loops=1)
+        Merge Cond: (m.id = c.tmdb_id)
+        Buffers: shared hit=1101
+        ->  Merge Anti Join  (cost=100.71..246069.93 rows=500000 width=8) (actual time=2.828..394.704 rows=981923.00 loops=1)
+              Merge Cond: (m.id = r.tmdb_id)
+              Buffers: shared hit=686
+              ->  Foreign Scan on movie m  (cost=100.42..236076.42 rows=1000000 width=8) (actual time=2.792..313.183 rows=1000000.00 loops=1)
+              ->  Index Scan using release_work on release r  (cost=0.29..1725.71 rows=11758 width=8) (actual time=0.035..3.451 rows=18077.00 loops=1)
+                    Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+                    Index Searches: 1
+                    Buffers: shared hit=686
+        ->  Index Scan using claim_one_active on claim c  (cost=0.28..50.28 rows=3 width=8) (actual time=0.037..0.326 rows=455.00 loops=1)
+              Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+              Index Searches: 1
+              Buffers: shared hit=415
+Planning Time: 0.461 ms
+Execution Time: 494.441 ms

@@ -1,0 +1,29 @@
+SELECT m.id, NULL::int FROM tmdb.movie m WHERE NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'movie' AND c.tmdb_id = m.id
+              AND coalesce(c.season_number, -1) = -1 AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'movie' AND r.tmdb_id = m.id
+              AND coalesce(r.season_number, -1) = -1 AND r.variant_key = 'res=1080p') ORDER BY m.popularity DESC, m.id LIMIT 50 OFFSET 0
+
+Limit  (cost=144695.91..144751.53 rows=50 width=20) (actual time=422.400..424.375 rows=50.00 loops=1)
+  Buffers: shared hit=883
+  ->  Nested Loop Anti Join  (cost=144695.91..700855.89 rows=499930 width=20) (actual time=422.399..424.372 rows=50.00 loops=1)
+        Join Filter: (c.tmdb_id = m.id)
+        Rows Removed by Join Filter: 22812
+        Buffers: shared hit=883
+        ->  Nested Loop Anti Join  (cost=144695.63..678305.60 rows=500000 width=16) (actual time=422.123..422.564 rows=51.00 loops=1)
+              Buffers: shared hit=468
+              ->  Foreign Scan on movie m  (cost=144695.34..357195.34 rows=1000000 width=16) (actual time=422.086..422.096 rows=173.00 loops=1)
+              ->  Index Scan using release_work on release r  (cost=0.29..0.32 rows=1 width=8) (actual time=0.003..0.003 rows=0.71 loops=173)
+                    Index Cond: ((media_type = 'movie'::text) AND (tmdb_id = m.id) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+                    Index Searches: 173
+                    Buffers: shared hit=468
+        ->  Materialize  (cost=0.28..50.30 rows=3 width=8) (actual time=0.001..0.017 rows=447.31 loops=51)
+              Storage: Memory  Maximum Storage: 31kB
+              Buffers: shared hit=415
+              ->  Index Scan using claim_one_active on claim c  (cost=0.28..50.28 rows=3 width=8) (actual time=0.044..0.197 rows=455.00 loops=1)
+                    Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=1080p'::text))
+                    Index Searches: 1
+                    Buffers: shared hit=415
+Planning Time: 0.705 ms
+Execution Time: 432.014 ms

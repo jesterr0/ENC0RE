@@ -1,0 +1,38 @@
+SELECT s.id, ss.season_number FROM tmdb.series s JOIN tmdb.series_seasons ss ON ss.series_id = s.id WHERE ss.season_number > 0 AND EXISTS (SELECT 1 FROM tmdb.series_genres_assoc ga WHERE ga.series_id = s.id AND ga.genre_id = 18) AND NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'tv' AND c.tmdb_id = s.id
+              AND coalesce(c.season_number, -1) = ss.season_number AND c.variant_key = 'res=2160p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = s.id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=2160p') AND EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = s.id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=1080p') ORDER BY s.popularity DESC, s.id, ss.season_number LIMIT 50 OFFSET 0
+
+Limit  (cost=80516.71..91118.17 rows=50 width=20) (actual time=874.340..935.807 rows=50.00 loops=1)
+  Buffers: shared hit=2412
+  ->  Nested Loop Semi Join  (cost=80516.71..27771545.42 rows=130600 width=20) (actual time=874.340..935.793 rows=50.00 loops=1)
+        Buffers: shared hit=2412
+        ->  Nested Loop Anti Join  (cost=80416.28..983972.47 rows=261199 width=36) (actual time=868.580..873.201 rows=264.00 loops=1)
+              Join Filter: (COALESCE(c.season_number, '-1'::integer) = ss.season_number)
+              Rows Removed by Join Filter: 12
+              Buffers: shared hit=2412
+              ->  Nested Loop Anti Join  (cost=80416.00..900210.45 rows=262066 width=36) (actual time=868.570..872.166 rows=265.00 loops=1)
+                    Buffers: shared hit=1881
+                    ->  Nested Loop Semi Join  (cost=80415.71..807972.41 rows=281522 width=36) (actual time=868.561..871.395 rows=327.00 loops=1)
+                          Buffers: shared hit=1196
+                          ->  Foreign Scan  (cost=80415.42..448044.43 rows=1126085 width=28) (actual time=868.532..868.633 rows=558.00 loops=1)
+                                Relations: (series s) INNER JOIN (series_seasons ss)
+                          ->  Index Scan using release_work on release r_1  (cost=0.29..0.32 rows=1 width=12) (actual time=0.004..0.004 rows=0.59 loops=558)
+                                Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = ss.series_id) AND (COALESCE(season_number, '-1'::integer) = ss.season_number) AND (variant_key = 'res=1080p'::text))
+                                Index Searches: 558
+                                Buffers: shared hit=1196
+                    ->  Index Scan using release_work on release r  (cost=0.29..0.33 rows=1 width=12) (actual time=0.002..0.002 rows=0.19 loops=327)
+                          Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = s.id) AND (COALESCE(season_number, '-1'::integer) = ss.season_number) AND (variant_key = 'res=2160p'::text))
+                          Index Searches: 327
+                          Buffers: shared hit=685
+              ->  Index Scan using claim_one_active on claim c  (cost=0.28..0.31 rows=1 width=12) (actual time=0.003..0.003 rows=0.05 loops=265)
+                    Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = s.id) AND (variant_key = 'res=2160p'::text))
+                    Index Searches: 265
+                    Buffers: shared hit=531
+        ->  Foreign Scan on series_genres_assoc ga  (cost=100.43..104.66 rows=1 width=8) (actual time=0.180..0.180 rows=0.19 loops=264)
+Planning Time: 4.691 ms
+Execution Time: 944.469 ms

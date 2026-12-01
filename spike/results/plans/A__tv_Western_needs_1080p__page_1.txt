@@ -1,0 +1,57 @@
+SELECT s.id, ss.season_number FROM public.series s JOIN public.series_seasons ss ON ss.series_id = s.id WHERE ss.season_number > 0 AND EXISTS (SELECT 1 FROM public.series_genres_assoc ga WHERE ga.series_id = s.id AND ga.genre_id = 37) AND NOT EXISTS (SELECT 1 FROM claims.claim c WHERE c.state = 'active'
+              AND c.media_type = 'tv' AND c.tmdb_id = s.id
+              AND coalesce(c.season_number, -1) = ss.season_number AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM claims.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = s.id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=1080p') ORDER BY s.popularity DESC, s.id, ss.season_number LIMIT 50 OFFSET 0
+
+Limit  (cost=29197.63..29237.12 rows=50 width=20) (actual time=87.766..93.968 rows=50.00 loops=1)
+  Buffers: shared hit=80769 read=1011
+  ->  Nested Loop Anti Join  (cost=29197.63..45845.70 rows=21074 width=20) (actual time=87.765..93.964 rows=50.00 loops=1)
+        Join Filter: (COALESCE(c.season_number, '-1'::integer) = ss.season_number)
+        Rows Removed by Join Filter: 3
+        Buffers: shared hit=80769 read=1011
+        ->  Nested Loop Anti Join  (cost=29197.35..39105.52 rows=21088 width=20) (actual time=87.754..93.857 rows=52.00 loops=1)
+              Buffers: shared hit=80663 read=1011
+              ->  Gather Merge  (cost=29197.06..31796.36 rows=22318 width=20) (actual time=87.730..93.566 rows=145.00 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=80346 read=1011
+                    ->  Sort  (cost=28197.03..28220.28 rows=9299 width=20) (actual time=69.317..69.346 rows=928.67 loops=3)
+                          Sort Key: s.popularity DESC, s.id, ss.season_number
+                          Sort Method: quicksort  Memory: 735kB
+                          Buffers: shared hit=80346 read=1011
+                          Worker 0:  Sort Method: quicksort  Memory: 457kB
+                          Worker 1:  Sort Method: quicksort  Memory: 435kB
+                          ->  Nested Loop  (cost=4584.12..27584.10 rows=9299 width=20) (actual time=5.082..67.101 rows=7321.33 loops=3)
+                                Buffers: shared hit=80304 read=1011
+                                ->  Parallel Hash Join  (cost=4583.70..22782.85 rows=10599 width=20) (actual time=5.059..57.261 rows=7321.33 loops=3)
+                                      Hash Cond: (ss.series_id = ga.series_id)
+                                      Buffers: shared hit=11815 read=1011
+                                      ->  Parallel Seq Scan on series_seasons ss  (cost=0.00..16967.46 rows=469202 width=12) (actual time=0.353..29.994 rows=375318.33 loops=3)
+                                            Filter: (season_number > 0)
+                                            Rows Removed by Filter: 13277
+                                            Buffers: shared hit=9885 read=1011
+                                      ->  Parallel Hash  (cost=4554.47..4554.47 rows=2338 width=8) (actual time=4.591..4.591 rows=1269.33 loops=3)
+                                            Buckets: 4096  Batches: 1  Memory Usage: 192kB
+                                            Buffers: shared hit=1930
+                                            ->  Parallel Seq Scan on series_genres_assoc ga  (cost=0.00..4554.47 rows=2338 width=8) (actual time=0.008..13.253 rows=3808.00 loops=1)
+                                                  Filter: (genre_id = 37)
+                                                  Rows Removed by Filter: 353120
+                                                  Buffers: shared hit=1930
+                                ->  Index Scan using series_pkey on series s  (cost=0.42..0.45 rows=1 width=16) (actual time=0.001..0.001 rows=1.00 loops=21964)
+                                      Index Cond: (id = ss.series_id)
+                                      Index Searches: 21964
+                                      Buffers: shared hit=68489
+              ->  Index Scan using release_work on release r  (cost=0.29..0.33 rows=1 width=12) (actual time=0.002..0.002 rows=0.64 loops=145)
+                    Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = s.id) AND (COALESCE(season_number, '-1'::integer) = ss.season_number) AND (variant_key = 'res=1080p'::text))
+                    Index Searches: 145
+                    Buffers: shared hit=317
+        ->  Index Scan using claim_one_active on claim c  (cost=0.28..0.31 rows=1 width=12) (actual time=0.002..0.002 rows=0.10 loops=52)
+              Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = s.id) AND (variant_key = 'res=1080p'::text))
+              Index Searches: 52
+              Buffers: shared hit=106
+Planning:
+  Buffers: shared hit=48
+Planning Time: 0.818 ms
+Execution Time: 94.078 ms

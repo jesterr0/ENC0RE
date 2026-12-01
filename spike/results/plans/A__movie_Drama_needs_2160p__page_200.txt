@@ -1,0 +1,56 @@
+SELECT m.id, NULL::int FROM public.movie m WHERE EXISTS (SELECT 1 FROM public.movie_genres_assoc ga WHERE ga.movie_id = m.id AND ga.genre_id = 18) AND NOT EXISTS (SELECT 1 FROM claims.claim c WHERE c.state = 'active'
+              AND c.media_type = 'movie' AND c.tmdb_id = m.id
+              AND coalesce(c.season_number, -1) = -1 AND c.variant_key = 'res=2160p')
+          AND NOT EXISTS (SELECT 1 FROM claims.release r
+              WHERE r.media_type = 'movie' AND r.tmdb_id = m.id
+              AND coalesce(r.season_number, -1) = -1 AND r.variant_key = 'res=2160p') ORDER BY m.popularity DESC, m.id LIMIT 50 OFFSET 9950
+
+Limit  (cost=61937.93..61943.75 rows=50 width=20) (actual time=2926.865..2934.046 rows=50.00 loops=1)
+  Buffers: shared hit=10413 read=19033
+  ->  Gather Merge  (cost=60779.09..102514.38 rows=358346 width=20) (actual time=2925.267..2933.806 rows=10000.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=10413 read=19033
+        ->  Sort  (cost=59779.06..60152.34 rows=149311 width=20) (actual time=2905.214..2905.565 rows=4162.00 loops=3)
+              Sort Key: m.popularity DESC, m.id
+              Sort Method: top-N heapsort  Memory: 1422kB
+              Buffers: shared hit=10413 read=19033
+              Worker 0:  Sort Method: top-N heapsort  Memory: 1422kB
+              Worker 1:  Sort Method: top-N heapsort  Memory: 1421kB
+              ->  Nested Loop Anti Join  (cost=21831.20..49112.50 rows=149311 width=20) (actual time=46.752..2882.352 rows=117356.67 loops=3)
+                    Join Filter: (c.tmdb_id = m.id)
+                    Rows Removed by Join Filter: 38030259
+                    Buffers: shared hit=10385 read=19033
+                    ->  Hash Anti Join  (cost=21830.93..46826.23 rows=149311 width=16) (actual time=46.495..170.840 rows=117397.33 loops=3)
+                          Hash Cond: (m.id = r.tmdb_id)
+                          Buffers: shared hit=9444 read=19033
+                          ->  Parallel Hash Join  (cost=20811.79..43919.20 rows=149765 width=16) (actual time=42.664..149.889 rows=118038.67 loops=3)
+                                Hash Cond: (m.id = ga.movie_id)
+                                Buffers: shared hit=8460 read=19033
+                                ->  Parallel Seq Scan on movie m  (cost=0.00..22013.67 rows=416667 width=16) (actual time=0.557..21.192 rows=333333.33 loops=3)
+                                      Buffers: shared hit=4230 read=13617
+                                ->  Parallel Hash  (cost=18939.72..18939.72 rows=149765 width=8) (actual time=41.683..41.683 rows=118038.67 loops=3)
+                                      Buckets: 524288  Batches: 1  Memory Usage: 18016kB
+                                      Buffers: shared hit=4230 read=5416
+                                      ->  Parallel Seq Scan on movie_genres_assoc ga  (cost=0.00..18939.72 rows=149765 width=8) (actual time=0.353..28.415 rows=118038.67 loops=3)
+                                            Filter: (genre_id = 18)
+                                            Rows Removed by Filter: 476760
+                                            Buffers: shared hit=4230 read=5416
+                          ->  Hash  (cost=981.24..981.24 rows=3032 width=8) (actual time=3.818..3.819 rows=5418.00 loops=3)
+                                Buckets: 8192 (originally 4096)  Batches: 1 (originally 1)  Memory Usage: 276kB
+                                Buffers: shared hit=984
+                                ->  Seq Scan on release r  (cost=0.00..981.24 rows=3032 width=8) (actual time=0.322..3.363 rows=5418.00 loops=3)
+                                      Filter: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=2160p'::text))
+                                      Rows Removed by Filter: 31910
+                                      Buffers: shared hit=984
+                    ->  Materialize  (cost=0.28..46.61 rows=1 width=8) (actual time=0.000..0.009 rows=323.95 loops=352192)
+                          Storage: Memory  Maximum Storage: 27kB
+                          Buffers: shared hit=941
+                          ->  Index Scan using claim_one_active on claim c  (cost=0.28..46.60 rows=1 width=8) (actual time=0.088..0.206 rows=324.00 loops=3)
+                                Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=2160p'::text))
+                                Index Searches: 3
+                                Buffers: shared hit=941
+Planning:
+  Buffers: shared hit=32
+Planning Time: 0.485 ms
+Execution Time: 2934.322 ms

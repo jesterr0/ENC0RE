@@ -1,0 +1,51 @@
+SELECT m.id, NULL::int FROM public.movie m WHERE EXISTS (SELECT 1 FROM public.movie_genres_assoc ga WHERE ga.movie_id = m.id AND ga.genre_id = 53) AND m.release_date >= '2000-01-01' AND m.release_date < '2011-01-01' AND NOT EXISTS (SELECT 1 FROM claims.claim c WHERE c.state = 'active'
+              AND c.media_type = 'movie' AND c.tmdb_id = m.id
+              AND coalesce(c.season_number, -1) = -1 AND c.variant_key = 'res=2160p')
+          AND NOT EXISTS (SELECT 1 FROM claims.release r
+              WHERE r.media_type = 'movie' AND r.tmdb_id = m.id
+              AND coalesce(r.season_number, -1) = -1 AND r.variant_key = 'res=2160p') ORDER BY m.popularity DESC, m.id LIMIT 50 OFFSET 0
+
+Limit  (cost=28555.04..28947.16 rows=50 width=20) (actual time=60.529..67.978 rows=50.00 loops=1)
+  Buffers: shared hit=8686 read=11361
+  ->  Nested Loop Anti Join  (cost=28555.04..129150.06 rows=12827 width=20) (actual time=60.529..67.974 rows=50.00 loops=1)
+        Join Filter: (c.tmdb_id = m.id)
+        Rows Removed by Join Filter: 16200
+        Buffers: shared hit=8686 read=11361
+        ->  Nested Loop Anti Join  (cost=28554.76..128911.06 rows=12827 width=16) (actual time=60.313..66.685 rows=50.00 loops=1)
+              Buffers: shared hit=8391 read=11361
+              ->  Nested Loop  (cost=28554.47..124570.86 rows=12866 width=16) (actual time=60.235..66.526 rows=61.00 loops=1)
+                    Buffers: shared hit=8258 read=11361
+                    ->  Gather Merge  (cost=28554.04..41063.12 rows=107405 width=16) (actual time=60.189..65.495 rows=561.00 loops=1)
+                          Workers Planned: 2
+                          Workers Launched: 2
+                          Buffers: shared hit=6574 read=11361
+                          ->  Sort  (cost=27554.02..27665.90 rows=44752 width=16) (actual time=33.804..33.850 rows=1204.00 loops=3)
+                                Sort Key: m.popularity DESC, m.id
+                                Sort Method: quicksort  Memory: 3857kB
+                                Buffers: shared hit=6574 read=11361
+                                Worker 0:  Sort Method: quicksort  Memory: 1401kB
+                                Worker 1:  Sort Method: quicksort  Memory: 1334kB
+                                ->  Parallel Seq Scan on movie m  (cost=0.00..24097.00 rows=44752 width=16) (actual time=0.311..24.737 rows=35192.33 loops=3)
+                                      Filter: ((release_date >= '2000-01-01 00:00:00'::timestamp without time zone) AND (release_date < '2011-01-01 00:00:00'::timestamp without time zone))
+                                      Rows Removed by Filter: 298141
+                                      Buffers: shared hit=6486 read=11361
+                    ->  Index Only Scan using movie_genres_assoc_pkey on movie_genres_assoc ga  (cost=0.43..0.78 rows=1 width=8) (actual time=0.002..0.002 rows=0.11 loops=561)
+                          Index Cond: ((movie_id = m.id) AND (genre_id = 53))
+                          Heap Fetches: 0
+                          Index Searches: 561
+                          Buffers: shared hit=1684
+              ->  Index Scan using release_work on release r  (cost=0.29..0.34 rows=1 width=8) (actual time=0.002..0.002 rows=0.18 loops=61)
+                    Index Cond: ((media_type = 'movie'::text) AND (tmdb_id = m.id) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=2160p'::text))
+                    Index Searches: 61
+                    Buffers: shared hit=133
+        ->  Materialize  (cost=0.28..46.61 rows=1 width=8) (actual time=0.001..0.013 rows=324.00 loops=50)
+              Storage: Memory  Maximum Storage: 27kB
+              Buffers: shared hit=295
+              ->  Index Scan using claim_one_active on claim c  (cost=0.28..46.60 rows=1 width=8) (actual time=0.042..0.164 rows=324.00 loops=1)
+                    Index Cond: ((media_type = 'movie'::text) AND (COALESCE(season_number, '-1'::integer) = '-1'::integer) AND (variant_key = 'res=2160p'::text))
+                    Index Searches: 1
+                    Buffers: shared hit=295
+Planning:
+  Buffers: shared hit=32
+Planning Time: 0.515 ms
+Execution Time: 68.299 ms

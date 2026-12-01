@@ -1,0 +1,76 @@
+SELECT count(*) FROM catalog_title t JOIN catalog_season ss ON ss.series_id = t.tmdb_id WHERE t.media_type = 'tv' AND EXISTS (SELECT 1 FROM catalog_title_genre g WHERE g.media_type = 'tv' AND g.genre_id = 18 AND g.tmdb_id = t.tmdb_id) AND ss.season_number > 0 AND NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'tv' AND c.tmdb_id = t.tmdb_id
+              AND coalesce(c.season_number, -1) = ss.season_number AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = t.tmdb_id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=1080p')
+
+Finalize Aggregate  (cost=49628.25..49628.26 rows=1 width=8) (actual time=125.389..131.034 rows=1.00 loops=1)
+  Buffers: shared hit=211131
+  ->  Gather  (cost=49628.04..49628.25 rows=2 width=8) (actual time=125.152..131.031 rows=3.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=211131
+        ->  Partial Aggregate  (cost=48628.04..48628.05 rows=1 width=8) (actual time=105.842..105.845 rows=1.00 loops=3)
+              Buffers: shared hit=211131
+              ->  Hash Anti Join  (cost=22119.50..48606.55 rows=8597 width=0) (actual time=12.414..101.347 rows=125950.67 loops=3)
+                    Hash Cond: ((t.tmdb_id = c.tmdb_id) AND (ss.season_number = COALESCE(c.season_number, '-1'::integer)))
+                    Buffers: shared hit=211131
+                    ->  Hash Anti Join  (cost=21742.70..48098.63 rows=8598 width=12) (actual time=11.963..89.590 rows=125978.00 loops=3)
+                          Hash Cond: ((t.tmdb_id = r.tmdb_id) AND (ss.season_number = COALESCE(r.season_number, '-1'::integer)))
+                          Buffers: shared hit=211024
+                          ->  Nested Loop  (cost=20689.72..46911.82 rows=8707 width=12) (actual time=7.764..71.035 rows=127282.67 loops=3)
+                                Buffers: shared hit=210040
+                                ->  Parallel Hash Join  (cost=20689.29..40290.76 rows=6418 width=16) (actual time=7.703..23.434 rows=22518.33 loops=3)
+                                      Hash Cond: (t.tmdb_id = g.tmdb_id)
+                                      Buffers: shared hit=6068
+                                      ->  Parallel Bitmap Heap Scan on catalog_title t  (cost=4544.98..23931.85 rows=81750 width=8) (actual time=1.937..7.637 rows=66666.67 loops=3)
+                                            Recheck Cond: (media_type = 'tv'::text)
+                                            Heap Blocks: exact=1122
+                                            Buffers: shared hit=3876
+                                            Worker 0:  Heap Blocks: exact=970
+                                            Worker 1:  Heap Blocks: exact=975
+                                            ->  Bitmap Index Scan on catalog_title_new_pkey  (cost=0.00..4495.93 rows=196200 width=0) (actual time=4.576..4.576 rows=200000.00 loops=1)
+                                                  Index Cond: (media_type = 'tv'::text)
+                                                  Index Searches: 1
+                                                  Buffers: shared hit=769
+                                      ->  Parallel Hash  (cost=15782.78..15782.78 rows=28923 width=8) (actual time=5.613..5.614 rows=22518.33 loops=3)
+                                            Buckets: 131072  Batches: 1  Memory Usage: 3680kB
+                                            Buffers: shared hit=2192
+                                            ->  Parallel Bitmap Heap Scan on catalog_title_genre g  (cost=2039.93..15782.78 rows=28923 width=8) (actual time=2.228..10.334 rows=67555.00 loops=1)
+                                                  Recheck Cond: ((media_type = 'tv'::text) AND (genre_id = 18))
+                                                  Heap Blocks: exact=1930
+                                                  Buffers: shared hit=2192
+                                                  ->  Bitmap Index Scan on catalog_title_genre_new_pkey  (cost=0.00..2022.58 rows=69415 width=0) (actual time=2.074..2.074 rows=67555.00 loops=1)
+                                                        Index Cond: ((media_type = 'tv'::text) AND (genre_id = 18))
+                                                        Index Searches: 1
+                                                        Buffers: shared hit=262
+                                ->  Index Only Scan using catalog_season_new_pkey on catalog_season ss  (cost=0.43..0.91 rows=12 width=12) (actual time=0.001..0.002 rows=5.65 loops=67555)
+                                      Index Cond: ((series_id = t.tmdb_id) AND (season_number > 0))
+                                      Heap Fetches: 67
+                                      Index Searches: 67555
+                                      Buffers: shared hit=203972
+                          ->  Hash  (cost=887.92..887.92 rows=11004 width=12) (actual time=4.159..4.159 rows=11515.00 loops=3)
+                                Buckets: 16384  Batches: 1  Memory Usage: 623kB
+                                Buffers: shared hit=984
+                                ->  Seq Scan on release r  (cost=0.00..887.92 rows=11004 width=12) (actual time=1.561..3.134 rows=11515.00 loops=3)
+                                      Filter: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text))
+                                      Rows Removed by Filter: 25813
+                                      Buffers: shared hit=984
+                    ->  Hash  (cost=372.57..372.57 rows=282 width=12) (actual time=0.445..0.446 rows=278.00 loops=3)
+                          Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                          Buffers: shared hit=107
+                          ->  Bitmap Heap Scan on claim c  (cost=24.57..372.57 rows=282 width=12) (actual time=0.388..0.420 rows=278.00 loops=3)
+                                Recheck Cond: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text) AND (state = 'active'::text))
+                                Heap Blocks: exact=7
+                                Buffers: shared hit=107
+                                Worker 0:  Heap Blocks: exact=7
+                                Worker 1:  Heap Blocks: exact=7
+                                ->  Bitmap Index Scan on claim_one_active  (cost=0.00..24.50 rows=282 width=0) (actual time=0.104..0.104 rows=278.00 loops=3)
+                                      Index Cond: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text))
+                                      Index Searches: 3
+                                      Buffers: shared hit=86
+Planning:
+  Buffers: shared hit=20
+Planning Time: 0.615 ms
+Execution Time: 131.185 ms

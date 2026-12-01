@@ -1,0 +1,70 @@
+SELECT count(*) FROM public.series s JOIN public.series_seasons ss ON ss.series_id = s.id WHERE ss.season_number > 0 AND EXISTS (SELECT 1 FROM public.series_genres_assoc ga WHERE ga.series_id = s.id AND ga.genre_id = 18) AND NOT EXISTS (SELECT 1 FROM claims.claim c WHERE c.state = 'active'
+              AND c.media_type = 'tv' AND c.tmdb_id = s.id
+              AND coalesce(c.season_number, -1) = ss.season_number AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM claims.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = s.id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=1080p')
+
+Finalize Aggregate  (cost=33903.57..33903.58 rows=1 width=8) (actual time=140.668..145.926 rows=1.00 loops=1)
+  Buffers: shared hit=5074 read=7727
+  ->  Gather  (cost=33903.35..33903.56 rows=2 width=8) (actual time=140.060..145.921 rows=3.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=5074 read=7727
+        ->  Partial Aggregate  (cost=32903.35..32903.36 rows=1 width=8) (actual time=121.144..121.148 rows=1.00 loops=3)
+              Buffers: shared hit=5074 read=7727
+              ->  Hash Anti Join  (cost=8259.80..32524.53 rows=151530 width=0) (actual time=24.199..116.365 rows=125950.67 loops=3)
+                    Hash Cond: ((s.id = c.tmdb_id) AND (ss.season_number = COALESCE(c.season_number, '-1'::integer)))
+                    Buffers: shared hit=5074 read=7727
+                    ->  Hash Anti Join  (cost=7884.89..29837.98 rows=151636 width=12) (actual time=23.646..103.909 rows=125978.00 loops=3)
+                          Hash Cond: ((s.id = r.tmdb_id) AND (ss.season_number = COALESCE(r.season_number, '-1'::integer)))
+                          Buffers: shared hit=4967 read=7727
+                          ->  Parallel Hash Join  (cost=6831.26..26228.78 rows=160477 width=12) (actual time=19.399..84.574 rows=127282.67 loops=3)
+                                Hash Cond: (ss.series_id = s.id)
+                                Buffers: shared hit=3983 read=7727
+                                ->  Parallel Seq Scan on series_seasons ss  (cost=0.00..16967.80 rows=469618 width=12) (actual time=0.463..30.340 rows=375318.33 loops=3)
+                                      Filter: (season_number > 0)
+                                      Rows Removed by Filter: 13277
+                                      Buffers: shared hit=3169 read=7727
+                                ->  Parallel Hash  (cost=6474.40..6474.40 rows=28549 width=16) (actual time=18.801..18.803 rows=22518.33 loops=3)
+                                      Buckets: 131072  Batches: 1  Memory Usage: 4256kB
+                                      Buffers: shared hit=814
+                                      ->  Parallel Hash Join  (cost=2217.08..6474.40 rows=28549 width=16) (actual time=4.201..16.044 rows=22518.33 loops=3)
+                                            Hash Cond: (s.id = ga.series_id)
+                                            Buffers: shared hit=814
+                                            ->  Parallel Index Only Scan using series_pkey on series s  (cost=0.42..4038.43 rows=83546 width=8) (actual time=0.048..4.386 rows=66666.67 loops=3)
+                                                  Heap Fetches: 0
+                                                  Index Searches: 1
+                                                  Buffers: shared hit=552
+                                            ->  Parallel Hash  (cost=1859.80..1859.80 rows=28549 width=8) (actual time=4.029..4.029 rows=22518.33 loops=3)
+                                                  Buckets: 131072  Batches: 1  Memory Usage: 3680kB
+                                                  Buffers: shared hit=262
+                                                  ->  Parallel Index Only Scan using spike_series_genres_by_genre on series_genres_assoc ga  (cost=0.42..1859.80 rows=28549 width=8) (actual time=0.015..5.457 rows=67555.00 loops=1)
+                                                        Index Cond: (genre_id = 18)
+                                                        Heap Fetches: 0
+                                                        Index Searches: 1
+                                                        Buffers: shared hit=262
+                          ->  Hash  (cost=887.92..887.92 rows=11047 width=12) (actual time=4.202..4.203 rows=11515.00 loops=3)
+                                Buckets: 16384  Batches: 1  Memory Usage: 623kB
+                                Buffers: shared hit=984
+                                ->  Seq Scan on release r  (cost=0.00..887.92 rows=11047 width=12) (actual time=1.492..3.074 rows=11515.00 loops=3)
+                                      Filter: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text))
+                                      Rows Removed by Filter: 25813
+                                      Buffers: shared hit=984
+                    ->  Hash  (cost=370.74..370.74 rows=278 width=12) (actual time=0.545..0.546 rows=278.00 loops=3)
+                          Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                          Buffers: shared hit=107
+                          ->  Bitmap Heap Scan on claim c  (cost=24.53..370.74 rows=278 width=12) (actual time=0.479..0.514 rows=278.00 loops=3)
+                                Recheck Cond: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text) AND (state = 'active'::text))
+                                Heap Blocks: exact=7
+                                Buffers: shared hit=107
+                                Worker 0:  Heap Blocks: exact=7
+                                Worker 1:  Heap Blocks: exact=7
+                                ->  Bitmap Index Scan on claim_one_active  (cost=0.00..24.46 rows=278 width=0) (actual time=0.162..0.162 rows=278.00 loops=3)
+                                      Index Cond: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text))
+                                      Index Searches: 3
+                                      Buffers: shared hit=86
+Planning:
+  Buffers: shared hit=64
+Planning Time: 0.631 ms
+Execution Time: 146.045 ms

@@ -1,0 +1,37 @@
+SELECT count(*) FROM tmdb.series s JOIN tmdb.series_seasons ss ON ss.series_id = s.id WHERE ss.season_number > 0 AND EXISTS (SELECT 1 FROM tmdb.series_genres_assoc ga WHERE ga.series_id = s.id AND ga.genre_id = 18) AND NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'tv' AND c.tmdb_id = s.id
+              AND coalesce(c.season_number, -1) = ss.season_number AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = s.id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=1080p')
+
+Aggregate  (cost=141404.63..141404.64 rows=1 width=8) (actual time=357.767..357.769 rows=1.00 loops=1)
+  Buffers: shared hit=341
+  ->  Hash Anti Join  (cost=15364.90..140689.51 rows=286048 width=0) (actual time=53.805..345.308 rows=377852.00 loops=1)
+        Hash Cond: ((s.id = c.tmdb_id) AND (ss.season_number = COALESCE(c.season_number, '-1'::integer)))
+        Buffers: shared hit=341
+        ->  Hash Anti Join  (cost=14988.10..135936.17 rows=287955 width=12) (actual time=53.666..313.949 rows=377934.00 loops=1)
+              Hash Cond: ((s.id = r.tmdb_id) AND (ss.season_number = COALESCE(r.season_number, '-1'::integer)))
+              Buffers: shared hit=328
+              ->  Foreign Scan  (cost=13935.12..128092.25 rows=383940 width=12) (actual time=50.342..268.615 rows=381848.00 loops=1)
+                    Relations: ((series s) INNER JOIN (series_seasons ss)) SEMI JOIN (series_genres_assoc ga)
+              ->  Hash  (cost=887.92..887.92 rows=11004 width=12) (actual time=3.304..3.304 rows=11515.00 loops=1)
+                    Buckets: 16384  Batches: 1  Memory Usage: 623kB
+                    Buffers: shared hit=328
+                    ->  Seq Scan on release r  (cost=0.00..887.92 rows=11004 width=12) (actual time=1.044..2.400 rows=11515.00 loops=1)
+                          Filter: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text))
+                          Rows Removed by Filter: 25813
+                          Buffers: shared hit=328
+        ->  Hash  (cost=372.57..372.57 rows=282 width=12) (actual time=0.137..0.138 rows=278.00 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 20kB
+              Buffers: shared hit=13
+              ->  Bitmap Heap Scan on claim c  (cost=24.57..372.57 rows=282 width=12) (actual time=0.084..0.111 rows=278.00 loops=1)
+                    Recheck Cond: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text) AND (state = 'active'::text))
+                    Heap Blocks: exact=7
+                    Buffers: shared hit=13
+                    ->  Bitmap Index Scan on claim_one_active  (cost=0.00..24.50 rows=282 width=0) (actual time=0.071..0.071 rows=278.00 loops=1)
+                          Index Cond: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text))
+                          Index Searches: 1
+                          Buffers: shared hit=6
+Planning Time: 4.410 ms
+Execution Time: 358.483 ms

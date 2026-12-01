@@ -1,0 +1,55 @@
+SELECT t.tmdb_id, ss.season_number FROM catalog_title t JOIN catalog_season ss ON ss.series_id = t.tmdb_id WHERE t.media_type = 'tv' AND EXISTS (SELECT 1 FROM catalog_title_genre g WHERE g.media_type = 'tv' AND g.genre_id = 18 AND g.tmdb_id = t.tmdb_id) AND ss.season_number > 0 AND NOT EXISTS (SELECT 1 FROM public.claim c WHERE c.state = 'active'
+              AND c.media_type = 'tv' AND c.tmdb_id = t.tmdb_id
+              AND coalesce(c.season_number, -1) = ss.season_number AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM public.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = t.tmdb_id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=1080p') ORDER BY t.popularity DESC, t.tmdb_id, ss.season_number LIMIT 50 OFFSET 950
+
+Limit  (cost=7074.15..7393.41 rows=50 width=20) (actual time=38.654..42.771 rows=50.00 loops=1)
+  Buffers: shared hit=18387
+  ->  Incremental Sort  (cost=1008.23..132753.62 rows=20633 width=20) (actual time=37.477..42.752 rows=1000.00 loops=1)
+        Sort Key: t.popularity DESC, t.tmdb_id, ss.season_number
+        Presorted Key: t.popularity, t.tmdb_id
+        Full-sort Groups: 29  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+        Buffers: shared hit=18387
+        ->  Gather Merge  (cost=1001.88..131825.14 rows=20633 width=20) (actual time=36.969..42.635 rows=1002.00 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=18387
+              ->  Nested Loop Anti Join  (cost=1.85..128443.55 rows=8597 width=20) (actual time=0.277..6.815 rows=471.00 loops=3)
+                    Join Filter: (COALESCE(c.season_number, '-1'::integer) = ss.season_number)
+                    Rows Removed by Join Filter: 28
+                    Buffers: shared hit=18387
+                    ->  Nested Loop Anti Join  (cost=1.57..125694.10 rows=8598 width=20) (actual time=0.213..5.884 rows=475.00 loops=3)
+                          Buffers: shared hit=15412
+                          ->  Nested Loop  (cost=1.28..122843.98 rows=8707 width=20) (actual time=0.163..3.401 rows=1202.67 loops=3)
+                                Buffers: shared hit=7672
+                                ->  Nested Loop  (cost=0.86..116222.93 rows=6418 width=24) (actual time=0.119..2.306 rows=205.33 loops=3)
+                                      Buffers: shared hit=5812
+                                      ->  Parallel Index Only Scan using catalog_title_new_media_type_popularity_tmdb_id_idx on catalog_title t  (cost=0.43..40011.05 rows=81750 width=16) (actual time=0.053..0.115 rows=643.33 loops=3)
+                                            Index Cond: (media_type = 'tv'::text)
+                                            Heap Fetches: 0
+                                            Index Searches: 1
+                                            Buffers: shared hit=17
+                                      ->  Index Only Scan using catalog_title_genre_new_pkey on catalog_title_genre g  (cost=0.43..0.93 rows=1 width=8) (actual time=0.003..0.003 rows=0.32 loops=1930)
+                                            Index Cond: ((media_type = 'tv'::text) AND (genre_id = 18) AND (tmdb_id = t.tmdb_id))
+                                            Heap Fetches: 0
+                                            Index Searches: 1930
+                                            Buffers: shared hit=5795
+                                ->  Index Only Scan using catalog_season_new_pkey on catalog_season ss  (cost=0.43..0.91 rows=12 width=12) (actual time=0.004..0.005 rows=5.86 loops=616)
+                                      Index Cond: ((series_id = t.tmdb_id) AND (season_number > 0))
+                                      Heap Fetches: 0
+                                      Index Searches: 616
+                                      Buffers: shared hit=1860
+                          ->  Index Scan using release_work on release r  (cost=0.29..0.33 rows=1 width=12) (actual time=0.002..0.002 rows=0.61 loops=3608)
+                                Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = t.tmdb_id) AND (COALESCE(season_number, '-1'::integer) = ss.season_number) AND (variant_key = 'res=1080p'::text))
+                                Index Searches: 3608
+                                Buffers: shared hit=7740
+                    ->  Index Scan using claim_one_active on claim c  (cost=0.28..0.31 rows=1 width=12) (actual time=0.002..0.002 rows=0.07 loops=1425)
+                          Index Cond: ((media_type = 'tv'::text) AND (tmdb_id = t.tmdb_id) AND (variant_key = 'res=1080p'::text))
+                          Index Searches: 1425
+                          Buffers: shared hit=2975
+Planning:
+  Buffers: shared hit=20
+Planning Time: 1.115 ms
+Execution Time: 42.831 ms

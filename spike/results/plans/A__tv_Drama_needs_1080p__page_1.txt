@@ -1,0 +1,71 @@
+SELECT s.id, ss.season_number FROM public.series s JOIN public.series_seasons ss ON ss.series_id = s.id WHERE ss.season_number > 0 AND EXISTS (SELECT 1 FROM public.series_genres_assoc ga WHERE ga.series_id = s.id AND ga.genre_id = 18) AND NOT EXISTS (SELECT 1 FROM claims.claim c WHERE c.state = 'active'
+              AND c.media_type = 'tv' AND c.tmdb_id = s.id
+              AND coalesce(c.season_number, -1) = ss.season_number AND c.variant_key = 'res=1080p')
+          AND NOT EXISTS (SELECT 1 FROM claims.release r
+              WHERE r.media_type = 'tv' AND r.tmdb_id = s.id
+              AND coalesce(r.season_number, -1) = ss.season_number AND r.variant_key = 'res=1080p') ORDER BY s.popularity DESC, s.id, ss.season_number LIMIT 50 OFFSET 0
+
+Limit  (cost=41951.21..41957.03 rows=50 width=20) (actual time=145.097..150.648 rows=50.00 loops=1)
+  Buffers: shared hit=8847 read=8922
+  ->  Gather Merge  (cost=41951.21..84219.58 rows=362923 width=20) (actual time=145.096..150.645 rows=50.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=8847 read=8922
+        ->  Sort  (cost=40951.19..41329.23 rows=151218 width=20) (actual time=125.397..125.402 rows=40.67 loops=3)
+              Sort Key: s.popularity DESC, s.id, ss.season_number
+              Sort Method: top-N heapsort  Memory: 30kB
+              Buffers: shared hit=8847 read=8922
+              Worker 0:  Sort Method: top-N heapsort  Memory: 29kB
+              Worker 1:  Sort Method: top-N heapsort  Memory: 28kB
+              ->  Hash Anti Join  (cost=11703.47..35927.83 rows=151218 width=20) (actual time=29.298..116.092 rows=125950.67 loops=3)
+                    Hash Cond: ((s.id = c.tmdb_id) AND (ss.season_number = COALESCE(c.season_number, '-1'::integer)))
+                    Buffers: shared hit=8805 read=8922
+                    ->  Hash Anti Join  (cost=11328.57..33246.09 rows=151322 width=20) (actual time=28.726..103.675 rows=125978.00 loops=3)
+                          Hash Cond: ((s.id = r.tmdb_id) AND (ss.season_number = COALESCE(r.season_number, '-1'::integer)))
+                          Buffers: shared hit=8698 read=8922
+                          ->  Parallel Hash Join  (cost=10277.97..29671.51 rows=159975 width=20) (actual time=24.486..84.943 rows=127282.67 loops=3)
+                                Hash Cond: (ss.series_id = s.id)
+                                Buffers: shared hit=7714 read=8922
+                                ->  Parallel Seq Scan on series_seasons ss  (cost=0.00..16967.46 rows=469202 width=12) (actual time=0.472..27.030 rows=375318.33 loops=3)
+                                      Filter: (season_number > 0)
+                                      Rows Removed by Filter: 13277
+                                      Buffers: shared hit=1974 read=8922
+                                ->  Parallel Hash  (cost=9921.91..9921.91 rows=28485 width=24) (actual time=23.869..23.870 rows=22518.33 loops=3)
+                                      Buckets: 131072  Batches: 1  Memory Usage: 4768kB
+                                      Buffers: shared hit=5740
+                                      ->  Parallel Hash Join  (cost=5057.15..9921.91 rows=28485 width=24) (actual time=7.244..20.737 rows=22518.33 loops=3)
+                                            Hash Cond: (s.id = ga.series_id)
+                                            Buffers: shared hit=5740
+                                            ->  Parallel Seq Scan on series s  (cost=0.00..4645.46 rows=83546 width=16) (actual time=0.005..3.440 rows=66666.67 loops=3)
+                                                  Buffers: shared hit=3810
+                                            ->  Parallel Hash  (cost=4554.47..4554.47 rows=40214 width=8) (actual time=7.115..7.115 rows=22518.33 loops=3)
+                                                  Buckets: 131072  Batches: 1  Memory Usage: 3680kB
+                                                  Buffers: shared hit=1930
+                                                  ->  Parallel Seq Scan on series_genres_assoc ga  (cost=0.00..4554.47 rows=40214 width=8) (actual time=0.004..14.822 rows=67555.00 loops=1)
+                                                        Filter: (genre_id = 18)
+                                                        Rows Removed by Filter: 289373
+                                                        Buffers: shared hit=1930
+                          ->  Hash  (cost=887.92..887.92 rows=10845 width=12) (actual time=4.198..4.198 rows=11515.00 loops=3)
+                                Buckets: 16384  Batches: 1  Memory Usage: 623kB
+                                Buffers: shared hit=984
+                                ->  Seq Scan on release r  (cost=0.00..887.92 rows=10845 width=12) (actual time=1.591..3.122 rows=11515.00 loops=3)
+                                      Filter: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text))
+                                      Rows Removed by Filter: 25813
+                                      Buffers: shared hit=984
+                    ->  Hash  (cost=370.73..370.73 rows=278 width=12) (actual time=0.564..0.565 rows=278.00 loops=3)
+                          Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                          Buffers: shared hit=107
+                          ->  Bitmap Heap Scan on claim c  (cost=24.52..370.73 rows=278 width=12) (actual time=0.504..0.536 rows=278.00 loops=3)
+                                Recheck Cond: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text) AND (state = 'active'::text))
+                                Heap Blocks: exact=7
+                                Buffers: shared hit=107
+                                Worker 0:  Heap Blocks: exact=7
+                                Worker 1:  Heap Blocks: exact=7
+                                ->  Bitmap Index Scan on claim_one_active  (cost=0.00..24.45 rows=278 width=0) (actual time=0.108..0.108 rows=278.00 loops=3)
+                                      Index Cond: ((media_type = 'tv'::text) AND (variant_key = 'res=1080p'::text))
+                                      Index Searches: 3
+                                      Buffers: shared hit=86
+Planning:
+  Buffers: shared hit=48
+Planning Time: 0.904 ms
+Execution Time: 150.772 ms
