@@ -17,7 +17,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH" \
-    CLAIMS_FRONTEND_DIR=/app/frontend
+    CLAIMS_FRONTEND_DIR=/app/frontend     CLAIMS_MEDIA_DIR=/data/media
 
 WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
@@ -28,7 +28,7 @@ RUN uv sync --frozen --no-dev
 COPY --from=frontend /src/frontend/build /app/frontend
 COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && useradd --system --uid 10001 claims
+    && useradd --system --uid 10001 claims     && mkdir -p /data/media && chown claims /data/media
 USER claims
 
 EXPOSE 8080

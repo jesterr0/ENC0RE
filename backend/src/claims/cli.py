@@ -30,6 +30,14 @@ def cmd_migrate(_args) -> int:
 
     upgrade()
     print("database is up to date")
+
+    from claims.branding import seed_from_env
+    from claims.db import session_scope
+
+    with session_scope() as db:
+        seeded = seed_from_env(db)
+    if seeded:
+        print("branding seeded from environment:", ", ".join(seeded))
     return 0
 
 

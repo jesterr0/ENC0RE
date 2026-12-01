@@ -31,6 +31,17 @@ class Config(BaseSettings):
     # Directory holding the built SvelteKit frontend. Empty disables static serving.
     frontend_dir: str = str(Path(__file__).resolve().parents[3] / "frontend" / "build")
 
+    # Uploaded branding images (a persistent volume in production).
+    media_dir: str = str(Path(__file__).resolve().parents[2] / "media")
+
+    # First-run branding seeds. Applied by `claims migrate` only when the
+    # setting has never been stored; afterwards the UI is the source of truth.
+    branding_site_name: str = ""
+    # JSON, e.g. {"light": {"accent": "#3346c7"}, "dark": {"accent": "#9aa8ff"}}
+    branding_palette: str = ""
+    branding_logo_file: str = ""
+    branding_favicon_file: str = ""
+
     # Worker loop.
     worker_poll_seconds: float = Field(default=15.0, gt=0)
 

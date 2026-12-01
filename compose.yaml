@@ -35,6 +35,8 @@ services:
       CLAIMS_DATABASE_URL: postgresql+psycopg://claims:${CLAIMS_DB_PASSWORD}@db:5432/claims
     ports:
       - "${CLAIMS_PORT:-8080}:8080"
+    volumes:
+      - claims_media:/data/media
 
   worker:
     image: ${CLAIMS_IMAGE:-claims:local}
@@ -47,6 +49,9 @@ services:
     env_file: .env
     environment:
       CLAIMS_DATABASE_URL: postgresql+psycopg://claims:${CLAIMS_DB_PASSWORD}@db:5432/claims
+    # The entrypoint runs `claims migrate`, which may seed branding images.
+    volumes:
+      - claims_media:/data/media
 
   # --- optional bundled TMDB-Service (profile: bundled-catalog) ---------------
   tmdb_postgres:
@@ -76,4 +81,5 @@ services:
 
 volumes:
   claims_db:
+  claims_media:
   tmdb_db:

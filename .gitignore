@@ -27,3 +27,6 @@ spike/results/*.raw.txt
 Thumbs.db
 .vscode/
 .idea/
+
+# Uploaded branding images (dev default for CLAIMS_MEDIA_DIR)
+backend/media/

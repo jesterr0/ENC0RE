@@ -2,13 +2,14 @@
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, status
 from fastapi.responses import FileResponse, JSONResponse
 
+from claims.branding import CONTENT_TYPES, media_path
 from claims.claiming import ClaimError
 from claims.config import get_config
 from claims.web.deps import csrf_protect
-from claims.web.routes import auth, catalog, group, members, suggestions
+from claims.web.routes import auth, branding, catalog, group, members, suggestions
 from claims.web.routes import claims as claim_routes
 
 
@@ -32,7 +33,25 @@ def create_app() -> FastAPI:
     api.include_router(group.router)
     api.include_router(claim_routes.router)
     api.include_router(suggestions.router)
+    api.include_router(branding.router)
     app.include_router(api)
+
+    @app.get("/media/{name}", include_in_schema=False)
+    def media(name: str) -> FileResponse:
+        path = media_path(name)
+        if path is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+        return FileResponse(
+            path,
+            media_type=CONTENT_TYPES[path.suffix.lstrip(".")],
+            headers={
+                # Names are content hashes, so a file never changes.
+                "Cache-Control": "public, max-age=31536000, immutable",
+                "X-Content-Type-Options": "nosniff",
+                # Opened directly, an image (even an SVG) gets no script and no origin.
+                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+            },
+        )
 
     @app.exception_handler(ClaimError)
     def claim_error(_request: Request, exc: ClaimError) -> JSONResponse:

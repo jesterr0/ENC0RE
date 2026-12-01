@@ -25,6 +25,11 @@ DEFAULTS: dict[str, Any] = {
     # Show the expiry notice this many days before a claim expires.
     "claims.reminder_days": 3,
     "catalog.refresh_interval_hours": 24,
+    # Branding (claims.branding). site_name None falls back to group.name.
+    "branding.site_name": None,
+    "branding.palette": None,
+    "branding.logo": None,
+    "branding.favicon": None,
 }
 
 
