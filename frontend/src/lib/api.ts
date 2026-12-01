@@ -93,6 +93,55 @@ export interface LinkInfo {
 	group_name: string;
 }
 
+export interface ValueDef {
+	key: string;
+	label: string;
+}
+
+export interface AttributeDef {
+	key: string;
+	label: string;
+	values: ValueDef[];
+	default: string | null;
+}
+
+export interface ProfileDef {
+	attributes: AttributeDef[];
+	variants: Record<string, string>[];
+}
+
+export interface ProfileVariant {
+	key: string;
+	label: string;
+	assignment: Record<string, string>;
+}
+
+export type Scope = 'movie' | 'season';
+
+export interface Group {
+	name: string;
+	scopes: Scope[];
+	profile: { version: number; definition: ProfileDef; variants: ProfileVariant[] };
+}
+
+export interface ReviewItem {
+	claim_id: number;
+	variant_key: string;
+	reason: 'collision' | 'not_in_profile';
+	proposed_key: string | null;
+	member: string | null;
+	title: string | null;
+	media_type: string | null;
+	season_number: number | null;
+}
+
+export interface ProfileChange {
+	version: number;
+	rekeyed_claims: number;
+	rekeyed_releases: number;
+	review: ReviewItem[];
+}
+
 export class ApiError extends Error {
 	constructor(
 		public status: number,
@@ -157,6 +206,14 @@ export const api = {
 	createInvite: (role: Role, days: number, note: string) =>
 		request<IssuedLink>('POST', '/invites', { role, days, note: note || null }),
 	revokeInvite: (id: number) => request<void>('POST', `/invites/${id}/revoke`),
+
+	group: () => request<Group>('GET', '/group'),
+	updateGroup: (patch: { name?: string; scopes?: Scope[] }) =>
+		request<Group>('PATCH', '/group', patch),
+	previewProfile: (def: ProfileDef) =>
+		request<ProfileChange>('POST', '/variant-profile/preview', def),
+	applyProfile: (def: ProfileDef) => request<ProfileChange>('PUT', '/variant-profile', def),
+	profileReview: () => request<ReviewItem[]>('GET', '/variant-profile/review'),
 
 	linkInfo: (token: string) => request<LinkInfo>('GET', `/links/${encodeURIComponent(token)}`),
 	acceptInvite: (token: string, username: string, password: string) =>

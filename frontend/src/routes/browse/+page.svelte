@@ -6,6 +6,7 @@
 		type BrowsePage,
 		type CatalogStatus,
 		type Genre,
+		type Scope,
 		type Variant
 	} from '#lib/api.ts';
 	import { session } from '#lib/session.svelte.ts';
@@ -14,7 +15,13 @@
 
 	// Filters live in the URL so a view can be bookmarked, shared, and survives reload.
 	const params = $derived(page.url.searchParams);
-	const mediaType = $derived(params.get('media_type') === 'movie' ? 'movie' : 'tv');
+	let scopes = $state<Scope[] | null>(null);
+	const mediaType = $derived.by(() => {
+		const asked = params.get('media_type');
+		if (asked === 'movie' && scopes?.includes('movie')) return 'movie';
+		if (asked === 'tv' && scopes?.includes('season')) return 'tv';
+		return scopes?.includes('season') ? 'tv' : 'movie';
+	});
 	const availability = $derived(params.get('availability') === 'all' ? 'all' : 'needs');
 	const pageNumber = $derived(Math.max(1, Number(params.get('page')) || 1));
 
@@ -31,6 +38,7 @@
 	$effect(() => {
 		api.variants().then((v) => (variants = v));
 		api.catalogStatus().then((s) => (status = s));
+		api.group().then((g) => (scopes = g.scopes));
 	});
 
 	$effect(() => {
@@ -39,7 +47,7 @@
 	});
 
 	$effect(() => {
-		if (!variant) return;
+		if (!variant || !scopes) return;
 		const query = new URLSearchParams(params.toString());
 		query.set('media_type', mediaType);
 		query.set('variant', variant);
@@ -117,8 +125,8 @@
 		<div class="field">
 			<label for="media_type">Type</label>
 			<select id="media_type" name="media_type" value={mediaType}>
-				<option value="tv">TV seasons</option>
-				<option value="movie">Movies</option>
+				{#if scopes?.includes('season')}<option value="tv">TV seasons</option>{/if}
+				{#if scopes?.includes('movie')}<option value="movie">Movies</option>{/if}
 			</select>
 		</div>
 		<div class="field">

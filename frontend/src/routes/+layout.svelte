@@ -61,6 +61,9 @@
 					<a href="/members" aria-current={page.url.pathname === '/members' ? 'page' : undefined}
 						>Members</a
 					>
+					<a href="/settings" aria-current={page.url.pathname === '/settings' ? 'page' : undefined}
+						>Settings</a
+					>
 				{/if}
 			</nav>
 			<span class="user muted">{session.info.user.username}</span>

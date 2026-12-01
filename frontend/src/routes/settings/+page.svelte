@@ -1,0 +1,372 @@
+<script lang="ts">
+	import {
+		api,
+		type AttributeDef,
+		type Group,
+		type ProfileChange,
+		type ProfileDef,
+		type ReviewItem,
+		type Scope
+	} from '#lib/api.ts';
+	import { session } from '#lib/session.svelte.ts';
+
+	const SLUG = '[a-z0-9][a-z0-9\\-]{0,31}';
+	const MAX_COMBINATIONS = 64;
+
+	let group = $state<Group | null>(null);
+	let error = $state<string | null>(null);
+	let saved = $state<string | null>(null);
+
+	// Group basics
+	let name = $state('');
+	let scopes = $state<Scope[]>([]);
+
+	// Profile editor (a working copy of the current definition)
+	let attributes = $state<AttributeDef[]>([]);
+	let enabled = $state<Set<string>>(new Set());
+	let preview = $state<ProfileChange | null>(null);
+	let review = $state<ReviewItem[]>([]);
+
+	// Mirrors claims.variants.variant_key in the backend.
+	function variantKey(assignment: Record<string, string>) {
+		return Object.keys(assignment)
+			.sort()
+			.map((k) => `${k}=${assignment[k]}`)
+			.join('|');
+	}
+
+	const combinations = $derived.by(() => {
+		let out: Record<string, string>[] = [{}];
+		for (const attr of attributes) {
+			const next: Record<string, string>[] = [];
+			for (const partial of out)
+				for (const v of attr.values) if (v.key) next.push({ ...partial, [attr.key]: v.key });
+			out = next;
+			if (out.length > MAX_COMBINATIONS * 4) break;
+		}
+		return attributes.length ? out : [];
+	});
+
+	function labelFor(assignment: Record<string, string>) {
+		return attributes
+			.map((a) => a.values.find((v) => v.key === assignment[a.key])?.label ?? assignment[a.key])
+			.join(' · ');
+	}
+
+	const definition = $derived<ProfileDef>({
+		attributes: attributes.map((a) => ({ ...a, default: a.default || null })),
+		variants: combinations.filter((c) => enabled.has(variantKey(c)))
+	});
+
+	function load(g: Group) {
+		group = g;
+		name = g.name;
+		scopes = [...g.scopes];
+		attributes = structuredClone(g.profile.definition.attributes);
+		enabled = new Set(g.profile.variants.map((v) => v.key));
+		preview = null;
+	}
+
+	async function reload() {
+		try {
+			load(await api.group());
+			review = await api.profileReview();
+		} catch (e) {
+			error = (e as Error).message;
+		}
+	}
+
+	$effect(() => {
+		reload();
+	});
+
+	async function run(fn: () => Promise<void>, message?: string) {
+		error = null;
+		saved = null;
+		try {
+			await fn();
+			if (message) saved = message;
+		} catch (e) {
+			error = (e as Error).message;
+		}
+	}
+
+	function saveBasics(event: SubmitEvent) {
+		event.preventDefault();
+		run(async () => load(await api.updateGroup({ name, scopes })), 'Group settings saved.');
+	}
+
+	function toggleScope(scope: Scope, on: boolean) {
+		scopes = on ? [...new Set([...scopes, scope])] : scopes.filter((s) => s !== scope);
+	}
+
+	function toggleVariant(key: string, on: boolean) {
+		const next = new Set(enabled);
+		if (on) next.add(key);
+		else next.delete(key);
+		enabled = next;
+		preview = null;
+	}
+
+	function edited() {
+		preview = null;
+	}
+
+	function addAttribute() {
+		attributes.push({ key: '', label: '', values: [{ key: '', label: '' }], default: null });
+		edited();
+	}
+
+	function removeAttribute(i: number) {
+		attributes.splice(i, 1);
+		edited();
+	}
+
+	function addValue(attr: AttributeDef) {
+		attr.values.push({ key: '', label: '' });
+		edited();
+	}
+
+	function removeValue(attr: AttributeDef, i: number) {
+		attr.values.splice(i, 1);
+		edited();
+	}
+
+	function runPreview() {
+		run(async () => {
+			preview = await api.previewProfile(definition);
+		});
+	}
+
+	function apply() {
+		run(async () => {
+			const change = await api.applyProfile(definition);
+			await reload();
+			saved = `Profile version ${change.version} applied. ${change.rekeyed_claims} claims and ${change.rekeyed_releases} releases re-keyed.`;
+		});
+	}
+
+	function scopeOf(item: ReviewItem) {
+		return item.media_type === 'tv' ? `Season ${item.season_number}` : 'Movie';
+	}
+</script>
+
+<main>
+	<h1>Settings</h1>
+	{#if session.info?.user?.role !== 'manager'}
+		<p class="error">Managers only.</p>
+	{:else if group}
+		{#if error}<p class="error" role="alert">{error}</p>{/if}
+		{#if saved}<p class="ok" role="status">{saved}</p>{/if}
+
+		<form class="card stack" onsubmit={saveBasics} aria-labelledby="basics-heading">
+			<h2 id="basics-heading">Group</h2>
+			<div class="field">
+				<label for="group-name">Group name</label>
+				<input id="group-name" bind:value={name} required maxlength="100" autocomplete="organization" />
+			</div>
+			<fieldset>
+				<legend>What members can claim</legend>
+				<label class="inline">
+					<input type="checkbox" checked={scopes.includes('movie')}
+						onchange={(e) => toggleScope('movie', e.currentTarget.checked)} /> Movies
+				</label>
+				<label class="inline">
+					<input type="checkbox" checked={scopes.includes('season')}
+						onchange={(e) => toggleScope('season', e.currentTarget.checked)} /> TV seasons
+				</label>
+			</fieldset>
+			<div><button type="submit" disabled={scopes.length === 0}>Save</button></div>
+		</form>
+
+		<section class="card stack" aria-labelledby="profile-heading">
+			<div>
+				<h2 id="profile-heading">Release variants</h2>
+				<p class="muted">
+					Version {group.profile.version}. Attributes describe what makes two releases of the same
+					title different. Tick the combinations members can claim. Changes apply to new claims;
+					active claims are re-keyed where possible and anything that no longer fits is listed for
+					review, never cancelled.
+				</p>
+			</div>
+
+			{#each attributes as attr, ai (ai)}
+				<fieldset class="attribute">
+					<legend>Attribute {ai + 1}</legend>
+					<div class="row">
+						<div class="field">
+							<label for={`attr-label-${ai}`}>Label</label>
+							<input id={`attr-label-${ai}`} bind:value={attr.label} oninput={edited} required
+								maxlength="40" />
+						</div>
+						<div class="field">
+							<label for={`attr-key-${ai}`}>Key</label>
+							<input id={`attr-key-${ai}`} bind:value={attr.key} oninput={edited} required
+								pattern={SLUG} class="mono" />
+						</div>
+						<div class="field">
+							<label for={`attr-default-${ai}`}>Default for older claims</label>
+							<select id={`attr-default-${ai}`} bind:value={attr.default} onchange={edited}>
+								<option value={null}>None</option>
+								{#each attr.values as v (v)}
+									{#if v.key}<option value={v.key}>{v.label || v.key}</option>{/if}
+								{/each}
+							</select>
+						</div>
+						<button type="button" class="secondary small" onclick={() => removeAttribute(ai)}
+							disabled={attributes.length === 1}>Remove attribute</button>
+					</div>
+					<ul class="values">
+						{#each attr.values as value, vi (vi)}
+							<li class="row">
+								<input aria-label={`Value ${vi + 1} label`} placeholder="Label"
+									bind:value={value.label} oninput={edited} maxlength="40" />
+								<input aria-label={`Value ${vi + 1} key`} placeholder="key" class="mono"
+									bind:value={value.key} oninput={edited} pattern={SLUG} />
+								<button type="button" class="secondary small" onclick={() => removeValue(attr, vi)}
+									disabled={attr.values.length === 1}>Remove</button>
+							</li>
+						{/each}
+					</ul>
+					<button type="button" class="secondary small" onclick={() => addValue(attr)}>Add value</button>
+				</fieldset>
+			{/each}
+			<div>
+				<button type="button" class="secondary" onclick={addAttribute}
+					disabled={attributes.length >= 8}>Add attribute</button>
+			</div>
+
+			<fieldset>
+				<legend>Claimable combinations</legend>
+				{#if combinations.length > MAX_COMBINATIONS}
+					<p class="error">Too many combinations ({combinations.length}). Remove some values.</p>
+				{:else}
+					<div class="grid">
+						{#each combinations as combo (variantKey(combo))}
+							<label class="inline">
+								<input type="checkbox" checked={enabled.has(variantKey(combo))}
+									onchange={(e) => toggleVariant(variantKey(combo), e.currentTarget.checked)} />
+								{labelFor(combo)}
+							</label>
+						{/each}
+					</div>
+				{/if}
+			</fieldset>
+
+			<div class="row">
+				<button type="button" class="secondary" onclick={runPreview}
+					disabled={definition.variants.length === 0}>Preview changes</button>
+				<button type="button" onclick={apply} disabled={!preview}>Apply as version {group.profile.version + 1}</button>
+				<button type="button" class="secondary" onclick={reload}>Discard edits</button>
+			</div>
+
+			{#if preview}
+				<div class="preview" role="status">
+					<p>
+						Applying re-keys <strong>{preview.rekeyed_claims}</strong> active claims and
+						<strong>{preview.rekeyed_releases}</strong> releases.
+						{#if preview.review.length}
+							<strong>{preview.review.length}</strong> claims would need review:
+						{:else}
+							No claims need review.
+						{/if}
+					</p>
+					{#if preview.review.length}
+						<ul>
+							{#each preview.review as item (item.claim_id)}
+								<li>
+									{item.title} ({scopeOf(item)}) by {item.member}:
+									<code>{item.variant_key}</code>
+									{item.reason === 'collision' ? 'collides with another claim' : 'is not in the new profile'}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
+			{/if}
+		</section>
+
+		<section class="card stack" aria-labelledby="review-heading">
+			<h2 id="review-heading">Claims needing review</h2>
+			{#if review.length === 0}
+				<p class="muted">Every active claim fits the current profile.</p>
+			{:else}
+				<p class="muted">
+					These active claims use a variant that is not in the current profile. Cancel or keep them;
+					nothing happens automatically.
+				</p>
+				<ul>
+					{#each review as item (item.claim_id)}
+						<li>
+							{item.title} ({scopeOf(item)}) by {item.member}: <code>{item.variant_key}</code>
+							{#if item.reason === 'collision'}(another claim holds <code>{item.proposed_key}</code>){/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	{:else if !error}
+		<p class="muted">Loading…</p>
+	{:else}
+		<p class="error" role="alert">{error}</p>
+	{/if}
+</main>
+
+<style>
+	main {
+		max-width: 60rem;
+		margin: 0 auto;
+		padding: 1rem 1.5rem 3rem;
+		display: grid;
+		gap: 1.5rem;
+	}
+	h2 {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+	fieldset {
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		padding: 0.75rem 1rem;
+		display: grid;
+		gap: 0.6rem;
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: end;
+	}
+	.values {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.4rem;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+		gap: 0.4rem 1rem;
+	}
+	.inline {
+		display: flex;
+		gap: 0.4rem;
+		align-items: center;
+	}
+	.mono {
+		font-family: ui-monospace, monospace;
+		width: 9rem;
+	}
+	button.small {
+		padding: 0.2rem 0.6rem;
+		font-size: 0.9rem;
+	}
+	.preview {
+		border-left: 4px solid var(--accent);
+		padding-left: 0.75rem;
+	}
+	.ok {
+		color: var(--accent);
+	}
+</style>
