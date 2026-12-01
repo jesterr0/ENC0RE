@@ -16,6 +16,10 @@ DEFAULTS: dict[str, Any] = {
     "group.name": "",
     # Claimable scopes. Variants live in versioned profiles (claims.variants).
     "claims.scopes": ["movie", "season"],
+    # Active claims per member; None means no limit.
+    "claims.active_limit": 5,
+    # When a release of the variant already exists: "warn" (confirm to claim) or "block".
+    "claims.existing_release_rule": "warn",
     "catalog.refresh_interval_hours": 24,
 }
 
@@ -23,8 +27,9 @@ DEFAULTS: dict[str, Any] = {
 def get_setting(db: Session, key: str) -> Any:
     if key not in DEFAULTS:
         raise KeyError(f"unknown setting {key!r}")
-    value = db.scalar(select(InstanceSetting.value).where(InstanceSetting.key == key))
-    return DEFAULTS[key] if value is None else value
+    # A stored JSON null is a real value (e.g. "no claim limit"), so test the row.
+    row = db.execute(select(InstanceSetting.value).where(InstanceSetting.key == key)).first()
+    return DEFAULTS[key] if row is None else row.value
 
 
 def set_setting(db: Session, key: str, value: Any, actor_id: int | None = None) -> None:

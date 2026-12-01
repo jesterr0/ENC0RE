@@ -34,15 +34,23 @@ class ProfileOut(BaseModel):
     variants: list[VariantOut]
 
 
+ReleaseRule = Literal["warn", "block"]
+
+
 class GroupOut(BaseModel):
     name: str
     scopes: list[Scope]
+    active_limit: int | None
+    existing_release_rule: ReleaseRule
     profile: ProfileOut
 
 
 class GroupPatch(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     scopes: list[Scope] | None = Field(default=None, min_length=1)
+    # Send null for "no limit". Omit the field to leave it unchanged.
+    active_limit: int | None = Field(default=None, ge=1, le=1000)
+    existing_release_rule: ReleaseRule | None = None
 
 
 class ReviewItemOut(BaseModel):
@@ -76,7 +84,11 @@ def _profile_out(db: Db) -> ProfileOut:
 
 def _group_out(db: Db) -> GroupOut:
     return GroupOut(
-        name=get_setting(db, "group.name"), scopes=enabled_scopes(db), profile=_profile_out(db)
+        name=get_setting(db, "group.name"),
+        scopes=enabled_scopes(db),
+        active_limit=get_setting(db, "claims.active_limit"),
+        existing_release_rule=get_setting(db, "claims.existing_release_rule"),
+        profile=_profile_out(db),
     )
 
 
@@ -130,6 +142,12 @@ def update_group(body: GroupPatch, db: Db, manager: Manager) -> GroupOut:
         set_setting(db, "group.name", body.name.strip(), actor_id=manager.id)
     if body.scopes is not None:
         set_setting(db, "claims.scopes", sorted(set(body.scopes)), actor_id=manager.id)
+    if "active_limit" in body.model_fields_set:
+        set_setting(db, "claims.active_limit", body.active_limit, actor_id=manager.id)
+    if body.existing_release_rule is not None:
+        set_setting(
+            db, "claims.existing_release_rule", body.existing_release_rule, actor_id=manager.id
+        )
     db.commit()
     return _group_out(db)
 

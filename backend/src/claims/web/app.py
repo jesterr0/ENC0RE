@@ -2,12 +2,14 @@
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 
+from claims.claiming import ClaimError
 from claims.config import get_config
 from claims.web.deps import csrf_protect
 from claims.web.routes import auth, catalog, group, members
+from claims.web.routes import claims as claim_routes
 
 
 def create_app() -> FastAPI:
@@ -28,7 +30,13 @@ def create_app() -> FastAPI:
     api.include_router(catalog.router)
     api.include_router(members.router)
     api.include_router(group.router)
+    api.include_router(claim_routes.router)
     app.include_router(api)
+
+    @app.exception_handler(ClaimError)
+    def claim_error(_request: Request, exc: ClaimError) -> JSONResponse:
+        # detail is an object with a stable `code` and a human `message`.
+        return JSONResponse({"detail": exc.detail()}, status_code=exc.status)
 
     frontend = Path(get_config().frontend_dir) if get_config().frontend_dir else None
     if frontend and (frontend / "index.html").is_file():
