@@ -9,7 +9,7 @@ from claims.models.catalog import (
     CatalogTitleGenre,
 )
 from claims.models.links import LINK_KINDS, AccessLink
-from claims.models.settings import InstanceSetting
+from claims.models.settings import InstanceSetting, VariantProfile
 from claims.models.users import ROLES, User, UserSession
 from claims.models.work import CLAIM_STATES, Claim, Release
 
@@ -28,5 +28,6 @@ __all__ = [
     "InstanceSetting",
     "Release",
     "User",
+    "VariantProfile",
     "UserSession",
 ]

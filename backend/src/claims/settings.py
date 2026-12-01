@@ -14,11 +14,8 @@ from claims.models import InstanceSetting
 
 DEFAULTS: dict[str, Any] = {
     "group.name": "",
-    # Variants members can claim. Replaced by versioned variant profiles in milestone 2.
-    "variants": [
-        {"key": "res=1080p", "label": "1080p"},
-        {"key": "res=2160p", "label": "2160p"},
-    ],
+    # Claimable scopes. Variants live in versioned profiles (claims.variants).
+    "claims.scopes": ["movie", "season"],
     "catalog.refresh_interval_hours": 24,
 }
 
@@ -46,5 +43,9 @@ def set_setting(db: Session, key: str, value: Any, actor_id: int | None = None) 
     )
 
 
-def variant_keys(db: Session) -> list[str]:
-    return [v["key"] for v in get_setting(db, "variants")]
+SCOPES = ("movie", "season")
+MEDIA_TYPE_SCOPE = {"movie": "movie", "tv": "season"}
+
+
+def enabled_scopes(db: Session) -> list[str]:
+    return [s for s in get_setting(db, "claims.scopes") if s in SCOPES]

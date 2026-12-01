@@ -10,7 +10,8 @@ from sqlalchemy import select, update
 from claims.catalog.browse import MAX_PAGE_SIZE, BrowseQuery, browse
 from claims.config import get_config
 from claims.models import CatalogGenre, CatalogSyncState
-from claims.settings import get_setting, variant_keys
+from claims.settings import MEDIA_TYPE_SCOPE, enabled_scopes
+from claims.variants import current_profile
 from claims.web.deps import CurrentUser, Db, Manager
 
 router = APIRouter(tags=["catalog"])
@@ -73,7 +74,14 @@ def browse_catalog(
     page: int = Query(default=1, ge=1, le=100_000),
     page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
 ) -> BrowseOut:
-    if variant not in variant_keys(db):
+    if MEDIA_TYPE_SCOPE[media_type] not in enabled_scopes(db):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "This group does not claim movies."
+            if media_type == "movie"
+            else "This group does not claim seasons.",
+        )
+    if variant not in current_profile(db).keys:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown variant.")
     result = browse(
         db,
@@ -104,7 +112,8 @@ def list_genres(db: Db, _user: CurrentUser, media_type: Literal["movie", "tv"]) 
 
 @router.get("/variants", response_model=list[VariantOut])
 def list_variants(db: Db, _user: CurrentUser) -> list[VariantOut]:
-    return [VariantOut(**v) for v in get_setting(db, "variants")]
+    """Claimable variants of the current profile, in the order the manager defined."""
+    return [VariantOut(key=v.key, label=v.label) for v in current_profile(db).variants]
 
 
 def _status(db: Db) -> CatalogStatusOut:

@@ -84,9 +84,17 @@ SOURCE_TABLES = (
 def _clean(_databases) -> None:
     """Every test starts from empty tables."""
     from claims.db import get_engine
+    from claims.variants import DEFAULT_PROFILE
 
     with get_engine().begin() as conn:
         conn.execute(text(f"TRUNCATE {APP_TABLES} RESTART IDENTITY CASCADE"))
+        # TRUNCATE app_user CASCADE also empties variant_profile (it references
+        # app_user), so re-seed version 1 exactly as migration 0003 does.
+        conn.execute(text("TRUNCATE variant_profile"))
+        conn.execute(
+            text("INSERT INTO variant_profile (version, definition) VALUES (1, CAST(:d AS jsonb))"),
+            {"d": DEFAULT_PROFILE.model_dump_json()},
+        )
         conn.execute(
             text(
                 "UPDATE catalog_sync_state SET requested_at = NULL, last_started_at = NULL,"

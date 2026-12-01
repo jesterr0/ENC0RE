@@ -83,7 +83,9 @@ def test_invite_can_be_redeemed_only_once_under_concurrency(client, db):
     with ThreadPoolExecutor(max_workers=6) as pool:
         codes = list(pool.map(attempt, range(6)))
     assert sorted(codes) == [201, 410, 410, 410, 410, 410]
-    assert db.execute(text("SELECT count(*) FROM app_user WHERE username LIKE 'racer%'")).scalar() == 1
+    assert (
+        db.execute(text("SELECT count(*) FROM app_user WHERE username LIKE 'racer%'")).scalar() == 1
+    )
 
 
 def test_taken_username_keeps_invite_usable(client, db):

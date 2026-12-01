@@ -8,6 +8,7 @@ from sqlalchemy import create_engine
 import claims.models  # noqa: F401
 from claims.db import Base, get_engine
 from claims.migrate import downgrade, upgrade
+from claims.variants import DEFAULT_PROFILE, ProfileDef
 from tests.conftest import ADMIN_URL, db_url, recreate_database
 
 
@@ -29,6 +30,11 @@ def test_downgrade_and_upgrade_roundtrip():
         engine = create_engine(url)
         with engine.connect() as conn:
             assert conn.exec_driver_sql("SELECT count(*) FROM catalog_sync_state").scalar() == 1
+            # Migration 0003 seeds exactly the application's default profile.
+            seeded = conn.exec_driver_sql(
+                "SELECT definition FROM variant_profile WHERE version = 1"
+            ).scalar()
+            assert ProfileDef.model_validate(seeded) == DEFAULT_PROFILE
         engine.dispose()
     finally:
         with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
