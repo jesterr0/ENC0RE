@@ -23,9 +23,10 @@ Needs PostgreSQL. The defaults assume `postgres:postgres@localhost:5432`.
 cd backend
 uv sync
 uv run pytest                      # creates claims_test* databases
-export CLAIMS_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/claims_dev
-export CLAIMS_CATALOG_DATABASE_URL=postgresql+psycopg://user:pw@host:5432/tmdb   # TMDB-Service DB
-export CLAIMS_SECURE_COOKIES=false
+# Put settings in backend/.env (gitignored; see .env.example) or export them:
+#   CLAIMS_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/claims_dev
+#   CLAIMS_CATALOG_DATABASE_URL=postgresql+psycopg://user:pw@host:5432/tmdb   # TMDB-Service DB
+#   CLAIMS_SECURE_COOKIES=false
 uv run claims migrate
 uv run claims catalog-refresh      # or run `uv run claims worker`
 uv run claims web --port 8080
