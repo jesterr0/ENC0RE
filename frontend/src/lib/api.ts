@@ -57,6 +57,42 @@ export interface CatalogStatus {
 	duration_seconds: number | null;
 }
 
+export type Role = 'manager' | 'member';
+
+export interface Member {
+	id: number;
+	username: string;
+	role: Role;
+	is_active: boolean;
+	created_at: string;
+	last_login_at: string | null;
+	active_claims: number;
+}
+
+export interface Invite {
+	id: number;
+	role: Role;
+	note: string | null;
+	status: 'pending' | 'used' | 'revoked' | 'expired';
+	created_at: string;
+	expires_at: string;
+	created_by: string | null;
+	used_by: string | null;
+}
+
+export interface IssuedLink {
+	id: number;
+	path: string;
+	expires_at: string;
+}
+
+export interface LinkInfo {
+	kind: 'invite' | 'password_reset';
+	role: Role | null;
+	username: string | null;
+	group_name: string;
+}
+
 export class ApiError extends Error {
 	constructor(
 		public status: number,
@@ -110,5 +146,24 @@ export const api = {
 		request<Genre[]>('GET', `/genres?media_type=${encodeURIComponent(mediaType)}`),
 	variants: () => request<Variant[]>('GET', '/variants'),
 	catalogStatus: () => request<CatalogStatus>('GET', '/catalog/status'),
-	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh')
+	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
+
+	members: () => request<Member[]>('GET', '/members'),
+	updateMember: (id: number, patch: { role?: Role; is_active?: boolean }) =>
+		request<Member>('PATCH', `/members/${id}`, patch),
+	issuePasswordReset: (id: number, hours = 24) =>
+		request<IssuedLink>('POST', `/members/${id}/password-reset`, { hours }),
+	invites: () => request<Invite[]>('GET', '/invites'),
+	createInvite: (role: Role, days: number, note: string) =>
+		request<IssuedLink>('POST', '/invites', { role, days, note: note || null }),
+	revokeInvite: (id: number) => request<void>('POST', `/invites/${id}/revoke`),
+
+	linkInfo: (token: string) => request<LinkInfo>('GET', `/links/${encodeURIComponent(token)}`),
+	acceptInvite: (token: string, username: string, password: string) =>
+		request<SessionInfo>('POST', `/invites/accept/${encodeURIComponent(token)}`, {
+			username,
+			password
+		}),
+	resetPassword: (token: string, password: string) =>
+		request<SessionInfo>('POST', `/password-reset/${encodeURIComponent(token)}`, { password })
 };

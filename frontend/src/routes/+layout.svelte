@@ -11,6 +11,8 @@
 	let loadError = $state<string | null>(null);
 
 	const PUBLIC_PATHS = ['/login', '/setup'];
+	// One-time links work whether or not someone is signed in.
+	const LINK_PREFIXES = ['/join/', '/reset/'];
 
 	$effect(() => {
 		loadSession().catch((e) => (loadError = e.message));
@@ -20,6 +22,7 @@
 	$effect(() => {
 		if (!session.loaded || !session.info) return;
 		const path = page.url.pathname;
+		if (LINK_PREFIXES.some((p) => path.startsWith(p))) return;
 		if (session.info.needs_setup) {
 			if (path !== '/setup') goto('/setup', { replace: true });
 		} else if (!session.info.user) {
@@ -54,6 +57,11 @@
 				<a href="/browse" aria-current={page.url.pathname === '/browse' ? 'page' : undefined}
 					>Browse</a
 				>
+				{#if session.info.user.role === 'manager'}
+					<a href="/members" aria-current={page.url.pathname === '/members' ? 'page' : undefined}
+						>Members</a
+					>
+				{/if}
 			</nav>
 			<span class="user muted">{session.info.user.username}</span>
 			<button class="secondary" onclick={logout}>Sign out</button>
