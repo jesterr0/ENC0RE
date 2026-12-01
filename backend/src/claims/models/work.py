@@ -48,6 +48,9 @@ class Claim(Base):
     state: Mapped[str] = mapped_column(String(16), server_default="active")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     renewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Fixed when the claim is created or renewed, from the lifetime in effect then,
+    # so changing the group's lifetime applies prospectively. NULL never expires.
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_by_id: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
     close_reason: Mapped[str | None] = mapped_column(Text)
@@ -69,6 +72,35 @@ class Claim(Base):
             "variant_key",
             unique=True,
             postgresql_where=text("state = 'active'"),
+        ),
+        Index(
+            "ix_claim_active_expiry",
+            "expires_at",
+            postgresql_where=text("state = 'active' AND expires_at IS NOT NULL"),
+        ),
+    )
+
+
+CLAIM_EVENT_KINDS = ("created", "renewed", "extended", "canceled", "expired")
+
+
+class ClaimEvent(Base):
+    """Append-only audit trail of a claim: who did what, when, and why."""
+
+    __tablename__ = "claim_event"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    claim_id: Mapped[int] = mapped_column(ForeignKey("claim.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    # NULL for the worker (expiry).
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
+    reason: Mapped[str | None] = mapped_column(Text)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('created', 'renewed', 'extended', 'canceled', 'expired')", name="kind"
         ),
     )
 

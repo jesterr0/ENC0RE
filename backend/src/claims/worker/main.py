@@ -1,6 +1,7 @@
 """Background worker.
 
-Milestone 1 job: refresh the catalog projection when it is due or requested.
+Jobs: refresh the catalog projection when due or requested (milestone 1), and
+expire claims past their deadline (milestone 2).
 Milestone 3 adds release sources, matching, and event delivery to this loop.
 Run several workers safely: each job takes a PostgreSQL advisory lock.
 """
@@ -13,6 +14,7 @@ import threading
 from datetime import UTC, datetime, timedelta
 
 from claims.catalog.sync import CatalogNotConfigured, refresh_catalog
+from claims.claiming import expire_due_claims
 from claims.config import get_config
 from claims.db import session_scope
 from claims.models import CatalogSyncState
@@ -40,7 +42,19 @@ def catalog_refresh_due(now: datetime | None = None) -> bool:
         return now - last_attempt >= timedelta(hours=hours)
 
 
+def expire_claims() -> int:
+    with session_scope() as db:
+        ids = expire_due_claims(db)
+    if ids:
+        log.info("expired %d claims: %s", len(ids), ids)
+    return len(ids)
+
+
 def run_once() -> None:
+    try:
+        expire_claims()
+    except Exception:
+        log.exception("claim expiry failed")
     if not get_config().catalog_database_url:
         return
     if not catalog_refresh_due():

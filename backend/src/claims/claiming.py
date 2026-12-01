@@ -16,14 +16,14 @@ Concurrency:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from psycopg.errors import UniqueViolation
-from sqlalchemy import func, select, text
+from sqlalchemy import func, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from claims.models import CatalogSeason, CatalogTitle, Claim, Release, User
+from claims.models import CatalogSeason, CatalogTitle, Claim, ClaimEvent, Release, User
 from claims.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
 from claims.variants import PROFILE_LOCK_ID, current_profile
 
@@ -205,6 +205,7 @@ def create_claim(db: Session, member: User, work: Work, *, confirm: bool = False
         variant_key=work.variant_key,
         profile_version=current_profile(db).version,
         title_snapshot=elig.title,
+        expires_at=_new_expiry(db),
     )
     try:
         with db.begin_nested():
@@ -225,6 +226,8 @@ def create_claim(db: Session, member: User, work: Work, *, confirm: bool = False
             owner=owner.username if owner else None,
             owner_since=owner.created_at.isoformat() if owner else None,
         ) from None
+    db.refresh(claim)
+    _event(db, claim, "created", member.id)
     return claim
 
 
@@ -233,10 +236,24 @@ def _is_active_work_violation(exc: IntegrityError) -> bool:
     return isinstance(orig, UniqueViolation) and orig.diag.constraint_name == ACTIVE_WORK_INDEX
 
 
-def cancel_claim(db: Session, claim_id: int, actor: User, reason: str | None) -> Claim:
+def _locked_claim(db: Session, claim_id: int) -> Claim:
     claim = db.scalar(select(Claim).where(Claim.id == claim_id).with_for_update())
     if claim is None:
         raise ClaimError(404, "not_found", "No such claim.")
+    return claim
+
+
+def _require_active(claim: Claim) -> None:
+    if claim.state != "active":
+        raise ClaimError(409, "not_active", f"This claim is already {claim.state}.")
+
+
+def _clean(reason: str | None) -> str | None:
+    return reason.strip() if reason and reason.strip() else None
+
+
+def cancel_claim(db: Session, claim_id: int, actor: User, reason: str | None) -> Claim:
+    claim = _locked_claim(db, claim_id)
     own = claim.member_id == actor.id
     if not own and not actor.is_manager:
         raise ClaimError(403, "forbidden", "Only the claim's owner or a manager can cancel it.")
@@ -244,12 +261,105 @@ def cancel_claim(db: Session, claim_id: int, actor: User, reason: str | None) ->
         raise ClaimError(
             422, "reason_required", "Give a reason when cancelling someone else's claim."
         )
-    if claim.state != "active":
-        raise ClaimError(409, "not_active", f"This claim is already {claim.state}.")
+    _require_active(claim)
     claim.state = "canceled"
     claim.closed_at = func.now()
     claim.closed_by_id = actor.id
-    claim.close_reason = reason.strip() if reason and reason.strip() else None
+    claim.close_reason = _clean(reason)
     db.flush()
     db.refresh(claim)
+    _event(db, claim, "canceled", actor.id, claim.close_reason)
     return claim
+
+
+# ---------------------------------------------------------------- lifetime
+
+
+def lifetime(db: Session) -> timedelta | None:
+    days = get_setting(db, "claims.lifetime_days")
+    return None if days is None else timedelta(days=days)
+
+
+def _new_expiry(db: Session):
+    """Expiry for a claim created or renewed now (a SQL expression), or None."""
+    life = lifetime(db)
+    return None if life is None else func.now() + life
+
+
+def _event(
+    db: Session, claim: Claim, kind: str, actor_id: int | None, reason: str | None = None
+) -> None:
+    db.add(
+        ClaimEvent(
+            claim_id=claim.id,
+            kind=kind,
+            actor_id=actor_id,
+            reason=reason,
+            expires_at=claim.expires_at,
+        )
+    )
+    db.flush()
+
+
+def renew_claim(db: Session, claim_id: int, actor: User) -> Claim:
+    """The owner restarts the claim's lifetime from now."""
+    claim = _locked_claim(db, claim_id)
+    if claim.member_id != actor.id:
+        raise ClaimError(403, "forbidden", "Only the claim's owner can renew it.")
+    _require_active(claim)
+    expiry = _new_expiry(db)
+    if expiry is None:
+        raise ClaimError(409, "no_lifetime", "Claims in this group do not expire.")
+    claim.renewed_at = func.now()
+    claim.expires_at = expiry
+    db.flush()
+    db.refresh(claim)
+    _event(db, claim, "renewed", actor.id)
+    return claim
+
+
+def extend_claim(db: Session, claim_id: int, actor: User, days: int, reason: str | None) -> Claim:
+    """A manager pushes an expiring claim's deadline out, with a reason."""
+    if not actor.is_manager:
+        raise ClaimError(403, "forbidden", "Only a manager can extend a claim.")
+    if not _clean(reason):
+        raise ClaimError(422, "reason_required", "Give a reason for the extension.")
+    claim = _locked_claim(db, claim_id)
+    _require_active(claim)
+    if claim.expires_at is None:
+        raise ClaimError(409, "no_expiry", "This claim does not expire.")
+    # Extend from the later of the current deadline and now.
+    claim.expires_at = func.greatest(Claim.expires_at, func.now()) + timedelta(days=days)
+    db.flush()
+    db.refresh(claim)
+    _event(db, claim, "extended", actor.id, _clean(reason))
+    return claim
+
+
+def expire_due_claims(db: Session) -> list[int]:
+    """Expire active claims past their deadline. Returns their IDs.
+
+    One UPDATE: a concurrent renew or cancel holds the row lock, and PostgreSQL
+    re-checks the WHERE clause after it commits, so a renewed claim is skipped.
+    """
+    ids = list(
+        db.scalars(
+            update(Claim)
+            .where(Claim.state == "active", Claim.expires_at <= func.now())
+            .values(
+                state="expired",
+                closed_at=func.now(),
+                closed_by_id=None,
+                close_reason="Not renewed before its expiry date.",
+            )
+            .returning(Claim.id)
+        )
+    )
+    if ids:
+        db.execute(
+            insert(ClaimEvent).from_select(
+                ["claim_id", "kind", "expires_at"],
+                select(Claim.id, text("'expired'"), Claim.expires_at).where(Claim.id.in_(ids)),
+            )
+        )
+    return ids

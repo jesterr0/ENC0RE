@@ -20,6 +20,10 @@ DEFAULTS: dict[str, Any] = {
     "claims.active_limit": 5,
     # When a release of the variant already exists: "warn" (confirm to claim) or "block".
     "claims.existing_release_rule": "warn",
+    # Days a claim lives without renewal; None means claims never expire.
+    "claims.lifetime_days": None,
+    # Show the expiry notice this many days before a claim expires.
+    "claims.reminder_days": 3,
     "catalog.refresh_interval_hours": 24,
 }
 

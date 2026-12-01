@@ -1,16 +1,24 @@
 """Claim eligibility, creation, cancellation, and the member's active claims."""
 
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from claims.claiming import Work, cancel_claim, check_work, create_claim
+from claims.claiming import (
+    Work,
+    cancel_claim,
+    check_work,
+    create_claim,
+    extend_claim,
+    renew_claim,
+)
 from claims.models import Claim, User
+from claims.settings import get_setting
 from claims.variants import current_profile
-from claims.web.deps import CurrentUser, Db
+from claims.web.deps import CurrentUser, Db, Manager
 
 router = APIRouter(tags=["claims"])
 
@@ -34,6 +42,11 @@ class ClaimIn(WorkIn):
 
 class CancelIn(BaseModel):
     reason: str | None = Field(default=None, max_length=500)
+
+
+class ExtendIn(BaseModel):
+    days: int = Field(ge=1, le=365)
+    reason: str = Field(min_length=1, max_length=500)
 
 
 class ReleaseOut(BaseModel):
@@ -69,6 +82,9 @@ class ClaimOut(BaseModel):
     state: str
     created_at: datetime
     renewed_at: datetime | None
+    expires_at: datetime | None
+    # True when an active claim expires within the group's reminder window.
+    expiring_soon: bool
     closed_at: datetime | None
     close_reason: str | None
 
@@ -76,6 +92,12 @@ class ClaimOut(BaseModel):
 def claim_out(db: Db, claim: Claim) -> ClaimOut:
     labels = {v.key: v.label for v in current_profile(db).variants}
     member = db.get(User, claim.member_id)
+    reminder = timedelta(days=get_setting(db, "claims.reminder_days"))
+    expiring_soon = (
+        claim.state == "active"
+        and claim.expires_at is not None
+        and claim.expires_at - datetime.now(UTC) <= reminder
+    )
     return ClaimOut(
         id=claim.id,
         member=member.username if member else "",
@@ -88,6 +110,8 @@ def claim_out(db: Db, claim: Claim) -> ClaimOut:
         state=claim.state,
         created_at=claim.created_at,
         renewed_at=claim.renewed_at,
+        expires_at=claim.expires_at,
+        expiring_soon=expiring_soon,
         closed_at=claim.closed_at,
         close_reason=claim.close_reason,
     )
@@ -137,12 +161,37 @@ def cancel(claim_id: int, body: CancelIn, db: Db, user: CurrentUser) -> ClaimOut
     return claim_out(db, canceled)
 
 
+@router.post("/claims/{claim_id}/renew", response_model=ClaimOut)
+def renew(claim_id: int, db: Db, user: CurrentUser) -> ClaimOut:
+    renewed = renew_claim(db, claim_id, user)
+    db.commit()
+    return claim_out(db, renewed)
+
+
+@router.post("/claims/{claim_id}/extend", response_model=ClaimOut)
+def extend(claim_id: int, body: ExtendIn, db: Db, manager: Manager) -> ClaimOut:
+    extended = extend_claim(db, claim_id, manager, body.days, body.reason)
+    db.commit()
+    return claim_out(db, extended)
+
+
+@router.get("/claims/active", response_model=list[ClaimOut])
+def all_active(db: Db, _manager: Manager) -> list[ClaimOut]:
+    """Every active claim, soonest expiry first (managers)."""
+    rows = db.scalars(
+        select(Claim)
+        .where(Claim.state == "active")
+        .order_by(Claim.expires_at.asc().nulls_last(), Claim.created_at, Claim.id)
+    ).all()
+    return [claim_out(db, c) for c in rows]
+
+
 @router.get("/me/claims", response_model=list[ClaimOut])
 def my_claims(db: Db, user: CurrentUser) -> list[ClaimOut]:
-    """The member's active claims, newest first."""
+    """The member's active claims, soonest expiry first, then newest."""
     rows = db.scalars(
         select(Claim)
         .where(Claim.member_id == user.id, Claim.state == "active")
-        .order_by(Claim.created_at.desc(), Claim.id.desc())
+        .order_by(Claim.expires_at.asc().nulls_last(), Claim.created_at.desc(), Claim.id.desc())
     ).all()
     return [claim_out(db, c) for c in rows]

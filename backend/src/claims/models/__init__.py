@@ -11,11 +11,12 @@ from claims.models.catalog import (
 from claims.models.links import LINK_KINDS, AccessLink
 from claims.models.settings import InstanceSetting, VariantProfile
 from claims.models.users import ROLES, User, UserSession
-from claims.models.work import CLAIM_STATES, Claim, Release
+from claims.models.work import CLAIM_EVENT_KINDS, CLAIM_STATES, Claim, ClaimEvent, Release
 
 __all__ = [
     "LINK_KINDS",
     "AccessLink",
+    "CLAIM_EVENT_KINDS",
     "CLAIM_STATES",
     "MEDIA_TYPES",
     "ROLES",
@@ -25,6 +26,7 @@ __all__ = [
     "CatalogTitle",
     "CatalogTitleGenre",
     "Claim",
+    "ClaimEvent",
     "InstanceSetting",
     "Release",
     "User",

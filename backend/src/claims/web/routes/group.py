@@ -42,6 +42,8 @@ class GroupOut(BaseModel):
     scopes: list[Scope]
     active_limit: int | None
     existing_release_rule: ReleaseRule
+    lifetime_days: int | None
+    reminder_days: int
     profile: ProfileOut
 
 
@@ -51,6 +53,9 @@ class GroupPatch(BaseModel):
     # Send null for "no limit". Omit the field to leave it unchanged.
     active_limit: int | None = Field(default=None, ge=1, le=1000)
     existing_release_rule: ReleaseRule | None = None
+    # Send null for "claims never expire". Applies to new claims and renewals.
+    lifetime_days: int | None = Field(default=None, ge=1, le=3650)
+    reminder_days: int | None = Field(default=None, ge=0, le=365)
 
 
 class ReviewItemOut(BaseModel):
@@ -88,6 +93,8 @@ def _group_out(db: Db) -> GroupOut:
         scopes=enabled_scopes(db),
         active_limit=get_setting(db, "claims.active_limit"),
         existing_release_rule=get_setting(db, "claims.existing_release_rule"),
+        lifetime_days=get_setting(db, "claims.lifetime_days"),
+        reminder_days=get_setting(db, "claims.reminder_days"),
         profile=_profile_out(db),
     )
 
@@ -148,6 +155,10 @@ def update_group(body: GroupPatch, db: Db, manager: Manager) -> GroupOut:
         set_setting(
             db, "claims.existing_release_rule", body.existing_release_rule, actor_id=manager.id
         )
+    if "lifetime_days" in body.model_fields_set:
+        set_setting(db, "claims.lifetime_days", body.lifetime_days, actor_id=manager.id)
+    if body.reminder_days is not None:
+        set_setting(db, "claims.reminder_days", body.reminder_days, actor_id=manager.id)
     db.commit()
     return _group_out(db)
 
