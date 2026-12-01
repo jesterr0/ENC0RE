@@ -1,0 +1,29 @@
+"""All ORM models. Import from here so Alembic sees the full metadata."""
+
+from claims.models.catalog import (
+    MEDIA_TYPES,
+    CatalogGenre,
+    CatalogSeason,
+    CatalogSyncState,
+    CatalogTitle,
+    CatalogTitleGenre,
+)
+from claims.models.settings import InstanceSetting
+from claims.models.users import ROLES, User, UserSession
+from claims.models.work import CLAIM_STATES, Claim, Release
+
+__all__ = [
+    "CLAIM_STATES",
+    "MEDIA_TYPES",
+    "ROLES",
+    "CatalogGenre",
+    "CatalogSeason",
+    "CatalogSyncState",
+    "CatalogTitle",
+    "CatalogTitleGenre",
+    "Claim",
+    "InstanceSetting",
+    "Release",
+    "User",
+    "UserSession",
+]

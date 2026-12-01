@@ -74,7 +74,7 @@ The worker reads these TMDB-Service tables and columns, read-only, with `COPY (S
 
 - **Required TMDB-Service version:** 1.4.0 or later (these tables are unchanged since 1.2).
 - **Connection:** the claims app takes a separate `CATALOG_DATABASE_URL`. Operators should give it a role that has `SELECT` on these tables and nothing else.
-- **Refresh logic:** in the claims app (`backend/claims/catalog/sync.py`), not in TMDB-Service.
+- **Refresh logic:** in the claims app (`backend/src/claims/catalog/sync.py`), not in TMDB-Service.
 
 **Suggested TMDB-Service follow-up (not blocking).** Publish a versioned read-only view schema (for example `read_v1`) that is recreated in its "finalize" step after each sweep. The claims app would then depend on a documented contract instead of internal table names. Until then, the column list above is the contract.
 
