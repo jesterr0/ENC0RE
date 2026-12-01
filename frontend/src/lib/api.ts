@@ -146,6 +146,45 @@ export interface ProfileChange {
 	review: ReviewItem[];
 }
 
+export interface ClaimEventInfo {
+	kind: 'created' | 'renewed' | 'extended' | 'canceled' | 'expired';
+	actor: string | null;
+	reason: string | null;
+	expires_at: string | null;
+	at: string;
+}
+
+export interface ClaimDetail extends ClaimInfo {
+	events: ClaimEventInfo[];
+}
+
+export interface HistoryPage {
+	total: number;
+	page: number;
+	page_size: number;
+	items: ClaimInfo[];
+}
+
+export interface TitleHistory {
+	media_type: 'movie' | 'tv';
+	tmdb_id: number;
+	title: string | null;
+	seasons: number[];
+	claims: ClaimDetail[];
+	releases: {
+		id: number;
+		season_number: number | null;
+		variant_key: string;
+		variant_label: string;
+		title: string;
+		first_seen_at: string;
+	}[];
+}
+
+export interface HiddenWork extends WorkRef {
+	title: string | null;
+}
+
 export class ApiError extends Error {
 	constructor(
 		public status: number,
@@ -281,6 +320,13 @@ export const api = {
 		request<ClaimInfo>('POST', '/claims', { ...work, confirm }),
 	cancelClaim: (id: number, reason?: string) =>
 		request<ClaimInfo>('POST', `/claims/${id}/cancel`, { reason: reason || null }),
+	history: (q: URLSearchParams) => request<HistoryPage>('GET', `/claims/history?${q}`),
+	titleHistory: (mediaType: string, tmdbId: number) =>
+		request<TitleHistory>('GET', `/titles/${mediaType}/${tmdbId}/history`),
+	suggestions: (q: URLSearchParams) => request<BrowsePage>('GET', `/suggestions?${q}`),
+	hideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/hide', work),
+	unhideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/unhide', work),
+	hiddenSuggestions: () => request<HiddenWork[]>('GET', '/suggestions/hidden'),
 	myClaims: () => request<ClaimInfo[]>('GET', '/me/claims'),
 	activeClaims: () => request<ClaimInfo[]>('GET', '/claims/active'),
 	renewClaim: (id: number) => request<ClaimInfo>('POST', `/claims/${id}/renew`),
