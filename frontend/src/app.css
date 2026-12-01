@@ -134,3 +134,21 @@ button:disabled {
 	display: grid;
 	gap: 0.25rem;
 }
+
+/* Native modal dialogs (dialog guide): no role/aria-modal, scroll contained. */
+dialog {
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: var(--surface);
+	color: inherit;
+	padding: 1.25rem 1.5rem;
+	width: min(32rem, calc(100vw - 2rem));
+}
+dialog:modal {
+	overscroll-behavior: contain;
+}
+dialog::backdrop {
+	background: rgb(0 0 0 / 0.45);
+	overflow: hidden;
+	overscroll-behavior: contain;
+}

@@ -20,6 +20,9 @@
 	// Group basics
 	let name = $state('');
 	let scopes = $state<Scope[]>([]);
+	// Svelte binds number inputs as numbers; an empty input gives null/undefined.
+	let limit = $state<number | null | undefined>(null);
+	let releaseRule = $state<'warn' | 'block'>('warn');
 
 	// Profile editor (a working copy of the current definition)
 	let attributes = $state<AttributeDef[]>([]);
@@ -62,6 +65,8 @@
 		group = g;
 		name = g.name;
 		scopes = [...g.scopes];
+		limit = g.active_limit;
+		releaseRule = g.existing_release_rule;
 		attributes = structuredClone(g.profile.definition.attributes);
 		enabled = new Set(g.profile.variants.map((v) => v.key));
 		preview = null;
@@ -93,7 +98,12 @@
 
 	function saveBasics(event: SubmitEvent) {
 		event.preventDefault();
-		run(async () => load(await api.updateGroup({ name, scopes })), 'Group settings saved.');
+		const active_limit = typeof limit === 'number' && limit > 0 ? limit : null;
+		run(
+			async () =>
+				load(await api.updateGroup({ name, scopes, active_limit, existing_release_rule: releaseRule })),
+			'Group settings saved.'
+		);
 	}
 
 	function toggleScope(scope: Scope, on: boolean) {
@@ -176,6 +186,21 @@
 						onchange={(e) => toggleScope('season', e.currentTarget.checked)} /> TV seasons
 				</label>
 			</fieldset>
+			<div class="row">
+				<div class="field">
+					<label for="active-limit">Active claims per member</label>
+					<input id="active-limit" type="number" inputmode="numeric" min="1" max="1000"
+						bind:value={limit} placeholder="No limit" aria-describedby="limit-hint" />
+					<small id="limit-hint" class="muted">Leave empty for no limit.</small>
+				</div>
+				<div class="field">
+					<label for="release-rule">When a release already exists</label>
+					<select id="release-rule" bind:value={releaseRule}>
+						<option value="warn">Warn, allow after confirming</option>
+						<option value="block">Block the claim</option>
+					</select>
+				</div>
+			</div>
 			<div><button type="submit" disabled={scopes.length === 0}>Save</button></div>
 		</form>
 

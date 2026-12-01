@@ -9,6 +9,7 @@
 		type Scope,
 		type Variant
 	} from '#lib/api.ts';
+	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import { session } from '#lib/session.svelte.ts';
 
 	const PAGE_SIZE = 50;
@@ -31,6 +32,9 @@
 	let result = $state<BrowsePage | null>(null);
 	let error = $state<string | null>(null);
 	let loading = $state(false);
+	// Bumped after a claim so the page re-fetches.
+	let reloadTick = $state(0);
+	let claimDialog: ClaimDialog;
 
 	const variant = $derived(params.get('variant') ?? variants[0]?.key ?? '');
 	const totalPages = $derived(result ? Math.max(1, Math.ceil(result.total / PAGE_SIZE)) : 1);
@@ -48,6 +52,7 @@
 
 	$effect(() => {
 		if (!variant || !scopes) return;
+		void reloadTick;
 		const query = new URLSearchParams(params.toString());
 		query.set('media_type', mediaType);
 		query.set('variant', variant);
@@ -189,6 +194,7 @@
 						{#if mediaType === 'tv'}<th scope="col">Season</th>{/if}
 						<th scope="col">Year</th>
 						<th scope="col">State</th>
+						<th scope="col"><span class="visually-hidden">Actions</span></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -206,9 +212,28 @@
 								<span class="state state-{item.state}">{STATE_LABEL[item.state]}</span>
 								{#if item.claimed_by}<span class="muted"> by {item.claimed_by}</span>{/if}
 							</td>
+							<td class="row-action">
+								{#if item.state !== 'claimed'}
+									<button
+										type="button"
+										class="small"
+										aria-label={`Claim ${item.title ?? item.tmdb_id}${item.season_number !== null ? `, season ${item.season_number}` : ''}`}
+										onclick={() =>
+											claimDialog.open(
+												{
+													media_type: item.media_type,
+													tmdb_id: item.tmdb_id,
+													season_number: item.season_number,
+													variant_key: variant
+												},
+												item.season_name
+											)}>Claim</button
+									>
+								{/if}
+							</td>
 						</tr>
 					{:else}
-						<tr><td colspan="4" class="muted">Nothing matches these filters.</td></tr>
+						<tr><td colspan="5" class="muted">Nothing matches these filters.</td></tr>
 					{/each}
 				</tbody>
 			</table>
@@ -244,6 +269,7 @@
 			</button>
 		</section>
 	{/if}
+	<ClaimDialog bind:this={claimDialog} onclaimed={() => reloadTick++} />
 </main>
 
 <style>
@@ -299,6 +325,13 @@
 	}
 	tbody th {
 		font-weight: 550;
+	}
+	.row-action {
+		text-align: end;
+	}
+	button.small {
+		padding: 0.2rem 0.7rem;
+		font-size: 0.9rem;
 	}
 	.state {
 		font-weight: 600;

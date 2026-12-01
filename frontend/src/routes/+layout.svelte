@@ -57,6 +57,9 @@
 				<a href="/browse" aria-current={page.url.pathname === '/browse' ? 'page' : undefined}
 					>Browse</a
 				>
+				<a href="/claims" aria-current={page.url.pathname === '/claims' ? 'page' : undefined}
+					>My claims</a
+				>
 				{#if session.info.user.role === 'manager'}
 					<a href="/members" aria-current={page.url.pathname === '/members' ? 'page' : undefined}
 						>Members</a

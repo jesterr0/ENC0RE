@@ -121,6 +121,8 @@ export type Scope = 'movie' | 'season';
 export interface Group {
 	name: string;
 	scopes: Scope[];
+	active_limit: number | null;
+	existing_release_rule: 'warn' | 'block';
 	profile: { version: number; definition: ProfileDef; variants: ProfileVariant[] };
 }
 
@@ -145,10 +147,47 @@ export interface ProfileChange {
 export class ApiError extends Error {
 	constructor(
 		public status: number,
-		message: string
+		message: string,
+		/** Stable machine code for rule errors (e.g. `taken`, `confirm_release`). */
+		public code: string | null = null,
+		/** The full error detail, for extra fields such as `owner`. */
+		public data: Record<string, unknown> = {}
 	) {
 		super(message);
 	}
+}
+
+export interface WorkRef {
+	media_type: 'movie' | 'tv';
+	tmdb_id: number;
+	season_number: number | null;
+	variant_key: string;
+}
+
+export interface Eligibility {
+	title: string;
+	variant_label: string;
+	owner: string | null;
+	owner_since: string | null;
+	releases: { id: number; title: string; first_seen_at: string }[];
+	existing_release_rule: 'warn' | 'block';
+	active_claims: number;
+	claim_limit: number | null;
+	blocked: string | null;
+	blocked_message: string | null;
+	needs_confirmation: boolean;
+}
+
+export interface ClaimInfo extends WorkRef {
+	id: number;
+	member: string;
+	variant_label: string;
+	title: string;
+	state: 'active' | 'completed' | 'canceled' | 'expired';
+	created_at: string;
+	renewed_at: string | null;
+	closed_at: string | null;
+	close_reason: string | null;
 }
 
 let csrfToken: string | null = null;
@@ -172,6 +211,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 	const data = await res.json().catch(() => null);
 	if (!res.ok) {
 		const detail = data?.detail;
+		if (detail && typeof detail === 'object' && !Array.isArray(detail) && 'code' in detail) {
+			throw new ApiError(res.status, String(detail.message), String(detail.code), detail);
+		}
 		const message =
 			typeof detail === 'string'
 				? detail
@@ -208,12 +250,32 @@ export const api = {
 	revokeInvite: (id: number) => request<void>('POST', `/invites/${id}/revoke`),
 
 	group: () => request<Group>('GET', '/group'),
-	updateGroup: (patch: { name?: string; scopes?: Scope[] }) =>
+	updateGroup: (patch: {
+		name?: string;
+		scopes?: Scope[];
+		active_limit?: number | null;
+		existing_release_rule?: 'warn' | 'block';
+	}) =>
 		request<Group>('PATCH', '/group', patch),
 	previewProfile: (def: ProfileDef) =>
 		request<ProfileChange>('POST', '/variant-profile/preview', def),
 	applyProfile: (def: ProfileDef) => request<ProfileChange>('PUT', '/variant-profile', def),
 	profileReview: () => request<ReviewItem[]>('GET', '/variant-profile/review'),
+
+	checkClaim: (work: WorkRef) => {
+		const q = new URLSearchParams({
+			media_type: work.media_type,
+			tmdb_id: String(work.tmdb_id),
+			variant_key: work.variant_key
+		});
+		if (work.season_number !== null) q.set('season_number', String(work.season_number));
+		return request<Eligibility>('GET', `/claims/check?${q}`);
+	},
+	createClaim: (work: WorkRef, confirm = false) =>
+		request<ClaimInfo>('POST', '/claims', { ...work, confirm }),
+	cancelClaim: (id: number, reason?: string) =>
+		request<ClaimInfo>('POST', `/claims/${id}/cancel`, { reason: reason || null }),
+	myClaims: () => request<ClaimInfo[]>('GET', '/me/claims'),
 
 	linkInfo: (token: string) => request<LinkInfo>('GET', `/links/${encodeURIComponent(token)}`),
 	acceptInvite: (token: string, username: string, password: string) =>
