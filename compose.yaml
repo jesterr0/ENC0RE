@@ -1,0 +1,79 @@
+# Claims platform. Copy .env.example to .env and fill it in first.
+#
+#   docker compose up -d                              # claims app, external TMDB-Service
+#   docker compose --profile bundled-catalog up -d    # also run TMDB-Service here
+#
+# With the bundled catalog, start its first import once:
+#   docker compose exec tmdb_service manage_jobs full_sweep --force
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: claims
+      POSTGRES_PASSWORD: ${CLAIMS_DB_PASSWORD:?set CLAIMS_DB_PASSWORD in .env}
+      POSTGRES_DB: claims
+    volumes:
+      - claims_db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claims -d claims"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    image: ${CLAIMS_IMAGE:-claims:local}
+    build: .
+    restart: unless-stopped
+    command: ["web"]
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      CLAIMS_DATABASE_URL: postgresql+psycopg://claims:${CLAIMS_DB_PASSWORD}@db:5432/claims
+    ports:
+      - "${CLAIMS_PORT:-8080}:8080"
+
+  worker:
+    image: ${CLAIMS_IMAGE:-claims:local}
+    build: .
+    restart: unless-stopped
+    command: ["worker"]
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      CLAIMS_DATABASE_URL: postgresql+psycopg://claims:${CLAIMS_DB_PASSWORD}@db:5432/claims
+
+  # --- optional bundled TMDB-Service (profile: bundled-catalog) ---------------
+  tmdb_postgres:
+    profiles: ["bundled-catalog"]
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tmdb
+      POSTGRES_PASSWORD: ${TMDB_DB_PASSWORD:-}
+      POSTGRES_DB: tmdb
+      CLAIMS_READER_PASSWORD: ${CLAIMS_READER_PASSWORD:-}
+    volumes:
+      - tmdb_db:/var/lib/postgresql/data
+      - ./deploy/tmdb-readonly-role.sh:/docker-entrypoint-initdb.d/10-claims-reader.sh:ro
+
+  tmdb_service:
+    profiles: ["bundled-catalog"]
+    image: ghcr.io/jessielw/tmdb-service:${TMDB_SERVICE_VERSION:-1.4.0}
+    restart: unless-stopped
+    depends_on:
+      - tmdb_postgres
+    environment:
+      DATABASE_URI: postgresql://tmdb:${TMDB_DB_PASSWORD:-}@tmdb_postgres:5432/tmdb
+      TMDB_READ_ACCESS_TOKEN: ${TMDB_READ_ACCESS_TOKEN:-}
+      API_ENABLED: "false"
+    command: ["python", "-m", "tmdb_service.worker"]
+
+volumes:
+  claims_db:
+  tmdb_db:

@@ -2,7 +2,7 @@
 
 **First release goal.** A group can install the platform, configure the releases its members can claim, connect a tracker adapter it maintains, and upgrade the core while keeping its adapter, settings, and history. The primary member workflow is to find a title, declare work in progress, and have the claim cleared automatically when the matching release appears.
 
-**Status.** Design only. This document is the starting point for scaffolding. Site-specific integrations and migrations are separate projects.
+**Status.** Milestones 0 and 1 are done. Milestone 2 is next. Site-specific integrations and migrations are separate projects.
 
 **How to read this plan.** Items in the decision tables are settled unless they appear under [Open questions](#open-questions). Do not build anything listed under [Not in the first release](#not-in-the-first-release). When a requirement is unclear, stop and add it to Open questions instead of choosing silently.
 

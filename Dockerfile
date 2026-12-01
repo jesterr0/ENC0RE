@@ -1,0 +1,36 @@
+# One image for both processes: `web` (default) and `worker`.
+
+# --- frontend build ---------------------------------------------------------
+FROM node:26-slim AS frontend
+RUN npm install -g pnpm@11.10.0
+WORKDIR /src/frontend
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY frontend/ ./
+RUN pnpm run build
+
+# --- backend ----------------------------------------------------------------
+FROM python:3.13-slim AS app
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH="/opt/venv/bin:$PATH" \
+    CLAIMS_FRONTEND_DIR=/app/frontend
+
+WORKDIR /app/backend
+COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY backend/ ./
+RUN uv sync --frozen --no-dev
+
+COPY --from=frontend /src/frontend/build /app/frontend
+COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
+    && useradd --system --uid 10001 claims
+USER claims
+
+EXPOSE 8080
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["web"]
