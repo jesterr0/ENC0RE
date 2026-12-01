@@ -8,11 +8,14 @@ from claims.models.catalog import (
     CatalogTitle,
     CatalogTitleGenre,
 )
+from claims.models.links import LINK_KINDS, AccessLink
 from claims.models.settings import InstanceSetting
 from claims.models.users import ROLES, User, UserSession
 from claims.models.work import CLAIM_STATES, Claim, Release
 
 __all__ = [
+    "LINK_KINDS",
+    "AccessLink",
     "CLAIM_STATES",
     "MEDIA_TYPES",
     "ROLES",

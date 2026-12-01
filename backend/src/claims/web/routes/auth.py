@@ -3,14 +3,16 @@
 from fastapi import APIRouter, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, text
+from sqlalchemy.exc import IntegrityError
 
+from claims.auth.links import consume_link, find_usable_link
 from claims.auth.passwords import (
     hash_password,
     needs_rehash,
     password_problem,
     verify_password,
 )
-from claims.auth.sessions import create_session, end_session
+from claims.auth.sessions import create_session, end_all_sessions, end_session
 from claims.config import get_config
 from claims.models import User
 from claims.settings import get_setting, set_setting
@@ -127,3 +129,89 @@ def logout(db: Db, session: CurrentSession, _user: CurrentUser, response: Respon
         end_session(db, session)
         db.commit()
     response.delete_cookie(get_config().session_cookie_name, path="/")
+
+
+# ---------------------------------------------------------------- one-time links
+
+LINK_GONE = "This link is invalid, already used, or expired. Ask a manager for a new one."
+
+
+class LinkInfoOut(BaseModel):
+    kind: str
+    role: str | None
+    username: str | None
+    group_name: str
+
+
+class AcceptInviteIn(BaseModel):
+    username: str = Field(pattern=USERNAME_PATTERN)
+    password: str
+
+
+class ResetPasswordIn(BaseModel):
+    password: str
+
+
+@router.get("/links/{token}", response_model=LinkInfoOut)
+def link_info(token: str, db: Db) -> LinkInfoOut:
+    """What a link is for, so the page can show the right form. Does not consume it."""
+    link = find_usable_link(db, token)
+    if link is None:
+        raise HTTPException(status.HTTP_410_GONE, LINK_GONE)
+    username = db.get(User, link.user_id).username if link.user_id else None
+    return LinkInfoOut(
+        kind=link.kind, role=link.role, username=username, group_name=get_setting(db, "group.name")
+    )
+
+
+@router.post("/invites/accept/{token}", response_model=MeOut, status_code=status.HTTP_201_CREATED)
+def accept_invite(token: str, body: AcceptInviteIn, db: Db, response: Response) -> MeOut:
+    if problem := password_problem(body.password):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
+    link = consume_link(db, token, "invite")
+    if link is None:
+        raise HTTPException(status.HTTP_410_GONE, LINK_GONE)
+    taken = db.scalar(select(User.id).where(func.lower(User.username) == body.username.lower()))
+    if taken:
+        # Raising rolls back the transaction, so the invite stays usable.
+        raise HTTPException(status.HTTP_409_CONFLICT, "That username is taken.")
+    user = User(username=body.username, password_hash=hash_password(body.password), role=link.role)
+    db.add(user)
+    try:
+        db.flush()
+    except IntegrityError:
+        raise HTTPException(status.HTTP_409_CONFLICT, "That username is taken.") from None
+    link.used_by_id = user.id
+    token_value, session = create_session(db, user, get_config().session_days)
+    db.commit()
+    _set_cookie(response, token_value)
+    return MeOut(
+        user=_user_out(user),
+        csrf_token=session.csrf_token,
+        needs_setup=False,
+        group_name=get_setting(db, "group.name"),
+    )
+
+
+@router.post("/password-reset/{token}", response_model=MeOut)
+def reset_password(token: str, body: ResetPasswordIn, db: Db, response: Response) -> MeOut:
+    if problem := password_problem(body.password):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
+    link = consume_link(db, token, "password_reset")
+    if link is None:
+        raise HTTPException(status.HTTP_410_GONE, LINK_GONE)
+    user = db.get(User, link.user_id)
+    if not user.is_active:
+        raise HTTPException(status.HTTP_410_GONE, LINK_GONE)
+    user.password_hash = hash_password(body.password)
+    link.used_by_id = user.id
+    end_all_sessions(db, user.id)  # sign out everywhere else
+    token_value, session = create_session(db, user, get_config().session_days)
+    db.commit()
+    _set_cookie(response, token_value)
+    return MeOut(
+        user=_user_out(user),
+        csrf_token=session.csrf_token,
+        needs_setup=False,
+        group_name=get_setting(db, "group.name"),
+    )

@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from claims.config import get_config
 from claims.web.deps import csrf_protect
-from claims.web.routes import auth, catalog
+from claims.web.routes import auth, catalog, members
 
 
 def create_app() -> FastAPI:
@@ -26,6 +26,7 @@ def create_app() -> FastAPI:
 
     api.include_router(auth.router)
     api.include_router(catalog.router)
+    api.include_router(members.router)
     app.include_router(api)
 
     frontend = Path(get_config().frontend_dir) if get_config().frontend_dir else None
