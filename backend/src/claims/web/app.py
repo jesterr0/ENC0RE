@@ -1,0 +1,56 @@
+"""FastAPI application: JSON API under /api, built frontend everywhere else."""
+
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, FastAPI
+from fastapi.responses import FileResponse, JSONResponse
+
+from claims.config import get_config
+from claims.web.deps import csrf_protect
+from claims.web.routes import auth, catalog
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="Claims",
+        docs_url="/api/docs",
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+    )
+
+    api = APIRouter(prefix="/api", dependencies=[Depends(csrf_protect)])
+
+    @api.get("/health", tags=["meta"])
+    def health() -> dict:
+        return {"status": "ok"}
+
+    api.include_router(auth.router)
+    api.include_router(catalog.router)
+    app.include_router(api)
+
+    frontend = Path(get_config().frontend_dir) if get_config().frontend_dir else None
+    if frontend and (frontend / "index.html").is_file():
+        _mount_frontend(app, frontend)
+    return app
+
+
+def _mount_frontend(app: FastAPI, root: Path) -> None:
+    """Serve the static SvelteKit build with an SPA fallback to index.html."""
+    root = root.resolve()
+    index = root / "index.html"
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path.startswith("api/"):
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
+        candidate = (root / path).resolve()
+        if path and candidate.is_relative_to(root) and candidate.is_file():
+            # Hashed build assets never change; everything else must revalidate.
+            immutable = "/_app/immutable/" in candidate.as_posix()
+            headers = (
+                {"Cache-Control": "public, max-age=31536000, immutable"}
+                if immutable
+                else {"Cache-Control": "no-cache"}
+            )
+            return FileResponse(candidate, headers=headers)
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})

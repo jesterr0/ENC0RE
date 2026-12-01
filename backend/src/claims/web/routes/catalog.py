@@ -1,0 +1,141 @@
+"""Browse, genres, variants, and catalog sync status."""
+
+from datetime import UTC, date, datetime
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query, status
+from pydantic import BaseModel
+from sqlalchemy import select, update
+
+from claims.catalog.browse import MAX_PAGE_SIZE, BrowseQuery, browse
+from claims.config import get_config
+from claims.models import CatalogGenre, CatalogSyncState
+from claims.settings import get_setting, variant_keys
+from claims.web.deps import CurrentUser, Db, Manager
+
+router = APIRouter(tags=["catalog"])
+
+
+class BrowseItemOut(BaseModel):
+    media_type: str
+    tmdb_id: int
+    title: str | None
+    release_date: date | None
+    popularity: float | None
+    poster_path: str | None
+    season_number: int | None
+    season_name: str | None
+    episode_count: int | None
+    state: Literal["open", "claimed", "released"]
+    claimed_by: str | None
+
+
+class BrowseOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[BrowseItemOut]
+
+
+class GenreOut(BaseModel):
+    id: int
+    name: str | None
+
+
+class VariantOut(BaseModel):
+    key: str
+    label: str
+
+
+class CatalogStatusOut(BaseModel):
+    configured: bool
+    requested_at: datetime | None
+    last_started_at: datetime | None
+    last_success_at: datetime | None
+    last_error_at: datetime | None
+    last_error: str | None
+    title_count: int | None
+    season_count: int | None
+    duration_seconds: float | None
+
+
+@router.get("/browse", response_model=BrowseOut)
+def browse_catalog(
+    db: Db,
+    _user: CurrentUser,
+    media_type: Literal["movie", "tv"],
+    variant: str,
+    availability: Literal["needs", "all"] = "needs",
+    genre: int | None = None,
+    year_from: int | None = Query(default=None, ge=1870, le=2200),
+    year_to: int | None = Query(default=None, ge=1870, le=2200),
+    include_specials: bool = False,
+    page: int = Query(default=1, ge=1, le=100_000),
+    page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
+) -> BrowseOut:
+    if variant not in variant_keys(db):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown variant.")
+    result = browse(
+        db,
+        BrowseQuery(
+            media_type=media_type,
+            variant_key=variant,
+            availability=availability,
+            genre_id=genre,
+            year_from=year_from,
+            year_to=year_to,
+            include_specials=include_specials,
+            page=page,
+            page_size=page_size,
+        ),
+    )
+    return BrowseOut.model_validate(result, from_attributes=True)
+
+
+@router.get("/genres", response_model=list[GenreOut])
+def list_genres(db: Db, _user: CurrentUser, media_type: Literal["movie", "tv"]) -> list[GenreOut]:
+    rows = db.execute(
+        select(CatalogGenre.id, CatalogGenre.name)
+        .where(CatalogGenre.media_type == media_type)
+        .order_by(CatalogGenre.name)
+    ).all()
+    return [GenreOut(id=r.id, name=r.name) for r in rows]
+
+
+@router.get("/variants", response_model=list[VariantOut])
+def list_variants(db: Db, _user: CurrentUser) -> list[VariantOut]:
+    return [VariantOut(**v) for v in get_setting(db, "variants")]
+
+
+def _status(db: Db) -> CatalogStatusOut:
+    s = db.get(CatalogSyncState, 1)
+    return CatalogStatusOut(
+        configured=bool(get_config().catalog_database_url),
+        requested_at=s.requested_at,
+        last_started_at=s.last_started_at,
+        last_success_at=s.last_success_at,
+        last_error_at=s.last_error_at,
+        last_error=s.last_error,
+        title_count=s.title_count,
+        season_count=s.season_count,
+        duration_seconds=s.duration_seconds,
+    )
+
+
+@router.get("/catalog/status", response_model=CatalogStatusOut)
+def catalog_status(db: Db, _user: CurrentUser) -> CatalogStatusOut:
+    return _status(db)
+
+
+@router.post(
+    "/catalog/refresh", response_model=CatalogStatusOut, status_code=status.HTTP_202_ACCEPTED
+)
+def request_refresh(db: Db, _manager: Manager) -> CatalogStatusOut:
+    """Ask the worker to refresh the catalog on its next poll."""
+    db.execute(
+        update(CatalogSyncState)
+        .where(CatalogSyncState.id == 1)
+        .values(requested_at=datetime.now(UTC))
+    )
+    db.commit()
+    return _status(db)

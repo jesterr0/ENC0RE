@@ -1,0 +1,250 @@
+"""Milestone 1 exit check: multi-page availability queries return correct results
+for movies and seasons.
+
+A deterministic random dataset (overlapping movie/series ids, popularity ties
+and NULLs, specials, mixed claim/release states) is paged through with the real
+query and compared against a brute-force Python reference.
+"""
+
+import itertools
+import random
+from datetime import date
+
+import pytest
+from sqlalchemy import text
+
+from claims.catalog.browse import BrowseQuery, browse
+from claims.models import CatalogSeason, CatalogTitle, CatalogTitleGenre, Claim, Release
+from tests.conftest import login, make_user
+
+VARIANTS = ("res=1080p", "res=2160p")
+
+
+@pytest.fixture
+def dataset(db):
+    rng = random.Random(20261201)
+    alice = make_user(db, "alice")
+    bob = make_user(db, "bob")
+    members = {alice.id: "alice", bob.id: "bob"}
+
+    titles, genres, seasons = [], [], []
+    for media_type, count, genre_ids in (("movie", 120, (18, 35)), ("tv", 40, (18, 10765))):
+        for tmdb_id in range(1, count + 1):
+            pop = rng.choice([None, 1.0, 1.0, 2.5, 7.0, 7.0, rng.uniform(0, 100)])
+            year = rng.choice([None, *range(1990, 2021)])
+            titles.append(
+                CatalogTitle(
+                    media_type=media_type,
+                    tmdb_id=tmdb_id,
+                    title=f"{media_type} {tmdb_id}",
+                    release_date=date(year, 6, 1) if year else None,
+                    popularity=pop,
+                )
+            )
+            for g in genre_ids:
+                if rng.random() < 0.5:
+                    genres.append(
+                        CatalogTitleGenre(media_type=media_type, genre_id=g, tmdb_id=tmdb_id)
+                    )
+            if media_type == "tv":
+                first = 0 if rng.random() < 0.3 else 1
+                for n in range(first, rng.randint(1, 5) + 1):
+                    seasons.append(CatalogSeason(series_id=tmdb_id, season_number=n, name=f"S{n}"))
+    db.add_all(titles + genres + seasons)
+    db.flush()
+
+    units = [("movie", t.tmdb_id, None) for t in titles if t.media_type == "movie"]
+    units += [("tv", s.series_id, s.season_number) for s in seasons]
+    released, active = set(), {}
+    for mt, tid, sn in units:
+        for v in VARIANTS:
+            roll = rng.random()
+            key = (mt, tid, sn, v)
+            if roll < 0.2:
+                released.add(key)
+                db.add(
+                    Release(
+                        media_type=mt,
+                        tmdb_id=tid,
+                        season_number=sn,
+                        variant_key=v,
+                        title_snapshot="x",
+                    )
+                )
+            elif roll < 0.35:
+                member = rng.choice(list(members))
+                active[key] = members[member]
+                db.add(
+                    Claim(
+                        member_id=member,
+                        media_type=mt,
+                        tmdb_id=tid,
+                        season_number=sn,
+                        variant_key=v,
+                        title_snapshot="x",
+                        state="active",
+                    )
+                )
+            elif roll < 0.5:
+                # Closed claims must not affect availability.
+                db.add(
+                    Claim(
+                        member_id=alice.id,
+                        media_type=mt,
+                        tmdb_id=tid,
+                        season_number=sn,
+                        variant_key=v,
+                        title_snapshot="x",
+                        state=rng.choice(["completed", "canceled", "expired"]),
+                    )
+                )
+    db.commit()
+    return {
+        "titles": titles,
+        "genres": {(g.media_type, g.tmdb_id, g.genre_id) for g in genres},
+        "seasons": seasons,
+        "released": released,
+        "active": active,
+    }
+
+
+def reference(data, q: BrowseQuery) -> list[tuple]:
+    """Brute-force expected result: list of (tmdb_id, season_number, state, claimed_by)."""
+    titles = {t.tmdb_id: t for t in data["titles"] if t.media_type == q.media_type}
+    if q.media_type == "movie":
+        units = [(tid, None) for tid in titles]
+    else:
+        units = [
+            (s.series_id, s.season_number)
+            for s in data["seasons"]
+            if s.season_number > 0 or (q.include_specials and s.season_number == 0)
+        ]
+    out = []
+    for tid, sn in units:
+        t = titles[tid]
+        if q.genre_id is not None and (q.media_type, tid, q.genre_id) not in data["genres"]:
+            continue
+        year = t.release_date.year if t.release_date else None
+        if q.year_from is not None and (year is None or year < q.year_from):
+            continue
+        if q.year_to is not None and (year is None or year > q.year_to):
+            continue
+        key = (q.media_type, tid, sn, q.variant_key)
+        released = key in data["released"]
+        claimed_by = data["active"].get(key)
+        if q.availability == "needs" and (released or claimed_by):
+            continue
+        state = "released" if released else ("claimed" if claimed_by else "open")
+        out.append((t.popularity, tid, sn, state, claimed_by))
+    out.sort(key=lambda r: (r[0] is None, -(r[0] or 0), r[1], r[2] if r[2] is not None else -1))
+    return [r[1:] for r in out]
+
+
+def page_through(db, q: BrowseQuery) -> tuple[list[tuple], set[int]]:
+    rows, totals, page = [], set(), 1
+    while True:
+        res = browse(db, BrowseQuery(**{**q.__dict__, "page": page}))
+        totals.add(res.total)
+        rows += [(i.tmdb_id, i.season_number, i.state, i.claimed_by) for i in res.items]
+        if len(res.items) < q.page_size:
+            return rows, totals
+        page += 1
+
+
+CASES = list(
+    itertools.product(
+        ("movie", "tv"),
+        VARIANTS,
+        ("needs", "all"),
+        (None, 18),
+        (None, (2000, 2010)),
+        (False, True),
+    )
+)
+
+
+@pytest.mark.parametrize("media_type,variant,availability,genre,years,specials", CASES)
+def test_paging_matches_reference(
+    db, dataset, media_type, variant, availability, genre, years, specials
+):
+    if media_type == "movie" and specials:
+        pytest.skip("specials apply to seasons only")
+    q = BrowseQuery(
+        media_type=media_type,
+        variant_key=variant,
+        availability=availability,
+        genre_id=genre,
+        year_from=years[0] if years else None,
+        year_to=years[1] if years else None,
+        include_specials=specials,
+        page_size=7,
+    )
+    expected = reference(dataset, q)
+    got, totals = page_through(db, q)
+    assert totals == {len(expected)}
+    assert got == expected
+    assert len(set(got)) == len(got), "a unit appeared on two pages"
+
+
+def test_dataset_exercises_the_hard_cases(dataset):
+    """Guard against the random dataset silently losing coverage."""
+    pops = [t.popularity for t in dataset["titles"]]
+    assert None in pops and pops.count(7.0) > 2
+    assert any(s.season_number == 0 for s in dataset["seasons"])
+    assert {k[0] for k in dataset["released"]} == {"movie", "tv"}
+    assert {k[0] for k in dataset["active"]} == {"movie", "tv"}
+    movie_ids = {t.tmdb_id for t in dataset["titles"] if t.media_type == "movie"}
+    tv_ids = {t.tmdb_id for t in dataset["titles"] if t.media_type == "tv"}
+    assert movie_ids & tv_ids
+
+
+def test_one_active_claim_per_unit_is_enforced(db, dataset):
+    (mt, tid, sn, v), _ = next(iter(dataset["active"].items()))
+    member = db.execute(text("SELECT id FROM app_user LIMIT 1")).scalar_one()
+    db.add(
+        Claim(
+            member_id=member,
+            media_type=mt,
+            tmdb_id=tid,
+            season_number=sn,
+            variant_key=v,
+            title_snapshot="x",
+            state="active",
+        )
+    )
+    from sqlalchemy.exc import IntegrityError
+
+    with pytest.raises(IntegrityError):
+        db.commit()
+
+
+def test_browse_api(client, db, dataset):
+    assert (
+        client.get("/api/browse", params={"media_type": "tv", "variant": "res=1080p"}).status_code
+        == 401
+    )
+    login(client, "alice")
+
+    r = client.get("/api/browse", params={"media_type": "tv", "variant": "res=9999p"})
+    assert r.status_code == 422
+
+    r = client.get(
+        "/api/browse",
+        params={
+            "media_type": "tv",
+            "variant": "res=1080p",
+            "availability": "all",
+            "page_size": 100,
+        },
+    )
+    assert r.status_code == 200
+    body = r.json()
+    q = BrowseQuery(media_type="tv", variant_key="res=1080p", availability="all", page_size=100)
+    expected = reference(dataset, q)
+    assert body["total"] == len(expected)
+    assert [
+        (i["tmdb_id"], i["season_number"], i["state"], i["claimed_by"]) for i in body["items"]
+    ] == expected[:100]
+
+    variants = client.get("/api/variants").json()
+    assert [v["key"] for v in variants] == list(VARIANTS)

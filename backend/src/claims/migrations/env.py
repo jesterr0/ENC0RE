@@ -44,9 +44,7 @@ def run_migrations_online() -> None:
             with context.begin_transaction():
                 context.run_migrations()
         finally:
-            connection.execute(
-                text("SELECT pg_advisory_unlock(:id)"), {"id": MIGRATION_LOCK_ID}
-            )
+            connection.execute(text("SELECT pg_advisory_unlock(:id)"), {"id": MIGRATION_LOCK_ID})
             connection.commit()
     engine.dispose()
 

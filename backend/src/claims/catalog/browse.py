@@ -1,0 +1,155 @@
+"""Browse: catalog joined with local claim and release state.
+
+One query serves Browse, and later Suggestions and the claim form, so all three
+agree on what "needs work" means (PROJECT_PLAN.md, "Availability").
+
+Units of work:
+* movie  -> one row per title             (season_number NULL)
+* tv     -> one row per season, number > 0 (specials optional)
+
+A unit "needs" a variant when it has no release and no active claim for that
+variant. Results are ordered by popularity (descending, NULLs last), then
+tmdb_id, then season_number, which is stable across pages.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Literal
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+MediaType = Literal["movie", "tv"]
+Availability = Literal["needs", "all"]
+MAX_PAGE_SIZE = 100
+
+
+@dataclass(frozen=True)
+class BrowseQuery:
+    media_type: MediaType
+    variant_key: str
+    availability: Availability = "needs"
+    genre_id: int | None = None
+    year_from: int | None = None
+    year_to: int | None = None
+    include_specials: bool = False
+    page: int = 1
+    page_size: int = 50
+
+    def __post_init__(self) -> None:
+        if self.page < 1:
+            raise ValueError("page must be >= 1")
+        if not 1 <= self.page_size <= MAX_PAGE_SIZE:
+            raise ValueError(f"page_size must be between 1 and {MAX_PAGE_SIZE}")
+
+
+@dataclass
+class BrowseItem:
+    media_type: str
+    tmdb_id: int
+    title: str | None
+    release_date: date | None
+    popularity: float | None
+    poster_path: str | None
+    season_number: int | None
+    season_name: str | None
+    episode_count: int | None
+    state: Literal["open", "claimed", "released"]
+    claimed_by: str | None
+
+
+@dataclass
+class BrowsePage:
+    total: int
+    page: int
+    page_size: int
+    items: list[BrowseItem] = field(default_factory=list)
+
+
+def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
+    """Return (page SQL, count SQL, params). Only fixed fragments are interpolated."""
+    params: dict = {"mt": q.media_type, "variant": q.variant_key}
+    where = ["t.media_type = :mt"]
+
+    if q.media_type == "tv":
+        frm = "catalog_title t JOIN catalog_season s ON s.series_id = t.tmdb_id"
+        where.append("s.season_number >= 0" if q.include_specials else "s.season_number > 0")
+        season_expr = "s.season_number"
+        season_cols = "s.season_number, s.name AS season_name, s.episode_count"
+        order = "t.popularity DESC NULLS LAST, t.tmdb_id, s.season_number"
+    else:
+        frm = "catalog_title t"
+        season_expr = "-1"
+        season_cols = (
+            "NULL::int AS season_number, NULL::text AS season_name, NULL::int AS episode_count"
+        )
+        order = "t.popularity DESC NULLS LAST, t.tmdb_id"
+
+    if q.genre_id is not None:
+        where.append(
+            "EXISTS (SELECT 1 FROM catalog_title_genre g WHERE g.media_type = :mt"
+            " AND g.genre_id = :genre AND g.tmdb_id = t.tmdb_id)"
+        )
+        params["genre"] = q.genre_id
+    if q.year_from is not None:
+        where.append("t.release_date >= make_date(:year_from, 1, 1)")
+        params["year_from"] = q.year_from
+    if q.year_to is not None:
+        where.append("t.release_date < make_date(:year_to + 1, 1, 1)")
+        params["year_to"] = q.year_to
+
+    claim_match = (
+        "c.media_type = t.media_type AND c.tmdb_id = t.tmdb_id"
+        f" AND coalesce(c.season_number, -1) = {season_expr} AND c.variant_key = :variant"
+    )
+    release_match = (
+        "r.media_type = t.media_type AND r.tmdb_id = t.tmdb_id"
+        f" AND coalesce(r.season_number, -1) = {season_expr} AND r.variant_key = :variant"
+    )
+
+    if q.availability == "needs":
+        where.append(
+            f"NOT EXISTS (SELECT 1 FROM claim c WHERE c.state = 'active' AND {claim_match})"
+        )
+        where.append(f"NOT EXISTS (SELECT 1 FROM release r WHERE {release_match})")
+
+    where_sql = " AND ".join(where)
+    page_sql = f"""
+        SELECT t.media_type, t.tmdb_id, t.title, t.release_date, t.popularity, t.poster_path,
+               {season_cols},
+               EXISTS (SELECT 1 FROM release r WHERE {release_match}) AS released,
+               (SELECT u.username FROM claim c JOIN app_user u ON u.id = c.member_id
+                 WHERE c.state = 'active' AND {claim_match}) AS claimed_by
+        FROM {frm}
+        WHERE {where_sql}
+        ORDER BY {order}
+        LIMIT :limit OFFSET :offset"""
+    count_sql = f"SELECT count(*) FROM {frm} WHERE {where_sql}"
+    params["limit"] = q.page_size
+    params["offset"] = (q.page - 1) * q.page_size
+    return page_sql, count_sql, params
+
+
+def browse(db: Session, q: BrowseQuery) -> BrowsePage:
+    page_sql, count_sql, params = _sql(q)
+    total = db.execute(text(count_sql), params).scalar_one()
+    rows = db.execute(text(page_sql), params).mappings().all()
+    items = [
+        BrowseItem(
+            media_type=r["media_type"],
+            tmdb_id=r["tmdb_id"],
+            title=r["title"],
+            release_date=r["release_date"],
+            popularity=r["popularity"],
+            poster_path=r["poster_path"],
+            season_number=r["season_number"],
+            season_name=r["season_name"],
+            episode_count=r["episode_count"],
+            state="released" if r["released"] else ("claimed" if r["claimed_by"] else "open"),
+            claimed_by=r["claimed_by"],
+        )
+        for r in rows
+    ]
+    return BrowsePage(total=total, page=q.page, page_size=q.page_size, items=items)

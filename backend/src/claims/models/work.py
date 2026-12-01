@@ -46,20 +46,14 @@ class Claim(Base):
     # leaves the catalog.
     title_snapshot: Mapped[str] = mapped_column(Text)
     state: Mapped[str] = mapped_column(String(16), server_default="active")
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     renewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    closed_by_id: Mapped[int | None] = mapped_column(
-        ForeignKey("app_user.id", ondelete="SET NULL")
-    )
+    closed_by_id: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
     close_reason: Mapped[str | None] = mapped_column(Text)
 
     __table_args__ = (
-        CheckConstraint(
-            "state IN ('active', 'completed', 'canceled', 'expired')", name="state"
-        ),
+        CheckConstraint("state IN ('active', 'completed', 'canceled', 'expired')", name="state"),
         CheckConstraint("media_type IN ('movie', 'tv')", name="media_type"),
         CheckConstraint(
             "(media_type = 'movie' AND season_number IS NULL)"

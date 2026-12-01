@@ -1,0 +1,35 @@
+"""Migrations match the models, and run down and up cleanly."""
+
+import psycopg
+from alembic.autogenerate import compare_metadata
+from alembic.runtime.migration import MigrationContext
+from sqlalchemy import create_engine
+
+import claims.models  # noqa: F401
+from claims.db import Base, get_engine
+from claims.migrate import downgrade, upgrade
+from tests.conftest import ADMIN_URL, db_url, recreate_database
+
+
+def test_models_match_migrations():
+    with get_engine().connect() as conn:
+        ctx = MigrationContext.configure(conn, opts={"compare_type": True})
+        diff = compare_metadata(ctx, Base.metadata)
+    assert diff == [], f"models and migrations disagree; write a migration: {diff}"
+
+
+def test_downgrade_and_upgrade_roundtrip():
+    name = "claims_test_migrations"
+    recreate_database(name)
+    url = db_url(name)
+    try:
+        upgrade(url)
+        downgrade(url, "base")
+        upgrade(url)
+        engine = create_engine(url)
+        with engine.connect() as conn:
+            assert conn.exec_driver_sql("SELECT count(*) FROM catalog_sync_state").scalar() == 1
+        engine.dispose()
+    finally:
+        with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
+            admin.execute(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
