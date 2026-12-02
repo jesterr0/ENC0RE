@@ -246,6 +246,8 @@ button:disabled {
 .field {
 	display: grid;
 	gap: 0.25rem;
+	/* Stay compact when a neighbour in a row is taller (a hint under it). */
+	align-content: start;
 }
 
 /* Native modal dialogs (dialog guide): no role/aria-modal, scroll contained. */
