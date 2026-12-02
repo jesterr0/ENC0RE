@@ -185,6 +185,29 @@ export interface HiddenWork extends WorkRef {
 	title: string | null;
 }
 
+export const PALETTE_TOKENS = [
+	'bg',
+	'surface',
+	'text',
+	'muted',
+	'border',
+	'accent',
+	'accent-text',
+	'danger'
+] as const;
+export type PaletteToken = (typeof PALETTE_TOKENS)[number];
+export interface Palette {
+	light: Partial<Record<PaletteToken, string>>;
+	dark: Partial<Record<PaletteToken, string>>;
+}
+
+export interface Branding {
+	site_name: string;
+	logo_url: string | null;
+	favicon_url: string | null;
+	palette: Palette;
+}
+
 export class ApiError extends Error {
 	constructor(
 		public status: number,
@@ -237,6 +260,24 @@ let csrfToken: string | null = null;
 
 export function setCsrfToken(token: string | null) {
 	csrfToken = token;
+}
+
+async function failure(res: Response): Promise<ApiError> {
+	const data = await res.json().catch(() => null);
+	const detail = data?.detail;
+	return new ApiError(res.status, typeof detail === 'string' ? detail : `Request failed (${res.status})`);
+}
+
+/** Upload a branding image as the raw request body (the server sniffs the type). */
+async function uploadImage(kind: 'logo' | 'favicon', file: File): Promise<Branding> {
+	const res = await fetch(`/api/branding/${kind}`, {
+		method: 'PUT',
+		headers: { 'X-CSRF-Token': csrfToken ?? 'anonymous', Accept: 'application/json' },
+		body: file,
+		credentials: 'same-origin'
+	});
+	if (!res.ok) throw await failure(res);
+	return res.json();
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -327,6 +368,12 @@ export const api = {
 	hideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/hide', work),
 	unhideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/unhide', work),
 	hiddenSuggestions: () => request<HiddenWork[]>('GET', '/suggestions/hidden'),
+	branding: () => request<Branding>('GET', '/branding'),
+	updateBranding: (patch: { site_name?: string | null; palette?: Palette | null }) =>
+		request<Branding>('PATCH', '/branding', patch),
+	uploadBrandingImage: uploadImage,
+	deleteBrandingImage: (kind: 'logo' | 'favicon') =>
+		request<Branding>('DELETE', `/branding/${kind}`),
 	myClaims: () => request<ClaimInfo[]>('GET', '/me/claims'),
 	activeClaims: () => request<ClaimInfo[]>('GET', '/claims/active'),
 	renewClaim: (id: number) => request<ClaimInfo>('POST', `/claims/${id}/renew`),

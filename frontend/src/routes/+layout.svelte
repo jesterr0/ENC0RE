@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
+	import { brand, loadBranding } from '#lib/branding.svelte.ts';
 	import { applySession, loadSession, session } from '#lib/session.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -16,6 +17,8 @@
 
 	$effect(() => {
 		loadSession().catch((e) => (loadError = e.message));
+		// Branding is cosmetic: if it fails, the built-in look stays.
+		loadBranding().catch(() => {});
 	});
 
 	// Route guard: setup first, then login, then the app.
@@ -39,8 +42,8 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
-	<title>{session.info?.group_name ? `${session.info.group_name} · Claims` : 'Claims'}</title>
+	<link rel="icon" href={brand.info?.favicon_url ?? favicon} />
+	<title>{brand.info?.site_name ?? session.info?.group_name ?? 'Claims'}</title>
 </svelte:head>
 
 {#if loadError}
@@ -52,7 +55,10 @@
 {:else}
 	{#if session.info?.user}
 		<header>
-			<a class="brand" href="/browse">{session.info.group_name || 'Claims'}</a>
+			<a class="brand" href="/browse">
+				{#if brand.info?.logo_url}<img src={brand.info.logo_url} alt="" height="28" />{/if}
+				{brand.info?.site_name ?? (session.info.group_name || 'Claims')}
+			</a>
 			<nav aria-label="Main">
 				<a href="/browse" aria-current={page.url.pathname === '/browse' ? 'page' : undefined}
 					>Browse</a
@@ -92,9 +98,18 @@
 		background: var(--surface);
 	}
 	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
 		font-weight: 650;
 		color: var(--text);
 		text-decoration: none;
+	}
+	.brand img {
+		block-size: 28px;
+		inline-size: auto;
+		max-inline-size: 10rem;
+		object-fit: contain;
 	}
 	nav {
 		display: flex;

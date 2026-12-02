@@ -8,6 +8,8 @@
 		type ReviewItem,
 		type Scope
 	} from '#lib/api.ts';
+	import BrandingSettings from '#lib/BrandingSettings.svelte';
+	import { brand } from '#lib/branding.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 
 	const SLUG = '[a-z0-9][a-z0-9\\-]{0,31}';
@@ -227,6 +229,8 @@
 			</div>
 			<div><button type="submit" disabled={scopes.length === 0}>Save</button></div>
 		</form>
+
+		{#if brand.info}<BrandingSettings />{/if}
 
 		<section class="card stack" aria-labelledby="profile-heading">
 			<div>

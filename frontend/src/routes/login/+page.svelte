@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand } from '#lib/branding.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { api } from '#lib/api.ts';
 	import { applySession, session } from '#lib/session.svelte.ts';
@@ -26,7 +27,8 @@
 </script>
 
 <main class="narrow">
-	<h1>Sign in{session.info?.group_name ? ` to ${session.info.group_name}` : ''}</h1>
+	{#if brand.info?.logo_url}<img class="logo" src={brand.info.logo_url} alt="" />{/if}
+	<h1>Sign in{brand.info?.site_name ? ` to ${brand.info.site_name}` : ''}</h1>
 	<form class="card stack" onsubmit={submit}>
 		<div class="field">
 			<label for="username">Username</label>
@@ -62,6 +64,12 @@
 </main>
 
 <style>
+	.logo {
+		display: block;
+		max-block-size: 64px;
+		max-inline-size: 12rem;
+		margin-block-end: 0.5rem;
+	}
 	.narrow {
 		max-width: 26rem;
 		margin: 3rem auto;
