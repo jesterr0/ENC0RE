@@ -5,9 +5,9 @@
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
 	import { brand, loadBranding } from '#lib/branding.svelte.ts';
-	import { initScheme, rendered, toggleScheme } from '#lib/scheme.svelte.ts';
+	import { applyAccountScheme, initScheme, rendered, toggleScheme } from '#lib/scheme.svelte.ts';
 	import { applySheets, sheetsFor } from '#lib/sheets.ts';
-	import { applySession, loadSession, session } from '#lib/session.svelte.ts';
+	import { applySession, loadSession, session, setAppearance } from '#lib/session.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -29,6 +29,23 @@
 	$effect(() => {
 		if (brand.info && session.loaded) applySheets(sheetsFor(brand.info, session.info));
 	});
+
+	// A signed-in member's scheme comes from their account, on every device.
+	$effect(() => {
+		const appearance = session.info?.user ? session.info.appearance : null;
+		if (appearance) applyAccountScheme(appearance.color_scheme);
+	});
+
+	async function switchScheme() {
+		const override = toggleScheme();
+		if (!session.info?.user) return;
+		try {
+			const saved = await api.updateAppearance({ color_scheme: override });
+			setAppearance({ theme_id: saved.theme_id, color_scheme: saved.color_scheme, css_url: saved.css_url });
+		} catch {
+			// Not saved to the account; this browser still shows the switch.
+		}
+	}
 
 	// Route guard: setup first, then login, then the app.
 	$effect(() => {
@@ -93,7 +110,7 @@
 					>
 				{/if}
 			</nav>
-			<button class="icon" onclick={toggleScheme} title="Switch colour scheme">
+			<button class="icon" onclick={switchScheme} title="Switch colour scheme">
 				{#if rendered() === 'dark'}
 					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path
 							d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
@@ -104,7 +121,8 @@
 					<span class="visually-hidden">Switch to dark theme</span>
 				{/if}
 			</button>
-			<span class="user muted">{session.info.user.username}</span>
+			<a class="user" href="/account" title="Your account and appearance"
+				aria-current={page.url.pathname === '/account' ? 'page' : undefined}>{session.info.user.username}</a>
 			<button class="secondary" onclick={logout}>Sign out</button>
 		</header>
 	{/if}
@@ -154,6 +172,16 @@
 		flex: 1;
 		overflow-x: auto;
 		scrollbar-width: thin;
+	}
+	a.user {
+		color: var(--muted);
+		text-decoration: none;
+	}
+	a.user:hover,
+	a.user[aria-current='page'] {
+		color: var(--text);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 	nav a {
 		padding: 0.35rem 0.65rem;

@@ -1,4 +1,4 @@
-import { api, setCsrfToken, type SessionInfo } from './api.ts';
+import { api, setCsrfToken, type Appearance, type SessionInfo } from './api.ts';
 
 // App-wide session state. Loaded once by the root layout; updated on login,
 // setup, and logout.
@@ -15,4 +15,9 @@ export function applySession(info: SessionInfo) {
 
 export async function loadSession() {
 	applySession(await api.session());
+}
+
+/** After the member changes their theme, scheme, or personal CSS. */
+export function setAppearance(appearance: Appearance) {
+	if (session.info) session.info.appearance = appearance;
 }

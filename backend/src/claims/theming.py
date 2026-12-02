@@ -99,9 +99,14 @@ def public_view(db: Session) -> dict:
     }
 
 
+BUILTIN_THEME = 0
+"""The appearance API's theme_id for "the built-in theme, whatever the site default"."""
+
+
 def appearance(db: Session, user: User) -> dict:
+    """theme_id: None follows the site default, BUILTIN_THEME is the built-in theme."""
     return {
-        "theme_id": user.theme_id,
+        "theme_id": BUILTIN_THEME if user.builtin_theme else user.theme_id,
         "color_scheme": user.color_scheme,
         "css_url": _url("user", user.id, user_text(db, user)),
     }

@@ -19,9 +19,13 @@ let current: Sheets = { site: null, theme: null, user: null };
 let preview: HTMLStyleElement | null = null;
 const overrides = new Map<Layer, HTMLStyleElement>();
 
-/** The theme this visitor sees: their own pick if it still exists, else the site default. */
+/** Appearance theme_id meaning "the built-in theme, whatever the site default". */
+export const BUILTIN_THEME = 0;
+
+/** The theme this visitor sees (null: built-in): their own pick if it still exists, else the site default. */
 export function activeThemeId(branding: Branding, session: SessionInfo | null): number | null {
 	const mine = session?.appearance?.theme_id ?? null;
+	if (mine === BUILTIN_THEME) return null;
 	if (mine !== null && branding.themes.some((t) => t.id === mine)) return mine;
 	return branding.default_theme_id;
 }

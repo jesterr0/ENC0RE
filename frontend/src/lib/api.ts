@@ -9,6 +9,7 @@ export interface User {
 
 /** The member's own appearance choices; null fields mean the site default. */
 export interface Appearance {
+	/** null: the site default; 0: the built-in theme; otherwise a theme id. */
 	theme_id: number | null;
 	color_scheme: 'dark' | 'light' | null;
 	/** Personal CSS stylesheet, or null when there is none or it is turned off. */

@@ -188,6 +188,11 @@ def test_member_appearance(client, db, manager):
     bad = client.patch("/api/account/appearance", json={"custom_css": "@import 'x';"})
     assert bad.status_code == 422
 
+    # The built-in theme, even though the site default could be another.
+    r = client.patch("/api/account/appearance", json={"theme_id": 0})
+    assert r.status_code == 200 and r.json()["theme_id"] == 0
+    assert client.get("/api/session").json()["appearance"]["theme_id"] == 0
+
     # Back to the site defaults.
     r = client.patch("/api/account/appearance", json={"theme_id": None, "color_scheme": None})
     assert r.json()["theme_id"] is None and r.json()["color_scheme"] is None

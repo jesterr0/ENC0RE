@@ -12,6 +12,7 @@ from claims.css import CssRejected, check_css
 from claims.models import Theme
 from claims.settings import get_setting, set_setting
 from claims.theming import (
+    BUILTIN_THEME,
     DEFAULT_THEME_NAME,
     MAX_ASSET_BYTES,
     AssetRejected,
@@ -232,7 +233,7 @@ class AppearanceOut(BaseModel):
 
 
 class AppearancePatch(BaseModel):
-    # null means "the site default".
+    # null means "the site default"; 0 (BUILTIN_THEME) the built-in theme.
     theme_id: int | None = None
     color_scheme: Literal["dark", "light"] | None = None
     custom_css: str | None = None
@@ -253,9 +254,10 @@ def get_appearance(db: Db, user: CurrentUser) -> AppearanceOut:
 def update_appearance(body: AppearancePatch, db: Db, user: CurrentUser) -> AppearanceOut:
     fields = body.model_fields_set
     if "theme_id" in fields:
-        if body.theme_id is not None:
+        if body.theme_id not in (None, BUILTIN_THEME):
             _get_theme(db, body.theme_id)
-        user.theme_id = body.theme_id
+        user.builtin_theme = body.theme_id == BUILTIN_THEME
+        user.theme_id = None if body.theme_id == BUILTIN_THEME else body.theme_id
     if "color_scheme" in fields:
         user.color_scheme = body.color_scheme
     if "custom_css" in fields:

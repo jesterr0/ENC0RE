@@ -1,5 +1,6 @@
 // Colour scheme: the site default comes from branding (dark, light, or system);
-// a visitor can override it in this browser. Both live in localStorage so the
+// a visitor can override it in this browser, and a signed-in member's override
+// is stored on their account (applyAccountScheme) so it follows them. Both live in localStorage so the
 // inline script in app.html can apply them before first paint, and both are
 // written to <meta name="color-scheme">, which app.css maps to color-scheme.
 
@@ -57,11 +58,21 @@ export function setSiteScheme(value: SiteScheme) {
  * clears the override instead of storing it, so a later change to the site
  * default (or, under "system", to the OS setting) still reaches this browser.
  */
-export function toggleScheme() {
+export function toggleScheme(): 'dark' | 'light' | null {
 	const target = rendered() === 'dark' ? 'light' : 'dark';
 	const base = scheme.site === 'light dark' ? (scheme.systemDark ? 'dark' : 'light') : scheme.site;
-	scheme.override = target === base ? null : target;
-	write(OVERRIDE_KEY, scheme.override);
+	setOverride(target === base ? null : target);
+	return scheme.override;
+}
+
+/** The override stored on a signed-in member's account (null: the site default). */
+export function applyAccountScheme(value: 'dark' | 'light' | null) {
+	if (value !== scheme.override) setOverride(value);
+}
+
+function setOverride(value: 'dark' | 'light' | null) {
+	scheme.override = value;
+	write(OVERRIDE_KEY, value);
 	paint();
 }
 

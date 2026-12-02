@@ -33,6 +33,8 @@ class User(Base):
     theme_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("theme.id", ondelete="SET NULL")
     )
+    # True: the built-in theme even when the site default is another (theme_id is then NULL).
+    builtin_theme: Mapped[bool] = mapped_column(default=False, server_default="false")
     color_scheme: Mapped[str | None] = mapped_column(String(8))
     # Personal CSS, shown only to this member; checked by claims.css.check_css.
     custom_css: Mapped[str] = mapped_column(Text, server_default="")
