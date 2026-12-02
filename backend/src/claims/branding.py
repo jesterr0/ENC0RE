@@ -69,6 +69,8 @@ Token = Literal[
     "border",
     "accent",
     "accent-text",
+    "button",
+    "button-text",
     "danger",
 ]
 # Which scheme a browser shows before its user picks one. "system" follows the OS.

@@ -1,14 +1,28 @@
 <script lang="ts">
 	// Light and dark colour pickers for every palette token, with contrast warnings.
 	// Tokens left unset keep the built-in colours (lib/palette.ts).
-	import { PALETTE_TOKENS, type Palette, type PaletteToken } from './api.ts';
-	import { contrastWarnings, effective, fullHex, LABELS, type Scheme } from './palette.ts';
+	import type { Palette, PaletteToken } from './api.ts';
+	import {
+		buttonsFollowAccent,
+		contrastWarnings,
+		EDITABLE,
+		effective,
+		fullHex,
+		LABELS,
+		type Scheme
+	} from './palette.ts';
 
 	let { palette = $bindable(), onchange }: { palette: Palette; onchange?: () => void } = $props();
 
 	const warnings = $derived(contrastWarnings(palette));
 
 	function setColor(scheme: Scheme, token: PaletteToken, value: string) {
+		// An older palette's buttons follow its accent. Editing one button colour
+		// keeps the other where it was, instead of jumping back to the built-in one.
+		if ((token === 'button' || token === 'button-text') && buttonsFollowAccent(palette[scheme])) {
+			palette[scheme].button = effective(palette, scheme, 'button');
+			palette[scheme]['button-text'] = effective(palette, scheme, 'button-text');
+		}
 		palette[scheme][token] = value;
 		onchange?.();
 	}
@@ -26,7 +40,7 @@
 		<div role="row" class="head">
 			<span role="columnheader">Token</span><span role="columnheader">Light</span><span role="columnheader">Dark</span>
 		</div>
-		{#each PALETTE_TOKENS as token (token)}
+		{#each EDITABLE as token (token)}
 			<div role="row">
 				<span role="rowheader">{LABELS[token]}</span>
 				{#each ['light', 'dark'] as const as scheme (scheme)}

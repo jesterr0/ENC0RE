@@ -218,6 +218,8 @@ export const PALETTE_TOKENS = [
 	'border',
 	'accent',
 	'accent-text',
+	'button',
+	'button-text',
 	'danger'
 ] as const;
 export type PaletteToken = (typeof PALETTE_TOKENS)[number];

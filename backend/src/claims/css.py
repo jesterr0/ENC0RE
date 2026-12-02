@@ -90,11 +90,24 @@ def check_css(text: str | None) -> str:
     return text
 
 
+ACCENT_TOKENS = ("accent", "accent-text")
+BUTTON_TOKENS = ("button", "button-text")
+
+
 def palette_css(palette: dict | None) -> str:
-    """`:root` overrides for the -light/-dark tokens in app.css. Values are pre-validated hex."""
-    lines = [
-        f"  --{token}-{scheme}: {color};"
-        for scheme in ("light", "dark")
-        for token, color in sorted(((palette or {}).get(scheme) or {}).items())
-    ]
+    """`:root` overrides for the -light/-dark tokens in app.css. Values are pre-validated hex.
+
+    Buttons got their own tokens after palettes were already stored. A scheme that
+    sets an accent token but no button token keeps its buttons in its accent, as
+    before (lib/palette.ts and lib/sheets.ts apply the same rule).
+    """
+    lines = []
+    for scheme in ("light", "dark"):
+        colors = (palette or {}).get(scheme) or {}
+        lines += [f"  --{token}-{scheme}: {color};" for token, color in sorted(colors.items())]
+        if any(t in colors for t in ACCENT_TOKENS) and not any(t in colors for t in BUTTON_TOKENS):
+            lines += [
+                f"  --{button}-{scheme}: var(--{accent}-{scheme});"
+                for button, accent in zip(BUTTON_TOKENS, ACCENT_TOKENS, strict=True)
+            ]
     return ":root {\n" + "\n".join(lines) + "\n}\n" if lines else ""

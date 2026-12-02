@@ -7,6 +7,7 @@
 // them before first paint, so a themed site does not flash the default colours.
 
 import type { Branding, Palette, SessionInfo } from './api.ts';
+import { buttonsFollowAccent } from './palette.ts';
 
 type Layer = 'site' | 'theme' | 'user';
 type Sheets = Record<Layer, string | null>;
@@ -94,6 +95,10 @@ export function paintPalette(palette: Palette | null) {
 	for (const scheme of ['light', 'dark'] as const) {
 		for (const [token, color] of Object.entries(palette[scheme])) {
 			if (color) style.setProperty(`--${token}-${scheme}`, color);
+		}
+		if (buttonsFollowAccent(palette[scheme])) {
+			style.setProperty(`--button-${scheme}`, `var(--accent-${scheme})`);
+			style.setProperty(`--button-text-${scheme}`, `var(--accent-text-${scheme})`);
 		}
 	}
 }

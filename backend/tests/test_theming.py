@@ -76,9 +76,20 @@ def test_rejected_css(css, reason):
 
 def test_palette_css():
     assert palette_css(None) == ""
-    assert palette_css({"light": {}, "dark": {"accent": "#4a7"}}) == (
-        ":root {\n  --accent-dark: #4a7;\n}\n"
+    assert palette_css({"light": {"bg": "#fff"}, "dark": {"button": "#4a7"}}) == (
+        ":root {\n  --bg-light: #fff;\n  --button-dark: #4a7;\n}\n"
     )
+
+
+def test_palette_css_buttons_follow_an_older_accent():
+    # Saved before buttons had their own tokens: the buttons stay in the accent.
+    assert palette_css({"light": {}, "dark": {"accent": "#4a7"}}) == (
+        ":root {\n  --accent-dark: #4a7;\n"
+        "  --button-dark: var(--accent-dark);\n  --button-text-dark: var(--accent-text-dark);\n}\n"
+    )
+    # Any button token set: no fallback.
+    css = palette_css({"dark": {"accent-text": "#000", "button-text": "#fff"}})
+    assert "var(" not in css
 
 
 # ---------------------------------------------------------------- themes
@@ -109,7 +120,8 @@ def test_theme_lifecycle(client, db, manager):
     assert sheet.status_code == 200
     assert sheet.headers["content-type"].startswith("text/css")
     assert "immutable" in sheet.headers["cache-control"]
-    assert sheet.text == ":root {\n  --accent-dark: #4a7;\n}\n\nh1{color:red}"
+    assert sheet.text.startswith(":root {\n  --accent-dark: #4a7;\n")
+    assert sheet.text.endswith("}\n\nh1{color:red}")
 
     # An edit changes the URL; the old one stops resolving.
     r = client.patch(f"/api/theming/themes/{forest['id']}", json={"css": "h1{color:blue}"})

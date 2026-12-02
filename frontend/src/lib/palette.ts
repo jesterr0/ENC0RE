@@ -1,7 +1,7 @@
 // Built-in palette and its contrast rules. DEFAULTS mirrors the -light/-dark
 // values in src/app.css; keep both in step with backend claims/branding.py (Token).
 
-import type { Palette, PaletteToken } from './api.ts';
+import { PALETTE_TOKENS, type Palette, type PaletteToken } from './api.ts';
 
 export type Scheme = 'light' | 'dark';
 
@@ -18,6 +18,8 @@ export const DEFAULTS: Record<Scheme, Record<PaletteToken, string>> = {
 		border: '#d2d2d0',
 		accent: '#3b6a3b',
 		'accent-text': '#ffffff',
+		button: '#3b6a3b',
+		'button-text': '#ffffff',
 		danger: '#b3261e'
 	},
 	dark: {
@@ -32,6 +34,8 @@ export const DEFAULTS: Record<Scheme, Record<PaletteToken, string>> = {
 		border: '#3d3d3d',
 		accent: '#93bd93',
 		'accent-text': '#142114',
+		button: '#467a46',
+		'button-text': '#ffffff',
 		danger: '#f0a29b'
 	}
 };
@@ -46,8 +50,10 @@ export const LABELS: Record<PaletteToken, string> = {
 	muted: 'Secondary text',
 	subtle: 'Hints and metadata',
 	border: 'Borders',
-	accent: 'Accent (buttons, links)',
-	'accent-text': 'Text on accent',
+	accent: 'Accent (links, focus)',
+	'accent-text': 'Text on accent (older palettes)',
+	button: 'Buttons',
+	'button-text': 'Text on buttons',
 	danger: 'Errors and warnings'
 };
 
@@ -65,7 +71,7 @@ export const PAIRS: [PaletteToken, PaletteToken, number][] = [
 	['subtle', 'row', 4.5],
 	['accent', 'surface', 4.5],
 	['accent', 'raised', 4.5],
-	['accent-text', 'accent', 4.5],
+	['button-text', 'button', 4.5],
 	['danger', 'surface', 4.5],
 	['danger', 'raised', 4.5]
 ];
@@ -93,8 +99,30 @@ export function contrast(a: string, b: string): number {
 	return (hi + 0.05) / (lo + 0.05);
 }
 
+/** The tokens the editor shows. accent-text only colours buttons of older palettes. */
+export const EDITABLE = PALETTE_TOKENS.filter((t) => t !== 'accent-text');
+
+const BUTTON_FALLBACK: Partial<Record<PaletteToken, PaletteToken>> = {
+	button: 'accent',
+	'button-text': 'accent-text'
+};
+
+/**
+ * Whether this scheme's buttons follow its accent: it was saved before buttons
+ * had their own tokens (sets an accent token, no button token). Mirrors
+ * palette_css in backend/src/claims/css.py.
+ */
+export function buttonsFollowAccent(colors: Palette[Scheme]): boolean {
+	return (
+		('accent' in colors || 'accent-text' in colors) && !('button' in colors || 'button-text' in colors)
+	);
+}
+
 export function effective(palette: Palette, scheme: Scheme, token: PaletteToken): string {
-	return palette[scheme][token] ?? DEFAULTS[scheme][token];
+	const colors = palette[scheme];
+	const fallback = BUTTON_FALLBACK[token];
+	if (fallback && buttonsFollowAccent(colors)) return effective(palette, scheme, fallback);
+	return colors[token] ?? DEFAULTS[scheme][token];
 }
 
 /** Pairs below their minimum contrast, in both schemes. */

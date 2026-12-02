@@ -28,8 +28,8 @@
 	--color-card-foreground: var(--text);
 	--color-popover: var(--raised);
 	--color-popover-foreground: var(--text);
-	--color-primary: var(--accent);
-	--color-primary-foreground: var(--accent-text);
+	--color-primary: var(--button);
+	--color-primary-foreground: var(--button-text);
 	--color-secondary: var(--row);
 	--color-secondary-foreground: var(--text);
 	--color-muted: var(--row);
@@ -55,9 +55,11 @@
    in app.html sets (site default from branding, or the visitor's override). The
    prefers-color-scheme block is the fallback for browsers without light-dark().
 
-   The default palette: neutral greys with a sage-green accent. The dark accent
-   is light with dark text on it, because one --accent has to read as link text
-   on panels and as a button background (4.5:1 both ways). */
+   The default palette: neutral greys with a sage-green accent. Links and focus
+   rings use --accent; filled buttons use --button, so the dark scheme can pair a
+   light green for links with a darker green button under white text. Palettes
+   saved before --button existed keep their buttons in their accent (see
+   palette_css in backend/src/claims/css.py). */
 :root {
 	--bg-light: #f2f2f1;
 	--bg-dark: #1f1f1f;
@@ -81,6 +83,10 @@
 	--accent-dark: #93bd93;
 	--accent-text-light: #ffffff;
 	--accent-text-dark: #142114;
+	--button-light: #3b6a3b;
+	--button-dark: #467a46;
+	--button-text-light: #ffffff;
+	--button-text-dark: #ffffff;
 	--danger-light: #b3261e;
 	--danger-dark: #f0a29b;
 
@@ -95,6 +101,8 @@
 	--border: var(--border-light);
 	--accent: var(--accent-light);
 	--accent-text: var(--accent-text-light);
+	--button: var(--button-light);
+	--button-text: var(--button-text-light);
 	--danger: var(--danger-light);
 
 	@media (prefers-color-scheme: dark) {
@@ -109,6 +117,8 @@
 		--border: var(--border-dark);
 		--accent: var(--accent-dark);
 		--accent-text: var(--accent-text-dark);
+		--button: var(--button-dark);
+		--button-text: var(--button-text-dark);
 		--danger: var(--danger-dark);
 	}
 
@@ -124,6 +134,8 @@
 		--border: light-dark(var(--border-light), var(--border-dark));
 		--accent: light-dark(var(--accent-light), var(--accent-dark));
 		--accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+		--button: light-dark(var(--button-light), var(--button-dark));
+		--button-text: light-dark(var(--button-text-light), var(--button-text-dark));
 		--danger: light-dark(var(--danger-light), var(--danger-dark));
 	}
 
@@ -291,8 +303,8 @@
 		border-radius: var(--radius-lg);
 		font-size: var(--text-sm);
 		font-weight: 500;
-		background: var(--accent);
-		color: var(--accent-text);
+		background: var(--button);
+		color: var(--button-text);
 		white-space: nowrap;
 		cursor: pointer;
 		transition:
@@ -301,7 +313,7 @@
 			box-shadow 0.15s;
 	}
 	button:not([data-slot]):hover {
-		background: color-mix(in srgb, var(--accent) 85%, var(--bg));
+		background: color-mix(in srgb, var(--button) 85%, var(--bg));
 	}
 
 	/* Outlined, neutral: the everyday button. */

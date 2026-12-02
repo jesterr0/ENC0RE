@@ -61,9 +61,12 @@ Each token has a light and a dark value. Set those raw values to change one sche
 | `--muted` | Secondary text |
 | `--subtle` | Hints and metadata |
 | `--border` | Borders |
-| `--accent` | Buttons, links, focus rings, the current nav tab |
-| `--accent-text` | Text on an accent background |
+| `--accent` | Links, focus rings, the current nav tab |
+| `--button` | Filled buttons and checked boxes |
+| `--button-text` | Text on `--button` |
 | `--danger` | Errors and warnings |
+
+`--accent-text` is kept only for palettes saved before buttons had their own tokens. A scheme that sets `accent` or `accent-text` but neither button token keeps its buttons in its accent (`--button-dark: var(--accent-dark)`). Set either button token to stop that.
 
 Read a token with `var(--accent)`. It already resolves to the current scheme. To write a value for both schemes in one rule, use `light-dark()`:
 
@@ -111,7 +114,7 @@ body[data-page='browse'] main {
 | `.muted`, `.subtle`, `.error`, `.ok` | Secondary text, hint text, error text, success text |
 | `.member-name`, `.avatar` | A username with its avatar in front (claim owners, history); the avatar or initial circle itself |
 | `.feedback` | Where the result of a save appears, beside the button that was pressed |
-| `button`, `button.secondary` | Filled (accent) and outlined buttons |
+| `button`, `button.secondary` | Filled (`--button`) and outlined buttons |
 | `.app-select`, `.app-select-menu` | A drop-down list's button, and the list it opens |
 | `.app-dialog`, `.app-dialog-title` | A dialog, such as the claim dialog, and its heading |
 | `.app-segmented` | A view switch such as Cards / Table; the chosen option has `[aria-pressed='true']` |
