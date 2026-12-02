@@ -9,32 +9,36 @@
 
    light-dark() follows the used color-scheme, which the <meta name="color-scheme">
    in app.html sets (site default from branding, or the visitor's override). The
-   prefers-color-scheme block is the fallback for browsers without light-dark(). */
+   prefers-color-scheme block is the fallback for browsers without light-dark().
+
+   The default palette: neutral greys with a sage-green accent. The dark accent
+   is light with dark text on it, because one --accent has to read as link text
+   on panels and as a button background (4.5:1 both ways). */
 :root {
-	--bg-light: #f4f5f7;
-	--bg-dark: #141518;
+	--bg-light: #f2f2f1;
+	--bg-dark: #1f1f1f;
 	--surface-light: #ffffff;
-	--surface-dark: #1c1d21;
+	--surface-dark: #272727;
 	--raised-light: #ffffff;
-	--raised-dark: #25272c;
-	--row-light: #f5f6f8;
-	--row-dark: #212327;
+	--raised-dark: #303030;
+	--row-light: #f6f6f5;
+	--row-dark: #2c2c2c;
 	--input-light: #ffffff;
-	--input-dark: #17181b;
-	--text-light: #1d1f23;
-	--text-dark: #e8e9ec;
-	--muted-light: #545a66;
-	--muted-dark: #b4b8c0;
-	--subtle-light: #646a77;
-	--subtle-dark: #959aa3;
-	--border-light: #d3d6dc;
-	--border-dark: #383b42;
-	--accent-light: #3346c7;
-	--accent-dark: #9aa8ff;
+	--input-dark: #1b1b1b;
+	--text-light: #1f1f1f;
+	--text-dark: #d6d6d6;
+	--muted-light: #555555;
+	--muted-dark: #ababab;
+	--subtle-light: #666666;
+	--subtle-dark: #959595;
+	--border-light: #d2d2d0;
+	--border-dark: #3d3d3d;
+	--accent-light: #3b6a3b;
+	--accent-dark: #93bd93;
 	--accent-text-light: #ffffff;
-	--accent-text-dark: #10143a;
+	--accent-text-dark: #142114;
 	--danger-light: #b3261e;
-	--danger-dark: #ffb4ab;
+	--danger-dark: #f0a29b;
 
 	--bg: var(--bg-light);
 	--surface: var(--surface-light);

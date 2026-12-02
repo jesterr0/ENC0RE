@@ -7,32 +7,32 @@ export type Scheme = 'light' | 'dark';
 
 export const DEFAULTS: Record<Scheme, Record<PaletteToken, string>> = {
 	light: {
-		bg: '#f4f5f7',
+		bg: '#f2f2f1',
 		surface: '#ffffff',
 		raised: '#ffffff',
-		row: '#f5f6f8',
+		row: '#f6f6f5',
 		input: '#ffffff',
-		text: '#1d1f23',
-		muted: '#545a66',
-		subtle: '#646a77',
-		border: '#d3d6dc',
-		accent: '#3346c7',
+		text: '#1f1f1f',
+		muted: '#555555',
+		subtle: '#666666',
+		border: '#d2d2d0',
+		accent: '#3b6a3b',
 		'accent-text': '#ffffff',
 		danger: '#b3261e'
 	},
 	dark: {
-		bg: '#141518',
-		surface: '#1c1d21',
-		raised: '#25272c',
-		row: '#212327',
-		input: '#17181b',
-		text: '#e8e9ec',
-		muted: '#b4b8c0',
-		subtle: '#959aa3',
-		border: '#383b42',
-		accent: '#9aa8ff',
-		'accent-text': '#10143a',
-		danger: '#ffb4ab'
+		bg: '#1f1f1f',
+		surface: '#272727',
+		raised: '#303030',
+		row: '#2c2c2c',
+		input: '#1b1b1b',
+		text: '#d6d6d6',
+		muted: '#ababab',
+		subtle: '#959595',
+		border: '#3d3d3d',
+		accent: '#93bd93',
+		'accent-text': '#142114',
+		danger: '#f0a29b'
 	}
 };
 
