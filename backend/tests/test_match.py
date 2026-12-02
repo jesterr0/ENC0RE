@@ -1,0 +1,267 @@
+"""Milestone 3.4: matching decisions (table-driven)."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from claims.matching.match import REASONS, Facts, decide, name_key
+from claims.models import CatalogSeason, CatalogTitle, Claim, Release
+from claims.settings import set_setting
+from claims.variants import AttributeDef, ProfileDef, ValueDef, apply_profile
+from tests.conftest import make_user
+
+T0 = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
+SHOW = {"tmdb": {"media_type": "tv", "id": 1399}}
+MOVIE = {"tmdb": {"media_type": "movie", "id": 603}}
+
+
+@pytest.fixture
+def world(db):
+    db.add_all(
+        [
+            CatalogTitle(media_type="tv", tmdb_id=1399, title="Show", imdb_id="tt0944947"),
+            CatalogTitle(media_type="movie", tmdb_id=603, title="Movie", imdb_id="tt0133093"),
+            CatalogSeason(series_id=1399, season_number=1),
+            CatalogSeason(series_id=1399, season_number=2),
+        ]
+    )
+    ann = make_user(db, "ann")
+    season = Claim(
+        member_id=ann.id,
+        media_type="tv",
+        tmdb_id=1399,
+        season_number=1,
+        variant_key="res=2160p",
+        title_snapshot="Show",
+        created_at=T0,
+    )
+    movie = Claim(
+        member_id=ann.id,
+        media_type="movie",
+        tmdb_id=603,
+        variant_key="res=1080p",
+        title_snapshot="Movie",
+        created_at=T0,
+    )
+    db.add_all([season, movie])
+    set_setting(db, "matching.group_tags", ["GRP", "Other-Tag"])
+    db.commit()
+    return {"season": season.id, "movie": movie.id}
+
+
+def facts(name, ids=SHOW, *, hours=24, trusted=True, evidence=None) -> Facts:
+    return Facts(
+        raw_name=name,
+        published_at=T0 + timedelta(hours=hours),
+        external_ids=ids,
+        evidence=evidence or {},
+        trusted=trusted,
+    )
+
+
+PACK = "Show.S01.2160p.WEB-DL.DV-GRP"
+
+# (case id, facts, status, reason, claim)
+# fmt: off
+CASES = [
+    ("season pack", facts(PACK), "matched", "completed", "season"),
+    ("group is case-insensitive", facts("Show.S01.2160p.WEB-DL-grp"), "matched", "completed", "season"),
+    ("hyphenated group", facts("Show.S01.2160p.WEB-DL-Other-Tag"), "matched", "completed", "season"),
+    ("movie", facts("Movie.1999.1080p.BluRay-GRP", MOVIE), "matched", "completed", "movie"),
+    ("imdb only", facts(PACK, {"imdb": "tt0944947"}), "matched", "completed", "season"),
+    ("adapter fixes scope", facts("Show.S01E01.2160p-GRP", evidence={"scope": "season", "season": 1}),
+     "matched", "completed", "season"),
+    ("adapter supplies group", facts("Show.S01.2160p.WEB", evidence={"group": "GRP"}),
+     "matched", "completed", "season"),
+    # chronology (tolerance 6 h)
+    ("7 h after", facts(PACK, hours=7), "matched", "completed", "season"),
+    ("3 h after", facts(PACK, hours=3), "unresolved", "tolerance_window", "season"),
+    ("exactly 6 h after", facts(PACK, hours=6), "unresolved", "tolerance_window", "season"),
+    ("3 h before", facts(PACK, hours=-3), "unresolved", "tolerance_window", "season"),
+    ("7 h before", facts(PACK, hours=-7), "matched", "predates_claim", None),
+    # never completes
+    ("episode", facts("Show.S01E05.2160p.WEB-DL-GRP"), "ignored", "episode", None),
+    ("untrusted", facts(PACK, trusted=False), "matched", "untrusted_source", None),
+    ("other group", facts("Show.S01.2160p.WEB-DL-NOPE"), "ignored", "not_our_group", None),
+    ("no group", facts("Show.S01.2160p.WEB-DL"), "unresolved", "no_group", None),
+    ("720p", facts("Show.S01.720p.WEB-DL-GRP"), "ignored", "variant_not_claimable", None),
+    ("no resolution", facts("Show.S01.WEB-DL-GRP"), "unresolved", "missing_evidence", None),
+    ("two resolutions", facts(PACK, evidence={"resolution": ["1080p", "2160p"]}),
+     "unresolved", "ambiguous_variant", None),
+    ("unclaimed season", facts("Show.S02.2160p.WEB-DL-GRP"), "matched", "no_active_claim", None),
+    ("unclaimed variant", facts("Show.S01.1080p.WEB-DL-GRP"), "matched", "no_active_claim", None),
+    ("several seasons", facts("Show.S01-S02.2160p.WEB-DL-GRP"), "unresolved", "multi_season", None),
+    ("no season marker", facts("Show.2160p.WEB-DL-GRP"), "unresolved", "unknown_scope", None),
+    ("movie with a season", facts("Movie.S01.1080p-GRP", MOVIE), "unresolved", "scope_conflict", None),
+    ("series said movie", facts(PACK, evidence={"scope": "movie"}), "unresolved", "scope_conflict", None),
+    # identity
+    ("no ids", facts(PACK, {}), "unresolved", "no_external_ids", None),
+    ("tvdb only", facts(PACK, {"tvdb": 121361}), "unresolved", "no_external_ids", None),
+    ("unknown imdb", facts(PACK, {"imdb": "tt9999999"}), "unresolved", "unknown_title", None),
+    ("ids disagree", facts(PACK, {**SHOW, "imdb": "tt0133093"}), "unresolved", "conflicting_ids", None),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(
+    ("f", "status", "reason", "claim"), [c[1:] for c in CASES], ids=[c[0] for c in CASES]
+)
+def test_decide(db, world, f, status, reason, claim):
+    d = decide(db, f)
+    assert (d.status, d.reason) == (status, reason), d.message
+    assert d.claim_id == (world[claim] if claim else None)
+    assert d.complete == (reason == "completed")
+    assert reason in REASONS
+
+
+def test_unit_and_title(db, world):
+    d = decide(db, facts(PACK))
+    assert (d.unit.media_type, d.unit.tmdb_id, d.unit.season_number, d.unit.variant_key) == (
+        "tv",
+        1399,
+        1,
+        "res=2160p",
+    )
+    assert d.title == "Show"
+    assert d.name_key == "show.s01.2160p.web-dl.dv-grp"
+    assert d.evidence.attributes["dr"] == ["dv"]
+
+
+def test_group_tags_unset(db, world):
+    set_setting(db, "matching.group_tags", [])
+    assert decide(db, facts(PACK)).reason == "group_tags_unset"
+
+
+def test_tolerance_is_a_setting(db, world):
+    set_setting(db, "matching.tolerance_hours", 1)
+    assert decide(db, facts(PACK, hours=2)).reason == "completed"
+    assert decide(db, facts(PACK, hours=-2)).reason == "predates_claim"
+
+
+def test_disabled_scope_is_ignored(db, world):
+    set_setting(db, "claims.scopes", ["season"])
+    d = decide(db, facts("Movie.1999.1080p.BluRay-GRP", MOVIE))
+    assert (d.status, d.reason) == ("ignored", "scope_disabled")
+
+
+def test_release_name_bound_to_other_work(db, world):
+    db.add(
+        Release(
+            media_type="tv",
+            tmdb_id=1399,
+            season_number=2,
+            variant_key="res=2160p",
+            title_snapshot="Show",
+            name="x",
+            name_key=name_key(PACK),
+        )
+    )
+    db.commit()
+    assert decide(db, facts(PACK)).reason == "release_conflict"
+
+
+def test_same_release_name_joins_it(db, world):
+    db.add(
+        Release(
+            media_type="tv",
+            tmdb_id=1399,
+            season_number=1,
+            variant_key="res=2160p",
+            title_snapshot="Show",
+            name=PACK,
+            name_key=name_key(PACK),
+        )
+    )
+    db.commit()
+    d = decide(db, facts("show s01 2160p web-dl dv-grp.mkv"))
+    assert d.reason == "completed" and d.release_id is not None
+
+
+@pytest.fixture
+def cut_profile(db, world):
+    """res x cut, with theatrical as the cut assumed when a name says nothing."""
+    profile = ProfileDef(
+        attributes=[
+            AttributeDef(
+                key="res",
+                label="Resolution",
+                values=[
+                    ValueDef(key="1080p", label="1080p"),
+                    ValueDef(key="2160p", label="2160p"),
+                ],
+            ),
+            AttributeDef(
+                key="cut",
+                label="Cut",
+                default="theatrical",
+                values=[
+                    ValueDef(key="theatrical", label="Theatrical"),
+                    ValueDef(key="extended", label="Extended"),
+                    ValueDef(key="directors", label="Director's"),
+                ],
+            ),
+        ],
+        variants=[
+            {"res": r, "cut": c}
+            for r in ("1080p", "2160p")
+            for c in ("theatrical", "extended", "directors")
+        ],
+    )
+    apply_profile(db, profile, None)
+    db.commit()
+
+
+def test_plain_name_takes_the_default_cut(db, cut_profile, world):
+    d = decide(db, facts("Movie.1999.1080p.BluRay-GRP", MOVIE))
+    assert d.reason == "completed"
+    assert d.unit.variant_key == "cut=theatrical|res=1080p"
+
+
+def test_several_cuts_go_to_review(db, cut_profile, world):
+    d = decide(db, facts("Movie.1999.Extended.Directors.Cut.1080p.BluRay-GRP", MOVIE))
+    assert (d.status, d.reason) == ("unresolved", "ambiguous_variant")
+    assert "Extended" in d.message and "Director's" in d.message
+
+
+def test_other_cut_does_not_complete(db, cut_profile, world):
+    d = decide(db, facts("Movie.1999.Extended.1080p.BluRay-GRP", MOVIE))
+    assert d.reason == "no_active_claim"
+    assert d.unit.variant_key == "cut=extended|res=1080p"
+
+
+def test_attribute_without_default_is_missing_evidence(db, world):
+    profile = ProfileDef(
+        attributes=[
+            AttributeDef(
+                key="res", label="Resolution", values=[ValueDef(key="2160p", label="2160p")]
+            ),
+            AttributeDef(
+                key="dr",
+                label="Dynamic range",
+                values=[
+                    ValueDef(key="sdr", label="SDR"),
+                    ValueDef(key="dv", label="DV"),
+                ],
+            ),
+        ],
+        variants=[{"res": "2160p", "dr": "sdr"}, {"res": "2160p", "dr": "dv"}],
+    )
+    apply_profile(db, profile, None)
+    db.commit()
+    d = decide(db, facts("Show.S01.2160p.WEB-DL-GRP"))
+    assert (d.reason, d.detail) == ("missing_evidence", "Missing: Dynamic range.")
+    assert decide(db, facts(PACK)).unit.variant_key == "dr=dv|res=2160p"
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("Show.S01.2160p.WEB-DL-GRP", "show s01 2160p web-dl-grp"),
+        ("Show.S01.2160p.WEB-DL-GRP.mkv", "Show_S01_2160p_WEB-DL-GRP"),
+        ("Show.S01.2160p.WEB-DL-GRP [site]", "Show.S01.2160p.WEB-DL-GRP"),
+    ],
+)
+def test_name_key(a, b):
+    assert name_key(a) == name_key(b)

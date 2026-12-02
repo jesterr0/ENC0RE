@@ -1,0 +1,289 @@
+"""Matching: what does one sighting mean? (PROJECT_PLAN.md, "Matching behavior")
+
+`decide()` is read-only. It runs the checks in a fixed order and returns a
+Decision; claims.matching.apply records it (release, completion). Checks:
+
+1. group identity   evidence group in `matching.group_tags`
+2. media identity   TMDb ID, else IMDb ID through the catalog; disagreement -> review
+3. scope            an episode never completes a season; several seasons -> review
+4. variant          evidence projected onto the current profile; several fits -> review
+5. release          the normalized name identifies the release; another unit -> review
+6. completion       active claim, trusted source, published after creation + tolerance;
+                    inside the tolerance window around creation -> review
+
+Outcomes: `matched` (with reason `completed`, `no_active_claim`,
+`untrusted_source`, or `predates_claim`), `unresolved` (review), `ignored`.
+"""
+
+from __future__ import annotations
+
+import itertools
+import re
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any, Literal
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from claims.matching.parser import Evidence, evidence_for
+from claims.models import CatalogTitle, Claim, Release
+from claims.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
+from claims.variants import Profile, current_profile, variant_key
+
+Status = Literal["matched", "unresolved", "ignored"]
+
+# Every reason code, with the text managers see. Codes are stable (API, events).
+REASONS: dict[str, str] = {
+    # matched
+    "completed": "Completed the active claim.",
+    "no_active_claim": "Recorded the release; nobody had claimed it.",
+    "untrusted_source": "Recorded the release; this source may not complete claims.",
+    "predates_claim": "Recorded the release; it was published before the claim.",
+    # unresolved (review)
+    "group_tags_unset": "The group's release tags are not set (Settings → Matching).",
+    "no_group": "The release name has no group tag.",
+    "no_external_ids": "The source sent no TMDb or IMDb ID.",
+    "unknown_title": "The IMDb ID is not in the catalog.",
+    "conflicting_ids": "The TMDb and IMDb IDs point at different titles.",
+    "unknown_scope": "Can't tell whether this is a season pack or an episode.",
+    "scope_conflict": "The scope doesn't fit the title's media type.",
+    "multi_season": "The release covers several seasons.",
+    "missing_evidence": "The release doesn't say which variant it is.",
+    "ambiguous_variant": "Several claimable variants fit this release.",
+    "release_conflict": "A release with this name was already matched to other work.",
+    "tolerance_window": "Published too close to the claim's creation to be sure.",
+    "error": "Matching failed repeatedly; see the error.",
+    # ignored
+    "not_our_group": "Released by another group.",
+    "episode": "A single episode never completes a season.",
+    "scope_disabled": "The group doesn't claim this scope.",
+    "variant_not_claimable": "Not a claimable variant.",
+}
+
+
+@dataclass(frozen=True)
+class Unit:
+    media_type: str
+    tmdb_id: int
+    season_number: int | None
+    variant_key: str
+
+
+@dataclass
+class Facts:
+    """What matching needs from a sighting and its source."""
+
+    raw_name: str
+    published_at: datetime
+    evidence: dict[str, Any] = field(default_factory=dict)
+    external_ids: dict[str, Any] = field(default_factory=dict)
+    trusted: bool = False
+
+
+@dataclass
+class Decision:
+    status: Status
+    reason: str
+    evidence: Evidence
+    detail: str | None = None
+    unit: Unit | None = None
+    title: str | None = None
+    name_key: str | None = None
+    release_id: int | None = None  # existing release with this name
+    claim_id: int | None = None  # the claim to complete
+
+    @property
+    def complete(self) -> bool:
+        return self.reason == "completed"
+
+    @property
+    def message(self) -> str:
+        text = REASONS[self.reason]
+        return f"{text} {self.detail}" if self.detail else text
+
+
+# ---------------------------------------------------------------- helpers
+
+_EXTENSION = re.compile(r"\.(mkv|mp4|avi|m2ts|ts|iso|nzb|torrent)$", re.I)
+_TRAILING_TAG = re.compile(r"\s*\[[^\]]*\]\s*$")
+_SEPARATORS = re.compile(r"[\s._]+")
+
+
+def name_key(raw_name: str) -> str:
+    """Normalized release name: how sightings from different sources find one release."""
+    name = _EXTENSION.sub("", raw_name.strip())
+    while _TRAILING_TAG.search(name):
+        name = _TRAILING_TAG.sub("", name)
+    return _SEPARATORS.sub(".", name).strip(".").lower()
+
+
+def group_tags(db: Session) -> set[str]:
+    return {t.strip().lower() for t in get_setting(db, "matching.group_tags") if t.strip()}
+
+
+def tolerance(db: Session) -> timedelta:
+    return timedelta(hours=float(get_setting(db, "matching.tolerance_hours")))
+
+
+def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[str], str | None]:
+    """Fit evidence onto the profile.
+
+    Returns (outcome, variant keys, missing attribute) where outcome is "ok"
+    (exactly one key), "ambiguous", "none", or "missing".
+    """
+    choices = []
+    for attr in profile.definition.attributes:
+        values = evidence.attributes.get(attr.key)
+        if not values:
+            if attr.default is None:
+                return "missing", [], attr.label
+            values = [attr.default]
+        choices.append([(attr.key, v) for v in values])
+    keys = {variant_key(dict(combo)) for combo in itertools.product(*choices)}
+    fits = sorted(keys & profile.keys)
+    if not fits:
+        return "none", [], None
+    return ("ok" if len(fits) == 1 else "ambiguous"), fits, None
+
+
+def _identity(db: Session, ids: dict[str, Any]) -> tuple[str | None, str | None, int | None]:
+    """(error reason, media_type, tmdb_id)."""
+    tmdb = ids.get("tmdb")
+    imdb = ids.get("imdb")
+    by_imdb = None
+    if imdb:
+        by_imdb = db.execute(
+            select(CatalogTitle.media_type, CatalogTitle.tmdb_id)
+            .where(CatalogTitle.imdb_id == imdb)
+            .order_by(CatalogTitle.media_type, CatalogTitle.tmdb_id)
+        ).all()
+    if tmdb:
+        media_type, tmdb_id = tmdb["media_type"], int(tmdb["id"])
+        if by_imdb and (media_type, tmdb_id) not in {tuple(r) for r in by_imdb}:
+            return "conflicting_ids", None, None
+        return None, media_type, tmdb_id
+    if imdb:
+        if not by_imdb:
+            return "unknown_title", None, None
+        if len(by_imdb) > 1:
+            return "conflicting_ids", None, None
+        return None, by_imdb[0].media_type, by_imdb[0].tmdb_id
+    return "no_external_ids", None, None
+
+
+def _title(db: Session, media_type: str, tmdb_id: int) -> str | None:
+    return db.scalar(
+        select(CatalogTitle.title).where(
+            CatalogTitle.media_type == media_type, CatalogTitle.tmdb_id == tmdb_id
+        )
+    )
+
+
+# ---------------------------------------------------------------- decide
+
+
+def decide(db: Session, facts: Facts, *, profile: Profile | None = None) -> Decision:
+    evidence = evidence_for(facts.raw_name, facts.evidence)
+
+    def out(status: Status, reason: str, **kw) -> Decision:
+        return Decision(status=status, reason=reason, evidence=evidence, **kw)
+
+    # 1. group identity
+    tags = group_tags(db)
+    if not tags:
+        return out("unresolved", "group_tags_unset")
+    if not evidence.group:
+        return out("unresolved", "no_group")
+    if evidence.group.lower() not in tags:
+        return out("ignored", "not_our_group", detail=f"Group: {evidence.group}.")
+
+    # 2. media identity
+    problem, media_type, tmdb_id = _identity(db, facts.external_ids)
+    if problem:
+        return out("unresolved", problem)
+
+    # 3. scope
+    if media_type == "movie":
+        if evidence.scope not in (None, "movie"):
+            return out(
+                "unresolved",
+                "scope_conflict",
+                detail=f"A movie, but the name says {evidence.scope}.",
+            )
+        season = None
+    else:
+        if evidence.scope == "episode":
+            return out("ignored", "episode")
+        if evidence.scope == "multi_season":
+            return out("unresolved", "multi_season")
+        if evidence.scope == "movie":
+            return out(
+                "unresolved", "scope_conflict", detail="A series, but the source says movie."
+            )
+        if evidence.scope is None or evidence.season is None:
+            return out("unresolved", "unknown_scope")
+        season = evidence.season
+    if MEDIA_TYPE_SCOPE[media_type] not in enabled_scopes(db):
+        return out("ignored", "scope_disabled")
+
+    # 4. variant
+    profile = profile or current_profile(db)
+    outcome, keys, missing = project_evidence(profile, evidence)
+    if outcome == "missing":
+        return out("unresolved", "missing_evidence", detail=f"Missing: {missing}.")
+    if outcome == "none":
+        return out("ignored", "variant_not_claimable")
+    if outcome == "ambiguous":
+        labels = {v.key: v.label for v in profile.variants}
+        return out(
+            "unresolved",
+            "ambiguous_variant",
+            detail="Could be: " + ", ".join(labels[k] for k in keys) + ".",
+        )
+    unit = Unit(media_type, tmdb_id, season, keys[0])
+
+    # 5. release identity
+    key = name_key(facts.raw_name)
+    existing = db.execute(
+        select(
+            Release.id,
+            Release.media_type,
+            Release.tmdb_id,
+            Release.season_number,
+            Release.variant_key,
+        ).where(Release.name_key == key)
+    ).first()
+    if existing and Unit(*existing[1:]) != unit:
+        return out("unresolved", "release_conflict", unit=unit, name_key=key)
+
+    claim = db.execute(
+        select(Claim.id, Claim.created_at, Claim.title_snapshot).where(
+            Claim.state == "active",
+            Claim.media_type == unit.media_type,
+            Claim.tmdb_id == unit.tmdb_id,
+            Claim.season_number.is_(None)
+            if unit.season_number is None
+            else Claim.season_number == unit.season_number,
+            Claim.variant_key == unit.variant_key,
+        )
+    ).first()
+    title = _title(db, media_type, tmdb_id) or (claim.title_snapshot if claim else None)
+    found = {
+        "unit": unit,
+        "title": title,
+        "name_key": key,
+        "release_id": existing[0] if existing else None,
+    }
+
+    # 6. completion
+    if claim is None:
+        return out("matched", "no_active_claim", **found)
+    if not facts.trusted:
+        return out("matched", "untrusted_source", **found)
+    window = tolerance(db)
+    if facts.published_at < claim.created_at - window:
+        return out("matched", "predates_claim", **found)
+    if facts.published_at <= claim.created_at + window:
+        return out("unresolved", "tolerance_window", claim_id=claim.id, **found)
+    return out("matched", "completed", claim_id=claim.id, **found)

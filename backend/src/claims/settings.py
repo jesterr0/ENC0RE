@@ -25,6 +25,12 @@ DEFAULTS: dict[str, Any] = {
     # Show the expiry notice this many days before a claim expires.
     "claims.reminder_days": 3,
     "catalog.refresh_interval_hours": 24,
+    # Release group tags whose releases complete claims (case-insensitive).
+    # Empty: every sighting goes to review.
+    "matching.group_tags": [],
+    # Hours around a claim's creation in which a sighting goes to review
+    # instead of completing it (clock and timezone error).
+    "matching.tolerance_hours": 6,
     # Branding (claims.branding). site_name None falls back to group.name.
     "branding.site_name": None,
     "branding.palette": None,

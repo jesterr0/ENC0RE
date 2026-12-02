@@ -61,6 +61,8 @@ PROJECTION_TABLES: tuple[ProjectionTable, ...] = (
                 "ix_catalog_title_browse",
                 "(media_type, popularity DESC NULLS LAST, tmdb_id)",
             ),
+            # Matching resolves sightings that only carry an IMDb ID.
+            ("ix_catalog_title_imdb_id", "(imdb_id)"),
         ),
     ),
     ProjectionTable(

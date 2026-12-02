@@ -51,6 +51,8 @@ class CatalogTitle(Base):
             text("popularity DESC NULLS LAST"),
             "tmdb_id",
         ),
+        # Matching resolves sightings that only carry an IMDb ID.
+        Index("ix_catalog_title_imdb_id", "imdb_id"),
     )
 
 
