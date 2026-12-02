@@ -36,6 +36,7 @@ DEFAULTS: dict[str, Any] = {
     "branding.palette": None,
     "branding.logo": None,
     "branding.favicon": None,
+    "branding.default_scheme": None,  # None means claims.branding.DEFAULT_SCHEME
 }
 
 

@@ -1,4 +1,5 @@
 import { api, type Branding, type Palette } from './api.ts';
+import { setSiteScheme } from './scheme.svelte.ts';
 
 // Site branding, loaded once by the root layout (the endpoint is public, so the
 // login page is branded too). Palette values override the -light/-dark tokens
@@ -23,6 +24,7 @@ export function paintPalette(palette: Palette) {
 export function applyBranding(info: Branding) {
 	brand.info = info;
 	paintPalette(info.palette);
+	setSiteScheme(info.default_scheme);
 }
 
 export async function loadBranding() {

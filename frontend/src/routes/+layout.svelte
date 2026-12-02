@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
 	import { brand, loadBranding } from '#lib/branding.svelte.ts';
+	import { initScheme, rendered, toggleScheme } from '#lib/scheme.svelte.ts';
 	import { applySession, loadSession, session } from '#lib/session.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -16,6 +17,7 @@
 	const LINK_PREFIXES = ['/join/', '/reset/'];
 
 	$effect(() => {
+		initScheme();
 		loadSession().catch((e) => (loadError = e.message));
 		// Branding is cosmetic: if it fails, the built-in look stays.
 		loadBranding().catch(() => {});
@@ -84,6 +86,17 @@
 					>
 				{/if}
 			</nav>
+			<button class="icon" onclick={toggleScheme} title="Switch colour scheme">
+				{#if rendered() === 'dark'}
+					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path
+							d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+						/></svg>
+					<span class="visually-hidden">Switch to light theme</span>
+				{:else}
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>
+					<span class="visually-hidden">Switch to dark theme</span>
+				{/if}
+			</button>
 			<span class="user muted">{session.info.user.username}</span>
 			<button class="secondary" onclick={logout}>Sign out</button>
 		</header>
@@ -122,6 +135,27 @@
 	nav a[aria-current='page'] {
 		font-weight: 600;
 		text-decoration: none;
+	}
+	button.icon {
+		display: grid;
+		place-items: center;
+		padding: 0.35rem;
+		border-color: transparent;
+		background: transparent;
+		color: var(--muted);
+	}
+	button.icon:hover {
+		color: var(--text);
+		border-color: var(--border);
+	}
+	button.icon svg {
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.center {
 		display: grid;

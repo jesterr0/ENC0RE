@@ -1,16 +1,34 @@
-/* Design tokens. Light/dark pairs use light-dark() with a prefers-color-scheme
-   fallback for browsers that support color-scheme but not light-dark(). */
+/* Design tokens. Each token has a -light and a -dark value; Settings → Branding
+   overrides those raw values (lib/branding.svelte.ts), and BrandingSettings.svelte
+   mirrors these defaults for its contrast checks. Keep the three in step with
+   backend/src/claims/branding.py (Token).
+
+   Surface tiers, lowest to highest: bg (page) → surface (cards, header) →
+   raised (dialogs, menus). row is the zebra stripe on tables; input is form
+   fields. Text tiers: text → muted (secondary) → subtle (hints, metadata).
+
+   light-dark() follows the used color-scheme, which the <meta name="color-scheme">
+   in app.html sets (site default from branding, or the visitor's override). The
+   prefers-color-scheme block is the fallback for browsers without light-dark(). */
 :root {
-	--bg-light: #f7f7f8;
-	--bg-dark: #121316;
+	--bg-light: #f4f5f7;
+	--bg-dark: #141518;
 	--surface-light: #ffffff;
-	--surface-dark: #1b1d21;
+	--surface-dark: #1c1d21;
+	--raised-light: #ffffff;
+	--raised-dark: #25272c;
+	--row-light: #f5f6f8;
+	--row-dark: #212327;
+	--input-light: #ffffff;
+	--input-dark: #17181b;
 	--text-light: #1d1f23;
-	--text-dark: #e7e8ea;
-	--muted-light: #5c6270;
-	--muted-dark: #a3a8b3;
-	--border-light: #d9dbe0;
-	--border-dark: #33363d;
+	--text-dark: #e8e9ec;
+	--muted-light: #545a66;
+	--muted-dark: #b4b8c0;
+	--subtle-light: #646a77;
+	--subtle-dark: #959aa3;
+	--border-light: #d3d6dc;
+	--border-dark: #383b42;
 	--accent-light: #3346c7;
 	--accent-dark: #9aa8ff;
 	--accent-text-light: #ffffff;
@@ -20,8 +38,12 @@
 
 	--bg: var(--bg-light);
 	--surface: var(--surface-light);
+	--raised: var(--raised-light);
+	--row: var(--row-light);
+	--input: var(--input-light);
 	--text: var(--text-light);
 	--muted: var(--muted-light);
+	--subtle: var(--subtle-light);
 	--border: var(--border-light);
 	--accent: var(--accent-light);
 	--accent-text: var(--accent-text-light);
@@ -30,8 +52,12 @@
 	@media (prefers-color-scheme: dark) {
 		--bg: var(--bg-dark);
 		--surface: var(--surface-dark);
+		--raised: var(--raised-dark);
+		--row: var(--row-dark);
+		--input: var(--input-dark);
 		--text: var(--text-dark);
 		--muted: var(--muted-dark);
+		--subtle: var(--subtle-dark);
 		--border: var(--border-dark);
 		--accent: var(--accent-dark);
 		--accent-text: var(--accent-text-dark);
@@ -41,12 +67,25 @@
 	@supports (color: light-dark(white, black)) {
 		--bg: light-dark(var(--bg-light), var(--bg-dark));
 		--surface: light-dark(var(--surface-light), var(--surface-dark));
+		--raised: light-dark(var(--raised-light), var(--raised-dark));
+		--row: light-dark(var(--row-light), var(--row-dark));
+		--input: light-dark(var(--input-light), var(--input-dark));
 		--text: light-dark(var(--text-light), var(--text-dark));
 		--muted: light-dark(var(--muted-light), var(--muted-dark));
+		--subtle: light-dark(var(--subtle-light), var(--subtle-dark));
 		--border: light-dark(var(--border-light), var(--border-dark));
 		--accent: light-dark(var(--accent-light), var(--accent-dark));
 		--accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
 		--danger: light-dark(var(--danger-light), var(--danger-dark));
+	}
+
+	/* The <meta> is only a hint that author CSS overrides, so map it back here.
+	   Without JS the meta stays "light dark" and the OS preference wins. */
+	&:has(> head > meta[name='color-scheme'][content='dark']) {
+		color-scheme: dark;
+	}
+	&:has(> head > meta[name='color-scheme'][content='light']) {
+		color-scheme: light;
 	}
 
 	color-scheme: light dark;
@@ -78,11 +117,12 @@ select {
 }
 
 input,
-select {
+select,
+textarea {
 	padding: 0.4rem 0.5rem;
 	border: 1px solid var(--border);
 	border-radius: 6px;
-	background: var(--surface);
+	background: var(--input);
 	color: var(--text);
 }
 
@@ -125,6 +165,10 @@ button:disabled {
 	color: var(--muted);
 }
 
+.subtle {
+	color: var(--subtle);
+}
+
 .stack {
 	display: grid;
 	gap: 0.9rem;
@@ -139,7 +183,7 @@ button:disabled {
 dialog {
 	border: 1px solid var(--border);
 	border-radius: 12px;
-	background: var(--surface);
+	background: var(--raised);
 	color: inherit;
 	padding: 1.25rem 1.5rem;
 	width: min(32rem, calc(100vw - 2rem));
@@ -151,4 +195,22 @@ dialog::backdrop {
 	background: rgb(0 0 0 / 0.45);
 	overflow: hidden;
 	overscroll-behavior: contain;
+}
+
+/* Hidden visually, still read by assistive technology. */
+.visually-hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Zebra rows for every scrolling table (WorkTable, TitleView, members, sources). */
+.table-wrapper tbody tr:nth-child(even) {
+	background: var(--row);
 }

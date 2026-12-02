@@ -53,7 +53,23 @@ class ImageRejected(ValueError):
     pass
 
 
-Token = Literal["bg", "surface", "text", "muted", "border", "accent", "accent-text", "danger"]
+Token = Literal[
+    "bg",
+    "surface",
+    "raised",
+    "row",
+    "input",
+    "text",
+    "muted",
+    "subtle",
+    "border",
+    "accent",
+    "accent-text",
+    "danger",
+]
+# Which scheme a browser shows before its user picks one. "system" follows the OS.
+Scheme = Literal["dark", "light", "system"]
+DEFAULT_SCHEME: Scheme = "dark"
 Color = Annotated[str, Field(pattern=HEX)]
 
 
@@ -171,6 +187,7 @@ def branding(db: Session) -> dict:
         "logo_url": f"/media/{logo}" if logo else None,
         "favicon_url": f"/media/{favicon}" if favicon else None,
         "palette": get_setting(db, "branding.palette") or {"light": {}, "dark": {}},
+        "default_scheme": get_setting(db, "branding.default_scheme") or DEFAULT_SCHEME,
     }
 
 

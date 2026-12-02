@@ -8,6 +8,7 @@ from claims.branding import (
     ImageKind,
     ImageRejected,
     Palette,
+    Scheme,
     branding,
     remove_image,
     store_image,
@@ -23,12 +24,14 @@ class BrandingOut(BaseModel):
     logo_url: str | None
     favicon_url: str | None
     palette: Palette
+    default_scheme: Scheme
 
 
 class BrandingPatch(BaseModel):
     # null resets to the default (the group name, the built-in palette).
     site_name: str | None = Field(default=None, max_length=100)
     palette: Palette | None = None
+    default_scheme: Scheme | None = None
 
 
 @router.get("/branding", response_model=BrandingOut)
@@ -45,6 +48,8 @@ def update_branding(body: BrandingPatch, db: Db, manager: Manager) -> BrandingOu
     if "palette" in body.model_fields_set:
         value = body.palette.model_dump() if body.palette else None
         set_setting(db, "branding.palette", value, actor_id=manager.id)
+    if "default_scheme" in body.model_fields_set:
+        set_setting(db, "branding.default_scheme", body.default_scheme, actor_id=manager.id)
     db.commit()
     return BrandingOut(**branding(db))
 

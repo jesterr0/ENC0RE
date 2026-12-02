@@ -388,7 +388,7 @@
 		padding: 0.45rem 0.6rem;
 		border: 1px solid var(--border);
 		border-radius: 8px;
-		background: var(--bg);
+		background: var(--input);
 		color: var(--text);
 	}
 	@media (width < 520px) {

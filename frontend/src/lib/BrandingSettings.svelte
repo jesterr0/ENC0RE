@@ -1,26 +1,34 @@
 <script lang="ts">
 	// Manager branding editor: site name, logo, favicon, and palette overrides.
-	import { api, PALETTE_TOKENS, type Palette, type PaletteToken } from './api.ts';
+	import { api, PALETTE_TOKENS, type Branding, type Palette, type PaletteToken } from './api.ts';
 	import { applyBranding, brand, paintPalette } from './branding.svelte.ts';
 
 	// Mirrors the -light/-dark defaults in src/app.css (used for previews and contrast).
 	const DEFAULTS: Record<'light' | 'dark', Record<PaletteToken, string>> = {
 		light: {
-			bg: '#f7f7f8',
+			bg: '#f4f5f7',
 			surface: '#ffffff',
+			raised: '#ffffff',
+			row: '#f5f6f8',
+			input: '#ffffff',
 			text: '#1d1f23',
-			muted: '#5c6270',
-			border: '#d9dbe0',
+			muted: '#545a66',
+			subtle: '#646a77',
+			border: '#d3d6dc',
 			accent: '#3346c7',
 			'accent-text': '#ffffff',
 			danger: '#b3261e'
 		},
 		dark: {
-			bg: '#121316',
-			surface: '#1b1d21',
-			text: '#e7e8ea',
-			muted: '#a3a8b3',
-			border: '#33363d',
+			bg: '#141518',
+			surface: '#1c1d21',
+			raised: '#25272c',
+			row: '#212327',
+			input: '#17181b',
+			text: '#e8e9ec',
+			muted: '#b4b8c0',
+			subtle: '#959aa3',
+			border: '#383b42',
 			accent: '#9aa8ff',
 			'accent-text': '#10143a',
 			danger: '#ffb4ab'
@@ -29,26 +37,44 @@
 	const LABELS: Record<PaletteToken, string> = {
 		bg: 'Page background',
 		surface: 'Cards and panels',
+		raised: 'Dialogs and menus',
+		row: 'Alternate table rows',
+		input: 'Form fields',
 		text: 'Text',
 		muted: 'Secondary text',
+		subtle: 'Hints and metadata',
 		border: 'Borders',
 		accent: 'Accent (buttons, links)',
 		'accent-text': 'Text on accent',
 		danger: 'Errors and warnings'
 	};
-	// [foreground, background, minimum ratio] pairs checked against WCAG 1.4.3 / 1.4.11.
+	// [foreground, background, minimum ratio] pairs checked against WCAG 1.4.3.
 	const PAIRS: [PaletteToken, PaletteToken, number][] = [
 		['text', 'bg', 4.5],
 		['text', 'surface', 4.5],
+		['text', 'raised', 4.5],
+		['text', 'row', 4.5],
+		['text', 'input', 4.5],
 		['muted', 'surface', 4.5],
+		['muted', 'raised', 4.5],
+		['muted', 'row', 4.5],
+		['subtle', 'surface', 4.5],
+		['subtle', 'row', 4.5],
 		['accent', 'surface', 4.5],
+		['accent', 'raised', 4.5],
 		['accent-text', 'accent', 4.5],
 		['danger', 'surface', 4.5],
-		['border', 'surface', 1.2]
+		['danger', 'raised', 4.5]
+	];
+	const SCHEMES: [Branding['default_scheme'], string][] = [
+		['dark', 'Dark'],
+		['light', 'Light'],
+		['system', "Follow the visitor's device"]
 	];
 
 	let siteName = $state(brand.info?.site_name ?? '');
 	let palette = $state<Palette>(structuredClone($state.snapshot(brand.info?.palette)) ?? { light: {}, dark: {} });
+	let defaultScheme = $state<Branding['default_scheme']>(brand.info?.default_scheme ?? 'dark');
 	let error = $state<string | null>(null);
 	let saved = $state<string | null>(null);
 
@@ -72,8 +98,7 @@
 
 	const warnings = $derived(
 		(['light', 'dark'] as const).flatMap((scheme) =>
-			PAIRS.filter(([fg]) => fg !== 'border')
-				.map(([fg, bg, min]) => ({
+			PAIRS.map(([fg, bg, min]) => ({
 					scheme,
 					fg,
 					bg,
@@ -103,7 +128,11 @@
 	function saveText(event: SubmitEvent) {
 		event.preventDefault();
 		run(async () => {
-			const b = await api.updateBranding({ site_name: siteName.trim() || null, palette });
+			const b = await api.updateBranding({
+				site_name: siteName.trim() || null,
+				palette,
+				default_scheme: defaultScheme
+			});
 			applyBranding(b);
 			siteName = b.site_name;
 		}, 'Branding saved.');
@@ -163,6 +192,16 @@
 			<label for="site-name">Site name</label>
 			<input id="site-name" bind:value={siteName} maxlength="100" placeholder="Defaults to the group name"
 				autocomplete="off" />
+		</div>
+
+		<div class="field">
+			<label for="default-scheme">Default colour scheme</label>
+			<select id="default-scheme" bind:value={defaultScheme} aria-describedby="default-scheme-hint">
+				{#each SCHEMES as [value, label] (value)}<option {value}>{label}</option>{/each}
+			</select>
+			<small id="default-scheme-hint" class="muted"
+				>What members see until they switch it themselves with the button in the header.</small
+			>
 		</div>
 
 		<fieldset>

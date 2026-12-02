@@ -44,6 +44,7 @@ def test_public_defaults_follow_group_name(client, db, manager):
         "logo_url": None,
         "favicon_url": None,
         "palette": {"light": {}, "dark": {}},
+        "default_scheme": "dark",
     }
 
 
@@ -63,6 +64,20 @@ def test_site_name_and_palette(client, db, manager):
 
     reset = client.patch("/api/branding", json={"site_name": None, "palette": None}).json()
     assert reset["site_name"] == "Claims" and reset["palette"] == {"light": {}, "dark": {}}
+
+
+def test_surface_tiers_and_default_scheme(client, db, manager):
+    palette = {
+        "dark": {"raised": "#2b2b2b", "row": "#282828", "input": "#1e1e1e", "subtle": "#999"}
+    }
+    r = client.patch("/api/branding", json={"palette": palette, "default_scheme": "system"})
+    assert r.status_code == 200
+    assert r.json()["palette"]["dark"] == palette["dark"]
+    assert r.json()["default_scheme"] == "system"
+
+    assert client.patch("/api/branding", json={"default_scheme": "sepia"}).status_code == 422
+    reset = client.patch("/api/branding", json={"default_scheme": None}).json()
+    assert reset["default_scheme"] == "dark"
 
 
 def test_logo_upload_serve_replace_delete(client, db, manager, media):

@@ -191,8 +191,12 @@ export interface HiddenWork extends WorkRef {
 export const PALETTE_TOKENS = [
 	'bg',
 	'surface',
+	'raised',
+	'row',
+	'input',
 	'text',
 	'muted',
+	'subtle',
 	'border',
 	'accent',
 	'accent-text',
@@ -209,6 +213,7 @@ export interface Branding {
 	logo_url: string | null;
 	favicon_url: string | null;
 	palette: Palette;
+	default_scheme: 'dark' | 'light' | 'system';
 }
 
 export class ApiError extends Error {
@@ -480,7 +485,11 @@ export const api = {
 	unhideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/unhide', work),
 	hiddenSuggestions: () => request<HiddenWork[]>('GET', '/suggestions/hidden'),
 	branding: () => request<Branding>('GET', '/branding'),
-	updateBranding: (patch: { site_name?: string | null; palette?: Palette | null }) =>
+	updateBranding: (patch: {
+		site_name?: string | null;
+		palette?: Palette | null;
+		default_scheme?: Branding['default_scheme'] | null;
+	}) =>
 		request<Branding>('PATCH', '/branding', patch),
 	uploadBrandingImage: uploadImage,
 	deleteBrandingImage: (kind: 'logo' | 'favicon') =>

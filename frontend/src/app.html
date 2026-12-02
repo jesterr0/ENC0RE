@@ -5,6 +5,20 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<meta name="color-scheme" content="light dark" />
+		<script>
+			// Before first paint: the visitor's override, else the site default that
+			// lib/scheme.svelte.ts cached from branding, else dark. Kept tiny on purpose.
+			(function (m) {
+				try {
+					m.content =
+						localStorage.getItem('color-scheme') ??
+						localStorage.getItem('site-color-scheme') ??
+						'dark';
+				} catch (e) {
+					m.content = 'dark';
+				}
+			})(document.querySelector('meta[name="color-scheme"]'));
+		</script>
 		<title>Claims</title>
 		%sveltekit.head%
 	</head>
