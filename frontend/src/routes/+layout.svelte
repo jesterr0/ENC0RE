@@ -2,7 +2,9 @@
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import tmdbLogo from '#lib/assets/tmdb-logo.svg';
-	import Avatar from '#lib/Avatar.svelte';
+	import AccountMenu from '#lib/components/AccountMenu.svelte';
+	import Moon from '@lucide/svelte/icons/moon';
+	import Sun from '@lucide/svelte/icons/sun';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
@@ -120,21 +122,15 @@
 			</nav>
 			<button class="icon" onclick={switchScheme} title="Switch colour scheme">
 				{#if rendered() === 'dark'}
-					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path
-							d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
-						/></svg>
+					<Sun aria-hidden="true" />
 					<span class="visually-hidden">Switch to light theme</span>
 				{:else}
-					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>
+					<Moon aria-hidden="true" />
 					<span class="visually-hidden">Switch to dark theme</span>
 				{/if}
 			</button>
-			<a class="user site-account" href="/account" title="Your account and appearance"
-				aria-current={page.url.pathname === '/account' ? 'page' : undefined}
-				><Avatar url={session.info.user.avatar_url} name={session.info.user.username} size={26} /><span
-					>{session.info.user.username}</span
-				></a>
-			<button class="secondary" onclick={logout}>Sign out</button>
+			<AccountMenu username={session.info.user.username} avatarUrl={session.info.user.avatar_url}
+				current={page.url.pathname === '/account'} onsignout={logout} />
 		</header>
 	{/if}
 	{@render children()}
@@ -184,19 +180,6 @@
 		overflow-x: auto;
 		scrollbar-width: thin;
 	}
-	a.user {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		color: var(--muted);
-		text-decoration: none;
-	}
-	a.user:hover,
-	a.user[aria-current='page'] {
-		color: var(--text);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
 	nav a {
 		padding: 0.35rem 0.65rem;
 		border-radius: var(--radius-sm);
@@ -214,11 +197,14 @@
 		background: var(--raised);
 		box-shadow: inset 0 -2px 0 var(--accent);
 	}
-	/* Narrow screens: the nav takes its own scrollable row under the brand. */
+	/* Narrow screens: the nav takes its own row under the brand, wrapping
+	   rather than scrolling so every page stays in sight. */
 	@media (width < 56rem) {
 		nav {
 			order: 1;
 			flex-basis: 100%;
+			flex-wrap: wrap;
+			overflow-x: visible;
 		}
 		.site-brand {
 			margin-inline-end: auto;
@@ -236,14 +222,10 @@
 		color: var(--text);
 		border-color: var(--border);
 	}
-	button.icon svg {
+	button.icon :global(svg) {
 		inline-size: 1.25rem;
 		block-size: 1.25rem;
-		fill: none;
-		stroke: currentColor;
 		stroke-width: 1.8;
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 	.site-footer {
 		display: flex;
