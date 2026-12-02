@@ -5,6 +5,9 @@
 #
 # With the bundled catalog, start its first import once:
 #   docker compose exec tmdb_service manage_jobs full_sweep --force
+#
+# Several installations on one machine share one TMDB-Service, run as its own
+# stack: see "Sharing one TMDB-Service" in README.md (deploy/compose.shared-catalog.yaml).
 
 services:
   db:
@@ -52,6 +55,8 @@ services:
     # The entrypoint runs `claims migrate`, which may seed branding images.
     volumes:
       - claims_media:/data/media
+    # Only the worker reads TMDB-Service (it copies the catalog on a schedule).
+    networks: [default, catalog]
 
   # --- optional bundled TMDB-Service (profile: bundled-catalog) ---------------
   tmdb_postgres:
@@ -66,6 +71,7 @@ services:
     volumes:
       - tmdb_db:/var/lib/postgresql/data
       - ./deploy/tmdb-readonly-role.sh:/docker-entrypoint-initdb.d/10-claims-reader.sh:ro
+    networks: [catalog]
 
   tmdb_service:
     profiles: ["bundled-catalog"]
@@ -78,6 +84,13 @@ services:
       TMDB_READ_ACCESS_TOKEN: ${TMDB_READ_ACCESS_TOKEN:-}
       API_ENABLED: "false"
     command: ["python", "-m", "tmdb_service.worker"]
+    networks: [catalog]
+
+networks:
+  default:
+  # TMDB-Service's own network, kept apart from the claims database. With
+  # deploy/compose.shared-catalog.yaml it is an existing network instead.
+  catalog:
 
 volumes:
   claims_db:

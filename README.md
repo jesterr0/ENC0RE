@@ -53,3 +53,25 @@ docker compose up -d --build
 ```
 
 Add `--profile bundled-catalog` to run TMDB-Service alongside the app instead of using an external one.
+
+The worker copies the catalog from TMDB-Service into the claims database every 24 hours (setting `catalog.refresh_interval_hours`), and a manager can start a refresh from Browse. Only the worker connects to TMDB-Service; the site reads its own copy, so a TMDB-Service outage only delays updates.
+
+### Sharing one TMDB-Service
+
+Several groups on one machine each run their own claims installation (their own directory, `.env` and database) and share one TMDB-Service, run as its own Compose stack. Don't bundle it into one group's installation: taking that group down would cut off the others.
+
+1. Find TMDB-Service's Postgres container and its network: `docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' tmdb_postgres`.
+2. Create the read-only role once (pick a password):
+   ```sh
+   docker exec -i -e CLAIMS_READER_PASSWORD='…' tmdb_postgres sh < deploy/tmdb-readonly-role.sh
+   ```
+3. In each installation's `.env`:
+   ```sh
+   COMPOSE_FILE=compose.yaml:deploy/compose.shared-catalog.yaml
+   CLAIMS_CATALOG_NETWORK=<the network from step 1>
+   CLAIMS_CATALOG_DATABASE_URL=postgresql+psycopg://claims_reader:<password>@tmdb_postgres:5432/tmdb
+   CLAIMS_PORT=<a different port per installation>
+   ```
+4. `docker compose up -d --build`. The worker's log shows `catalog refreshed` once the copy is done.
+
+Each installation keeps its own copy of the catalog (about 20 seconds per refresh for 1.2M titles).
