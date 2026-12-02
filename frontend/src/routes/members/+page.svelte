@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { api, type Invite, type IssuedLink, type Member, type Role } from '#lib/api.ts';
+	import Avatar from '#lib/Avatar.svelte';
 	import IssuedLinkNotice from '#lib/IssuedLinkNotice.svelte';
 	import { session } from '#lib/session.svelte.ts';
 
@@ -63,6 +64,10 @@
 
 	function setActive(member: Member, is_active: boolean) {
 		act(() => api.updateMember(member.id, { is_active }));
+	}
+
+	function removeAvatar(member: Member) {
+		act(() => api.removeMemberAvatar(member.id));
 	}
 
 	function when(value: string | null) {
@@ -154,8 +159,10 @@
 					{#each members as m (m.id)}
 						<tr class:inactive={!m.is_active}>
 							<th scope="row">
-								{m.username}
-								{#if m.id === session.info?.user?.id}<span class="muted"> (you)</span>{/if}
+								<span class="who">
+									<Avatar url={m.avatar_url} name={m.username} size={28} />
+									<span>{m.username}{#if m.id === session.info?.user?.id}<span class="muted"> (you)</span>{/if}</span>
+								</span>
 							</th>
 							<td data-label="Role">
 								<select
@@ -177,6 +184,10 @@
 								{:else}
 									<button class="secondary small" onclick={() => setActive(m, true)}>Reactivate</button>
 								{/if}
+								{#if m.avatar_url}
+									<button class="secondary small" onclick={() => removeAvatar(m)}
+										aria-label={`Remove ${m.username}'s avatar`}>Remove avatar</button>
+								{/if}
 							</td>
 						</tr>
 					{/each}
@@ -187,6 +198,11 @@
 </main>
 
 <style>
+	.who {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
 	main {
 		display: grid;
 		gap: 1.5rem;

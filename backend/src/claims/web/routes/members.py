@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import aliased
@@ -15,8 +15,15 @@ from claims.auth.links import (
     issue_password_reset,
 )
 from claims.auth.sessions import end_all_sessions
+from claims.avatars import (
+    MAX_AVATAR_BYTES,
+    AvatarRejected,
+    avatar_url,
+    remove_avatar,
+    store_avatar,
+)
 from claims.models import AccessLink, Claim, User
-from claims.web.deps import Db, Manager
+from claims.web.deps import CurrentUser, Db, Manager
 
 router = APIRouter(tags=["members"])
 
@@ -31,6 +38,7 @@ class MemberOut(BaseModel):
     created_at: datetime
     last_login_at: datetime | None
     active_claims: int
+    avatar_url: str | None
 
 
 class MemberPatch(BaseModel):
@@ -88,6 +96,7 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
             created_at=u.created_at,
             last_login_at=u.last_login_at,
             active_claims=n,
+            avatar_url=avatar_url(u),
         )
         for u, n in rows
     ]
@@ -127,6 +136,57 @@ def update_member(user_id: int, body: MemberPatch, db: Db, _manager: Manager) ->
             end_all_sessions(db, user.id)
     db.commit()
     return next(m for m in list_members(db, _manager) if m.id == user.id)
+
+
+@router.delete("/members/{user_id}/avatar", response_model=MemberOut)
+def delete_member_avatar(user_id: int, db: Db, manager: Manager) -> MemberOut:
+    """Managers can remove any member's avatar (for example an unsuitable one)."""
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
+    remove_avatar(db, user)
+    db.commit()
+    return next(m for m in list_members(db, manager) if m.id == user.id)
+
+
+# ---------------------------------------------------------------- own avatar
+
+
+class AvatarOut(BaseModel):
+    avatar_url: str | None
+
+
+async def _avatar_body(request: Request) -> bytes:
+    """Read the raw body, stopping as soon as it exceeds the size limit."""
+    chunks, size = [], 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > MAX_AVATAR_BYTES:
+            raise HTTPException(
+                status.HTTP_413_CONTENT_TOO_LARGE,
+                f"An avatar must be at most {MAX_AVATAR_BYTES // 1024 // 1024} MB.",
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+@router.put("/account/avatar", response_model=AvatarOut)
+async def upload_avatar(request: Request, db: Db, user: CurrentUser) -> AvatarOut:
+    """Body: the image bytes. The type is detected from the bytes, not the headers."""
+    data = await _avatar_body(request)
+    try:
+        store_avatar(db, user, data)
+    except AvatarRejected as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
+    db.commit()
+    return AvatarOut(avatar_url=avatar_url(user))
+
+
+@router.delete("/account/avatar", response_model=AvatarOut)
+def delete_avatar(db: Db, user: CurrentUser) -> AvatarOut:
+    remove_avatar(db, user)
+    db.commit()
+    return AvatarOut(avatar_url=None)
 
 
 @router.post(

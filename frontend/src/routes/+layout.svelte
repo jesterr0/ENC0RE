@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import tmdbLogo from '#lib/assets/tmdb-logo.svg';
+	import Avatar from '#lib/Avatar.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
@@ -128,7 +130,10 @@
 				{/if}
 			</button>
 			<a class="user site-account" href="/account" title="Your account and appearance"
-				aria-current={page.url.pathname === '/account' ? 'page' : undefined}>{session.info.user.username}</a>
+				aria-current={page.url.pathname === '/account' ? 'page' : undefined}
+				><Avatar url={session.info.user.avatar_url} name={session.info.user.username} size={26} /><span
+					>{session.info.user.username}</span
+				></a>
 			<button class="secondary" onclick={logout}>Sign out</button>
 		</header>
 	{/if}
@@ -137,10 +142,10 @@
 
 <!-- TMDB's terms require this notice wherever its data or images appear. -->
 <footer class="site-footer">
+	<!-- TMDB's official logo (themoviedb.org/about/logos-attribution), kept smaller
+	     than the site's own logo, unmodified. -->
 	<a class="tmdb" href="https://www.themoviedb.org/" rel="noopener noreferrer" target="_blank">
-		<!-- TODO: TMDB's terms ask for their logo here; add their official SVG as
-		     lib/assets/tmdb-logo.svg (from themoviedb.org/about/logos-attribution). -->
-		TMDB
+		<img src={tmdbLogo} alt="TMDB" width="92" height="12" />
 	</a>
 	<p>
 		Movie and TV metadata and images come from TMDB. This product uses the TMDB API but is not endorsed
@@ -180,6 +185,9 @@
 		scrollbar-width: thin;
 	}
 	a.user {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
 		color: var(--muted);
 		text-decoration: none;
 	}
@@ -252,9 +260,8 @@
 		max-inline-size: 60ch;
 	}
 	.tmdb {
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-decoration: none;
+		display: inline-flex;
+		line-height: 0;
 	}
 	.center {
 		display: grid;

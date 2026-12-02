@@ -5,7 +5,8 @@
 	import { api, type AppearanceSettings } from '#lib/api.ts';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { BUILTIN_THEME, previewLayer } from '#lib/sheets.ts';
-	import { session, setAppearance } from '#lib/session.svelte.ts';
+	import Avatar from '#lib/Avatar.svelte';
+	import { session, setAppearance, setAvatar } from '#lib/session.svelte.ts';
 
 	let settings = $state<AppearanceSettings | null>(null);
 	let css = $state('');
@@ -84,6 +85,33 @@
 		}
 	}
 
+	async function uploadAvatar(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+		error = null;
+		saved = null;
+		try {
+			setAvatar((await api.uploadAvatar(file)).avatar_url);
+			saved = 'Avatar updated.';
+		} catch (e) {
+			error = (e as Error).message;
+		}
+		input.value = '';
+	}
+
+	async function removeAvatar() {
+		error = null;
+		saved = null;
+		try {
+			await api.removeAvatar();
+			setAvatar(null);
+			saved = 'Avatar removed.';
+		} catch (e) {
+			error = (e as Error).message;
+		}
+	}
+
 	function discardCss() {
 		css = settings?.custom_css ?? '';
 		cssProblem = null;
@@ -103,6 +131,23 @@
 	{#if !settings || !brand.info}
 		<p class="muted">Loading…</p>
 	{:else}
+		<section class="card stack" aria-labelledby="avatar-heading">
+			<h2 id="avatar-heading">Avatar</h2>
+			<div class="avatar-row">
+				<Avatar url={session.info?.user?.avatar_url} name={session.info?.user?.username ?? '?'} size={72} />
+				<div class="field">
+					<label for="avatar-file">Upload an image</label>
+					<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"
+						aria-describedby="avatar-hint" onchange={uploadAvatar} />
+					<small id="avatar-hint" class="muted">PNG, JPEG, WebP, or GIF (animated is fine), up to 2 MB. Square works
+						best; it is shown as a circle next to your name.</small>
+					{#if session.info?.user?.avatar_url}
+						<div><button type="button" class="secondary small" onclick={removeAvatar}>Remove avatar</button></div>
+					{/if}
+				</div>
+			</div>
+		</section>
+
 		<section class="card stack" aria-labelledby="appearance-heading">
 			<h2 id="appearance-heading">Appearance</h2>
 			<div class="row">
@@ -173,6 +218,19 @@
 	h2 {
 		margin: 0;
 		font-size: var(--text-lg);
+	}
+	.avatar-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-5);
+	}
+	.avatar-row .field {
+		flex: 1 1 16rem;
+	}
+	button.small {
+		padding: 0.15rem 0.6rem;
+		font-size: var(--text-sm);
 	}
 	.row {
 		display: flex;

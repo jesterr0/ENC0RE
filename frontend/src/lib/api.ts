@@ -5,6 +5,7 @@ export interface User {
 	id: number;
 	username: string;
 	role: 'manager' | 'member';
+	avatar_url: string | null;
 }
 
 /** The member's own appearance choices; null fields mean the site default. */
@@ -79,6 +80,7 @@ export interface Member {
 	created_at: string;
 	last_login_at: string | null;
 	active_claims: number;
+	avatar_url: string | null;
 }
 
 export interface Invite {
@@ -451,6 +453,18 @@ async function uploadImage(kind: 'logo' | 'favicon', file: File): Promise<Brandi
 	return res.json();
 }
 
+/** Upload the signed-in member's avatar as the raw request body. */
+async function uploadAvatar(file: File): Promise<{ avatar_url: string | null }> {
+	const res = await fetch('/api/account/avatar', {
+		method: 'PUT',
+		headers: { 'X-CSRF-Token': csrfToken ?? 'anonymous', Accept: 'application/json' },
+		body: file,
+		credentials: 'same-origin'
+	});
+	if (!res.ok) throw await failure(res);
+	return res.json();
+}
+
 /** Upload a CSS asset (font or image) as the raw request body. */
 async function uploadAsset(file: File): Promise<Asset> {
 	const res = await fetch(`/api/theming/assets?label=${encodeURIComponent(file.name)}`, {
@@ -507,6 +521,9 @@ export const api = {
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
 
 	members: () => request<Member[]>('GET', '/members'),
+	removeMemberAvatar: (id: number) => request<Member>('DELETE', `/members/${id}/avatar`),
+	uploadAvatar,
+	removeAvatar: () => request<{ avatar_url: null }>('DELETE', '/account/avatar'),
 	updateMember: (id: number, patch: { role?: Role; is_active?: boolean }) =>
 		request<Member>('PATCH', `/members/${id}`, patch),
 	issuePasswordReset: (id: number, hours = 24) =>

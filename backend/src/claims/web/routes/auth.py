@@ -13,6 +13,7 @@ from claims.auth.passwords import (
     verify_password,
 )
 from claims.auth.sessions import create_session, end_all_sessions, end_session
+from claims.avatars import avatar_url
 from claims.config import get_config
 from claims.models import User
 from claims.settings import get_setting, set_setting
@@ -29,6 +30,7 @@ class UserOut(BaseModel):
     id: int
     username: str
     role: str
+    avatar_url: str | None = None
 
 
 class Appearance(BaseModel):
@@ -58,7 +60,7 @@ class LoginIn(BaseModel):
 
 
 def _user_out(user: User) -> UserOut:
-    return UserOut(id=user.id, username=user.username, role=user.role)
+    return UserOut(id=user.id, username=user.username, role=user.role, avatar_url=avatar_url(user))
 
 
 def _set_cookie(response: Response, token: str) -> None:

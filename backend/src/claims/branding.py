@@ -39,7 +39,7 @@ MAX_BYTES: dict[str, int] = {"logo": 512 * 1024, "favicon": 128 * 1024}
 # The design tokens in frontend/src/app.css; each has a light and a dark value.
 HEX = r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
 MEDIA_NAME = re.compile(
-    r"^(logo|favicon|asset)-[0-9a-f]{16}\.(png|jpg|webp|gif|ico|svg|woff2|woff)$"
+    r"^(logo|favicon|asset|avatar)-[0-9a-f]{16}\.(png|jpg|webp|gif|ico|svg|woff2|woff)$"
 )
 CONTENT_TYPES = {
     "png": "image/png",
