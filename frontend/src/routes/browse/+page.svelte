@@ -209,11 +209,6 @@
 </main>
 
 <style>
-	main {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
-	}
 	.notice {
 		padding: 0.75rem 1rem;
 		border: 1px solid var(--border);
@@ -237,6 +232,6 @@
 	}
 	.sync h2 {
 		margin-block-start: 0;
-		font-size: 1.1rem;
+		font-size: var(--text-lg);
 	}
 </style>

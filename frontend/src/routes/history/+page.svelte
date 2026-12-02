@@ -116,9 +116,7 @@
 
 <style>
 	main {
-		max-width: 56rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
+		--page-width: 56rem;
 	}
 	.filters {
 		display: flex;
@@ -142,10 +140,10 @@
 		gap: 1rem;
 	}
 	.small {
-		font-size: 0.85rem;
+		font-size: var(--text-sm);
 	}
 	.badge {
-		font-size: 0.8rem;
+		font-size: var(--text-xs);
 		padding: 0.1rem 0.55rem;
 		border: 1px solid var(--border);
 		border-radius: 999px;

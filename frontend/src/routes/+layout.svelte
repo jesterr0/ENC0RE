@@ -104,6 +104,19 @@
 	{@render children()}
 {/if}
 
+<!-- TMDB's terms require this notice wherever its data or images appear. -->
+<footer class="site-footer">
+	<a class="tmdb" href="https://www.themoviedb.org/" rel="noopener noreferrer" target="_blank">
+		<!-- TODO: TMDB's terms ask for their logo here; add their official SVG as
+		     lib/assets/tmdb-logo.svg (from themoviedb.org/about/logos-attribution). -->
+		TMDB
+	</a>
+	<p>
+		Movie and TV metadata and images come from TMDB. This product uses the TMDB API but is not endorsed
+		or certified by TMDB.
+	</p>
+</footer>
+
 <style>
 	header {
 		display: flex;
@@ -156,6 +169,25 @@
 		stroke-width: 1.8;
 		stroke-linecap: round;
 		stroke-linejoin: round;
+	}
+	.site-footer {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-4);
+		padding: var(--space-4) var(--space-5);
+		border-top: 1px solid var(--border);
+		font-size: var(--text-xs);
+		color: var(--subtle);
+	}
+	.site-footer p {
+		margin: 0;
+		max-inline-size: 60ch;
+	}
+	.tmdb {
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-decoration: none;
 	}
 	.center {
 		display: grid;

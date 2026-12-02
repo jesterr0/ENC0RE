@@ -114,9 +114,6 @@
 
 <style>
 	main {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
 		display: grid;
 		gap: 1.25rem;
 	}
@@ -125,7 +122,7 @@
 	}
 	h2 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: var(--text-lg);
 	}
 	p {
 		margin: 0;
@@ -145,12 +142,12 @@
 		flex-wrap: wrap;
 	}
 	.small {
-		font-size: 0.88rem;
+		font-size: var(--text-sm);
 		margin-block-start: 0.25rem;
 		overflow-wrap: anywhere;
 	}
 	.badge {
-		font-size: 0.8rem;
+		font-size: var(--text-xs);
 		padding: 0.05rem 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: 999px;
@@ -164,6 +161,6 @@
 	}
 	button.small {
 		padding: 0.2rem 0.6rem;
-		font-size: 0.9rem;
+		font-size: var(--text-sm);
 	}
 </style>

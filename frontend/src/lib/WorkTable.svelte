@@ -34,6 +34,37 @@
 		return date ? date.slice(0, 4) : '—';
 	}
 
+	/** A season's own air year; the series' first air year when it has none. */
+	function itemYear(item: BrowseItem) {
+		return year(item.air_date ?? item.release_date);
+	}
+
+	// Rows come sorted by series then season, so a series' seasons on this page are
+	// adjacent. Series with several seasons collapse under one expandable row.
+	type Group = { key: string; items: BrowseItem[] };
+	const groups = $derived.by(() => {
+		const out: Group[] = [];
+		for (const item of result.items) {
+			const last = out.at(-1);
+			if (mediaType === 'tv' && last && last.items[0].tmdb_id === item.tmdb_id) last.items.push(item);
+			else out.push({ key: `${item.tmdb_id}:${item.season_number}`, items: [item] });
+		}
+		return out;
+	});
+	let expanded = $state<Record<string, boolean>>({});
+
+	function yearRange(items: BrowseItem[]) {
+		const years = items.map(itemYear).filter((y) => y !== '—').sort();
+		if (!years.length) return '—';
+		return years[0] === years.at(-1) ? years[0] : `${years[0]}–${years.at(-1)}`;
+	}
+
+	function summary(items: BrowseItem[]) {
+		return (['open', 'claimed', 'released'] as const)
+			.map((state) => [state, items.filter((i) => i.state === state).length] as const)
+			.filter(([, n]) => n > 0);
+	}
+
 	function name(item: BrowseItem) {
 		const title = item.title ?? `TMDb ${item.tmdb_id}`;
 		return item.season_number !== null ? `${title}, season ${item.season_number}` : title;
@@ -62,10 +93,51 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each result.items as item (`${item.tmdb_id}:${item.season_number}`)}
-				<tr>
+			{#each groups as group (group.key)}
+				{@const head = group.items[0]}
+				{@const many = group.items.length > 1}
+				{@const open = !!expanded[group.key]}
+				{#if many}
+					<tr class="series">
+						<th scope="row">
+							<span class="series-title">
+							<button
+								type="button"
+								class="disclosure"
+								aria-expanded={open}
+								aria-controls={group.items.map((i) => `${captionId}-${i.tmdb_id}-${i.season_number}`).join(' ')}
+								onclick={() => (expanded[group.key] = !open)}
+							>
+								<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+								<span class="visually-hidden">{open ? 'Hide' : 'Show'} seasons of</span>
+							</button>
+							<a href={`/title/tv/${head.tmdb_id}`}>{head.title ?? `TMDb ${head.tmdb_id}`}</a>
+							</span>
+						</th>
+						<td data-label="Seasons">{group.items.length} seasons</td>
+						<td data-label="Year">{yearRange(group.items)}</td>
+						<td data-label="State">
+							{#each summary(group.items) as [state, n], i (state)}
+								{#if i > 0}<span class="subtle"> · </span>{/if}<span class="state state-{state}"
+									>{n} {STATE_LABEL[state].toLowerCase()}</span
+								>
+							{/each}
+						</td>
+						<td></td>
+					</tr>
+				{/if}
+				{#each group.items as item (`${item.tmdb_id}:${item.season_number}`)}
+				<tr
+					id={`${captionId}-${item.tmdb_id}-${item.season_number}`}
+					class:child={many}
+					hidden={many && !open}
+				>
 					<th scope="row">
-						<a href={`/title/${item.media_type}/${item.tmdb_id}`}>{item.title ?? `TMDb ${item.tmdb_id}`}</a>
+						{#if many}
+							<span class="visually-hidden">{item.title ?? `TMDb ${item.tmdb_id}`}</span>
+						{:else}
+							<a href={`/title/${item.media_type}/${item.tmdb_id}`}>{item.title ?? `TMDb ${item.tmdb_id}`}</a>
+						{/if}
 					</th>
 					{#if mediaType === 'tv'}
 						<td data-label="Season">
@@ -73,7 +145,7 @@
 							{#if item.episode_count}<span class="muted"> · {item.episode_count} ep</span>{/if}
 						</td>
 					{/if}
-					<td data-label="Year">{year(item.release_date)}</td>
+					<td data-label="Year">{itemYear(item)}</td>
 					<td data-label="State">
 						<span class="state state-{item.state}">{STATE_LABEL[item.state]}</span>
 						{#if item.claimed_by}<span class="muted"> by {item.claimed_by}</span>{/if}
@@ -86,6 +158,7 @@
 						{@render extra?.(item)}
 					</td>
 				</tr>
+				{/each}
 			{:else}
 				<tr><td colspan="5" class="muted">{empty}</td></tr>
 			{/each}
@@ -104,33 +177,6 @@
 </nav>
 
 <style>
-	.table-wrapper {
-		overflow: auto;
-		max-inline-size: 100%;
-		container-type: inline-size;
-		border: 1px solid var(--border);
-		border-radius: 10px;
-		background: var(--surface);
-	}
-	table {
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-	}
-	th,
-	td {
-		text-align: start;
-		padding: 0.55rem 0.8rem;
-		border-bottom: 1px solid var(--border);
-	}
-	thead th {
-		position: sticky;
-		inset-block-start: 0;
-		z-index: 1;
-		background: var(--surface);
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
 	tbody th {
 		font-weight: 550;
 	}
@@ -143,11 +189,49 @@
 	}
 	.row-action :global(button) {
 		padding: 0.2rem 0.7rem;
-		font-size: 0.9rem;
+		font-size: var(--text-sm);
 		margin-inline-start: 0.3rem;
 	}
 	.state {
 		font-weight: 600;
+	}
+	.series-title {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+	.disclosure {
+		display: grid;
+		place-items: center;
+		padding: 0.15rem;
+		border: 0;
+		background: transparent;
+		color: var(--muted);
+	}
+	.disclosure svg {
+		inline-size: 1rem;
+		block-size: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: rotate 150ms;
+	}
+	.disclosure[aria-expanded='true'] svg {
+		rotate: 90deg;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.disclosure svg {
+			transition: none;
+		}
+	}
+	/* Seasons under an expanded series: indented, with a guide line. */
+	tr.child > th {
+		border-inline-start: 3px solid var(--border);
+	}
+	tr.child > td:first-of-type {
+		padding-inline-start: var(--space-5);
 	}
 	.state-open {
 		color: var(--accent);
@@ -161,14 +245,6 @@
 		align-items: center;
 		justify-content: center;
 		margin-block: 1rem;
-	}
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	/* Narrow containers: stack each row into a card with inline labels. */

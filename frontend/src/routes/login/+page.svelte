@@ -79,10 +79,10 @@
 		display: flex;
 		gap: 0.4rem;
 		align-items: center;
-		font-size: 0.9rem;
+		font-size: var(--text-sm);
 	}
 	.small {
-		font-size: 0.85rem;
+		font-size: var(--text-sm);
 		margin: 0;
 	}
 </style>

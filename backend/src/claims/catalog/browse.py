@@ -62,6 +62,8 @@ class BrowseItem:
     season_number: int | None
     season_name: str | None
     episode_count: int | None
+    # The season's own first air date (TV only); release_date is the series'.
+    air_date: date | None
     state: Literal["open", "claimed", "released"]
     claimed_by: str | None
 
@@ -83,14 +85,18 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         frm = "catalog_title t JOIN catalog_season s ON s.series_id = t.tmdb_id"
         where.append("s.season_number >= 0" if q.include_specials else "s.season_number > 0")
         season_expr = "s.season_number"
-        season_cols = "s.season_number, s.name AS season_name, s.episode_count"
+        season_cols = "s.season_number, s.name AS season_name, s.episode_count, s.air_date"
+        # A season's year is its own air date; fall back to the series' first air date.
+        year_expr = "coalesce(s.air_date, t.release_date)"
         order = "t.popularity DESC NULLS LAST, t.tmdb_id, s.season_number"
     else:
         frm = "catalog_title t"
         season_expr = "-1"
         season_cols = (
-            "NULL::int AS season_number, NULL::text AS season_name, NULL::int AS episode_count"
+            "NULL::int AS season_number, NULL::text AS season_name, NULL::int AS episode_count,"
+            " NULL::date AS air_date"
         )
+        year_expr = "t.release_date"
         order = "t.popularity DESC NULLS LAST, t.tmdb_id"
 
     if q.genre_id is not None:
@@ -100,10 +106,10 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         )
         params["genre"] = q.genre_id
     if q.year_from is not None:
-        where.append("t.release_date >= make_date(:year_from, 1, 1)")
+        where.append(f"{year_expr} >= make_date(:year_from, 1, 1)")
         params["year_from"] = q.year_from
     if q.year_to is not None:
-        where.append("t.release_date < make_date(:year_to + 1, 1, 1)")
+        where.append(f"{year_expr} < make_date(:year_to + 1, 1, 1)")
         params["year_to"] = q.year_to
 
     claim_match = (
@@ -168,6 +174,7 @@ def browse(db: Session, q: BrowseQuery) -> BrowsePage:
             season_number=r["season_number"],
             season_name=r["season_name"],
             episode_count=r["episode_count"],
+            air_date=r["air_date"],
             state="released" if r["released"] else ("claimed" if r["claimed_by"] else "open"),
             claimed_by=r["claimed_by"],
         )

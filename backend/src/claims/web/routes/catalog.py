@@ -27,6 +27,7 @@ class BrowseItemOut(BaseModel):
     season_number: int | None
     season_name: str | None
     episode_count: int | None
+    air_date: date | None
     state: Literal["open", "claimed", "released"]
     claimed_by: str | None
 

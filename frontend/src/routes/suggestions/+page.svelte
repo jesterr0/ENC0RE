@@ -233,11 +233,6 @@
 </main>
 
 <style>
-	main {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
-	}
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
@@ -261,7 +256,7 @@
 	}
 	button.small {
 		padding: 0.15rem 0.6rem;
-		font-size: 0.85rem;
+		font-size: var(--text-sm);
 		margin-inline-start: 0.5rem;
 	}
 </style>

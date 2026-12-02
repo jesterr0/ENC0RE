@@ -175,9 +175,6 @@
 
 <style>
 	main {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
 		display: grid;
 		gap: 1.25rem;
 	}
@@ -186,7 +183,7 @@
 	}
 	h2 {
 		margin-block: 0 0.5rem;
-		font-size: 1.15rem;
+		font-size: var(--text-lg);
 	}
 	p {
 		margin: 0;
@@ -215,28 +212,6 @@
 		align-items: center;
 		padding-block-end: 0.45rem;
 	}
-	.table-wrapper {
-		overflow: auto;
-		container-type: inline-size;
-		border: 1px solid var(--border);
-		border-radius: 10px;
-		background: var(--surface);
-	}
-	table {
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-	}
-	th,
-	td {
-		text-align: start;
-		padding: 0.55rem 0.8rem;
-		border-bottom: 1px solid var(--border);
-	}
-	thead th {
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
 	tr.disabled th,
 	tr.disabled td[data-label] {
 		color: var(--muted);
@@ -246,15 +221,7 @@
 	}
 	button.small {
 		padding: 0.2rem 0.6rem;
-		font-size: 0.9rem;
-	}
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+		font-size: var(--text-sm);
 	}
 	@container (width < 640px) {
 		table,

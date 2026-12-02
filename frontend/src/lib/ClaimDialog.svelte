@@ -101,7 +101,7 @@
 
 <style>
 	h1 {
-		font-size: 1.25rem;
+		font-size: var(--text-xl);
 		margin: 0 0 0.75rem;
 	}
 	.scope {

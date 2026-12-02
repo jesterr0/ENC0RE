@@ -250,7 +250,7 @@
 <style>
 	h2 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: var(--text-lg);
 	}
 	fieldset {
 		border: 1px solid var(--border);
@@ -289,7 +289,7 @@
 	}
 	.palette .head {
 		color: var(--muted);
-		font-size: 0.85rem;
+		font-size: var(--text-sm);
 	}
 	.swatch {
 		display: flex;
@@ -307,12 +307,12 @@
 		padding: 0;
 		color: var(--accent);
 		text-decoration: underline;
-		font-size: 0.85rem;
+		font-size: var(--text-sm);
 	}
 	button.small {
 		justify-self: start;
 		padding: 0.15rem 0.6rem;
-		font-size: 0.85rem;
+		font-size: var(--text-sm);
 	}
 	.warning {
 		border-left: 4px solid var(--danger);

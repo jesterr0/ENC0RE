@@ -418,15 +418,13 @@
 
 <style>
 	main {
-		max-width: 60rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
+		--page-width: 60rem;
 		display: grid;
 		gap: 1.5rem;
 	}
 	h2 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: var(--text-lg);
 	}
 	fieldset {
 		border: 1px solid var(--border);
@@ -468,7 +466,7 @@
 	}
 	button.small {
 		padding: 0.2rem 0.6rem;
-		font-size: 0.9rem;
+		font-size: var(--text-sm);
 	}
 	.preview {
 		border-left: 4px solid var(--accent);

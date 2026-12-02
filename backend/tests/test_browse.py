@@ -56,7 +56,15 @@ def dataset(db):
             if media_type == "tv":
                 first = 0 if rng.random() < 0.3 else 1
                 for n in range(first, rng.randint(1, 5) + 1):
-                    seasons.append(CatalogSeason(series_id=tmdb_id, season_number=n, name=f"S{n}"))
+                    aired = rng.choice([None, *range(1990, 2021)])
+                    seasons.append(
+                        CatalogSeason(
+                            series_id=tmdb_id,
+                            season_number=n,
+                            name=f"S{n}",
+                            air_date=date(aired, 3, 1) if aired else None,
+                        )
+                    )
     db.add_all(titles + genres + seasons)
     db.flush()
 
@@ -133,19 +141,20 @@ def reference(data, q: BrowseQuery) -> list[tuple]:
     """Brute-force expected result: list of (tmdb_id, season_number, state, claimed_by)."""
     titles = {t.tmdb_id: t for t in data["titles"] if t.media_type == q.media_type}
     if q.media_type == "movie":
-        units = [(tid, None) for tid in titles]
+        units = [(tid, None, None) for tid in titles]
     else:
         units = [
-            (s.series_id, s.season_number)
+            (s.series_id, s.season_number, s.air_date)
             for s in data["seasons"]
             if s.season_number > 0 or (q.include_specials and s.season_number == 0)
         ]
     out = []
-    for tid, sn in units:
+    for tid, sn, aired in units:
         t = titles[tid]
         if q.genre_id is not None and (q.media_type, tid, q.genre_id) not in data["genres"]:
             continue
-        year = t.release_date.year if t.release_date else None
+        shown = aired or t.release_date  # a season's own air date wins
+        year = shown.year if shown else None
         if q.year_from is not None and (year is None or year < q.year_from):
             continue
         if q.year_to is not None and (year is None or year > q.year_to):

@@ -281,9 +281,6 @@
 
 <style>
 	main {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
 		display: grid;
 		gap: 1rem;
 	}
@@ -314,7 +311,7 @@
 		gap: 0.75rem;
 	}
 	.name {
-		font-size: 0.95rem;
+		font-size: var(--text-sm);
 		overflow-wrap: anywhere;
 	}
 	.reason {
@@ -327,7 +324,7 @@
 		grid-template-columns: max-content 1fr;
 		gap: 0.2rem 0.9rem;
 		margin: 0;
-		font-size: 0.92rem;
+		font-size: var(--text-sm);
 	}
 	.facts dt {
 		color: var(--muted);
@@ -342,7 +339,7 @@
 		flex-wrap: wrap;
 	}
 	.badge {
-		font-size: 0.8rem;
+		font-size: var(--text-xs);
 		padding: 0.05rem 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: 999px;
@@ -356,7 +353,7 @@
 		border-color: var(--accent);
 	}
 	.small {
-		font-size: 0.88rem;
+		font-size: var(--text-sm);
 		margin: 0;
 	}
 	.ok {
@@ -380,7 +377,7 @@
 		max-inline-size: min(36rem, 92vw);
 	}
 	dialog h1 {
-		font-size: 1.25rem;
+		font-size: var(--text-xl);
 		margin-block-start: 0;
 	}
 	textarea {

@@ -88,10 +88,34 @@
 		color-scheme: light;
 	}
 
+	/* Type, spacing and shape. Custom CSS and branding can override any of these. */
+	--font-sans:
+		system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, Cantarell, 'Helvetica Neue',
+		sans-serif;
+	--font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+	--text-xs: 0.8rem;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.125rem;
+	--text-xl: 1.375rem;
+	--text-2xl: 1.75rem;
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.5rem;
+	--space-6: 2rem;
+	--radius-sm: 6px;
+	--radius-md: 10px;
+	--radius-lg: 14px;
+	--page-width: 72rem;
+
 	color-scheme: light dark;
 	accent-color: var(--accent);
-	font-family: system-ui, sans-serif;
+	font-family: var(--font-sans);
+	font-size: var(--text-base);
 	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
 	background: var(--bg);
 	color: var(--text);
 }
@@ -102,8 +126,52 @@
 	box-sizing: border-box;
 }
 
+/* Keep [hidden] hidden even where a component sets display (stacked table rows). */
+[hidden] {
+	display: none !important;
+}
+
 body {
 	margin: 0;
+	min-block-size: 100dvb;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Every page's <main>; a page narrows it with --page-width. */
+main {
+	flex: 1;
+	inline-size: 100%;
+	max-inline-size: var(--page-width);
+	margin-inline: auto;
+	padding: var(--space-4) var(--space-5) var(--space-6);
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.25;
+	text-wrap: balance;
+	letter-spacing: -0.01em;
+}
+h1 {
+	font-size: var(--text-2xl);
+	margin-block: var(--space-3) var(--space-4);
+}
+h2 {
+	font-size: var(--text-xl);
+}
+h3 {
+	font-size: var(--text-lg);
+}
+p {
+	text-wrap: pretty;
+}
+code,
+kbd,
+pre {
+	font-family: var(--font-mono);
+	font-size: 0.92em;
 }
 
 a {
@@ -121,7 +189,7 @@ select,
 textarea {
 	padding: 0.4rem 0.5rem;
 	border: 1px solid var(--border);
-	border-radius: 6px;
+	border-radius: var(--radius-sm);
 	background: var(--input);
 	color: var(--text);
 }
@@ -129,7 +197,8 @@ textarea {
 button {
 	padding: 0.45rem 0.9rem;
 	border: 1px solid var(--accent);
-	border-radius: 6px;
+	border-radius: var(--radius-sm);
+	font-weight: 550;
 	background: var(--accent);
 	color: var(--accent-text);
 	cursor: pointer;
@@ -153,8 +222,8 @@ button:disabled {
 .card {
 	background: var(--surface);
 	border: 1px solid var(--border);
-	border-radius: 10px;
-	padding: 1.5rem;
+	border-radius: var(--radius-md);
+	padding: var(--space-5);
 }
 
 .error {
@@ -182,7 +251,7 @@ button:disabled {
 /* Native modal dialogs (dialog guide): no role/aria-modal, scroll contained. */
 dialog {
 	border: 1px solid var(--border);
-	border-radius: 12px;
+	border-radius: var(--radius-lg);
 	background: var(--raised);
 	color: inherit;
 	padding: 1.25rem 1.5rem;
@@ -210,7 +279,39 @@ dialog::backdrop {
 	border: 0;
 }
 
-/* Zebra rows for every scrolling table (WorkTable, TitleView, members, sources). */
+/* Scrolling data tables (WorkTable, TitleView, members, sources). */
+.table-wrapper {
+	overflow: auto;
+	max-inline-size: 100%;
+	container-type: inline-size;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+}
+.table-wrapper table {
+	inline-size: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+.table-wrapper :is(th, td) {
+	text-align: start;
+	padding: 0.55rem 0.8rem;
+	border-bottom: 1px solid var(--border);
+}
+.table-wrapper tbody tr:last-child > :is(th, td) {
+	border-bottom: 0;
+}
+.table-wrapper thead th {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 1;
+	background: var(--surface);
+	font-size: var(--text-xs);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--subtle);
+}
 .table-wrapper tbody tr:nth-child(even) {
 	background: var(--row);
 }

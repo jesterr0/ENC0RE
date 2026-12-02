@@ -188,19 +188,16 @@
 
 <style>
 	main {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
 		display: grid;
 		gap: 1.5rem;
 	}
 	h2 {
 		margin-block: 0 0.75rem;
-		font-size: 1.15rem;
+		font-size: var(--text-lg);
 	}
 	h3 {
 		margin: 0;
-		font-size: 1rem;
+		font-size: var(--text-base);
 	}
 	.row {
 		display: flex;
@@ -224,7 +221,7 @@
 		display: flex;
 		gap: 0.4rem;
 		align-items: center;
-		font-size: 0.9rem;
+		font-size: var(--text-sm);
 	}
 	.invites {
 		list-style: none;
@@ -240,36 +237,14 @@
 		flex-wrap: wrap;
 	}
 	.badge {
-		font-size: 0.8rem;
+		font-size: var(--text-xs);
 		padding: 0.05rem 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: 999px;
 	}
 	button.small {
 		padding: 0.2rem 0.6rem;
-		font-size: 0.9rem;
-	}
-	.table-wrapper {
-		overflow: auto;
-		container-type: inline-size;
-		border: 1px solid var(--border);
-		border-radius: 10px;
-		background: var(--surface);
-	}
-	table {
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-	}
-	th,
-	td {
-		text-align: start;
-		padding: 0.55rem 0.8rem;
-		border-bottom: 1px solid var(--border);
-	}
-	thead th {
-		font-size: 0.85rem;
-		color: var(--muted);
+		font-size: var(--text-sm);
 	}
 	.actions {
 		display: flex;
@@ -280,14 +255,6 @@
 	tr.inactive th,
 	tr.inactive td[data-label] {
 		color: var(--muted);
-	}
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 	@container (width < 640px) {
 		table,

@@ -24,6 +24,8 @@ export interface BrowseItem {
 	season_number: number | null;
 	season_name: string | null;
 	episode_count: number | null;
+	/** The season's own air date (TV); release_date is the series' first air date. */
+	air_date: string | null;
 	state: 'open' | 'claimed' | 'released';
 	claimed_by: string | null;
 }

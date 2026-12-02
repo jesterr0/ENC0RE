@@ -167,9 +167,7 @@
 
 <style>
 	main {
-		max-width: 48rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
+		--page-width: 48rem;
 	}
 	.tabs {
 		display: flex;
@@ -200,7 +198,7 @@
 		justify-content: end;
 	}
 	.small {
-		font-size: 0.85rem;
+		font-size: var(--text-sm);
 	}
 	.due {
 		color: var(--danger);
@@ -215,7 +213,7 @@
 		color: var(--accent);
 	}
 	dialog h1 {
-		font-size: 1.25rem;
+		font-size: var(--text-xl);
 		margin: 0 0 0.75rem;
 	}
 </style>

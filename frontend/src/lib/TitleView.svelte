@@ -175,7 +175,7 @@
 		margin-block-end: 0;
 	}
 	h2 {
-		font-size: 1.15rem;
+		font-size: var(--text-lg);
 	}
 	.inline {
 		display: flex;
@@ -183,31 +183,9 @@
 		align-items: center;
 		margin-block-end: 0.5rem;
 	}
-	.table-wrapper {
-		overflow: auto;
-		container-type: inline-size;
-		border: 1px solid var(--border);
-		border-radius: 10px;
-		background: var(--surface);
-	}
-	table {
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-	}
-	th,
-	td {
-		text-align: start;
-		padding: 0.5rem 0.8rem;
-		border-bottom: 1px solid var(--border);
-	}
-	thead th {
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
 	td button.small {
 		padding: 0.15rem 0.6rem;
-		font-size: 0.85rem;
+		font-size: var(--text-sm);
 		margin-inline-start: 0.5rem;
 	}
 	.state-open {
@@ -230,7 +208,7 @@
 	.events {
 		margin: 0.5rem 0 0;
 		padding-left: 1.25rem;
-		font-size: 0.9rem;
+		font-size: var(--text-sm);
 	}
 	@container (width < 520px) {
 		table,
