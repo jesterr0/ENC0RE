@@ -133,13 +133,19 @@ The owner answers these. Until then, build with the stated default.
 
 | Question | Default until decided | Needed by |
 | --- | --- | --- |
-| Repository license. | None published. Keep the repository private. | Before the first public commit or outside contribution. |
-| Default claim lifetime and reminder lead time. | No expiry. Reminder 3 days before expiry when a lifetime is set. | Milestone 2 |
-| Default active claim limit per member. | 5 | Milestone 2 |
-| Existing-release rule default. | Warn and allow. | Milestone 2 |
-| Chronology tolerance window. | 6 hours | Milestone 3 |
-| What happens before a manager sets the group's release tags (`matching.group_tags`)? | Every sighting goes to review; nothing completes automatically. | Milestone 3 |
-| Do sightings from an enabled but untrusted source count as an existing release (Browse, Suggestions, claim form)? | Yes. Trust only decides who may complete a claim. | Milestone 3 |
-| A trusted sighting published before the claim (earlier than creation minus the tolerance). | Recorded as a release; the claim stays open, no review item. | Milestone 3 |
+| The application's name. | "Claims" (working name). | Before the upstream repository is created. |
+
+### Decided (owner, 2026-12-02)
+
+| Question | Decision |
+| --- | --- |
+| Repository license. | MIT. The upstream repository will live under github.com/jesterr0 and stays private for now; its name waits on the application's name. |
+| Default claim lifetime and reminder lead time. | No expiry by default. Managers can set a lifetime (and the reminder, 3 days by default) in Settings. |
+| Default active claim limit per member. | No limit by default. Managers can set one in Settings. |
+| Existing-release rule default. | Warn and allow: the claim dialog lists the existing releases and the member confirms. Managers can switch to block. A release from before the claim never completes it; only a manager can complete it by hand. |
+| Chronology tolerance window. | 0 by default. Sources send timestamps with an offset (UTC is easiest), so a release published after the claim completes it at once. Managers can widen it in Settings for a source with unreliable clocks. |
+| What happens before a manager sets the group's release tags (`matching.group_tags`)? | Every sighting goes to review; nothing completes automatically until the site is set up. |
+| Do sightings from an enabled but untrusted source count as an existing release (Browse, Suggestions, claim form)? | No. They wait in the review queue until a manager confirms them (or, later, another confirmation path such as an API). A confirmed sighting is matched as if its source were trusted. Marking a source trusted re-matches its waiting sightings. |
+| A trusted sighting published before the claim (earlier than creation minus the tolerance). | Recorded as a release; the claim stays open, no review item. |
 
 **Next implementation task:** run milestone 0. Exercise the query "show seasons in this genre that still need an unclaimed 1080p release" against a representative catalog. The result determines the data boundary before the team commits to the scaffold and a full browse UI.

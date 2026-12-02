@@ -113,6 +113,8 @@ def world(client, db):
     )
     db.add(claim)
     set_setting(db, "matching.group_tags", ["GRP"])
+    # These tests cover the window; the default is 0.
+    set_setting(db, "matching.tolerance_hours", 6)
     db.commit()
     login(client, "boss")
     tokens = {}

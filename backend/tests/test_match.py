@@ -47,6 +47,8 @@ def world(db):
     )
     db.add_all([season, movie])
     set_setting(db, "matching.group_tags", ["GRP", "Other-Tag"])
+    # These tests cover the window; the default is 0.
+    set_setting(db, "matching.tolerance_hours", 6)
     db.commit()
     return {"season": season.id, "movie": movie.id}
 
@@ -83,7 +85,9 @@ CASES = [
     ("7 h before", facts(PACK, hours=-7), "matched", "predates_claim", None),
     # never completes
     ("episode", facts("Show.S01E05.2160p.WEB-DL-GRP"), "ignored", "episode", None),
-    ("untrusted", facts(PACK, trusted=False), "matched", "untrusted_source", None),
+    ("untrusted", facts(PACK, trusted=False), "unresolved", "untrusted_source", "season"),
+    ("untrusted, unclaimed", facts("Show.S02.2160p.WEB-DL-GRP", trusted=False),
+     "unresolved", "untrusted_source", None),
     ("other group", facts("Show.S01.2160p.WEB-DL-NOPE"), "ignored", "not_our_group", None),
     ("no group", facts("Show.S01.2160p.WEB-DL"), "unresolved", "no_group", None),
     ("720p", facts("Show.S01.720p.WEB-DL-GRP"), "ignored", "variant_not_claimable", None),

@@ -83,6 +83,10 @@ class Sighting(Base):
     claim_id: Mapped[int | None] = mapped_column(
         ForeignKey("claim.id", ondelete="SET NULL"), index=True
     )
+    # A manager vouched for a sighting from an untrusted source: it is matched as
+    # if the source were trusted (records the release, may complete a claim).
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    confirmed_by: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
     # Worker retries after an unexpected error.
     attempts: Mapped[int] = mapped_column(Integer, server_default="0")
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

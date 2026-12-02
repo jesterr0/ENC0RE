@@ -8,11 +8,13 @@ Decision; claims.matching.apply records it (release, completion). Checks:
 3. scope            an episode never completes a season; several seasons -> review
 4. variant          evidence projected onto the current profile; several fits -> review
 5. release          the normalized name identifies the release; another unit -> review
-6. completion       active claim, trusted source, published after creation + tolerance;
+6. trust            an untrusted source (not confirmed by a manager) -> review; its
+                    release counts only once a manager confirms the sighting
+7. completion       active claim, published after creation + tolerance;
                     inside the tolerance window around creation -> review
 
-Outcomes: `matched` (with reason `completed`, `no_active_claim`,
-`untrusted_source`, or `predates_claim`), `unresolved` (review), `ignored`.
+Outcomes: `matched` (with reason `completed`, `no_active_claim`, or
+`predates_claim`), `unresolved` (review), `ignored`.
 """
 
 from __future__ import annotations
@@ -38,7 +40,6 @@ REASONS: dict[str, str] = {
     # matched
     "completed": "Completed the active claim.",
     "no_active_claim": "Recorded the release; nobody had claimed it.",
-    "untrusted_source": "Recorded the release; this source may not complete claims.",
     "predates_claim": "Recorded the release; it was published before the claim.",
     "claim_closed": "Recorded the release; the claim was closed before it could complete.",
     # unresolved (review)
@@ -54,6 +55,7 @@ REASONS: dict[str, str] = {
     "ambiguous_variant": "Several claimable variants fit this release.",
     "release_conflict": "A release with this name was already matched to other work.",
     "tolerance_window": "Published too close to the claim's creation to be sure.",
+    "untrusted_source": "Seen on a source that isn't trusted. Confirm it to record the release.",
     "error": "Matching failed repeatedly; see the error.",
     # ignored
     "not_our_group": "Released by another group.",
@@ -277,11 +279,13 @@ def decide(db: Session, facts: Facts, *, profile: Profile | None = None) -> Deci
         "release_id": existing[0] if existing else None,
     }
 
-    # 6. completion
+    # 6. trust
+    if not facts.trusted:
+        return out("unresolved", "untrusted_source", claim_id=claim.id if claim else None, **found)
+
+    # 7. completion
     if claim is None:
         return out("matched", "no_active_claim", **found)
-    if not facts.trusted:
-        return out("matched", "untrusted_source", **found)
     window = tolerance(db)
     if facts.published_at < claim.created_at - window:
         return out("matched", "predates_claim", **found)

@@ -91,6 +91,14 @@
 		act(() => api.rematchSighting(s.id), 'Queued for matching. The worker picks it up shortly.');
 	}
 
+	function confirm(s: Sighting) {
+		act(async () => {
+			const done = await api.confirmSighting(s.id);
+			if (done.reason === 'completed') return;
+			if (done.status !== 'matched') throw new Error(`Confirmed, but: ${done.message ?? done.reason}`);
+		}, s.claim?.state === 'active' ? 'Confirmed. The claim is complete.' : 'Confirmed. The release is recorded.');
+	}
+
 	function openAction(kind: 'complete' | 'dismiss', sighting: Sighting) {
 		action = { kind, sighting };
 		reason = '';
@@ -194,6 +202,9 @@
 							<dt>Source</dt>
 							<dd>
 								{s.source_label}{#if !s.trusted} <span class="muted">(not trusted)</span>{/if}
+								{#if s.confirmed_by}
+									<span class="muted">· confirmed by <MemberName name={s.confirmed_by} /></span>
+								{/if}
 								· item
 								{#if s.url}
 									<a href={s.url} rel="noopener noreferrer" target="_blank">{s.source_item_id}</a>
@@ -218,7 +229,11 @@
 							{/if}
 						</dl>
 						<div class="actions">
-							{#if s.claim?.state === 'active' && s.reason !== 'completed'}
+							{#if s.reason === 'untrusted_source' && s.status === 'unresolved'}
+								<button onclick={() => confirm(s)}>
+									{s.claim?.state === 'active' ? 'Confirm and complete claim' : 'Confirm release'}
+								</button>
+							{:else if s.claim?.state === 'active' && s.reason !== 'completed'}
 								<button onclick={() => openAction('complete', s)}>Complete claim…</button>
 							{/if}
 							{#if s.reason !== 'completed' && s.status !== 'pending'}

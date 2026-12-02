@@ -47,6 +47,8 @@ def claim_id(db):
     )
     db.add(claim)
     set_setting(db, "matching.group_tags", ["GRP"])
+    # These tests cover the window; the default is 0.
+    set_setting(db, "matching.tolerance_hours", 6)
     db.commit()
     return claim.id
 
@@ -234,16 +236,8 @@ def test_claim_stays_open(db, claim_id, kw, status, reason, release):
     assert count(db, OutboxEvent) == 0
 
 
-def test_untrusted_source_records_an_existing_release(db, client, claim_id):
-    sid = sighting(db, source(db, trusted=False))
-    process_sighting(db, sid)
-    db.commit()
-    db.expire_all()
-    assert db.get(Claim, claim_id).state == "active"
-    assert db.get(Sighting, sid).match_reason == "untrusted_source"
-    # The claim form now shows the release (the existing-release rule applies).
-    make_user(db, "bob")
-    login(client, "bob")
+def check_releases(client, claim_id, db) -> int:
+    """How many releases the claim form shows for the claimed season and variant."""
     db.execute(text("UPDATE claim SET state = 'canceled' WHERE id = :id"), {"id": claim_id})
     db.commit()
     r = client.get(
@@ -256,7 +250,82 @@ def test_untrusted_source_records_an_existing_release(db, client, claim_id):
         },
     )
     assert r.status_code == 200, r.text
-    assert len(r.json()["releases"]) == 1
+    return len(r.json()["releases"])
+
+
+def test_untrusted_source_waits_for_confirmation(db, client, claim_id):
+    sid = sighting(db, source(db, trusted=False))
+    process_sighting(db, sid)
+    db.commit()
+    db.expire_all()
+    assert db.get(Claim, claim_id).state == "active"
+    s = db.get(Sighting, sid)
+    assert (s.match_status, s.match_reason, s.claim_id, s.release_id) == (
+        "unresolved",
+        "untrusted_source",
+        claim_id,
+        None,
+    )
+    assert count(db, Release) == 0
+    # Not a release yet: the claim form shows none.
+    make_user(db, "bob")
+    login(client, "bob")
+    assert check_releases(client, claim_id, db) == 0
+
+
+def test_confirming_an_untrusted_sighting(db, client, claim_id):
+    sid = sighting(db, source(db, trusted=False))
+    process_sighting(db, sid)
+    db.commit()
+    make_user(db, "boss", role="manager")
+    login(client, "boss")
+    r = client.post(f"/api/sightings/{sid}/confirm")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert (body["status"], body["reason"], body["confirmed_by"]) == (
+        "matched",
+        "completed",
+        "boss",
+    )
+
+    db.expire_all()
+    claim = db.get(Claim, claim_id)
+    assert claim.state == "completed" and claim.completed_sighting_id == sid
+    assert db.get(Release, claim.completed_release_id).name == PACK
+    event = db.scalar(select(ClaimEvent).where(ClaimEvent.kind == "completed"))
+    assert "confirmed by boss" in event.reason
+    # A completed sighting can't be confirmed again.
+    assert client.post(f"/api/sightings/{sid}/confirm").status_code == 409
+
+
+def test_confirming_without_a_claim_records_the_release(db, client, claim_id):
+    db.execute(text("UPDATE claim SET state = 'canceled' WHERE id = :id"), {"id": claim_id})
+    db.commit()
+    sid = sighting(db, source(db, trusted=False))
+    process_sighting(db, sid)
+    db.commit()
+    make_user(db, "boss", role="manager")
+    login(client, "boss")
+    assert check_releases(client, claim_id, db) == 0
+    body = client.post(f"/api/sightings/{sid}/confirm").json()
+    assert (body["status"], body["reason"]) == ("matched", "no_active_claim")
+    assert check_releases(client, claim_id, db) == 1
+
+
+def test_trusting_a_source_matches_its_waiting_sightings(db, client, claim_id):
+    src = source(db, trusted=False)
+    sid = sighting(db, src)
+    process_sighting(db, sid)
+    db.commit()
+    make_user(db, "boss", role="manager")
+    login(client, "boss")
+    assert client.patch(f"/api/sources/{src.id}", json={"trusted": True}).status_code == 200
+    db.expire_all()
+    assert db.get(Sighting, sid).match_status == "pending"
+    process_sighting(db, sid)
+    db.commit()
+    db.expire_all()
+    assert db.get(Claim, claim_id).state == "completed"
 
 
 def test_cancelled_claim_is_not_completed(db, claim_id):

@@ -116,7 +116,8 @@ The adapter's job ends at `200`. Afterwards the worker matches each new or chang
 2. **Media identity:** TMDb ID, else IMDb ID through the catalog. Both present and disagreeing → review.
 3. **Scope:** movie → movie claim; season pack → season claim. An episode never completes a season (ignored). A multi-season pack → review.
 4. **Variant:** evidence projected onto the current profile. No fitting variant → ignored. Several → review.
-5. **Release:** a matched sighting records (or joins) a release of that unit and variant. Releases from any enabled source count for Browse, Suggestions, and the claim form.
-6. **Completion:** only a sighting from a **trusted** source, published after the active claim's creation plus `matching.tolerance_hours` (default 6), completes the claim. Published inside the window around creation → review. Published before it → recorded, claim stays open.
+5. **Trust:** a sighting from a source that is not **trusted** → review (`untrusted_source`). It records nothing until a manager confirms it; a confirmed sighting is then matched as if its source were trusted. Marking a source trusted re-matches its waiting sightings.
+6. **Release:** a matched sighting records (or joins) a release of that unit and variant. Releases count for Browse, Suggestions, and the claim form.
+7. **Completion:** a sighting published after the active claim's creation plus `matching.tolerance_hours` (default 0) completes the claim. Published inside the window around creation → review. Published before it → recorded, claim stays open. Send `published_at` in UTC or with the tracker's true offset: with the default window of 0, a wrong offset can complete or skip a claim.
 
-Managers see every unresolved sighting with its reason and can complete a claim by hand, dismiss the sighting, or match it again.
+Managers see every unresolved sighting with its reason and can confirm it (untrusted sources), complete a claim by hand, dismiss the sighting, or match it again.

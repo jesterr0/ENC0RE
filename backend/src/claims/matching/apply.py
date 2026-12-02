@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from claims.matching.complete import complete_claim
 from claims.matching.match import Decision, Facts, Unit, decide
-from claims.models import Release, ReleaseSource, Sighting
+from claims.models import Release, ReleaseSource, Sighting, User
 
 UPSERT_RELEASE = text(
     """
@@ -59,6 +59,7 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
     if sighting is None:
         return None
     source = db.get(ReleaseSource, sighting.source_id)
+    confirmer = db.get(User, sighting.confirmed_by) if sighting.confirmed_by else None
     decision = decide(
         db,
         Facts(
@@ -66,12 +67,16 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
             published_at=sighting.published_at,
             evidence=sighting.evidence,
             external_ids=sighting.external_ids,
-            trusted=source.trusted and source.enabled,
+            trusted=(source.trusted and source.enabled) or sighting.confirmed_at is not None,
         ),
     )
 
     release_id = None
-    if decision.unit is not None and decision.reason != "release_conflict":
+    # An untrusted sighting records nothing until a manager confirms it.
+    if decision.unit is not None and decision.reason not in (
+        "release_conflict",
+        "untrusted_source",
+    ):
         release_id = _record_release(db, decision, sighting)
         if release_id is None:
             decision.status, decision.reason, decision.claim_id = (
@@ -85,7 +90,8 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
             db,
             decision.claim_id,
             mode="automatic",
-            reason=f"Matched {sighting.raw_name} from {source.label}.",
+            reason=f"Matched {sighting.raw_name} from {source.label}"
+            + (f", confirmed by {confirmer.username}." if confirmer else "."),
             release=db.get(Release, release_id),
             sighting=sighting,
         )

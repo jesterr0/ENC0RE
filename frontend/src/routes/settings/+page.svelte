@@ -37,7 +37,7 @@
 
 	// Matching
 	let groupTags = $state('');
-	let tolerance = $state<number | null | undefined>(6);
+	let tolerance = $state<number | null | undefined>(0);
 
 	// Catalog copy from TMDB-Service
 	let refreshHours = $state<number | null | undefined>(6);
@@ -142,7 +142,7 @@
 				load(
 					await api.updateGroup({
 						group_tags: tags,
-						tolerance_hours: typeof tolerance === 'number' && tolerance >= 0 ? tolerance : 6
+						tolerance_hours: typeof tolerance === 'number' && tolerance >= 0 ? tolerance : 0
 					})
 				),
 			'Matching settings saved. Sightings in review are matched again.'
@@ -293,7 +293,7 @@
 					<input id="tolerance" type="number" inputmode="decimal" min="0" max="168" step="0.5"
 						bind:value={tolerance} aria-describedby="tolerance-hint" />
 					<small id="tolerance-hint" class="muted">
-						A release published this close to a claim's creation goes to review.
+						A release published this close to a claim's creation goes to review. 0: none.
 					</small>
 				</div>
 			</div>

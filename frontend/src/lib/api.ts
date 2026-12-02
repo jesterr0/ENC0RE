@@ -386,6 +386,9 @@ export interface Sighting {
 	} | null;
 	release_id: number | null;
 	release_name: string | null;
+	/** The manager who confirmed a sighting from an untrusted source. */
+	confirmed_by: string | null;
+	confirmed_at: string | null;
 	claim: {
 		id: number;
 		title: string;
@@ -618,6 +621,7 @@ export const api = {
 	dismissSighting: (id: number, reason: string) =>
 		request<Sighting>('POST', `/sightings/${id}/dismiss`, { reason: reason || null }),
 	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),
+	confirmSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/confirm`),
 	completeClaim: (id: number, reason: string, sighting_id: number | null) =>
 		request<{ id: number; state: string }>('POST', `/claims/${id}/complete`, {
 			reason,

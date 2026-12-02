@@ -16,8 +16,8 @@ DEFAULTS: dict[str, Any] = {
     "group.name": "",
     # Claimable scopes. Variants live in versioned profiles (claims.variants).
     "claims.scopes": ["movie", "season"],
-    # Active claims per member; None means no limit.
-    "claims.active_limit": 5,
+    # Active claims per member; None means no limit (the default, owner 2026-12-02).
+    "claims.active_limit": None,
     # When a release of the variant already exists: "warn" (confirm to claim) or "block".
     "claims.existing_release_rule": "warn",
     # Days a claim lives without renewal; None means claims never expire.
@@ -31,8 +31,10 @@ DEFAULTS: dict[str, Any] = {
     # Empty: every sighting goes to review.
     "matching.group_tags": [],
     # Hours around a claim's creation in which a sighting goes to review
-    # instead of completing it (clock and timezone error).
-    "matching.tolerance_hours": 6,
+    # instead of completing it (clock and timezone error). 0 by default: sources
+    # send timestamps with an offset (docs/contracts/release-source.md), so a
+    # release published after the claim completes it (owner 2026-12-02).
+    "matching.tolerance_hours": 0,
     # Branding (claims.branding). site_name None falls back to group.name.
     "branding.site_name": None,
     "branding.palette": None,

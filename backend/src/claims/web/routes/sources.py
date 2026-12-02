@@ -4,7 +4,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
 from claims.ingest import new_token
@@ -104,10 +104,28 @@ def create_source(body: SourceCreate, db: Db, manager: Manager) -> SourceCreated
 @router.patch("/sources/{source_id}", response_model=SourceOut)
 def update_source(source_id: int, body: SourcePatch, db: Db, _manager: Manager) -> SourceOut:
     source = _get(db, source_id)
+    was_trusted = source.trusted
     for field in ("label", "trusted", "enabled"):
         value = getattr(body, field)
         if field in body.model_fields_set and value is not None:
             setattr(source, field, value.strip() if isinstance(value, str) else value)
+    if source.trusted and not was_trusted:
+        # Its sightings waiting for confirmation no longer need it.
+        db.execute(
+            update(Sighting)
+            .where(
+                Sighting.source_id == source.id,
+                Sighting.match_status == "unresolved",
+                Sighting.match_reason == "untrusted_source",
+            )
+            .values(
+                match_status="pending",
+                match_reason=None,
+                match_detail=None,
+                attempts=0,
+                next_attempt_at=None,
+            )
+        )
     db.commit()
     return _out(db, source)
 

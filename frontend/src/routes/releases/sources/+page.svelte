@@ -102,8 +102,8 @@
 			<h2 id="add-heading">Add a source</h2>
 			<p class="muted">
 				A source is an adapter that reports releases from a tracker (release source contract
-				1.0). Only trusted sources complete claims; every enabled source counts toward
-				"already released".
+				1.0). Releases from a trusted source are recorded and complete claims at once. Releases
+				from an untrusted source wait in the review queue until a manager confirms them.
 			</p>
 			<form class="row" onsubmit={create}>
 				<div class="field">

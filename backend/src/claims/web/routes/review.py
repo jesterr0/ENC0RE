@@ -13,6 +13,7 @@ from sqlalchemy.orm import aliased
 
 from claims.claiming import ClaimError
 from claims.events import enabled_names, retry_delivery
+from claims.matching.apply import process_sighting
 from claims.matching.complete import complete_claim
 from claims.matching.match import REASONS
 from claims.models import (
@@ -62,6 +63,9 @@ class SightingOut(BaseModel):
     release_id: int | None
     release_name: str | None
     claim: ClaimRef | None
+    # The manager who confirmed a sighting from an untrusted source.
+    confirmed_by: str | None
+    confirmed_at: datetime | None
     attempts: int
     last_error: str | None
 
@@ -92,6 +96,12 @@ def _sightings_out(db: Db, rows) -> list[SightingOut]:
             .where(Claim.id.in_(claim_ids))
         )
     }
+    confirmers = {
+        u.id: u.username
+        for u in db.scalars(
+            select(User).where(User.id.in_({s.confirmed_by for s, *_ in rows if s.confirmed_by}))
+        )
+    }
     out = []
     for s, src, release_name in rows:
         out.append(
@@ -116,6 +126,8 @@ def _sightings_out(db: Db, rows) -> list[SightingOut]:
                 release_id=s.release_id,
                 release_name=release_name,
                 claim=claims.get(s.claim_id),
+                confirmed_by=confirmers.get(s.confirmed_by),
+                confirmed_at=s.confirmed_at,
                 attempts=s.attempts,
                 last_error=s.last_error,
             )
@@ -209,6 +221,29 @@ def rematch(sighting_id: int, db: Db, _manager: Manager) -> SightingOut:
     s.match_reason = s.match_detail = s.last_error = None
     s.attempts = 0
     s.next_attempt_at = None
+    db.commit()
+    return _sighting(db, sighting_id)
+
+
+@router.post("/sightings/{sighting_id}/confirm", response_model=SightingOut)
+def confirm(sighting_id: int, db: Db, manager: Manager) -> SightingOut:
+    """Vouch for a sighting from an untrusted source, then match it again at once.
+
+    It is matched as if its source were trusted: the release is recorded, and an
+    active claim it fits completes (subject to the usual chronology rules).
+    """
+    s = _locked_sighting(db, sighting_id)
+    if s.match_reason == "completed":
+        raise ClaimError(409, "completed", "This sighting completed a claim.")
+    if s.confirmed_at is None:
+        s.confirmed_at = func.now()
+        s.confirmed_by = manager.id
+    s.match_status = "pending"
+    s.match_reason = s.match_detail = s.last_error = None
+    s.attempts = 0
+    s.next_attempt_at = None
+    db.flush()
+    process_sighting(db, s.id)
     db.commit()
     return _sighting(db, sighting_id)
 
