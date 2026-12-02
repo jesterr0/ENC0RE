@@ -223,6 +223,62 @@ def test_paging_matches_reference(
     assert len(set(got)) == len(got), "a unit appeared on two pages"
 
 
+def page_through_series(db, q: BrowseQuery) -> tuple[list[tuple], set[int], list[int]]:
+    """Like page_through, for group_series: a page is complete when it holds fewer series."""
+    rows, totals, sizes, page = [], set(), [], 1
+    while True:
+        res = browse(db, BrowseQuery(**{**q.__dict__, "page": page}))
+        totals.add(res.total)
+        series = {i.tmdb_id for i in res.items}
+        sizes.append(len(series))
+        rows += [(i.tmdb_id, i.season_number, i.state, i.claimed_by) for i in res.items]
+        if len(series) < q.page_size:
+            return rows, totals, sizes
+        page += 1
+
+
+SERIES_CASES = list(
+    itertools.product(VARIANTS, ("needs", "all"), (None, 18), (None, (2000, 2010)), (False, True))
+)
+
+
+@pytest.mark.parametrize("variant,availability,genre,years,specials", SERIES_CASES)
+def test_series_paging_matches_reference(
+    db, dataset, variant, availability, genre, years, specials
+):
+    q = BrowseQuery(
+        media_type="tv",
+        variant_key=variant,
+        availability=availability,
+        genre_id=genre,
+        year_from=years[0] if years else None,
+        year_to=years[1] if years else None,
+        include_specials=specials,
+        group_series=True,
+        page_size=3,
+    )
+    # Same units in the same order as per-season paging; only the page cut moves.
+    expected = reference(dataset, q)
+    got, totals, sizes = page_through_series(db, q)
+    series = list(dict.fromkeys(tid for tid, *_ in expected))
+    assert totals == {len(series)}
+    assert got == expected
+    assert all(n == 3 for n in sizes[:-1]), "a page held fewer series than page_size"
+
+
+def test_series_paging_keeps_all_seasons_together(db, dataset):
+    q = BrowseQuery(media_type="tv", variant_key=VARIANTS[0], availability="all", group_series=True)
+    first = browse(db, BrowseQuery(**{**q.__dict__, "page_size": 4}))
+    seasons = {}
+    for i in first.items:
+        seasons.setdefault(i.tmdb_id, []).append(i.season_number)
+    assert len(seasons) == 4
+    assert any(len(v) > 1 for v in seasons.values()), "dataset has no multi-season series"
+    # Every season of those series that matches is on this page, none on the next.
+    nxt = browse(db, BrowseQuery(**{**q.__dict__, "page_size": 4, "page": 2}))
+    assert not seasons.keys() & {i.tmdb_id for i in nxt.items}
+
+
 SUGGESTION_CASES = list(
     itertools.product(("movie", "tv"), VARIANTS, (False, True), (False, True), (None, 18))
 )

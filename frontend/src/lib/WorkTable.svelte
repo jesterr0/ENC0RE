@@ -1,8 +1,13 @@
 <script lang="ts">
-	// Result table shared by Browse and Suggestions: one row per unit of work,
-	// a Claim button, optional extra row actions, and a pager.
+	// Results shared by Browse and Suggestions: a poster card grid or a table (the
+	// `view` URL parameter, cards by default), a Claim button per unit of work,
+	// optional extra actions, and a pager. A series' seasons group together.
 	import type { Snippet } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import type { BrowseItem, BrowsePage } from './api.ts';
+	import WorkCards from './WorkCards.svelte';
+	import { STATE_LABEL, groupWork, itemName, itemYear, summary, yearRange } from './work.ts';
 
 	let {
 		result,
@@ -26,55 +31,35 @@
 		extra?: Snippet<[BrowseItem]>;
 	} = $props();
 
-	const STATE_LABEL = { open: 'Needs work', claimed: 'Claimed', released: 'Released' } as const;
 	const totalPages = $derived(Math.max(1, Math.ceil(result.total / pageSize)));
 	const captionId = $props.id();
-
-	function year(date: string | null) {
-		return date ? date.slice(0, 4) : '—';
-	}
-
-	/** A season's own air year; the series' first air year when it has none. */
-	function itemYear(item: BrowseItem) {
-		return year(item.air_date ?? item.release_date);
-	}
-
-	// Rows come sorted by series then season, so a series' seasons on this page are
-	// adjacent. Series with several seasons collapse under one expandable row.
-	type Group = { key: string; items: BrowseItem[] };
-	const groups = $derived.by(() => {
-		const out: Group[] = [];
-		for (const item of result.items) {
-			const last = out.at(-1);
-			if (mediaType === 'tv' && last && last.items[0].tmdb_id === item.tmdb_id) last.items.push(item);
-			else out.push({ key: `${item.tmdb_id}:${item.season_number}`, items: [item] });
-		}
-		return out;
-	});
+	const view = $derived(page.url.searchParams.get('view') === 'table' ? 'table' : 'cards');
+	const groups = $derived(groupWork(result.items, mediaType));
 	let expanded = $state<Record<string, boolean>>({});
 
-	function yearRange(items: BrowseItem[]) {
-		const years = items.map(itemYear).filter((y) => y !== '—').sort();
-		if (!years.length) return '—';
-		return years[0] === years.at(-1) ? years[0] : `${years[0]}–${years.at(-1)}`;
-	}
-
-	function summary(items: BrowseItem[]) {
-		return (['open', 'claimed', 'released'] as const)
-			.map((state) => [state, items.filter((i) => i.state === state).length] as const)
-			.filter(([, n]) => n > 0);
-	}
-
-	function name(item: BrowseItem) {
-		const title = item.title ?? `TMDb ${item.tmdb_id}`;
-		return item.season_number !== null ? `${title}, season ${item.season_number}` : title;
+	function setView(next: 'cards' | 'table') {
+		const params = new URLSearchParams(page.url.searchParams.toString());
+		if (next === 'cards') params.delete('view');
+		else params.set('view', next);
+		goto(`?${params}`, { replace: true, reset: false });
 	}
 </script>
 
-<p class="muted" aria-live="polite">
-	{result.total.toLocaleString()} result{result.total === 1 ? '' : 's'}
-	{#if loading}· updating…{/if}
-</p>
+<div class="toolbar">
+	<p class="muted" aria-live="polite">
+		{result.total.toLocaleString()}
+		{mediaType === 'tv' ? 'series' : result.total === 1 ? 'movie' : 'movies'}
+		{#if loading}· updating…{/if}
+	</p>
+	<div class="views" role="group" aria-label="View">
+		<button type="button" class="secondary" aria-pressed={view === 'cards'} onclick={() => setView('cards')}>Cards</button>
+		<button type="button" class="secondary" aria-pressed={view === 'table'} onclick={() => setView('table')}>Table</button>
+	</div>
+</div>
+
+{#if view === 'cards'}
+	<WorkCards {groups} {mediaType} {empty} {onclaim} {extra} />
+{:else}
 
 <!-- Focusable so keyboard users can scroll a wide table (responsive-table guide). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -152,7 +137,7 @@
 					</td>
 					<td class="row-action">
 						{#if item.state !== 'claimed'}
-							<button type="button" class="small" aria-label={`Claim ${name(item)}`}
+							<button type="button" class="small" aria-label={`Claim ${itemName(item)}`}
 								onclick={() => onclaim(item)}>Claim</button>
 						{/if}
 						{@render extra?.(item)}
@@ -165,6 +150,7 @@
 		</tbody>
 	</table>
 </div>
+{/if}
 
 <nav class="pager" aria-label="Pagination">
 	<button class="secondary" disabled={result.page <= 1} onclick={() => onpage(result.page - 1)}>
@@ -191,6 +177,40 @@
 		padding: 0.2rem 0.7rem;
 		font-size: var(--text-sm);
 		margin-inline-start: 0.3rem;
+	}
+	.toolbar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+		margin-block: var(--space-4) var(--space-3);
+	}
+	.toolbar p {
+		margin: 0;
+	}
+	.views {
+		display: flex;
+	}
+	.views button {
+		padding: 0.25rem 0.8rem;
+		font-size: var(--text-sm);
+		border-color: var(--border);
+		color: var(--muted);
+	}
+	.views button:first-child {
+		border-start-end-radius: 0;
+		border-end-end-radius: 0;
+	}
+	.views button:last-child {
+		border-start-start-radius: 0;
+		border-end-start-radius: 0;
+		margin-inline-start: -1px;
+	}
+	.views button[aria-pressed='true'] {
+		background: var(--raised);
+		color: var(--text);
+		border-color: var(--subtle);
+		position: relative;
 	}
 	.state {
 		font-weight: 600;

@@ -14,7 +14,6 @@
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import WorkTable from '#lib/WorkTable.svelte';
 
-	const PAGE_SIZE = 50;
 
 	// Same URL-driven filters as Browse; availability is always "needs work".
 	const params = $derived(page.url.searchParams);
@@ -37,6 +36,9 @@
 		if (asked === 'tv' && scopes?.includes('season')) return 'tv';
 		return scopes?.includes('season') ? 'tv' : 'movie';
 	});
+	// Movies page by title; TV pages by series, each with its matching seasons.
+	const PAGE_SIZE = { movie: 50, tv: 24 } as const;
+	const pageSize = $derived(PAGE_SIZE[mediaType]);
 	// Default to the last variant (usually the highest quality) to suggest upgrades.
 	const variant = $derived(params.get('variant') ?? variants.at(-1)?.key ?? '');
 	const hasVariant = $derived(params.get('has_variant') ?? '');
@@ -59,8 +61,9 @@
 			media_type: mediaType,
 			variant,
 			page: String(pageNumber),
-			page_size: String(PAGE_SIZE)
+			page_size: String(pageSize)
 		});
+		if (mediaType === 'tv') query.set('group', 'series');
 		if (hasVariant && hasVariant !== variant) query.set('has_variant', hasVariant);
 		const genre = params.get('genre');
 		if (genre) query.set('genre', genre);
@@ -89,6 +92,9 @@
 		const form = new FormData(event.currentTarget as HTMLFormElement);
 		const next = new URLSearchParams();
 		for (const [key, value] of form) if (value !== '') next.set(key, String(value));
+		// The cards/table choice is not a filter; keep it.
+		const view = params.get('view');
+		if (view) next.set('view', view);
 		goto(`?${next}`, { reset: false });
 	}
 
@@ -195,7 +201,7 @@
 		<WorkTable
 			{result}
 			{mediaType}
-			pageSize={PAGE_SIZE}
+			{pageSize}
 			{loading}
 			caption="Suggestions"
 			empty="No suggestions with these filters."

@@ -120,9 +120,10 @@
 <style>
 	header {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 1.25rem;
-		padding: 0.75rem 1.5rem;
+		gap: var(--space-2) var(--space-4);
+		padding: var(--space-3) var(--space-5);
 		border-bottom: 1px solid var(--border);
 		background: var(--surface);
 	}
@@ -142,12 +143,37 @@
 	}
 	nav {
 		display: flex;
-		gap: 1rem;
+		gap: var(--space-1);
 		flex: 1;
+		overflow-x: auto;
+		scrollbar-width: thin;
+	}
+	nav a {
+		padding: 0.35rem 0.65rem;
+		border-radius: var(--radius-sm);
+		color: var(--muted);
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	nav a:hover {
+		color: var(--text);
+		background: var(--row);
 	}
 	nav a[aria-current='page'] {
-		font-weight: 600;
-		text-decoration: none;
+		color: var(--text);
+		background: var(--raised);
+		box-shadow: inset 0 -2px 0 var(--accent);
+	}
+	/* Narrow screens: the nav takes its own scrollable row under the brand. */
+	@media (width < 56rem) {
+		nav {
+			order: 1;
+			flex-basis: 100%;
+		}
+		.brand {
+			margin-inline-end: auto;
+		}
 	}
 	button.icon {
 		display: grid;

@@ -4,6 +4,8 @@
 	import { api, type TitleHistory, type Variant } from './api.ts';
 	import ClaimDialog from './ClaimDialog.svelte';
 	import CompletionNote from './CompletionNote.svelte';
+	import Poster from './Poster.svelte';
+	import { imdbPage, tmdbPage } from './tmdb.ts';
 
 	let { mediaType, tmdbId }: { mediaType: 'movie' | 'tv'; tmdbId: number } = $props();
 
@@ -62,11 +64,35 @@
 	{:else if !data}
 		<p class="muted">Loading…</p>
 	{:else}
-		<h1>{data.title}</h1>
-		<p class="muted">
-			{mediaType === 'movie' ? 'Movie' : 'Series'} · TMDb {tmdbId}
-			{#if mediaType === 'tv' && data.seasons.length === 0}· not in the catalog any more{/if}
-		</p>
+		<header class="title-head">
+			<div class="poster-col">
+				<Poster path={data.poster_path} sizes="(max-width: 36rem) 8rem, 12rem" priority="high" />
+			</div>
+			<div class="title-info">
+				<h1>{data.title}</h1>
+				{#if data.original_title && data.original_title !== data.title}
+					<p class="original" lang="">{data.original_title}</p>
+				{/if}
+				<p class="muted">
+					{[
+						mediaType === 'movie' ? 'Movie' : 'Series',
+						data.release_date?.slice(0, 4),
+						mediaType === 'tv' && data.seasons.length
+							? `${data.seasons.filter((n) => n > 0).length} seasons`
+							: null,
+						mediaType === 'tv' && data.seasons.length === 0 ? 'not in the catalog any more' : null
+					]
+						.filter(Boolean)
+						.join(' · ')}
+				</p>
+				<p class="links">
+					<a href={tmdbPage(mediaType, tmdbId)} rel="noopener noreferrer" target="_blank">TMDB</a>
+					{#if data.imdb_id}
+						<a href={imdbPage(data.imdb_id)} rel="noopener noreferrer" target="_blank">IMDb</a>
+					{/if}
+				</p>
+			</div>
+		</header>
 
 		{#if !claimable}
 			<p class="muted">This group does not claim {mediaType === 'movie' ? 'movies' : 'seasons'}.</p>
@@ -164,6 +190,29 @@
 </main>
 
 <style>
+	.title-head {
+		display: grid;
+		grid-template-columns: clamp(7rem, 22vw, 12rem) 1fr;
+		gap: var(--space-5);
+		align-items: end;
+		margin-block: var(--space-3) var(--space-5);
+	}
+	.title-info h1 {
+		margin-block: 0 var(--space-1);
+	}
+	.title-info p {
+		margin: 0 0 var(--space-1);
+	}
+	.original {
+		color: var(--muted);
+		font-style: italic;
+	}
+	.links {
+		display: flex;
+		gap: var(--space-3);
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
 	main {
 		max-width: 60rem;
 		margin: 0 auto;

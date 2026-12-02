@@ -13,7 +13,6 @@
 	import WorkTable from '#lib/WorkTable.svelte';
 	import { session } from '#lib/session.svelte.ts';
 
-	const PAGE_SIZE = 50;
 
 	// Filters live in the URL so a view can be bookmarked, shared, and survives reload.
 	const params = $derived(page.url.searchParams);
@@ -26,6 +25,9 @@
 	});
 	const availability = $derived(params.get('availability') === 'all' ? 'all' : 'needs');
 	const pageNumber = $derived(Math.max(1, Number(params.get('page')) || 1));
+	// Movies page by title; TV pages by series, each with its matching seasons.
+	const PAGE_SIZE = { movie: 50, tv: 24 } as const;
+	const pageSize = $derived(PAGE_SIZE[mediaType]);
 
 	let variants = $state<Variant[]>([]);
 	let genres = $state<Genre[]>([]);
@@ -58,7 +60,9 @@
 		query.set('variant', variant);
 		query.set('availability', availability);
 		query.set('page', String(pageNumber));
-		query.set('page_size', String(PAGE_SIZE));
+		query.set('page_size', String(pageSize));
+		if (mediaType === 'tv') query.set('group', 'series');
+		query.delete('view');
 		for (const key of ['genre', 'year_from', 'year_to']) if (!query.get(key)) query.delete(key);
 
 		loading = true;
@@ -85,6 +89,9 @@
 		const form = new FormData(event.currentTarget as HTMLFormElement);
 		const next = new URLSearchParams();
 		for (const [key, value] of form) if (value !== '') next.set(key, String(value));
+		// The cards/table choice is not a filter; keep it.
+		const view = params.get('view');
+		if (view) next.set('view', view);
 		next.set('page', '1');
 		goto(`?${next}`, { reset: false });
 	}
@@ -173,7 +180,7 @@
 		<WorkTable
 			{result}
 			{mediaType}
-			pageSize={PAGE_SIZE}
+			{pageSize}
 			{loading}
 			caption={mediaType === 'tv' ? 'Seasons' : 'Movies'}
 			onpage={gotoPage}

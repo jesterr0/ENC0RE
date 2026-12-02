@@ -173,6 +173,10 @@ export interface TitleHistory {
 	media_type: 'movie' | 'tv';
 	tmdb_id: number;
 	title: string | null;
+	original_title: string | null;
+	release_date: string | null;
+	poster_path: string | null;
+	imdb_id: string | null;
 	seasons: number[];
 	claims: ClaimDetail[];
 	releases: {

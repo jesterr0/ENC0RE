@@ -12,6 +12,12 @@ variant. Suggestions add two filters: `has_variant` keeps units that already
 have a release of another variant ("has 1080p, needs 2160p"), and `hidden_for`
 drops units a member hid from their Suggestions. Results are ordered by popularity (descending, NULLs last), then
 tmdb_id, then season_number, which is stable across pages.
+
+`group_series` (TV only) pages by series instead of by season: a page holds
+`page_size` series that have at least one matching season, with all of their
+matching seasons, and `total` counts series. The series page walks titles in
+popularity order and checks for a matching season with EXISTS, so it can stop
+after a page's worth of series like the per-season query does.
 """
 
 from __future__ import annotations
@@ -41,6 +47,8 @@ class BrowseQuery:
     has_variant: str | None = None
     # Drop units this user hid from Suggestions for variant_key.
     hidden_for: int | None = None
+    # TV: page by series (see module docstring).
+    group_series: bool = False
     page: int = 1
     page_size: int = 50
 
@@ -143,6 +151,31 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         where.append(f"NOT EXISTS (SELECT 1 FROM release r WHERE {release_match})")
 
     where_sql = " AND ".join(where)
+    params["limit"] = q.page_size
+    params["offset"] = (q.page - 1) * q.page_size
+
+    if q.media_type == "tv" and q.group_series:
+        # where_sql refers to t and s; inside EXISTS, t is the outer series row.
+        has_match = (
+            f"EXISTS (SELECT 1 FROM catalog_season s WHERE s.series_id = t.tmdb_id AND {where_sql})"
+        )
+        series_page = f"""
+            SELECT t.tmdb_id FROM catalog_title t
+            WHERE t.media_type = :mt AND {has_match}
+            ORDER BY t.popularity DESC NULLS LAST, t.tmdb_id
+            LIMIT :limit OFFSET :offset"""
+        page_sql = f"""
+        SELECT t.media_type, t.tmdb_id, t.title, t.release_date, t.popularity, t.poster_path,
+               {season_cols},
+               EXISTS (SELECT 1 FROM release r WHERE {release_match}) AS released,
+               (SELECT u.username FROM claim c JOIN app_user u ON u.id = c.member_id
+                 WHERE c.state = 'active' AND {claim_match}) AS claimed_by
+        FROM {frm}
+        WHERE {where_sql} AND t.tmdb_id IN ({series_page})
+        ORDER BY {order}"""
+        count_sql = f"SELECT count(*) FROM catalog_title t WHERE t.media_type = :mt AND {has_match}"
+        return page_sql, count_sql, params
+
     page_sql = f"""
         SELECT t.media_type, t.tmdb_id, t.title, t.release_date, t.popularity, t.poster_path,
                {season_cols},
@@ -154,8 +187,6 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         ORDER BY {order}
         LIMIT :limit OFFSET :offset"""
     count_sql = f"SELECT count(*) FROM {frm} WHERE {where_sql}"
-    params["limit"] = q.page_size
-    params["offset"] = (q.page - 1) * q.page_size
     return page_sql, count_sql, params
 
 

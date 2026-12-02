@@ -74,6 +74,7 @@ def browse_catalog(
     include_specials: bool = False,
     page: int = Query(default=1, ge=1, le=100_000),
     page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
+    group: Literal["season", "series"] = "season",
 ) -> BrowseOut:
     if MEDIA_TYPE_SCOPE[media_type] not in enabled_scopes(db):
         raise HTTPException(
@@ -94,6 +95,7 @@ def browse_catalog(
             year_from=year_from,
             year_to=year_to,
             include_specials=include_specials,
+            group_series=group == "series",
             page=page,
             page_size=page_size,
         ),

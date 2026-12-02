@@ -1,6 +1,6 @@
 """Claim eligibility, creation, cancellation, and the member's active claims."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -357,6 +357,11 @@ class TitleHistoryOut(BaseModel):
     media_type: MediaType
     tmdb_id: int
     title: str | None
+    # Catalog details for the title page header; None once the title left the catalog.
+    original_title: str | None = None
+    release_date: date | None = None
+    poster_path: str | None = None
+    imdb_id: str | None = None
     seasons: list[int]
     claims: list[ClaimDetailOut]
     releases: list[dict]
@@ -367,11 +372,12 @@ def title_history(
     media_type: MediaType, tmdb_id: int, db: Db, _user: CurrentUser
 ) -> TitleHistoryOut:
     """Every claim and release for a title, across seasons and variants."""
-    title = db.scalar(
-        select(CatalogTitle.title).where(
+    entry = db.scalar(
+        select(CatalogTitle).where(
             CatalogTitle.media_type == media_type, CatalogTitle.tmdb_id == tmdb_id
         )
     )
+    title = entry.title if entry else None
     claims = list(
         db.scalars(
             select(Claim)
@@ -416,6 +422,10 @@ def title_history(
         media_type=media_type,
         tmdb_id=tmdb_id,
         title=title,
+        original_title=entry.original_title if entry else None,
+        release_date=entry.release_date if entry else None,
+        poster_path=entry.poster_path if entry else None,
+        imdb_id=entry.imdb_id if entry else None,
         seasons=seasons,
         claims=_details(db, claims),
         releases=releases,

@@ -13,7 +13,14 @@ V1080, V2160 = "res=1080p", "res=2160p"
 def catalog(db):
     db.add_all(
         [
-            CatalogTitle(media_type="tv", tmdb_id=1, title="Show One", popularity=9.0),
+            CatalogTitle(
+                media_type="tv",
+                tmdb_id=1,
+                title="Show One",
+                popularity=9.0,
+                poster_path="/one.jpg",
+                imdb_id="tt0000001",
+            ),
             CatalogSeason(series_id=1, season_number=1),
             CatalogSeason(series_id=1, season_number=2),
             CatalogTitle(media_type="movie", tmdb_id=1, title="Movie One", popularity=5.0),
@@ -139,6 +146,7 @@ def test_title_history_survives_catalog_removal(client, db, catalog):
 
     h = client.get("/api/titles/tv/1/history").json()
     assert h["title"] == "Show One" and h["seasons"] == [1, 2]
+    assert h["poster_path"] == "/one.jpg" and h["imdb_id"] == "tt0000001"
     assert [c["season_number"] for c in h["claims"]] == [1, 2]
     assert [r["season_number"] for r in h["releases"]] == [1]
     assert h["claims"][0]["events"][0]["kind"] == "created"
@@ -148,5 +156,6 @@ def test_title_history_survives_catalog_removal(client, db, catalog):
     db.commit()
     gone = client.get("/api/titles/tv/1/history").json()
     assert gone["title"] == "Show One" and gone["seasons"] == [] and len(gone["claims"]) == 2
+    assert gone["poster_path"] is None
 
     assert client.get("/api/titles/movie/999/history").status_code == 404
