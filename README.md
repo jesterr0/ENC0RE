@@ -54,7 +54,7 @@ docker compose up -d --build
 
 Add `--profile bundled-catalog` to run TMDB-Service alongside the app instead of using an external one.
 
-The worker copies the catalog from TMDB-Service into the claims database every 24 hours (setting `catalog.refresh_interval_hours`), and a manager can start a refresh from Browse. Only the worker connects to TMDB-Service; the site reads its own copy, so a TMDB-Service outage only delays updates.
+The worker copies the catalog from TMDB-Service into the claims database every 6 hours by default. Managers change the interval, see the last copy and start one now under **Settings → Catalog** (or from Browse). Only the worker connects to TMDB-Service; the site reads its own copy, so a TMDB-Service outage only delays updates.
 
 ### Sharing one TMDB-Service
 

@@ -141,6 +141,7 @@ export interface Group {
 	reminder_days: number;
 	group_tags: string[];
 	tolerance_hours: number;
+	catalog_refresh_hours: number;
 	profile: { version: number; definition: ProfileDef; variants: ProfileVariant[] };
 }
 
@@ -547,6 +548,7 @@ export const api = {
 		reminder_days?: number;
 		group_tags?: string[];
 		tolerance_hours?: number;
+		catalog_refresh_hours?: number;
 	}) =>
 		request<Group>('PATCH', '/group', patch),
 	previewProfile: (def: ProfileDef) =>

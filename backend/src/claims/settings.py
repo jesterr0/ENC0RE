@@ -24,7 +24,9 @@ DEFAULTS: dict[str, Any] = {
     "claims.lifetime_days": None,
     # Show the expiry notice this many days before a claim expires.
     "claims.reminder_days": 3,
-    "catalog.refresh_interval_hours": 24,
+    # Hours between catalog copies from TMDB-Service (the worker; managers can also
+    # ask for one from Browse). A full copy takes about 20 s.
+    "catalog.refresh_interval_hours": 6,
     # Release group tags whose releases complete claims (case-insensitive).
     # Empty: every sighting goes to review.
     "matching.group_tags": [],

@@ -5,12 +5,13 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select, text, update
 
 from claims import events
 from claims.matching import queue
 from claims.models import (
     CatalogSeason,
+    CatalogSyncState,
     CatalogTitle,
     Claim,
     ClaimEvent,
@@ -20,7 +21,7 @@ from claims.models import (
     Sighting,
 )
 from claims.settings import set_setting
-from claims.worker.main import run_once
+from claims.worker.main import catalog_refresh_due, run_once
 from tests.conftest import login, make_user
 
 T0 = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
@@ -324,6 +325,29 @@ def test_changing_group_tags_rematches(client, db, setup):
 def test_tolerance_setting(client, setup):
     r = client.patch("/api/group", json={"tolerance_hours": 1.5})
     assert r.json()["tolerance_hours"] == 1.5
+
+
+def test_catalog_refresh_interval(client, setup, db):
+    assert client.get("/api/group").json()["catalog_refresh_hours"] == 6
+    assert client.patch("/api/group", json={"catalog_refresh_hours": 0}).status_code == 422
+    assert client.patch("/api/group", json={"catalog_refresh_hours": 169}).status_code == 422
+    assert (
+        client.patch("/api/group", json={"catalog_refresh_hours": 2}).json()[
+            "catalog_refresh_hours"
+        ]
+        == 2
+    )
+
+    # The worker follows it: due 2 hours after the last successful copy.
+    done = datetime(2026, 1, 1, tzinfo=UTC)
+    db.execute(
+        update(CatalogSyncState)
+        .where(CatalogSyncState.id == 1)
+        .values(requested_at=None, last_success_at=done, last_error_at=None)
+    )
+    db.commit()
+    assert not catalog_refresh_due(done + timedelta(hours=1, minutes=59))
+    assert catalog_refresh_due(done + timedelta(hours=2))
 
 
 @pytest.mark.parametrize(

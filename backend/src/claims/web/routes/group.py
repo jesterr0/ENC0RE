@@ -47,6 +47,7 @@ class GroupOut(BaseModel):
     reminder_days: int
     group_tags: list[str]
     tolerance_hours: float
+    catalog_refresh_hours: int
     profile: ProfileOut
 
 
@@ -65,6 +66,7 @@ class GroupPatch(BaseModel):
         default=None, max_length=32
     )
     tolerance_hours: float | None = Field(default=None, ge=0, le=168)
+    catalog_refresh_hours: int | None = Field(default=None, ge=1, le=168)
 
 
 class ReviewItemOut(BaseModel):
@@ -106,6 +108,7 @@ def _group_out(db: Db) -> GroupOut:
         reminder_days=get_setting(db, "claims.reminder_days"),
         group_tags=get_setting(db, "matching.group_tags"),
         tolerance_hours=get_setting(db, "matching.tolerance_hours"),
+        catalog_refresh_hours=get_setting(db, "catalog.refresh_interval_hours"),
         profile=_profile_out(db),
     )
 
@@ -180,6 +183,10 @@ def update_group(body: GroupPatch, db: Db, manager: Manager) -> GroupOut:
     ):
         set_setting(db, "matching.tolerance_hours", body.tolerance_hours, actor_id=manager.id)
         requeue(db, statuses=("unresolved",))
+    if body.catalog_refresh_hours is not None:
+        set_setting(
+            db, "catalog.refresh_interval_hours", body.catalog_refresh_hours, actor_id=manager.id
+        )
     db.commit()
     return _group_out(db)
 

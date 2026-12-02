@@ -2,6 +2,7 @@
 	import {
 		api,
 		type AttributeDef,
+		type CatalogStatus,
 		type Group,
 		type ProfileChange,
 		type ProfileDef,
@@ -15,6 +16,7 @@
 	import { Feedback } from '#lib/feedback.svelte.ts';
 	import FeedbackLine from '#lib/FeedbackLine.svelte';
 	import Select from '#lib/components/Select.svelte';
+	import { ago, dateTime } from '#lib/format.ts';
 
 	const SLUG = '[a-z0-9][a-z0-9\\-]{0,31}';
 	const MAX_COMBINATIONS = 64;
@@ -36,6 +38,10 @@
 	// Matching
 	let groupTags = $state('');
 	let tolerance = $state<number | null | undefined>(6);
+
+	// Catalog copy from TMDB-Service
+	let refreshHours = $state<number | null | undefined>(6);
+	let catalog = $state<CatalogStatus | null>(null);
 
 	// Profile editor (a working copy of the current definition)
 	let attributes = $state<AttributeDef[]>([]);
@@ -84,6 +90,7 @@
 		reminder = g.reminder_days;
 		groupTags = g.group_tags.join(', ');
 		tolerance = g.tolerance_hours;
+		refreshHours = g.catalog_refresh_hours;
 		attributes = structuredClone(g.profile.definition.attributes);
 		enabled = new Set(g.profile.variants.map((v) => v.key));
 		preview = null;
@@ -93,6 +100,7 @@
 		try {
 			load(await api.group());
 			review = await api.profileReview();
+			catalog = await api.catalogStatus();
 		} catch (e) {
 			error = (e as Error).message;
 		}
@@ -139,6 +147,18 @@
 				),
 			'Matching settings saved. Sightings in review are matched again.'
 		);
+	}
+
+	function saveCatalog(event: SubmitEvent) {
+		event.preventDefault();
+		const hours = typeof refreshHours === 'number' && refreshHours >= 1 ? Math.round(refreshHours) : 6;
+		run(async () => load(await api.updateGroup({ catalog_refresh_hours: hours })), 'Saved.');
+	}
+
+	function copyNow() {
+		run(async () => {
+			catalog = await api.requestCatalogRefresh();
+		}, 'Requested. The worker starts the copy within a minute.');
 	}
 
 	function toggleScope(scope: Scope, on: boolean) {
@@ -279,6 +299,46 @@
 			</div>
 			<div><button type="submit">Save</button></div>
 			<FeedbackLine {feedback} at="matching" />
+		</form>
+
+		<form class="card stack" onsubmit={saveCatalog} aria-labelledby="catalog-heading" data-feedback="catalog">
+			<h2 id="catalog-heading">Catalog</h2>
+			<p class="muted">
+				Titles, seasons and posters are copied from TMDB-Service on a schedule. Browse and Suggestions
+				read that copy.
+			</p>
+			{#if catalog && !catalog.configured}
+				<p class="error">No TMDB-Service is configured (<code>CLAIMS_CATALOG_DATABASE_URL</code>).</p>
+			{:else if catalog}
+				<p>
+					{#if catalog.last_success_at}
+						Last copy <time datetime={catalog.last_success_at} title={dateTime(catalog.last_success_at)}
+							>{ago(catalog.last_success_at)}</time
+						>: {catalog.title_count?.toLocaleString()} titles, {catalog.season_count?.toLocaleString()}
+						seasons.
+					{:else}
+						Not copied yet.
+					{/if}
+					{#if catalog.last_error_at && (!catalog.last_success_at || catalog.last_error_at > catalog.last_success_at)}
+						<span class="error">The last attempt failed {ago(catalog.last_error_at)}: {catalog.last_error}</span>
+					{/if}
+					{#if catalog.requested_at}<span class="muted">A copy has been requested.</span>{/if}
+				</p>
+			{/if}
+			<div class="row">
+			<div class="field">
+				<label for="refresh-hours">Copy every (hours)</label>
+				<input id="refresh-hours" type="number" inputmode="numeric" min="1" max="168" step="1"
+					bind:value={refreshHours} aria-describedby="refresh-hint" />
+				<small id="refresh-hint" class="muted">1 to 168. After a failed copy the worker tries again within 30 minutes.</small>
+			</div>
+			</div>
+			<div class="row">
+				<button type="submit">Save</button>
+				<button type="button" class="secondary" onclick={copyNow}
+					disabled={!catalog?.configured || !!catalog?.requested_at}>Copy now</button>
+			</div>
+			<FeedbackLine {feedback} at="catalog" />
 		</form>
 
 		{#if brand.info}<BrandingSettings />
