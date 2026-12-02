@@ -1,7 +1,51 @@
-/* Design tokens. Each token has a -light and a -dark value; Settings → Branding
-   overrides those raw values (lib/branding.svelte.ts), and BrandingSettings.svelte
-   mirrors these defaults for its contrast checks. Keep the three in step with
-   backend/src/claims/branding.py (Token).
+/* Cascade layers, lowest to highest. Tailwind's theme and utilities (used by the
+   shadcn-svelte controls in lib/components/ui) live in layers, and so do this
+   file's element and helper styles (base). Unlayered CSS beats every layer: the
+   design tokens below, components' own scoped styles, and the site, theme and
+   personal stylesheets (lib/sheets.ts), so custom CSS always wins over Tailwind.
+   Tailwind's preflight reset is left out on purpose: it would restyle every
+   existing page. shadcn controls get a small reset of their own instead. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+/* Utilities only for classes used under lib/components (the shadcn controls and
+   their wrappers). Pages keep their own scoped CSS; scanning them would turn
+   class names such as "inline" or "grow" into Tailwind utilities too. */
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './lib/components';
+@import 'tw-animate-css';
+
+/* Tailwind's dark: variant follows the scheme this page renders (html[data-scheme],
+   set by lib/scheme.svelte.ts and the inline script in app.html). */
+@custom-variant dark (&:where([data-scheme='dark'], [data-scheme='dark'] *));
+
+/* shadcn-svelte's colour names, mapped onto our tokens so themes and palettes
+   restyle the controls too. Classes only: shadcn's own --accent, --muted, --input
+   and --border would clash with ours, so they are not defined as variables. */
+@theme inline {
+	--color-background: var(--bg);
+	--color-foreground: var(--text);
+	--color-card: var(--surface);
+	--color-card-foreground: var(--text);
+	--color-popover: var(--raised);
+	--color-popover-foreground: var(--text);
+	--color-primary: var(--accent);
+	--color-primary-foreground: var(--accent-text);
+	--color-secondary: var(--row);
+	--color-secondary-foreground: var(--text);
+	--color-muted: var(--row);
+	--color-muted-foreground: var(--muted);
+	--color-accent: var(--row);
+	--color-accent-foreground: var(--text);
+	--color-destructive: var(--danger);
+	--color-border: var(--border);
+	--color-input: var(--border);
+	--color-ring: var(--accent);
+}
+
+/* Design tokens. Each token has a -light and a -dark value; themes override those
+   raw values from their stylesheets (lib/sheets.ts, docs/theming.md), and
+   lib/palette.ts mirrors these defaults for the editor's contrast checks. Keep
+   the token list in step with backend/src/claims/branding.py (Token).
 
    Surface tiers, lowest to highest: bg (page) → surface (cards, header) →
    raised (dialogs, menus). row is the zebra stripe on tables; input is form
@@ -114,6 +158,10 @@
 	--radius-lg: 14px;
 	--page-width: 72rem;
 
+	/* Read directly by a few shadcn-svelte components. */
+	--foreground: var(--text);
+	--secondary: var(--row);
+
 	color-scheme: light dark;
 	accent-color: var(--accent);
 	font-family: var(--font-sans);
@@ -124,200 +172,213 @@
 	color: var(--text);
 }
 
-*,
-*::before,
-*::after {
-	box-sizing: border-box;
-}
+@layer base {
+	/* The part of Tailwind's preflight that shadcn-svelte controls rely on, for
+	   those controls only (each element carries data-slot). Zero specificity. */
+	:where([data-slot]) {
+		margin: 0;
+		padding: 0;
+		border: 0 solid var(--border);
+		background-color: transparent;
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+	}
 
-/* Keep [hidden] hidden even where a component sets display (stacked table rows). */
-[hidden] {
-	display: none !important;
-}
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
 
-body {
-	margin: 0;
-	min-block-size: 100dvb;
-	display: flex;
-	flex-direction: column;
-}
+	/* Keep [hidden] hidden even where a component sets display (stacked table rows). */
+	[hidden] {
+		display: none !important;
+	}
 
-/* Every page's <main>; a page narrows it with --page-width. */
-main {
-	flex: 1;
-	inline-size: 100%;
-	max-inline-size: var(--page-width);
-	margin-inline: auto;
-	padding: var(--space-4) var(--space-5) var(--space-6);
-}
+	body {
+		margin: 0;
+		min-block-size: 100dvb;
+		display: flex;
+		flex-direction: column;
+	}
 
-h1,
-h2,
-h3 {
-	line-height: 1.25;
-	text-wrap: balance;
-	letter-spacing: -0.01em;
-}
-h1 {
-	font-size: var(--text-2xl);
-	margin-block: var(--space-3) var(--space-4);
-}
-h2 {
-	font-size: var(--text-xl);
-}
-h3 {
-	font-size: var(--text-lg);
-}
-p {
-	text-wrap: pretty;
-}
-code,
-kbd,
-pre {
-	font-family: var(--font-mono);
-	font-size: 0.92em;
-}
+	/* Every page's <main>; a page narrows it with --page-width. */
+	main {
+		flex: 1;
+		inline-size: 100%;
+		max-inline-size: var(--page-width);
+		margin-inline: auto;
+		padding: var(--space-4) var(--space-5) var(--space-6);
+		/* Pages that make main a grid: rows keep their height on short pages. */
+		align-content: start;
+	}
 
-a {
-	color: var(--accent);
-}
+	h1,
+	h2,
+	h3 {
+		line-height: 1.25;
+		text-wrap: balance;
+		letter-spacing: -0.01em;
+	}
+	h1 {
+		font-size: var(--text-2xl);
+		margin-block: var(--space-3) var(--space-4);
+	}
+	h2 {
+		font-size: var(--text-xl);
+	}
+	h3 {
+		font-size: var(--text-lg);
+	}
+	p {
+		text-wrap: pretty;
+	}
+	code,
+	kbd,
+	pre {
+		font-family: var(--font-mono);
+		font-size: 0.92em;
+	}
 
-button,
-input,
-select {
-	font: inherit;
-}
+	a {
+		color: var(--accent);
+	}
 
-input,
-select,
-textarea {
-	padding: 0.4rem 0.5rem;
-	border: 1px solid var(--border);
-	border-radius: var(--radius-sm);
-	background: var(--input);
-	color: var(--text);
-}
+	/* Native controls. shadcn-svelte controls carry data-slot and style themselves. */
+	:is(button, input, select, textarea):not([data-slot]) {
+		font: inherit;
+	}
 
-button {
-	padding: 0.45rem 0.9rem;
-	border: 1px solid var(--accent);
-	border-radius: var(--radius-sm);
-	font-weight: 550;
-	background: var(--accent);
-	color: var(--accent-text);
-	cursor: pointer;
-}
+	:is(input, select, textarea):not([data-slot]) {
+		padding: 0.4rem 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--input);
+		color: var(--text);
+	}
 
-button.secondary {
-	background: transparent;
-	color: var(--accent);
-}
+	button:not([data-slot]) {
+		padding: 0.45rem 0.9rem;
+		border: 1px solid var(--accent);
+		border-radius: var(--radius-sm);
+		font-weight: 550;
+		background: var(--accent);
+		color: var(--accent-text);
+		cursor: pointer;
+	}
 
-button:disabled {
-	opacity: 0.55;
-	cursor: not-allowed;
-}
+	button.secondary:not([data-slot]) {
+		background: transparent;
+		color: var(--accent);
+	}
 
-:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
-}
+	button:not([data-slot]):disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+	}
 
-.card {
-	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-md);
-	padding: var(--space-5);
-}
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
 
-.error {
-	color: var(--danger);
-}
+	.card {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		padding: var(--space-5);
+	}
 
-.muted {
-	color: var(--muted);
-}
+	.error {
+		color: var(--danger);
+	}
 
-.subtle {
-	color: var(--subtle);
-}
+	.muted {
+		color: var(--muted);
+	}
 
-.stack {
-	display: grid;
-	gap: 0.9rem;
-}
+	.subtle {
+		color: var(--subtle);
+	}
 
-.field {
-	display: grid;
-	gap: 0.25rem;
-	/* Stay compact when a neighbour in a row is taller (a hint under it). */
-	align-content: start;
-}
+	.stack {
+		display: grid;
+		gap: 0.9rem;
+	}
 
-/* Native modal dialogs (dialog guide): no role/aria-modal, scroll contained. */
-dialog {
-	border: 1px solid var(--border);
-	border-radius: var(--radius-lg);
-	background: var(--raised);
-	color: inherit;
-	padding: 1.25rem 1.5rem;
-	width: min(32rem, calc(100vw - 2rem));
-}
-dialog:modal {
-	overscroll-behavior: contain;
-}
-dialog::backdrop {
-	background: rgb(0 0 0 / 0.45);
-	overflow: hidden;
-	overscroll-behavior: contain;
-}
+	.field {
+		display: grid;
+		gap: 0.25rem;
+		/* Stay compact when a neighbour in a row is taller (a hint under it). */
+		align-content: start;
+	}
 
-/* Hidden visually, still read by assistive technology. */
-.visually-hidden {
-	position: absolute;
-	inline-size: 1px;
-	block-size: 1px;
-	margin: -1px;
-	padding: 0;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
-	border: 0;
-}
+	/* Native modal dialogs (dialog guide): no role/aria-modal, scroll contained. */
+	dialog:not([data-slot]) {
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		background: var(--raised);
+		color: inherit;
+		padding: 1.25rem 1.5rem;
+		width: min(32rem, calc(100vw - 2rem));
+	}
+	dialog:not([data-slot]):modal {
+		overscroll-behavior: contain;
+	}
+	dialog::backdrop {
+		background: rgb(0 0 0 / 0.45);
+		overflow: hidden;
+		overscroll-behavior: contain;
+	}
 
-/* Scrolling data tables (WorkTable, TitleView, members, sources). */
-.table-wrapper {
-	overflow: auto;
-	max-inline-size: 100%;
-	container-type: inline-size;
-	border: 1px solid var(--border);
-	border-radius: var(--radius-md);
-	background: var(--surface);
-}
-.table-wrapper table {
-	inline-size: 100%;
-	border-collapse: separate;
-	border-spacing: 0;
-}
-.table-wrapper :is(th, td) {
-	text-align: start;
-	padding: 0.55rem 0.8rem;
-	border-bottom: 1px solid var(--border);
-}
-.table-wrapper tbody tr:last-child > :is(th, td) {
-	border-bottom: 0;
-}
-.table-wrapper thead th {
-	position: sticky;
-	inset-block-start: 0;
-	z-index: 1;
-	background: var(--surface);
-	font-size: var(--text-xs);
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	color: var(--subtle);
-}
-.table-wrapper tbody tr:nth-child(even) {
-	background: var(--row);
+	/* Hidden visually, still read by assistive technology. */
+	.visually-hidden {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* Scrolling data tables (WorkTable, TitleView, members, sources). */
+	.table-wrapper {
+		overflow: auto;
+		max-inline-size: 100%;
+		container-type: inline-size;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+	}
+	.table-wrapper table {
+		inline-size: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+	}
+	.table-wrapper :is(th, td) {
+		text-align: start;
+		padding: 0.55rem 0.8rem;
+		border-bottom: 1px solid var(--border);
+	}
+	.table-wrapper tbody tr:last-child > :is(th, td) {
+		border-bottom: 0;
+	}
+	.table-wrapper thead th {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+		background: var(--surface);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--subtle);
+	}
+	.table-wrapper tbody tr:nth-child(even) {
+		background: var(--row);
+	}
 }

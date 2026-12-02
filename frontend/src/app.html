@@ -17,6 +17,13 @@
 				} catch (e) {
 					m.content = 'dark';
 				}
+				// The scheme shown, for Tailwind's dark: variant (lib/scheme.svelte.ts keeps it current).
+				document.documentElement.dataset.scheme =
+					m.content === 'light dark'
+						? matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light'
+						: m.content;
 			})(document.querySelector('meta[name="color-scheme"]'));
 		</script>
 		<title>Claims</title>

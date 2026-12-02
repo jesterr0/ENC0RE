@@ -37,6 +37,8 @@ function write(key: string, value: string | null) {
 function paint() {
 	const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
 	if (meta) meta.content = scheme.override ?? scheme.site;
+	// The scheme actually shown, for Tailwind's dark: variant and custom CSS.
+	document.documentElement.dataset.scheme = rendered();
 }
 
 /** The scheme the page renders now. */
@@ -87,7 +89,10 @@ function load() {
 /** Once, from the root layout. */
 export function initScheme() {
 	load();
-	prefersDark?.addEventListener('change', (e) => (scheme.systemDark = e.matches));
+	prefersDark?.addEventListener('change', (e) => {
+		scheme.systemDark = e.matches;
+		paint();
+	});
 	// Another tab changed the override or the cached site default.
 	window.addEventListener('storage', (e) => {
 		if (e.key === OVERRIDE_KEY || e.key === SITE_KEY || e.key === null) load();

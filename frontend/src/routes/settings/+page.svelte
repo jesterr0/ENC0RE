@@ -347,7 +347,7 @@
 				{#if combinations.length > MAX_COMBINATIONS}
 					<p class="error">Too many combinations ({combinations.length}). Remove some values.</p>
 				{:else}
-					<div class="grid">
+					<div class="combos">
 						{#each combinations as combo (variantKey(combo))}
 							<label class="inline">
 								<input type="checkbox" checked={enabled.has(variantKey(combo))}
@@ -452,7 +452,7 @@
 		display: grid;
 		gap: 0.4rem;
 	}
-	.grid {
+	.combos {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
 		gap: 0.4rem 1rem;

@@ -161,7 +161,7 @@
 							<th scope="row">
 								<span class="who">
 									<Avatar url={m.avatar_url} name={m.username} size={28} />
-									<span>{m.username}{#if m.id === session.info?.user?.id}<span class="muted"> (you)</span>{/if}</span>
+									<span>{m.username}{#if m.id === session.info?.user?.id}{' '}<span class="muted">(you)</span>{/if}</span>
 								</span>
 							</th>
 							<td data-label="Role">
@@ -177,7 +177,7 @@
 							<td data-label="Active claims">{m.active_claims}</td>
 							<td data-label="Last sign-in">{when(m.last_login_at)}</td>
 							<td data-label="Status">{m.is_active ? 'Active' : 'Deactivated'}</td>
-							<td class="actions">
+							<td class="actions-cell"><div class="actions">
 								{#if m.is_active}
 									<button class="secondary small" onclick={() => resetPassword(m)}>Reset password</button>
 									<button class="secondary small" onclick={() => setActive(m, false)}>Deactivate</button>
@@ -188,7 +188,7 @@
 									<button class="secondary small" onclick={() => removeAvatar(m)}
 										aria-label={`Remove ${m.username}'s avatar`}>Remove avatar</button>
 								{/if}
-							</td>
+							</div></td>
 						</tr>
 					{/each}
 				</tbody>
