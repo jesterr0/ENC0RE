@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select, text
 
-from claims.models import CatalogTitle, Claim, ClaimEvent
-from claims.worker.main import expire_claims
+from enc0re.models import CatalogTitle, Claim, ClaimEvent
+from enc0re.worker.main import expire_claims
 from tests.conftest import login, make_user
 
 MOVIE = {"media_type": "movie", "tmdb_id": 100, "variant_key": "res=1080p"}

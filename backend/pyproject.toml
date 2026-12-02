@@ -1,7 +1,7 @@
 [project]
-name = "claims"
+name = "enc0re"
 version = "0.1.0"
-description = "Self-hosted release claims platform"
+description = "Enc0re: self-hosted release claims for encoding groups"
 authors = [
     { name = "jesterr0", email = "191723690+jesterr0@users.noreply.github.com" }
 ]
@@ -29,7 +29,7 @@ dev = [
 ]
 
 [project.scripts]
-claims = "claims.cli:main"
+enc0re = "enc0re.cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

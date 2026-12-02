@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from claims.branding import ImageRejected, seed_from_env, sniff
-from claims.config import get_config
-from claims.settings import get_setting
+from enc0re.branding import ImageRejected, seed_from_env, sniff
+from enc0re.config import get_config
+from enc0re.settings import get_setting
 from tests.conftest import login, make_user
 
 # 1x1 transparent PNG.
@@ -67,7 +67,7 @@ def test_site_name_and_palette(client, db, manager):
     assert unknown.status_code == 422
 
     reset = client.patch("/api/branding", json={"site_name": None, "palette": None}).json()
-    assert reset["site_name"] == "Claims" and reset["palette"] == {"light": {}, "dark": {}}
+    assert reset["site_name"] == "Enc0re" and reset["palette"] == {"light": {}, "dark": {}}
 
 
 def test_surface_tiers_and_default_scheme(client, db, manager):
@@ -167,7 +167,7 @@ def test_env_seed_applies_once(db, tmp_path, monkeypatch):
 
     # A manager's later change wins: seeding never overwrites a stored value,
     # including an explicit reset to the default (a stored null).
-    from claims.settings import set_setting
+    from enc0re.settings import set_setting
 
     set_setting(db, "branding.site_name", None)
     db.commit()

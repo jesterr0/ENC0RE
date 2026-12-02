@@ -3,7 +3,7 @@
 import pytest
 from sqlalchemy import delete
 
-from claims.models import CatalogSeason, CatalogTitle, Release
+from enc0re.models import CatalogSeason, CatalogTitle, Release
 from tests.conftest import login, make_user
 
 V1080, V2160 = "res=1080p", "res=2160p"

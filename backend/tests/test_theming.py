@@ -2,8 +2,8 @@
 
 import pytest
 
-from claims.config import get_config
-from claims.css import CssRejected, check_css, palette_css
+from enc0re.config import get_config
+from enc0re.css import CssRejected, check_css, palette_css
 from tests.conftest import login, make_user
 
 ASSET = "/media/asset-0123456789abcdef.woff2"
@@ -231,7 +231,7 @@ def test_personal_css_can_be_turned_off(client, db, manager):
 
 
 def test_deleted_theme_resets_members(client, db, manager):
-    from claims.models import User
+    from enc0re.models import User
 
     r = client.post("/api/theming/themes", json={"name": "Forest"})
     assert r.status_code == 201, r.text

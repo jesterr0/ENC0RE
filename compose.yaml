@@ -1,6 +1,6 @@
-# Claims platform. Copy .env.example to .env and fill it in first.
+# Enc0re. Copy .env.example to .env and fill it in first.
 #
-#   docker compose up -d                              # claims app, external TMDB-Service
+#   docker compose up -d                              # Enc0re, external TMDB-Service
 #   docker compose --profile bundled-catalog up -d    # also run TMDB-Service here
 #
 # With the bundled catalog, start its first import once:
@@ -14,19 +14,19 @@ services:
     image: postgres:18
     restart: unless-stopped
     environment:
-      POSTGRES_USER: claims
-      POSTGRES_PASSWORD: ${CLAIMS_DB_PASSWORD:?set CLAIMS_DB_PASSWORD in .env}
-      POSTGRES_DB: claims
+      POSTGRES_USER: enc0re
+      POSTGRES_PASSWORD: ${ENC0RE_DB_PASSWORD:?set ENC0RE_DB_PASSWORD in .env}
+      POSTGRES_DB: enc0re
     volumes:
-      - claims_db:/var/lib/postgresql
+      - enc0re_db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U claims -d claims"]
+      test: ["CMD-SHELL", "pg_isready -U enc0re -d enc0re"]
       interval: 5s
       timeout: 3s
       retries: 20
 
   web:
-    image: ${CLAIMS_IMAGE:-claims:local}
+    image: ${ENC0RE_IMAGE:-enc0re:local}
     build: .
     restart: unless-stopped
     command: ["web"]
@@ -35,14 +35,14 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      CLAIMS_DATABASE_URL: postgresql+psycopg://claims:${CLAIMS_DB_PASSWORD}@db:5432/claims
+      ENC0RE_DATABASE_URL: postgresql+psycopg://enc0re:${ENC0RE_DB_PASSWORD}@db:5432/enc0re
     ports:
-      - "${CLAIMS_PORT:-8080}:8080"
+      - "${ENC0RE_PORT:-8080}:8080"
     volumes:
-      - claims_media:/data/media
+      - enc0re_media:/data/media
 
   worker:
-    image: ${CLAIMS_IMAGE:-claims:local}
+    image: ${ENC0RE_IMAGE:-enc0re:local}
     build: .
     restart: unless-stopped
     command: ["worker"]
@@ -51,10 +51,10 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      CLAIMS_DATABASE_URL: postgresql+psycopg://claims:${CLAIMS_DB_PASSWORD}@db:5432/claims
-    # The entrypoint runs `claims migrate`, which may seed branding images.
+      ENC0RE_DATABASE_URL: postgresql+psycopg://enc0re:${ENC0RE_DB_PASSWORD}@db:5432/enc0re
+    # The entrypoint runs `enc0re migrate`, which may seed branding images.
     volumes:
-      - claims_media:/data/media
+      - enc0re_media:/data/media
     # Only the worker reads TMDB-Service (it copies the catalog on a schedule).
     networks: [default, catalog]
 
@@ -67,10 +67,10 @@ services:
       POSTGRES_USER: tmdb
       POSTGRES_PASSWORD: ${TMDB_DB_PASSWORD:-}
       POSTGRES_DB: tmdb
-      CLAIMS_READER_PASSWORD: ${CLAIMS_READER_PASSWORD:-}
+      ENC0RE_READER_PASSWORD: ${ENC0RE_READER_PASSWORD:-}
     volumes:
       - tmdb_db:/var/lib/postgresql/data
-      - ./deploy/tmdb-readonly-role.sh:/docker-entrypoint-initdb.d/10-claims-reader.sh:ro
+      - ./deploy/tmdb-readonly-role.sh:/docker-entrypoint-initdb.d/10-enc0re-reader.sh:ro
     networks: [catalog]
 
   tmdb_service:
@@ -88,11 +88,11 @@ services:
 
 networks:
   default:
-  # TMDB-Service's own network, kept apart from the claims database. With
+  # TMDB-Service's own network, kept apart from Enc0re's database. With
   # deploy/compose.shared-catalog.yaml it is an existing network instead.
   catalog:
 
 volumes:
-  claims_db:
-  claims_media:
+  enc0re_db:
+  enc0re_media:
   tmdb_db:

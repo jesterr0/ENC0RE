@@ -1,4 +1,4 @@
--- The subset of TMDB-Service's schema (v1.4.0) that claims.catalog.sync reads.
+-- The subset of TMDB-Service's schema (v1.4.0) that enc0re.catalog.sync reads.
 -- Column names and types follow tmdb_service/models/movies.py and series.py.
 -- Keep in sync with docs/decisions/0001-catalog-boundary.md ("The interface").
 

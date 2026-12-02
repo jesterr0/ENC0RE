@@ -1,4 +1,4 @@
-# Claims platform project plan
+# Enc0re project plan
 
 **First release goal.** A group can install the platform, configure the releases its members can claim, connect a tracker adapter it maintains, and upgrade the core while keeping its adapter, settings, and history. The primary member workflow is to find a title, declare work in progress, and have the claim cleared automatically when the matching release appears.
 
@@ -17,7 +17,7 @@
 | Catalog | Use TMDB-Service for the populated movie and TV catalog. Support an existing service or one started with the deployment. Changes to its public read interface can be made in its own repository. |
 | IMDb | Not a dependency. The core stores IMDb IDs that TMDB-Service provides and links to IMDb pages. IMDb-Service is dropped from the plan (2026-12-02): IMDb's non-commercial dataset terms bar repurposing the data into an online database beyond individual personal use, so group sites cannot serve it to members. Extra metadata (ratings, search) gets its own planned milestone when needed, with a source whose license allows that use. IMDb's datasets would need an IMDb license whoever ingests them. |
 | Claim scope | Movies and individual seasons. A group chooses the supported scopes and release variants. Reserve a path for a future episode capability. Expose it only once creation, matching, and overlap rules support it end to end. |
-| Customization | Every group runs the same upstream code. Managers set group rules and branding in the UI, stored as instance settings: site name, logo, favicon, and a light and dark color palette. Uploaded images live in a media volume, served from the same origin. Optional `CLAIMS_BRANDING_*` environment variables seed the initial branding on first run, and UI changes override them. Tracker integrations are always separately installed extension packages. No group names, tracker-specific rules, or group-specific code live in this repository. |
+| Customization | Every group runs the same upstream code. Managers set group rules and branding in the UI, stored as instance settings: site name, logo, favicon, and a light and dark color palette. Uploaded images live in a media volume, served from the same origin. Optional `ENC0RE_BRANDING_*` environment variables seed the initial branding on first run, and UI changes override them. Tracker integrations are always separately installed extension packages. No group names, tracker-specific rules, or group-specific code live in this repository. |
 
 ## Not in the first release
 
@@ -139,8 +139,8 @@ The owner answers these. Until then, build with the stated default.
 
 | Question | Decision |
 | --- | --- |
-| Application name. | **Enc0re** (owner, 2026-12-02). Until milestone 4 renames it, the code and docs say "claims". |
-| Repository license. | MIT. The upstream repository will live under github.com/jesterr0 and stays private for now; its name waits on the application's name. |
+| Application name. | **Enc0re** (owner, 2026-12-02). Renamed throughout in milestone 4.1: CLI `enc0re`, Python package `enc0re`, environment prefix `ENC0RE_`, entry-point group `enc0re.consumers`. "Claim" stays the domain word. |
+| Repository license. | MIT. The upstream repository will live under github.com/jesterr0 and stays private for now; named after the application (Enc0re). |
 | Default claim lifetime and reminder lead time. | No expiry by default. Managers can set a lifetime (and the reminder, 3 days by default) in Settings. |
 | Default active claim limit per member. | No limit by default. Managers can set one in Settings. |
 | Existing-release rule default. | Warn and allow: the claim dialog lists the existing releases and the member confirms. Managers can switch to block. A release from before the claim never completes it; only a manager can complete it by hand. |

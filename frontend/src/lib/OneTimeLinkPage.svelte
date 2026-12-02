@@ -6,7 +6,7 @@
 
 	let { token, expect }: { token: string; expect: LinkInfo['kind'] } = $props();
 
-	// Mirrors USERNAME_PATTERN in backend/src/claims/web/routes/auth.py. The pattern
+	// Mirrors USERNAME_PATTERN in backend/src/enc0re/web/routes/auth.py. The pattern
 	// attribute compiles with the `v` flag, so the hyphen needs a real backslash.
 	const USERNAME_PATTERN = String.raw`[A-Za-z0-9_.\-]{2,64}`;
 

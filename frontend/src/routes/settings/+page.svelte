@@ -49,7 +49,7 @@
 	let preview = $state<ProfileChange | null>(null);
 	let review = $state<ReviewItem[]>([]);
 
-	// Mirrors claims.variants.variant_key in the backend.
+	// Mirrors enc0re.variants.variant_key in the backend.
 	function variantKey(assignment: Record<string, string>) {
 		return Object.keys(assignment)
 			.sort()
@@ -308,7 +308,7 @@
 				read that copy.
 			</p>
 			{#if catalog && !catalog.configured}
-				<p class="error">No TMDB-Service is configured (<code>CLAIMS_CATALOG_DATABASE_URL</code>).</p>
+				<p class="error">No TMDB-Service is configured (<code>ENC0RE_CATALOG_DATABASE_URL</code>).</p>
 			{:else if catalog}
 				<p>
 					{#if catalog.last_success_at}

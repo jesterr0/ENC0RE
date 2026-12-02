@@ -7,9 +7,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import func, select, text, update
 
-from claims import events
-from claims.matching import queue
-from claims.models import (
+from enc0re import events
+from enc0re.matching import queue
+from enc0re.models import (
     CatalogSeason,
     CatalogSyncState,
     CatalogTitle,
@@ -20,8 +20,8 @@ from claims.models import (
     OutboxEvent,
     Sighting,
 )
-from claims.settings import set_setting
-from claims.worker.main import catalog_refresh_due, run_once
+from enc0re.settings import set_setting
+from enc0re.worker.main import catalog_refresh_due, run_once
 from tests.conftest import login, make_user
 
 T0 = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
@@ -208,8 +208,8 @@ def test_consumer_starts_from_when_it_was_enabled(client, db, setup):
 
 
 def test_listed_consumer_that_is_not_installed(client, db, setup, monkeypatch):
-    monkeypatch.setenv("CLAIMS_CONSUMERS", "missing-one")
-    from claims.config import get_config
+    monkeypatch.setenv("ENC0RE_CONSUMERS", "missing-one")
+    from enc0re.config import get_config
 
     get_config.cache_clear()
     try:
@@ -218,7 +218,7 @@ def test_listed_consumer_that_is_not_installed(client, db, setup, monkeypatch):
         assert c["name"] == "missing-one" and c["enabled"] is True
         assert "Not installed" in c["last_error"]
     finally:
-        monkeypatch.delenv("CLAIMS_CONSUMERS")
+        monkeypatch.delenv("ENC0RE_CONSUMERS")
         get_config.cache_clear()
 
 

@@ -5,10 +5,10 @@ from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from sqlalchemy import create_engine
 
-import claims.models  # noqa: F401
-from claims.db import Base, get_engine
-from claims.migrate import downgrade, upgrade
-from claims.variants import DEFAULT_PROFILE, ProfileDef
+import enc0re.models  # noqa: F401
+from enc0re.db import Base, get_engine
+from enc0re.migrate import downgrade, upgrade
+from enc0re.variants import DEFAULT_PROFILE, ProfileDef
 from tests.conftest import ADMIN_URL, db_url, recreate_database
 
 
@@ -20,7 +20,7 @@ def test_models_match_migrations():
 
 
 def test_downgrade_and_upgrade_roundtrip():
-    name = "claims_test_migrations"
+    name = "enc0re_test_migrations"
     recreate_database(name)
     url = db_url(name)
     try:

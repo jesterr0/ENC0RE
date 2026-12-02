@@ -8,9 +8,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import func, select, text
 
-from claims.ingest import hash_token
-from claims.matching.apply import process_sighting
-from claims.models import (
+from enc0re.ingest import hash_token
+from enc0re.matching.apply import process_sighting
+from enc0re.models import (
     CatalogSeason,
     CatalogTitle,
     Claim,
@@ -20,7 +20,7 @@ from claims.models import (
     ReleaseSource,
     Sighting,
 )
-from claims.settings import set_setting
+from enc0re.settings import set_setting
 from tests.conftest import login, make_user
 
 T0 = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
@@ -149,7 +149,7 @@ def test_parallel_sightings_complete_at_most_once(db, claim_id, same_release):
     With different release names the release upsert doesn't serialise them,
     so only the claim row lock does (mutation-checked).
     """
-    from claims.db import get_sessionmaker
+    from enc0re.db import get_sessionmaker
 
     ids = [
         sighting(

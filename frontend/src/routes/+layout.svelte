@@ -82,7 +82,7 @@
 
 <svelte:head>
 	<link rel="icon" href={brand.info?.favicon_url ?? favicon} />
-	<title>{brand.info?.site_name ?? session.info?.group_name ?? 'Claims'}</title>
+	<title>{brand.info?.site_name ?? session.info?.group_name ?? 'Enc0re'}</title>
 </svelte:head>
 
 {#if loadError}
@@ -96,7 +96,7 @@
 		<header class="site-header">
 			<a class="site-brand" href="/browse">
 				{#if brand.info?.logo_url}<img src={brand.info.logo_url} alt="" height="28" />{/if}
-				{brand.info?.site_name ?? (session.info.group_name || 'Claims')}
+				{brand.info?.site_name ?? (session.info.group_name || 'Enc0re')}
 			</a>
 			<nav class="site-nav" aria-label="Main">
 				<a href="/browse" aria-current={page.url.pathname === '/browse' ? 'page' : undefined}

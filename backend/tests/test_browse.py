@@ -13,8 +13,8 @@ from datetime import date
 import pytest
 from sqlalchemy import text
 
-from claims.catalog.browse import BrowseQuery, browse
-from claims.models import (
+from enc0re.catalog.browse import BrowseQuery, browse
+from enc0re.models import (
     CatalogSeason,
     CatalogTitle,
     CatalogTitleGenre,

@@ -19,7 +19,7 @@ def manager_client(client, db, name="boss") -> TestClient:
 
 
 def fresh_client() -> TestClient:
-    from claims.web.app import create_app
+    from enc0re.web.app import create_app
 
     return TestClient(create_app())
 
@@ -250,7 +250,7 @@ def test_deactivating_a_member_ends_their_sessions(client, db):
 
 
 def test_member_list_counts_active_claims(client, db):
-    from claims.models import Claim
+    from enc0re.models import Claim
 
     manager_client(client, db)
     member = make_user(db, "busy")

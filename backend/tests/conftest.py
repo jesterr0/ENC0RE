@@ -1,8 +1,8 @@
 """Test fixtures. Tests run against real PostgreSQL, never SQLite.
 
-Set CLAIMS_TEST_ADMIN_URL to a superuser libpq URL if the default does not fit:
+Set ENC0RE_TEST_ADMIN_URL to a superuser libpq URL if the default does not fit:
     postgresql://postgres:postgres@localhost:5432/postgres
-Two throwaway databases are created per run: claims_test and claims_test_catalog.
+Two throwaway databases are created per run: enc0re_test and enc0re_test_catalog.
 """
 
 from __future__ import annotations
@@ -18,10 +18,10 @@ from sqlalchemy import make_url, text
 from sqlalchemy.orm import Session
 
 ADMIN_URL = os.environ.get(
-    "CLAIMS_TEST_ADMIN_URL", "postgresql://postgres:postgres@localhost:5432/postgres"
+    "ENC0RE_TEST_ADMIN_URL", "postgresql://postgres:postgres@localhost:5432/postgres"
 )
-APP_DB = "claims_test"
-CATALOG_DB = "claims_test_catalog"
+APP_DB = "enc0re_test"
+CATALOG_DB = "enc0re_test_catalog"
 FIXTURES = Path(__file__).parent / "fixtures"
 PASSWORD = "correct horse battery"
 
@@ -44,26 +44,26 @@ def recreate_database(name: str) -> None:
 def _databases() -> Iterator[None]:
     recreate_database(APP_DB)
     recreate_database(CATALOG_DB)
-    os.environ["CLAIMS_DATABASE_URL"] = db_url(APP_DB)
-    os.environ["CLAIMS_CATALOG_DATABASE_URL"] = db_url(CATALOG_DB)
-    os.environ["CLAIMS_SECURE_COOKIES"] = "false"  # TestClient talks plain http
-    os.environ["CLAIMS_FRONTEND_DIR"] = ""
+    os.environ["ENC0RE_DATABASE_URL"] = db_url(APP_DB)
+    os.environ["ENC0RE_CATALOG_DATABASE_URL"] = db_url(CATALOG_DB)
+    os.environ["ENC0RE_SECURE_COOKIES"] = "false"  # TestClient talks plain http
+    os.environ["ENC0RE_FRONTEND_DIR"] = ""
     _clear_caches()
 
-    from claims.migrate import upgrade
+    from enc0re.migrate import upgrade
 
     upgrade()
     with psycopg.connect(db_url(CATALOG_DB, "postgresql")) as conn:
         conn.execute((FIXTURES / "tmdb_service_schema.sql").read_text())
     yield
-    from claims.db import get_engine
+    from enc0re.db import get_engine
 
     get_engine().dispose()
 
 
 def _clear_caches() -> None:
-    from claims.config import get_config
-    from claims.db import get_engine, get_sessionmaker
+    from enc0re.config import get_config
+    from enc0re.db import get_engine, get_sessionmaker
 
     get_config.cache_clear()
     get_engine.cache_clear()
@@ -83,8 +83,8 @@ SOURCE_TABLES = (
 @pytest.fixture(autouse=True)
 def _clean(_databases) -> None:
     """Every test starts from empty tables."""
-    from claims.db import get_engine
-    from claims.variants import DEFAULT_PROFILE
+    from enc0re.db import get_engine
+    from enc0re.variants import DEFAULT_PROFILE
 
     with get_engine().begin() as conn:
         conn.execute(text(f"TRUNCATE {APP_TABLES} RESTART IDENTITY CASCADE"))
@@ -108,7 +108,7 @@ def _clean(_databases) -> None:
 
 @pytest.fixture
 def db() -> Iterator[Session]:
-    from claims.db import get_sessionmaker
+    from enc0re.db import get_sessionmaker
 
     session = get_sessionmaker()()
     try:
@@ -127,15 +127,15 @@ def source() -> Iterator[psycopg.Connection]:
 
 @pytest.fixture
 def client() -> Iterator[TestClient]:
-    from claims.web.app import create_app
+    from enc0re.web.app import create_app
 
     with TestClient(create_app()) as c:
         yield c
 
 
 def make_user(db: Session, username: str, role: str = "member", password: str = PASSWORD):
-    from claims.auth.passwords import hash_password
-    from claims.models import User
+    from enc0re.auth.passwords import hash_password
+    from enc0re.models import User
 
     user = User(username=username, password_hash=hash_password(password), role=role)
     db.add(user)

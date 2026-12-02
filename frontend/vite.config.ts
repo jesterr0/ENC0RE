@@ -3,7 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
-// The backend serves this build as a single-page app (see backend/src/claims/web/app.py),
+// The backend serves this build as a single-page app (see backend/src/enc0re/web/app.py),
 // so every unknown path falls back to index.html.
 export default defineConfig({
 	plugins: [
@@ -18,7 +18,7 @@ export default defineConfig({
 		})
 	],
 	server: {
-		// `pnpm dev` talks to a backend started with `uv run claims web --port 8080`.
+		// `pnpm dev` talks to a backend started with `uv run enc0re web --port 8080`.
 		proxy: { '/api': 'http://localhost:8080' }
 	}
 });

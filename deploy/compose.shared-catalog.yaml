@@ -1,11 +1,11 @@
 # Use a TMDB-Service that runs as its own Compose stack on this machine, shared
-# by several claims installations. The worker joins that stack's network, named
-# in CLAIMS_CATALOG_NETWORK. See "Sharing one TMDB-Service" in README.md.
+# by several Enc0re installations. The worker joins that stack's network, named
+# in ENC0RE_CATALOG_NETWORK. See "Sharing one TMDB-Service" in README.md.
 #
 # Enable it in .env:
 #   COMPOSE_FILE=compose.yaml:deploy/compose.shared-catalog.yaml
-#   CLAIMS_CATALOG_NETWORK=tmdb-service_default
+#   ENC0RE_CATALOG_NETWORK=tmdb-service_default
 networks:
   catalog:
-    name: ${CLAIMS_CATALOG_NETWORK:?set CLAIMS_CATALOG_NETWORK in .env}
+    name: ${ENC0RE_CATALOG_NETWORK:?set ENC0RE_CATALOG_NETWORK in .env}
     external: true

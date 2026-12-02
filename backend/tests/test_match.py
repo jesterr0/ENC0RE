@@ -6,10 +6,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from claims.matching.match import REASONS, Facts, decide, name_key
-from claims.models import CatalogSeason, CatalogTitle, Claim, Release
-from claims.settings import set_setting
-from claims.variants import AttributeDef, ProfileDef, ValueDef, apply_profile
+from enc0re.matching.match import REASONS, Facts, decide, name_key
+from enc0re.models import CatalogSeason, CatalogTitle, Claim, Release
+from enc0re.settings import set_setting
+from enc0re.variants import AttributeDef, ProfileDef, ValueDef, apply_profile
 from tests.conftest import make_user
 
 T0 = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)

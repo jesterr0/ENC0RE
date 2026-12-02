@@ -44,7 +44,7 @@ def test_setup_is_disabled_once_a_user_exists(client):
 
 
 def test_concurrent_setup_creates_exactly_one_manager(client):
-    from claims.web.app import create_app
+    from enc0re.web.app import create_app
 
     def attempt(i: int) -> int:
         with TestClient(create_app()) as c:

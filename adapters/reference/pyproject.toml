@@ -1,16 +1,16 @@
 [project]
-name = "claims-reference-adapter"
+name = "enc0re-reference-adapter"
 version = "0.1.0"
-description = "Reference release source and completion consumer for the claims platform (synthetic input)"
+description = "Reference release source and completion consumer for Enc0re (synthetic input)"
 requires-python = ">=3.12"
 # Standard library only: an adapter needs nothing from the core.
 dependencies = []
 
 [project.scripts]
-claims-reference-adapter = "claims_reference_adapter.source:main"
+enc0re-reference-adapter = "enc0re_reference_adapter.source:main"
 
-[project.entry-points."claims.consumers"]
-reference-jsonl = "claims_reference_adapter.consumer:deliver"
+[project.entry-points."enc0re.consumers"]
+reference-jsonl = "enc0re_reference_adapter.consumer:deliver"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

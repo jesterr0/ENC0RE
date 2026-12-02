@@ -1,0 +1,65 @@
+"""Server-side login sessions.
+
+The cookie carries a random token. The database stores only its SHA-256, so a
+leaked database dump cannot be replayed as cookies. Each session also has a
+CSRF token that the frontend sends back in the X-CSRF-Token header.
+"""
+
+import hashlib
+import secrets
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from enc0re.models import User, UserSession
+
+TOUCH_INTERVAL = timedelta(minutes=5)
+
+
+def _hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def create_session(db: Session, user: User, days: int) -> tuple[str, UserSession]:
+    token = secrets.token_urlsafe(32)
+    now = datetime.now(UTC)
+    session = UserSession(
+        token_hash=_hash(token),
+        csrf_token=secrets.token_urlsafe(32),
+        user_id=user.id,
+        expires_at=now + timedelta(days=days),
+        last_seen_at=now,
+    )
+    db.add(session)
+    user.last_login_at = now
+    db.flush()
+    return token, session
+
+
+def find_session(db: Session, token: str | None) -> UserSession | None:
+    """Return the live session for a cookie token, extending it while in use."""
+    if not token:
+        return None
+    session = db.scalar(select(UserSession).where(UserSession.token_hash == _hash(token)))
+    if session is None:
+        return None
+    now = datetime.now(UTC)
+    if session.expires_at <= now or not session.user.is_active:
+        db.delete(session)
+        db.flush()
+        return None
+    if now - session.last_seen_at > TOUCH_INTERVAL:
+        lifetime = session.expires_at - session.created_at
+        session.last_seen_at = now
+        session.expires_at = now + lifetime
+    return session
+
+
+def end_session(db: Session, session: UserSession) -> None:
+    db.delete(session)
+    db.flush()
+
+
+def end_all_sessions(db: Session, user_id: int) -> None:
+    db.execute(delete(UserSession).where(UserSession.user_id == user_id))

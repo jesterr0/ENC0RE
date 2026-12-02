@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select, text
 
-from claims.models import ReleaseSource, Sighting
+from enc0re.models import ReleaseSource, Sighting
 from tests.conftest import login, make_user
 
 PUBLISHED = "2026-12-01T20:00:00+00:00"

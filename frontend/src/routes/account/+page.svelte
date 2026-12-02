@@ -105,7 +105,7 @@
 	}
 </script>
 
-<svelte:head><title>Account · {brand.info?.site_name ?? 'Claims'}</title></svelte:head>
+<svelte:head><title>Account · {brand.info?.site_name ?? 'Enc0re'}</title></svelte:head>
 
 <main {@attach feedback.track}>
 	<h1>Account</h1>

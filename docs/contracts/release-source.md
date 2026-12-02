@@ -11,13 +11,13 @@ A release source is a separately installed adapter that reads a tracker and tell
 
 ## Transport
 
-Two entry points share one implementation (`claims.ingest.submit`):
+Two entry points share one implementation (`enc0re.ingest.submit`):
 
 1. **HTTP** (adapters running anywhere):
    - `POST /api/ingest/v1/sightings`: submit a batch.
    - `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint.
    - Auth: `Authorization: Bearer <token>`. A manager creates the source and is shown the token once. The core stores only its SHA-256. Rotating it invalidates the old token immediately. These endpoints use no cookie, so they need no CSRF header.
-2. **Python** (an adapter installed in the core's environment): `claims.ingest.submit(db, source_id, batch)`. Same validation, same result. The caller owns the transaction.
+2. **Python** (an adapter installed in the core's environment): `enc0re.ingest.submit(db, source_id, batch)`. Same validation, same result. The caller owns the transaction.
 
 ## Batch
 

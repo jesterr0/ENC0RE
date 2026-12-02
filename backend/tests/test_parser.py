@@ -2,7 +2,7 @@
 
 import pytest
 
-from claims.matching.parser import Evidence, evidence_for, parse
+from enc0re.matching.parser import Evidence, evidence_for, parse
 
 # (raw name, group, scope, season, episode, attributes)
 # fmt: off
@@ -123,8 +123,8 @@ def test_json_round_trip():
 def test_reparse_requeues_all_but_completed_and_dismissed(db):
     from sqlalchemy import select, text
 
-    from claims.cli import main
-    from claims.models import Sighting
+    from enc0re.cli import main
+    from enc0re.models import Sighting
 
     db.execute(
         text(

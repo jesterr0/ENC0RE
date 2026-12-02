@@ -4,8 +4,8 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from claims.models import Claim, Release, VariantProfile
-from claims.variants import (
+from enc0re.models import Claim, Release, VariantProfile
+from enc0re.variants import (
     DEFAULT_PROFILE,
     Profile,
     ProfileDef,

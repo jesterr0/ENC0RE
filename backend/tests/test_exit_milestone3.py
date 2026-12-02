@@ -24,8 +24,8 @@ import pytest
 import uvicorn
 from sqlalchemy import func, select, text
 
-from claims import events
-from claims.models import (
+from enc0re import events
+from enc0re.models import (
     CatalogSeason,
     CatalogTitle,
     Claim,
@@ -34,14 +34,14 @@ from claims.models import (
     OutboxEvent,
     Sighting,
 )
-from claims.settings import set_setting
-from claims.worker.main import run_once
+from enc0re.settings import set_setting
+from enc0re.worker.main import run_once
 from tests.conftest import login, make_user
 
 ADAPTER = Path(__file__).resolve().parents[2] / "adapters" / "reference" / "src"
 sys.path.insert(0, str(ADAPTER))
-from claims_reference_adapter import consumer as reference_consumer  # noqa: E402
-from claims_reference_adapter.source import Core, CoreError, run  # noqa: E402
+from enc0re_reference_adapter import consumer as reference_consumer  # noqa: E402
+from enc0re_reference_adapter.source import Core, CoreError, run  # noqa: E402
 
 CLAIMED_AT = datetime.now(UTC) - timedelta(days=2)
 
@@ -64,7 +64,7 @@ def torrent(n, name, published, **extra) -> dict:
 @pytest.fixture
 def server():
     """The core's web app on a real port."""
-    from claims.web.app import create_app
+    from enc0re.web.app import create_app
 
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -86,7 +86,7 @@ def server():
 @pytest.fixture
 def events_file(tmp_path, monkeypatch):
     path = tmp_path / "completions.jsonl"
-    monkeypatch.setenv("CLAIMS_REFERENCE_EVENTS_FILE", str(path))
+    monkeypatch.setenv("ENC0RE_REFERENCE_EVENTS_FILE", str(path))
     events.register_consumer("reference-jsonl", reference_consumer.deliver)
     yield path
     events.unregister_consumer("reference-jsonl")
@@ -210,8 +210,8 @@ def test_milestone_3_exit_check(server, db, world, events_file):
     assert (resumed.created, resumed.unchanged, resumed.checkpoint) == (1, 0, "4")
 
     # A worker crashes mid-transaction while completing it: nothing sticks.
-    from claims.db import get_sessionmaker
-    from claims.matching.apply import process_sighting
+    from enc0re.db import get_sessionmaker
+    from enc0re.matching.apply import process_sighting
 
     crashed = get_sessionmaker()()
     sid = crashed.scalar(select(Sighting.id).where(Sighting.source_item_id == "4"))

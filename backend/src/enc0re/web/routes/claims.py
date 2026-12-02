@@ -1,0 +1,432 @@
+"""Claim eligibility, creation, cancellation, and the member's active claims."""
+
+from datetime import UTC, date, datetime, timedelta
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query, status
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+
+from enc0re.claiming import (
+    Work,
+    cancel_claim,
+    check_work,
+    create_claim,
+    extend_claim,
+    renew_claim,
+)
+from enc0re.models import (
+    CatalogSeason,
+    CatalogTitle,
+    Claim,
+    ClaimEvent,
+    Release,
+    ReleaseSource,
+    Sighting,
+    User,
+)
+from enc0re.settings import get_setting
+from enc0re.variants import current_profile
+from enc0re.web.deps import CurrentUser, Db, Manager
+
+router = APIRouter(tags=["claims"])
+
+MediaType = Literal["movie", "tv"]
+
+
+class WorkIn(BaseModel):
+    media_type: MediaType
+    tmdb_id: int = Field(ge=1)
+    season_number: int | None = Field(default=None, ge=0)
+    variant_key: str = Field(min_length=1, max_length=255)
+
+    def work(self) -> Work:
+        return Work(self.media_type, self.tmdb_id, self.season_number, self.variant_key)
+
+
+class ClaimIn(WorkIn):
+    # Required when a release of the variant already exists and the rule is "warn".
+    confirm: bool = False
+
+
+class CancelIn(BaseModel):
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class ExtendIn(BaseModel):
+    days: int = Field(ge=1, le=365)
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class ReleaseOut(BaseModel):
+    id: int
+    title: str
+    first_seen_at: datetime
+
+
+class EligibilityOut(BaseModel):
+    title: str
+    variant_label: str
+    owner: str | None
+    owner_since: datetime | None
+    releases: list[ReleaseOut]
+    existing_release_rule: Literal["warn", "block"]
+    active_claims: int
+    claim_limit: int | None
+    # None when the member can claim; otherwise the code create would return.
+    blocked: str | None
+    blocked_message: str | None
+    needs_confirmation: bool
+
+
+class CompletionOut(BaseModel):
+    """What completed a claim: the release, the source, and when it was published."""
+
+    mode: str
+    release_id: int | None
+    release_name: str | None
+    source: str | None
+    source_item_id: str | None
+    published_at: datetime | None
+    url: str | None
+
+
+class ClaimOut(BaseModel):
+    id: int
+    member: str
+    media_type: MediaType
+    tmdb_id: int
+    season_number: int | None
+    variant_key: str
+    variant_label: str
+    title: str
+    state: str
+    created_at: datetime
+    renewed_at: datetime | None
+    expires_at: datetime | None
+    # True when an active claim expires within the group's reminder window.
+    expiring_soon: bool
+    closed_at: datetime | None
+    close_reason: str | None
+    completion: CompletionOut | None = None
+
+
+def claims_out(db: Db, claims: list[Claim]) -> list[ClaimOut]:
+    """Serialise claims, loading labels, usernames, and settings once."""
+    labels = {v.key: v.label for v in current_profile(db).variants}
+    user_ids = {c.member_id for c in claims}
+    names = dict(db.execute(select(User.id, User.username).where(User.id.in_(user_ids))).all())
+    reminder = timedelta(days=get_setting(db, "claims.reminder_days"))
+    now = datetime.now(UTC)
+    completions = _completions(db, [c for c in claims if c.completion_mode])
+    return [
+        ClaimOut(
+            id=c.id,
+            member=names.get(c.member_id, ""),
+            media_type=c.media_type,
+            tmdb_id=c.tmdb_id,
+            season_number=c.season_number,
+            variant_key=c.variant_key,
+            variant_label=labels.get(c.variant_key, c.variant_key),
+            title=c.title_snapshot,
+            state=c.state,
+            created_at=c.created_at,
+            renewed_at=c.renewed_at,
+            expires_at=c.expires_at,
+            expiring_soon=(
+                c.state == "active" and c.expires_at is not None and c.expires_at - now <= reminder
+            ),
+            closed_at=c.closed_at,
+            close_reason=c.close_reason,
+            completion=completions.get(c.id),
+        )
+        for c in claims
+    ]
+
+
+def _completions(db: Db, claims: list[Claim]) -> dict[int, CompletionOut]:
+    if not claims:
+        return {}
+    rows = db.execute(
+        select(
+            Claim.id,
+            Claim.completion_mode,
+            Release.id.label("release_id"),
+            Release.name,
+            ReleaseSource.label,
+            Sighting.source_item_id,
+            Sighting.published_at,
+            Sighting.url,
+        )
+        .outerjoin(Release, Release.id == Claim.completed_release_id)
+        .outerjoin(Sighting, Sighting.id == Claim.completed_sighting_id)
+        .outerjoin(ReleaseSource, ReleaseSource.id == Sighting.source_id)
+        .where(Claim.id.in_([c.id for c in claims]))
+    ).all()
+    return {
+        r.id: CompletionOut(
+            mode=r.completion_mode,
+            release_id=r.release_id,
+            release_name=r.name,
+            source=r.label,
+            source_item_id=r.source_item_id,
+            published_at=r.published_at,
+            url=r.url,
+        )
+        for r in rows
+    }
+
+
+def claim_out(db: Db, claim: Claim) -> ClaimOut:
+    return claims_out(db, [claim])[0]
+
+
+@router.get("/claims/check", response_model=EligibilityOut)
+def check(
+    db: Db,
+    user: CurrentUser,
+    media_type: MediaType,
+    tmdb_id: int = Query(ge=1),
+    variant_key: str = Query(min_length=1, max_length=255),
+    season_number: int | None = Query(default=None, ge=0),
+) -> EligibilityOut:
+    """What the claim form shows. Uses the same calculation as POST /claims."""
+    elig = check_work(db, user, Work(media_type, tmdb_id, season_number, variant_key))
+    blocked = elig.blocked_reason
+    return EligibilityOut(
+        title=elig.title,
+        variant_label=elig.variant_label,
+        owner=elig.owner,
+        owner_since=elig.owner_since,
+        releases=[
+            ReleaseOut(id=r.id, title=r.title, first_seen_at=r.first_seen_at) for r in elig.releases
+        ],
+        existing_release_rule=elig.release_rule,
+        active_claims=elig.active_claims,
+        claim_limit=elig.claim_limit,
+        blocked=blocked.code if blocked else None,
+        blocked_message=blocked.message if blocked else None,
+        needs_confirmation=elig.needs_confirmation,
+    )
+
+
+@router.post("/claims", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
+def claim(body: ClaimIn, db: Db, user: CurrentUser) -> ClaimOut:
+    created = create_claim(db, user, body.work(), confirm=body.confirm)
+    db.commit()
+    db.refresh(created)
+    return claim_out(db, created)
+
+
+@router.post("/claims/{claim_id}/cancel", response_model=ClaimOut)
+def cancel(claim_id: int, body: CancelIn, db: Db, user: CurrentUser) -> ClaimOut:
+    canceled = cancel_claim(db, claim_id, user, body.reason)
+    db.commit()
+    return claim_out(db, canceled)
+
+
+@router.post("/claims/{claim_id}/renew", response_model=ClaimOut)
+def renew(claim_id: int, db: Db, user: CurrentUser) -> ClaimOut:
+    renewed = renew_claim(db, claim_id, user)
+    db.commit()
+    return claim_out(db, renewed)
+
+
+@router.post("/claims/{claim_id}/extend", response_model=ClaimOut)
+def extend(claim_id: int, body: ExtendIn, db: Db, manager: Manager) -> ClaimOut:
+    extended = extend_claim(db, claim_id, manager, body.days, body.reason)
+    db.commit()
+    return claim_out(db, extended)
+
+
+@router.get("/claims/active", response_model=list[ClaimOut])
+def all_active(db: Db, _manager: Manager) -> list[ClaimOut]:
+    """Every active claim, soonest expiry first (managers)."""
+    rows = db.scalars(
+        select(Claim)
+        .where(Claim.state == "active")
+        .order_by(Claim.expires_at.asc().nulls_last(), Claim.created_at, Claim.id)
+    ).all()
+    return claims_out(db, list(rows))
+
+
+@router.get("/me/claims", response_model=list[ClaimOut])
+def my_claims(db: Db, user: CurrentUser) -> list[ClaimOut]:
+    """The member's active claims, soonest expiry first, then newest."""
+    rows = db.scalars(
+        select(Claim)
+        .where(Claim.member_id == user.id, Claim.state == "active")
+        .order_by(Claim.expires_at.asc().nulls_last(), Claim.created_at.desc(), Claim.id.desc())
+    ).all()
+    return claims_out(db, list(rows))
+
+
+# ---------------------------------------------------------------- history
+
+
+class EventOut(BaseModel):
+    kind: str
+    actor: str | None
+    reason: str | None
+    expires_at: datetime | None
+    at: datetime
+
+
+class ClaimDetailOut(ClaimOut):
+    events: list[EventOut]
+
+
+class HistoryPageOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[ClaimOut]
+
+
+State = Literal["active", "completed", "canceled", "expired"]
+
+
+@router.get("/claims/history", response_model=HistoryPageOut)
+def history(
+    db: Db,
+    user: CurrentUser,
+    everyone: bool = False,
+    member: str | None = Query(default=None, max_length=64),
+    state: State | None = None,
+    page: int = Query(default=1, ge=1, le=100_000),
+    page_size: int = Query(default=50, ge=1, le=100),
+) -> HistoryPageOut:
+    """Claims in every state, newest first. Members see their own unless `everyone`."""
+    conds = []
+    if member:
+        conds.append(func.lower(User.username) == member.lower())
+    elif not everyone:
+        conds.append(Claim.member_id == user.id)
+    if state:
+        conds.append(Claim.state == state)
+    base = select(Claim).join(User, User.id == Claim.member_id).where(*conds)
+    total = db.scalar(select(func.count()).select_from(base.subquery()))
+    rows = db.scalars(
+        base.order_by(Claim.created_at.desc(), Claim.id.desc())
+        .limit(page_size)
+        .offset((page - 1) * page_size)
+    ).all()
+    return HistoryPageOut(
+        total=total, page=page, page_size=page_size, items=claims_out(db, list(rows))
+    )
+
+
+def _events(db: Db, claim_ids: list[int]) -> dict[int, list[EventOut]]:
+    out: dict[int, list[EventOut]] = {cid: [] for cid in claim_ids}
+    rows = db.execute(
+        select(ClaimEvent, User.username)
+        .outerjoin(User, User.id == ClaimEvent.actor_id)
+        .where(ClaimEvent.claim_id.in_(claim_ids))
+        .order_by(ClaimEvent.at, ClaimEvent.id)
+    ).all()
+    for event, actor in rows:
+        out[event.claim_id].append(
+            EventOut(
+                kind=event.kind,
+                actor=actor,
+                reason=event.reason,
+                expires_at=event.expires_at,
+                at=event.at,
+            )
+        )
+    return out
+
+
+def _details(db: Db, claims: list[Claim]) -> list[ClaimDetailOut]:
+    events = _events(db, [c.id for c in claims])
+    return [
+        ClaimDetailOut(**base.model_dump(), events=events[base.id])
+        for base in claims_out(db, claims)
+    ]
+
+
+@router.get("/claims/{claim_id}", response_model=ClaimDetailOut)
+def claim_detail(claim_id: int, db: Db, _user: CurrentUser) -> ClaimDetailOut:
+    claim = db.get(Claim, claim_id)
+    if claim is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such claim.")
+    return _details(db, [claim])[0]
+
+
+class TitleHistoryOut(BaseModel):
+    media_type: MediaType
+    tmdb_id: int
+    title: str | None
+    # Catalog details for the title page header; None once the title left the catalog.
+    original_title: str | None = None
+    release_date: date | None = None
+    poster_path: str | None = None
+    imdb_id: str | None = None
+    seasons: list[int]
+    claims: list[ClaimDetailOut]
+    releases: list[dict]
+
+
+@router.get("/titles/{media_type}/{tmdb_id}/history", response_model=TitleHistoryOut)
+def title_history(
+    media_type: MediaType, tmdb_id: int, db: Db, _user: CurrentUser
+) -> TitleHistoryOut:
+    """Every claim and release for a title, across seasons and variants."""
+    entry = db.scalar(
+        select(CatalogTitle).where(
+            CatalogTitle.media_type == media_type, CatalogTitle.tmdb_id == tmdb_id
+        )
+    )
+    title = entry.title if entry else None
+    claims = list(
+        db.scalars(
+            select(Claim)
+            .where(Claim.media_type == media_type, Claim.tmdb_id == tmdb_id)
+            .order_by(Claim.season_number.nulls_first(), Claim.created_at.desc(), Claim.id.desc())
+        )
+    )
+    if title is None:
+        # Left the catalog: fall back to the name recorded with a claim.
+        title = claims[0].title_snapshot if claims else None
+    if title is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown title.")
+    seasons = (
+        list(
+            db.scalars(
+                select(CatalogSeason.season_number)
+                .where(CatalogSeason.series_id == tmdb_id)
+                .order_by(CatalogSeason.season_number)
+            )
+        )
+        if media_type == "tv"
+        else []
+    )
+    labels = {v.key: v.label for v in current_profile(db).variants}
+    releases = [
+        {
+            "id": r.id,
+            "season_number": r.season_number,
+            "variant_key": r.variant_key,
+            "variant_label": labels.get(r.variant_key, r.variant_key),
+            "title": r.title_snapshot,
+            "name": r.name,
+            "first_seen_at": r.first_seen_at,
+        }
+        for r in db.scalars(
+            select(Release)
+            .where(Release.media_type == media_type, Release.tmdb_id == tmdb_id)
+            .order_by(Release.season_number.nulls_first(), Release.first_seen_at)
+        )
+    ]
+    return TitleHistoryOut(
+        media_type=media_type,
+        tmdb_id=tmdb_id,
+        title=title,
+        original_title=entry.original_title if entry else None,
+        release_date=entry.release_date if entry else None,
+        poster_path=entry.poster_path if entry else None,
+        imdb_id=entry.imdb_id if entry else None,
+        seasons=seasons,
+        claims=_details(db, claims),
+        releases=releases,
+    )

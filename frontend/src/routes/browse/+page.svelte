@@ -118,7 +118,7 @@
 	{#if status && (!status.configured || !status.last_success_at)}
 		<p class="notice" role="status">
 			{#if !status.configured}
-				The catalog is not connected yet. Set <code>CLAIMS_CATALOG_DATABASE_URL</code> and restart the
+				The catalog is not connected yet. Set <code>ENC0RE_CATALOG_DATABASE_URL</code> and restart the
 				worker.
 			{:else if status.last_error}
 				The first catalog sync failed: {status.last_error}

@@ -6,8 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from claims.models import CatalogSeason, CatalogTitle, Claim, Release
-from claims.variants import ProfileDef, apply_profile
+from enc0re.models import CatalogSeason, CatalogTitle, Claim, Release
+from enc0re.variants import ProfileDef, apply_profile
 from tests.conftest import PASSWORD, login, make_user
 
 MOVIE = {"media_type": "movie", "tmdb_id": 100, "variant_key": "res=1080p"}
@@ -70,7 +70,7 @@ def test_second_claim_on_same_work_returns_owner(client, db, catalog):
 
 
 def test_concurrent_claims_yield_one_owner(client, db, catalog):
-    from claims.web.app import create_app
+    from enc0re.web.app import create_app
 
     names = [f"racer{i}" for i in range(6)]
     for n in names:
@@ -94,7 +94,7 @@ def test_concurrent_claims_yield_one_owner(client, db, catalog):
 
 
 def test_limit_holds_under_parallel_requests(client, db, catalog):
-    from claims.web.app import create_app
+    from enc0re.web.app import create_app
 
     as_member(client, db, "boss", role="manager")
     assert client.patch("/api/group", json={"active_limit": 2}).status_code == 200

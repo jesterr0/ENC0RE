@@ -4,7 +4,7 @@ import base64
 
 import pytest
 
-from claims.config import get_config
+from enc0re.config import get_config
 from tests.conftest import login, make_user
 
 PNG = base64.b64decode(

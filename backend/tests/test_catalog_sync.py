@@ -4,13 +4,13 @@ import psycopg
 import pytest
 from sqlalchemy import text
 
-from claims.catalog.sync import (
+from enc0re.catalog.sync import (
     PROJECTION_TABLES,
     CatalogNotConfigured,
     SyncRefused,
     refresh_catalog,
 )
-from claims.models import CatalogSyncState
+from enc0re.models import CatalogSyncState
 
 
 def seed_source(conn: psycopg.Connection, movies: int = 6, series: int = 4) -> None:
@@ -134,9 +134,9 @@ def test_unreachable_source_keeps_catalog_and_records_error(source, db):
 
 
 def test_not_configured(monkeypatch):
-    from claims.config import get_config
+    from enc0re.config import get_config
 
-    monkeypatch.setenv("CLAIMS_CATALOG_DATABASE_URL", "")
+    monkeypatch.setenv("ENC0RE_CATALOG_DATABASE_URL", "")
     get_config.cache_clear()
     try:
         with pytest.raises(CatalogNotConfigured):

@@ -4,14 +4,14 @@ Status: **draft**, stabilized in milestone 4. A completion consumer is trusted s
 
 ## Registration
 
-A consumer is a Python callable exposed through the entry point group `claims.consumers`:
+A consumer is a Python callable exposed through the entry point group `enc0re.consumers`:
 
 ```toml
-[project.entry-points."claims.consumers"]
+[project.entry-points."enc0re.consumers"]
 my-consumer = "my_package.consumer:deliver"
 ```
 
-The operator enables it explicitly with `CLAIMS_CONSUMERS=my-consumer,other` (comma-separated entry point names). Installed but unlisted consumers are not loaded. A listed name that is not installed is logged at startup and shown to managers as failing.
+The operator enables it explicitly with `ENC0RE_CONSUMERS=my-consumer,other` (comma-separated entry point names). Installed but unlisted consumers are not loaded. A listed name that is not installed is logged at startup and shown to managers as failing.
 
 The callable signature is `deliver(event: dict) -> None`. Returning means delivered. Raising means failed; the worker retries later.
 
