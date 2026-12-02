@@ -11,8 +11,10 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ### Added
 - `enc0re --version` and a public `GET /api/version` with the core version, supported contract versions and event payload versions.
 - Tag-triggered image publishing to GHCR in CI.
+- Extension registration: one `enc0re.extensions` entry point per extension declares its ID, capabilities with contract versions, and settings. `ENC0RE_EXTENSIONS` enables them by ID. `enc0re extensions` lists them; `enc0re check` (run by the Docker entrypoint before migrating) refuses to start with a missing or incompatible one. Compatibility and deprecation policy in `docs/contracts/extensions.md`.
 
 ### Changed
+- Completion consumers are now extensions: the `enc0re.consumers` entry point group and `ENC0RE_CONSUMERS` are replaced by the registration above; a consumer's name is its extension ID.
 - Renamed to Enc0re: CLI and Python package `enc0re`, environment prefix `ENC0RE_` (the `CLAIMS_` names are gone), entry-point group `enc0re.consumers`, image `ghcr.io/jesterr0/enc0re`, reference adapter `enc0re-reference-adapter`.
 
 ## [0.1.0] - not tagged yet

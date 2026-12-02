@@ -208,7 +208,7 @@ def test_consumer_starts_from_when_it_was_enabled(client, db, setup):
 
 
 def test_listed_consumer_that_is_not_installed(client, db, setup, monkeypatch):
-    monkeypatch.setenv("ENC0RE_CONSUMERS", "missing-one")
+    monkeypatch.setenv("ENC0RE_EXTENSIONS", "missing-one")
     from enc0re.config import get_config
 
     get_config.cache_clear()
@@ -216,9 +216,9 @@ def test_listed_consumer_that_is_not_installed(client, db, setup, monkeypatch):
         run_once()
         (c,) = client.get("/api/consumers").json()
         assert c["name"] == "missing-one" and c["enabled"] is True
-        assert "Not installed" in c["last_error"]
+        assert "not installed" in c["last_error"]
     finally:
-        monkeypatch.delenv("ENC0RE_CONSUMERS")
+        monkeypatch.delenv("ENC0RE_EXTENSIONS")
         get_config.cache_clear()
 
 

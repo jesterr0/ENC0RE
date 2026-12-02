@@ -22,12 +22,14 @@ It maps each tracker item onto a sighting, posts batches (`--batch-size`, defaul
 
 ## Completion consumer
 
-Install the package into the core's environment, then set:
+Install the package into the core's environment, then enable the extension by its ID and set its file:
 
 ```sh
-ENC0RE_CONSUMERS=reference-jsonl
+ENC0RE_EXTENSIONS=reference
 ENC0RE_REFERENCE_EVENTS_FILE=/data/completions.jsonl
 ```
+
+`enc0re extensions` shows it with its capabilities and settings; `enc0re check` fails if it is enabled but missing, incompatible, or `ENC0RE_REFERENCE_EVENTS_FILE` is unset. The registration is the `EXTENSION` dict in `src/enc0re_reference_adapter/__init__.py`, exposed through the `enc0re.extensions` entry point in `pyproject.toml` (format: `docs/contracts/extensions.md`).
 
 The worker calls `enc0re_reference_adapter.consumer:deliver` for every completion. The consumer skips event ids it already wrote, because delivery is at least once.
 

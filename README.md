@@ -11,7 +11,7 @@ Status: milestones 0–3 done (catalog, member workflow, release automation). Sc
 | `backend/` | FastAPI + SQLAlchemy + Alembic (Python 3.12+, uv). Web and worker share one codebase. |
 | `frontend/` | SvelteKit single-page app built with the static adapter (Node ≥ 22.17, pnpm 11). |
 | `adapters/reference/` | Reference release source and completion consumer, a separate package built only against the contracts. |
-| `docs/contracts/` | Extension contracts: release sources and completion consumers (drafts until milestone 4). |
+| `docs/contracts/` | Extension contracts: registration and compatibility policy, release sources, completion consumers. |
 | `docs/decisions/` | Architecture decision records. |
 | `spike/` | Throwaway milestone 0 benchmark. |
 | `compose.yaml`, `Dockerfile` | Deployment. |

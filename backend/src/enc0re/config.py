@@ -42,9 +42,10 @@ class Config(BaseSettings):
     branding_logo_file: str = ""
     branding_favicon_file: str = ""
 
-    # Completion consumers to load: entry point names in group "enc0re.consumers",
-    # comma-separated (docs/contracts/completion-event.md).
-    consumers: str = ""
+    # Extensions to load: their IDs (entry point names in group "enc0re.extensions"),
+    # comma-separated (docs/contracts/extensions.md). Installed but unlisted
+    # extensions are never loaded.
+    extensions: str = ""
 
     # Worker loop.
     worker_poll_seconds: float = Field(default=15.0, gt=0)

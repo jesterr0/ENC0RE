@@ -139,7 +139,7 @@ The owner answers these. Until then, build with the stated default.
 
 | Question | Decision |
 | --- | --- |
-| Application name. | **Enc0re** (owner, 2026-12-02). Renamed throughout in milestone 4.1: CLI `enc0re`, Python package `enc0re`, environment prefix `ENC0RE_`, entry-point group `enc0re.consumers`. "Claim" stays the domain word. |
+| Application name. | **Enc0re** (owner, 2026-12-02). Renamed throughout in milestone 4.1: CLI `enc0re`, Python package `enc0re`, environment prefix `ENC0RE_`, entry-point group `enc0re.extensions` (4.3). "Claim" stays the domain word. |
 | Repository license. | MIT. The upstream repository will live under github.com/jesterr0 and stays private for now; named after the application (Enc0re). |
 | Default claim lifetime and reminder lead time. | No expiry by default. Managers can set a lifetime (and the reminder, 3 days by default) in Settings. |
 | Default active claim limit per member. | No limit by default. Managers can set one in Settings. |

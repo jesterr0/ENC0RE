@@ -11,9 +11,14 @@ from enc0re.matching.complete import EVENT_TYPE, EVENT_VERSION
 
 # Contract name -> supported versions, oldest first.
 CONTRACTS: dict[str, list[str]] = {
+    "extension": ["1.0"],  # the registration format (enc0re.extensions)
     "release_source": list(SUPPORTED_CONTRACTS),
     "completion_consumer": ["1.0"],
 }
+
+# Contract name -> {version: note}: still supported, to be dropped in a later
+# major release (policy in docs/contracts/extensions.md). `enc0re check` warns.
+DEPRECATED_CONTRACTS: dict[str, dict[str, str]] = {}
 
 # Event type -> payload versions the core emits.
 EVENTS: dict[str, list[int]] = {EVENT_TYPE: [EVENT_VERSION]}

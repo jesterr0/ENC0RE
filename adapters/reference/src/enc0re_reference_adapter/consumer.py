@@ -1,6 +1,6 @@
 """Completion consumer: append each event to a JSON Lines file.
 
-Enable it with ENC0RE_CONSUMERS=reference-jsonl and set
+Enable it with ENC0RE_EXTENSIONS=reference and set
 ENC0RE_REFERENCE_EVENTS_FILE. Delivery is at least once, so the consumer
 skips an event_id it already wrote.
 """

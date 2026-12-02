@@ -1,6 +1,8 @@
 """Command line entry point: `enc0re <command>`.
 
 enc0re --version               print the core version
+enc0re check                   refuse to start with a missing or incompatible extension
+enc0re extensions              list installed extensions and their compatibility
 enc0re migrate                 apply database migrations
 enc0re web [--host H --port P] run the web server
 enc0re worker                  run the background worker
@@ -108,11 +110,61 @@ def cmd_reparse(args) -> int:
     return 0
 
 
+def _print_status(status) -> None:
+    ext = status.extension
+    state = "enabled" if status.enabled else "disabled"
+    health = "ok" if status.ok else "PROBLEM"
+    version = ext.version if ext else "-"
+    print(f"{status.id} {version}  {state}  {health}")
+    if ext:
+        print(f"  {ext.name}")
+        caps = ", ".join(f"{c.name} {c.contract}" for c in ext.capabilities.values())
+        print(f"  capabilities: {caps}")
+        for f in ext.config:
+            flags = ", ".join([f.type] + [k for k in ("required", "secret") if getattr(f, k)])
+            state = "set" if os.environ.get(f.name) else "not set"
+            print(f"  setting {f.name} ({flags}): {state}")
+    for problem in status.problems:
+        print(f"  problem: {problem}")
+    for warning in status.warnings:
+        print(f"  warning: {warning}")
+
+
+def cmd_extensions(_args) -> int:
+    from enc0re.extensions import ENTRY_POINT_GROUP, inspect
+
+    statuses = inspect(include_disabled=True)
+    if not statuses:
+        print(f"No extensions installed (entry point group {ENTRY_POINT_GROUP}).")
+    for status in statuses:
+        _print_status(status)
+    return 0
+
+
+def cmd_check(_args) -> int:
+    from enc0re.extensions import inspect
+    from enc0re.version import CONTRACTS
+
+    statuses = inspect()
+    for status in statuses:
+        if not status.ok or status.warnings:
+            _print_status(status)
+    bad = [s.id for s in statuses if not s.ok]
+    if bad:
+        print(f"enc0re {__version__}: cannot start, extension problems: {', '.join(bad)}")
+        return 1
+    supported = "; ".join(f"{k} {', '.join(v)}" for k, v in CONTRACTS.items())
+    print(f"enc0re {__version__}: {len(statuses)} enabled extension(s) compatible ({supported})")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     _logging()
     parser = argparse.ArgumentParser(prog="enc0re")
     parser.add_argument("--version", action="version", version=f"enc0re {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("check").set_defaults(func=cmd_check)
+    sub.add_parser("extensions").set_defaults(func=cmd_extensions)
     sub.add_parser("migrate").set_defaults(func=cmd_migrate)
     web = sub.add_parser("web")
     web.add_argument("--host", default="0.0.0.0")

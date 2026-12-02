@@ -1,7 +1,8 @@
 """Completion event delivery (docs/contracts/completion-event.md).
 
-Consumers are Python callables registered as entry points in the group
-`enc0re.consumers` and enabled by name in ENC0RE_CONSUMERS. The worker:
+A consumer is an extension (enc0re.extensions, docs/contracts/extensions.md)
+with the `completion_consumer` capability, enabled by its ID in
+ENC0RE_EXTENSIONS. Its consumer name is the extension ID. The worker:
 
 1. records each enabled consumer in `consumer` (first_seen_at is where its
    event stream starts),
@@ -20,19 +21,17 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
-from importlib.metadata import entry_points
 
 from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from enc0re.config import get_config
+from enc0re import extensions
 from enc0re.db import session_scope
 from enc0re.models import Consumer, OutboxDelivery, OutboxEvent
 
 log = logging.getLogger("enc0re.events")
 
-ENTRY_POINT_GROUP = "enc0re.consumers"
 MAX_ATTEMPTS = 20
 BASE_DELAY = timedelta(seconds=30)
 MAX_DELAY = timedelta(hours=6)
@@ -41,7 +40,7 @@ BATCH = 100
 Deliver = Callable[[dict], None]
 
 # In-process registrations (tests, or a deployment wiring a consumer in code).
-# These are enabled without being listed in ENC0RE_CONSUMERS.
+# These are enabled without being listed in ENC0RE_EXTENSIONS.
 _registered: dict[str, Deliver] = {}
 
 
@@ -53,27 +52,35 @@ def unregister_consumer(name: str) -> None:
     _registered.pop(name, None)
 
 
-def enabled_names() -> list[str]:
-    listed = [n.strip() for n in get_config().consumers.split(",") if n.strip()]
-    return sorted(set(listed) | set(_registered))
+def _consumer_statuses() -> list[extensions.Status]:
+    """Enabled extensions that are (or may be, when unreadable) consumers."""
+    return [
+        s
+        for s in extensions.inspect()
+        if s.extension is None or "completion_consumer" in s.extension.capabilities
+    ]
+
+
+def enabled_names(statuses: list[extensions.Status] | None = None) -> list[str]:
+    statuses = _consumer_statuses() if statuses is None else statuses
+    return sorted({s.id for s in statuses} | set(_registered))
 
 
 def load_consumers() -> tuple[dict[str, Deliver], dict[str, str]]:
-    """(loaded consumers, {name: problem}) for every enabled name."""
+    """(loaded consumers, {name: problem}) for every enabled consumer."""
     loaded: dict[str, Deliver] = dict(_registered)
     problems: dict[str, str] = {}
-    wanted = [n for n in enabled_names() if n not in loaded]
-    if wanted:
-        available = {ep.name: ep for ep in entry_points(group=ENTRY_POINT_GROUP)}
-        for name in wanted:
-            ep = available.get(name)
-            if ep is None:
-                problems[name] = f"Not installed: no entry point {name!r} in {ENTRY_POINT_GROUP}."
-                continue
-            try:
-                loaded[name] = ep.load()
-            except Exception as exc:
-                problems[name] = f"Failed to load: {type(exc).__name__}: {exc}"
+    for status in _consumer_statuses():
+        if status.id in loaded:
+            continue
+        if not status.ok:
+            problems[status.id] = "; ".join(status.problems)
+            continue
+        target = status.extension.capabilities["completion_consumer"].target
+        try:
+            loaded[status.id] = extensions.load_target(target)
+        except Exception as exc:
+            problems[status.id] = f"Failed to load {target}: {type(exc).__name__}: {exc}"
     return loaded, problems
 
 

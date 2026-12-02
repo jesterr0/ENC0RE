@@ -4,14 +4,13 @@ Status: **draft**, stabilized in milestone 4. A completion consumer is trusted s
 
 ## Registration
 
-A consumer is a Python callable exposed through the entry point group `enc0re.consumers`:
+A consumer is an extension with the `completion_consumer` capability, registered through the `enc0re.extensions` entry point (`extensions.md`), which names its `deliver` function:
 
-```toml
-[project.entry-points."enc0re.consumers"]
-my-consumer = "my_package.consumer:deliver"
+```python
+"capabilities": {"completion_consumer": {"contract": "1.0", "deliver": "my_package.consumer:deliver"}}
 ```
 
-The operator enables it explicitly with `ENC0RE_CONSUMERS=my-consumer,other` (comma-separated entry point names). Installed but unlisted consumers are not loaded. A listed name that is not installed is logged at startup and shown to managers as failing.
+The operator enables it explicitly by extension ID, `ENC0RE_EXTENSIONS=my-consumer,other`. Installed but unlisted extensions are not loaded. The consumer's name is its extension ID. An enabled consumer that is not installed, is incompatible or lacks a required setting is not loaded; `enc0re check` fails, and managers see it as failing on **Releases → Deliveries**.
 
 The callable signature is `deliver(event: dict) -> None`. Returning means delivered. Raising means failed; the worker retries later.
 

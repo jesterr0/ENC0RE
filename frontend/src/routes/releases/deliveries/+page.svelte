@@ -53,8 +53,8 @@
 		<section aria-labelledby="consumers-heading" class="stack">
 			<h2 id="consumers-heading">Consumers</h2>
 			<p class="muted">
-				Extensions that act on completed claims. The operator enables them with
-				<code>ENC0RE_CONSUMERS</code>; a failed delivery never reopens a claim.
+				Extensions that act on completed claims. The operator enables them by ID with
+				<code>ENC0RE_EXTENSIONS</code>; a failed delivery never reopens a claim.
 			</p>
 			{#if consumers.length === 0}
 				<p class="muted">No consumers are enabled.</p>
