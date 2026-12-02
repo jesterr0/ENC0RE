@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { api, type ClaimInfo } from '#lib/api.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import Modal from '#lib/components/Modal.svelte';
 
 	type Action = { kind: 'release' | 'extend'; claim: ClaimInfo };
 
@@ -11,7 +12,7 @@
 	let notice = $state<string | null>(null);
 	let action = $state<Action | null>(null);
 	let actionError = $state<string | null>(null);
-	let dialog: HTMLDialogElement;
+	let dialogOpen = $state(false);
 
 	const expiring = $derived((claims ?? []).filter((c) => c.expiring_soon));
 	const ownClaim = $derived(action?.claim.member === session.info?.user?.username);
@@ -45,7 +46,7 @@
 	function ask(kind: Action['kind'], claim: ClaimInfo) {
 		action = { kind, claim };
 		actionError = null;
-		dialog.showModal();
+		dialogOpen = true;
 	}
 
 	async function submitAction(event: SubmitEvent) {
@@ -56,7 +57,7 @@
 		try {
 			if (action.kind === 'release') await api.cancelClaim(action.claim.id, reason);
 			else await api.extendClaim(action.claim.id, Number(form.get('days')), reason);
-			dialog.close();
+			dialogOpen = false;
 			await reload();
 		} catch (e) {
 			actionError = (e as Error).message;
@@ -128,11 +129,9 @@
 	{/if}
 </main>
 
-<dialog bind:this={dialog} aria-labelledby="action-title" onclose={() => (action = null)}>
+<Modal bind:open={dialogOpen} dismissable={false} onclosed={() => (action = null)}
+	title={action?.kind === 'extend' ? 'Extend this claim?' : 'Release this claim?'}>
 	{#if action}
-		<h1 id="action-title">
-			{action.kind === 'extend' ? 'Extend this claim?' : 'Release this claim?'}
-		</h1>
 		<p>
 			<strong>{action.claim.title}</strong> · {scope(action.claim)} · {action.claim.variant_label}
 			{#if !ownClaim}<span class="muted"> · claimed by {action.claim.member}</span>{/if}
@@ -140,7 +139,7 @@
 		{#if action.kind === 'release'}
 			<p class="muted">Anyone can claim it again. The claim stays in history as cancelled.</p>
 		{/if}
-		<form method="dialog" class="stack" onsubmit={submitAction}>
+		<form class="stack" onsubmit={submitAction}>
 			{#if action.kind === 'extend'}
 				<div class="field">
 					<label for="extend-days">Extra days</label>
@@ -156,14 +155,13 @@
 			{/if}
 			{#if actionError}<p class="error" role="alert">{actionError}</p>{/if}
 			<div class="row-end">
-				<!-- The dialog guide puts initial focus on the safe action of a destructive confirm. -->
-				<!-- svelte-ignore a11y_autofocus -->
-				<button type="button" class="secondary" autofocus onclick={() => dialog.close()}>Keep</button>
+				<!-- Initial focus on the safe action of a destructive confirm. -->
+				<button type="button" class="secondary" data-autofocus onclick={() => (dialogOpen = false)}>Keep</button>
 				<button type="submit">{action.kind === 'extend' ? 'Extend' : 'Release'}</button>
 			</div>
 		</form>
 	{/if}
-</dialog>
+</Modal>
 
 <style>
 	main {
@@ -211,9 +209,5 @@
 	}
 	.ok {
 		color: var(--accent);
-	}
-	dialog h1 {
-		font-size: var(--text-xl);
-		margin: 0 0 0.75rem;
 	}
 </style>

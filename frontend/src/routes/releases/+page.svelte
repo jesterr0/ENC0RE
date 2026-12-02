@@ -11,6 +11,7 @@
 	import { page } from '$app/state';
 	import ReleasesNav from '#lib/ReleasesNav.svelte';
 	import { session } from '#lib/session.svelte.ts';
+	import Modal from '#lib/components/Modal.svelte';
 	import Select from '#lib/components/Select.svelte';
 
 	const STATUSES: { value: SightingStatus | 'all'; label: string }[] = [
@@ -34,7 +35,7 @@
 	let notice = $state<string | null>(null);
 
 	// The action dialog: complete the candidate claim, or dismiss the sighting.
-	let dialog: HTMLDialogElement;
+	let dialogOpen = $state(false);
 	let action = $state<{ kind: 'complete' | 'dismiss'; sighting: Sighting } | null>(null);
 	let reason = $state('');
 	let busy = $state(false);
@@ -92,7 +93,7 @@
 	function openAction(kind: 'complete' | 'dismiss', sighting: Sighting) {
 		action = { kind, sighting };
 		reason = '';
-		dialog.showModal();
+		dialogOpen = true;
 	}
 
 	async function submitAction(event: SubmitEvent) {
@@ -109,7 +110,7 @@
 			} else {
 				await act(() => api.dismissSighting(sighting.id, reason.trim()), 'Sighting dismissed.');
 			}
-			dialog.close();
+			dialogOpen = false;
 		} finally {
 			busy = false;
 		}
@@ -244,11 +245,9 @@
 	{/if}
 </main>
 
-<dialog bind:this={dialog} aria-labelledby="action-title" onclose={() => (action = null)}>
+<Modal bind:open={dialogOpen} dismissable={false} onclosed={() => (action = null)}
+	title={action?.kind === 'complete' ? 'Complete this claim?' : 'Dismiss this sighting?'}>
 	{#if action}
-		<h1 id="action-title">
-			{action.kind === 'complete' ? 'Complete this claim?' : 'Dismiss this sighting?'}
-		</h1>
 		<p><code class="name">{action.sighting.raw_name}</code></p>
 		{#if action.kind === 'complete' && action.sighting.claim}
 			<p>
@@ -267,16 +266,15 @@
 					required={action.kind === 'complete'}></textarea>
 			</div>
 			<div class="actions">
-				<!-- The dialog guide puts initial focus on the safe action of an irreversible confirm. -->
-				<!-- svelte-ignore a11y_autofocus -->
-				<button type="button" class="secondary" autofocus onclick={() => dialog.close()}>Cancel</button>
+				<!-- Initial focus on the safe action of an irreversible confirm. -->
+				<button type="button" class="secondary" data-autofocus onclick={() => (dialogOpen = false)}>Cancel</button>
 				<button type="submit" disabled={busy || (action.kind === 'complete' && !reason.trim())}>
 					{action.kind === 'complete' ? 'Complete claim' : 'Dismiss'}
 				</button>
 			</div>
 		</form>
 	{/if}
-</dialog>
+</Modal>
 
 <style>
 	main {
@@ -371,21 +369,6 @@
 		gap: 0.75rem;
 		align-items: center;
 		justify-content: center;
-	}
-	dialog {
-		max-inline-size: min(36rem, 92vw);
-	}
-	dialog h1 {
-		font-size: var(--text-xl);
-		margin-block-start: 0;
-	}
-	textarea {
-		font: inherit;
-		padding: 0.45rem 0.6rem;
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		background: var(--input);
-		color: var(--text);
 	}
 	@media (width < 520px) {
 		.facts {

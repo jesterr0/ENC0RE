@@ -2,10 +2,11 @@
 	// Claim confirmation. Shows the exact scope and the same eligibility result the
 	// server enforces (GET /api/claims/check), then POSTs the claim.
 	import { api, ApiError, type Eligibility, type WorkRef } from './api.ts';
+	import Modal from './components/Modal.svelte';
 
 	let { onclaimed }: { onclaimed: () => void } = $props();
 
-	let dialog: HTMLDialogElement;
+	let shown = $state(false);
 	let work = $state<WorkRef | null>(null);
 	let seasonLabel = $state<string | null>(null);
 	let elig = $state<Eligibility | null>(null);
@@ -19,7 +20,7 @@
 		elig = null;
 		error = null;
 		confirmRelease = false;
-		dialog.showModal();
+		shown = true;
 		try {
 			elig = await api.checkClaim(target);
 		} catch (e) {
@@ -34,7 +35,7 @@
 		error = null;
 		try {
 			await api.createClaim(work, confirmRelease);
-			dialog.close();
+			shown = false;
 			onclaimed();
 		} catch (e) {
 			error = (e as Error).message;
@@ -50,8 +51,7 @@
 	);
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="claim-title" closedby="any">
-	<h1 id="claim-title">Claim this?</h1>
+<Modal bind:open={shown} title="Claim this?">
 	{#if work}
 		<dl class="scope">
 			<dt>Title</dt>
@@ -85,30 +85,26 @@
 	{/if}
 	{#if error && error !== elig?.blocked_message}<p class="error" role="alert">{error}</p>{/if}
 
-	<form method="dialog" onsubmit={submit} class="stack">
+	<form onsubmit={submit} class="stack">
 		{#if elig?.needs_confirmation && !elig.blocked}
 			<label class="inline">
 				<input type="checkbox" bind:checked={confirmRelease} /> Claim it anyway
 			</label>
 		{/if}
 		<div class="actions">
-			<button type="button" class="secondary" onclick={() => dialog.close()}>Cancel</button>
+			<button type="button" class="secondary" onclick={() => (shown = false)}>Cancel</button>
 			<!-- No autofocus: Claim is disabled until the check returns, so focus lands on Cancel. -->
 			<button type="submit" disabled={!canClaim || busy}>Claim</button>
 		</div>
 	</form>
-</dialog>
+</Modal>
 
 <style>
-	h1 {
-		font-size: var(--text-xl);
-		margin: 0 0 0.75rem;
-	}
 	.scope {
 		display: grid;
 		grid-template-columns: max-content 1fr;
 		gap: 0.25rem 1rem;
-		margin: 0 0 0.75rem;
+		margin: 0;
 	}
 	.scope dt {
 		color: var(--muted);

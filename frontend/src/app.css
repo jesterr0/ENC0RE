@@ -368,24 +368,6 @@
 		align-content: start;
 	}
 
-	/* Native modal dialogs (dialog guide): no role/aria-modal, scroll contained. */
-	dialog:not([data-slot]) {
-		border: 1px solid var(--border);
-		border-radius: var(--radius-lg);
-		background: var(--raised);
-		color: inherit;
-		padding: 1.25rem 1.5rem;
-		width: min(32rem, calc(100vw - 2rem));
-	}
-	dialog:not([data-slot]):modal {
-		overscroll-behavior: contain;
-	}
-	dialog::backdrop {
-		background: rgb(0 0 0 / 0.45);
-		overflow: hidden;
-		overscroll-behavior: contain;
-	}
-
 	/* Hidden visually, still read by assistive technology. */
 	.visually-hidden {
 		position: absolute;
