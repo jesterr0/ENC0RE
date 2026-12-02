@@ -7,7 +7,7 @@
 #   docker compose exec tmdb_service manage_jobs full_sweep --force
 #
 # Several installations on one machine share one TMDB-Service, run as its own
-# stack: see "Sharing one TMDB-Service" in README.md (deploy/compose.shared-catalog.yaml).
+# stack: see docs/install.md, step 4A (deploy/compose.shared-catalog.yaml).
 
 services:
   db:

@@ -1,0 +1,146 @@
+# Writing and installing extensions
+
+An extension connects Enc0re to the outside world. It is a Python distribution of its own, versioned on its own, that does one or both of:
+
+- **Release source:** reads a tracker and tells Enc0re which releases it saw, over HTTP. Enc0re decides what each sighting means; a matching season pack completes the claim.
+- **Completion consumer:** reacts when a claim completes (post to a tracker, update a credit sheet). The worker calls it with an event.
+
+The reference adapter in [`adapters/reference/`](../adapters/reference/) does both, with the standard library only, and is the worked example throughout. The rules are in the contracts; this page is how to apply them:
+
+| Contract | Version |
+| --- | --- |
+| [Release source](contracts/release-source.md) | 1.0 |
+| [Completion consumer](contracts/completion-event.md) | 1.0 |
+| [Extension registration](contracts/extensions.md) (also the compatibility and deprecation policy) | 1.0 |
+
+An extension never imports Enc0re, reads its tables, or shares its database. Enc0re's tables change between versions without notice; the contracts don't.
+
+## Registering
+
+Every extension declares itself with one entry point in the group `enc0re.extensions`. The name is its stable ID; the value is a plain dict in a module that imports nothing heavy:
+
+```toml
+# pyproject.toml
+[project.entry-points."enc0re.extensions"]
+my-tracker = "my_tracker:EXTENSION"
+```
+
+```python
+# my_tracker/__init__.py
+EXTENSION = {
+    "contract": "1.0",
+    "name": "My Tracker",
+    "capabilities": {
+        "release_source": {"contract": "1.0"},
+        "completion_consumer": {"contract": "1.0", "deliver": "my_tracker.consumer:deliver"},
+    },
+    "config": [
+        {"name": "MY_TRACKER_API_KEY", "type": "string", "secret": True, "required": True,
+         "description": "API key for posting completions."},
+    ],
+}
+```
+
+List every environment variable the extension reads in `config`. `enc0re extensions` shows them (never the values of secret ones) and `enc0re check` refuses to start when a required one is unset. Give them a prefix of your own (`MY_TRACKER_…`) so they can't clash with Enc0re's `ENC0RE_…` variables or another extension's. (The reference adapter ships with Enc0re and uses `ENC0RE_URL`, `ENC0RE_SOURCE_TOKEN` and `ENC0RE_REFERENCE_EVENTS_FILE`; the core never uses those names, and a test checks it.)
+
+## A release source
+
+A release source runs as its own process, anywhere that can reach Enc0re over HTTP. A manager adds a source under **Releases → Sources**, marks it trusted or not, and gives you its token once.
+
+One pass of a polling source:
+
+1. `GET /api/ingest/v1/source` with `Authorization: Bearer <token>`. Read `checkpoint` (where you stopped) and `contracts` (send the highest version you know that is listed).
+2. Fetch what the tracker has after the checkpoint, in a stable order.
+3. Map each item to a sighting: the tracker's item ID, the release name exactly as shown, the publication time **with its offset**, the link, TMDb (or IMDb) IDs, and evidence the tracker knows better than the name (season pack or episode, season number, resolution).
+4. `POST /api/ingest/v1/sightings` in batches of up to 500 (and 2 MB), each carrying the checkpoint to resume after that batch. The checkpoint is stored with the batch, so it only moves when the batch is stored.
+5. Wait, and repeat.
+
+What makes a source safe to restart and replay:
+
+- **Build sightings only from the tracker's data.** The same item must produce the same sighting every time; never stamp the current time. A replay then changes nothing.
+- **Never move your own cursor ahead of the core.** Keep it in the core's checkpoint, or save it locally only after a `200`.
+- **On a network error or a `5xx`, send the same batch again.** Nothing is guaranteed stored, and a repeat is harmless.
+- **On a `4xx`, stop and report it** (exit non-zero, log it). `401` bad token, `403` source disabled, `422` a contract version or a sighting the core refuses (`errors` says which field of which sighting). Retrying won't help.
+- **Send `published_at` with the tracker's true offset or in UTC.** It decides whether a release came after the claim.
+
+The reference source is [`adapters/reference/src/enc0re_reference_adapter/source.py`](../adapters/reference/src/enc0re_reference_adapter/source.py): `to_sighting` maps an item, `run` does one pass.
+
+## A completion consumer
+
+A consumer runs inside the worker. The worker calls `deliver(event)` for each completion:
+
+```python
+def deliver(event: dict) -> None:
+    if already_done(event["event_id"]):
+        return
+    post_to_tracker(event["claim"], event["release"], timeout=10)
+    remember(event["event_id"])
+```
+
+- **Return** when it is done; **raise** to have it retried (from 30 seconds, doubling up to 6 hours, 20 attempts; then managers see it as failed and can retry it under **Releases → Deliveries**).
+- **Deduplicate on `event_id`.** Delivery is at least once.
+- **Be quick and set timeouts.** The worker delivers between its other jobs, so a consumer that hangs delays matching.
+- **Ignore fields you don't know.** Later core releases may add some.
+- Keep your state in your own storage: a file, your own database, or your own schema named after your extension (`ext_my_tracker`). Not in Enc0re's tables.
+
+The reference consumer is [`adapters/reference/src/enc0re_reference_adapter/consumer.py`](../adapters/reference/src/enc0re_reference_adapter/consumer.py).
+
+## Testing
+
+The adapter test kit in [`adapters/testkit/`](../adapters/testkit/) checks an extension against the contracts without installing Enc0re. It runs your source against a fake core (valid batches, a second pass that changes nothing, resuming from the checkpoint, replay, recovery after a failed request, reporting refusals, the registration) and calls your consumer with sample events. Its [README](../adapters/testkit/README.md) shows the few lines of pytest it needs; [`adapters/reference/tests/test_contract.py`](../adapters/reference/tests/test_contract.py) is the example.
+
+## Installing into an installation
+
+### A consumer (and the registration)
+
+Consumers and registrations are read inside Enc0re's image, so install the extension into a derived image. Next to `compose.yaml`:
+
+```dockerfile
+# Dockerfile.extensions
+ARG ENC0RE_VERSION=0.1.0
+FROM ghcr.io/jesterr0/enc0re:${ENC0RE_VERSION}
+USER root
+# From an index, pinned:
+RUN uv pip install --python /opt/venv/bin/python my-tracker==1.2.0
+# Or from a wheel next to this file:
+# COPY my_tracker-1.2.0-py3-none-any.whl /tmp/
+# RUN uv pip install --python /opt/venv/bin/python /tmp/my_tracker-1.2.0-py3-none-any.whl
+USER enc0re
+```
+
+```yaml
+# compose.extensions.yaml
+services:
+  web:
+    image: enc0re-local:0.1.0-ext
+    build: {context: ., dockerfile: Dockerfile.extensions}
+  worker:
+    image: enc0re-local:0.1.0-ext
+    build: {context: ., dockerfile: Dockerfile.extensions}
+```
+
+In `.env`, add the file to `COMPOSE_FILE` (keep any others already there), enable the extension and set its settings:
+
+```sh
+COMPOSE_FILE=compose.yaml:compose.extensions.yaml
+ENC0RE_EXTENSIONS=my-tracker
+MY_TRACKER_API_KEY=...
+```
+
+Then `docker compose build && docker compose up -d`, and check with `docker compose exec web enc0re extensions`. When you upgrade Enc0re, change `ENC0RE_VERSION` and the image tag, and rebuild.
+
+### A release source
+
+A release source only needs to reach Enc0re's web address; it doesn't have to be installed in the image. Run it the way you schedule anything: a systemd timer or cron job, a container of its own, or a service in the same Compose project that reaches `http://web:8080`:
+
+```yaml
+  my-tracker-source:
+    image: enc0re-local:0.1.0-ext       # or the extension's own image
+    entrypoint: ["sh", "-c", "while true; do my-tracker-source; sleep 600; done"]
+    environment:
+      MY_TRACKER_CORE_URL: http://web:8080
+      MY_TRACKER_SOURCE_TOKEN: ${MY_TRACKER_SOURCE_TOKEN}
+    restart: unless-stopped
+```
+
+Pin the extension's version as you pin Enc0re's. The contract versions are what tie the two together: `GET /api/version` lists the ones a running core supports, and the extension's registration says which it was written for.

@@ -1,6 +1,6 @@
 # Use a TMDB-Service that runs as its own Compose stack on this machine, shared
 # by several Enc0re installations. The worker joins that stack's network, named
-# in ENC0RE_CATALOG_NETWORK. See "Sharing one TMDB-Service" in README.md.
+# in ENC0RE_CATALOG_NETWORK. See docs/install.md, step 4A.
 #
 # Enable it in .env:
 #   COMPOSE_FILE=compose.yaml:deploy/compose.shared-catalog.yaml
