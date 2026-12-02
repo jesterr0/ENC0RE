@@ -1,11 +1,12 @@
 """Group configuration: name, claimable scopes, and the variant profile."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from claims.matching.queue import requeue
 from claims.models import Claim, User
 from claims.settings import enabled_scopes, get_setting, set_setting
 from claims.variants import (
@@ -44,6 +45,8 @@ class GroupOut(BaseModel):
     existing_release_rule: ReleaseRule
     lifetime_days: int | None
     reminder_days: int
+    group_tags: list[str]
+    tolerance_hours: float
     profile: ProfileOut
 
 
@@ -56,6 +59,12 @@ class GroupPatch(BaseModel):
     # Send null for "claims never expire". Applies to new claims and renewals.
     lifetime_days: int | None = Field(default=None, ge=1, le=3650)
     reminder_days: int | None = Field(default=None, ge=0, le=365)
+    # Release group tags whose releases complete claims. Changing them, or the
+    # tolerance, sends sightings in review (and ignored ones) back to matching.
+    group_tags: list[Annotated[str, Field(min_length=1, max_length=64)]] | None = Field(
+        default=None, max_length=32
+    )
+    tolerance_hours: float | None = Field(default=None, ge=0, le=168)
 
 
 class ReviewItemOut(BaseModel):
@@ -95,6 +104,8 @@ def _group_out(db: Db) -> GroupOut:
         existing_release_rule=get_setting(db, "claims.existing_release_rule"),
         lifetime_days=get_setting(db, "claims.lifetime_days"),
         reminder_days=get_setting(db, "claims.reminder_days"),
+        group_tags=get_setting(db, "matching.group_tags"),
+        tolerance_hours=get_setting(db, "matching.tolerance_hours"),
         profile=_profile_out(db),
     )
 
@@ -159,6 +170,16 @@ def update_group(body: GroupPatch, db: Db, manager: Manager) -> GroupOut:
         set_setting(db, "claims.lifetime_days", body.lifetime_days, actor_id=manager.id)
     if body.reminder_days is not None:
         set_setting(db, "claims.reminder_days", body.reminder_days, actor_id=manager.id)
+    if body.group_tags is not None:
+        tags = sorted({t.strip() for t in body.group_tags if t.strip()}, key=str.lower)
+        if tags != get_setting(db, "matching.group_tags"):
+            set_setting(db, "matching.group_tags", tags, actor_id=manager.id)
+            requeue(db, statuses=("unresolved", "ignored"))
+    if body.tolerance_hours is not None and body.tolerance_hours != get_setting(
+        db, "matching.tolerance_hours"
+    ):
+        set_setting(db, "matching.tolerance_hours", body.tolerance_hours, actor_id=manager.id)
+        requeue(db, statuses=("unresolved",))
     db.commit()
     return _group_out(db)
 

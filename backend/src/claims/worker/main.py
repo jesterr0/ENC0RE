@@ -1,9 +1,12 @@
 """Background worker.
 
-Jobs: refresh the catalog projection when due or requested (milestone 1), and
-expire claims past their deadline (milestone 2).
-Milestone 3 adds release sources, matching, and event delivery to this loop.
-Run several workers safely: each job takes a PostgreSQL advisory lock.
+Jobs, in order on every iteration:
+1. expire claims past their deadline (milestone 2),
+2. match pending sightings (claims.matching.queue),
+3. deliver completion events to consumers (claims.events),
+4. refresh the catalog projection when due or requested (milestone 1).
+Run several workers safely: catalog refresh takes an advisory lock; matching
+and delivery lock individual rows with SKIP LOCKED.
 """
 
 from __future__ import annotations
@@ -17,6 +20,8 @@ from claims.catalog.sync import CatalogNotConfigured, refresh_catalog
 from claims.claiming import expire_due_claims
 from claims.config import get_config
 from claims.db import session_scope
+from claims.events import deliver_due, ensure_consumers
+from claims.matching.queue import process_pending
 from claims.models import CatalogSyncState
 from claims.settings import get_setting
 
@@ -50,11 +55,26 @@ def expire_claims() -> int:
     return len(ids)
 
 
+def match_sightings() -> None:
+    stats = process_pending()
+    if stats.processed or stats.failed:
+        log.info(
+            "matched %d sightings (%d failed): %s", stats.processed, stats.failed, stats.reasons
+        )
+
+
+def deliver_events() -> None:
+    stats = deliver_due()
+    if stats.delivered or stats.failed:
+        log.info("delivered %d events, %d failed", stats.delivered, stats.failed)
+
+
 def run_once() -> None:
-    try:
-        expire_claims()
-    except Exception:
-        log.exception("claim expiry failed")
+    for job in (ensure_consumers, expire_claims, match_sightings, deliver_events):
+        try:
+            job()
+        except Exception:
+            log.exception("%s failed", job.__name__)
     if not get_config().catalog_database_url:
         return
     if not catalog_refresh_due():

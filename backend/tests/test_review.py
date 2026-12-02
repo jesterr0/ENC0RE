@@ -1,0 +1,346 @@
+"""Milestone 3.6: worker jobs (matching retries, event delivery) and operator review."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from sqlalchemy import func, select, text
+
+from claims import events
+from claims.matching import queue
+from claims.models import (
+    CatalogSeason,
+    CatalogTitle,
+    Claim,
+    ClaimEvent,
+    Consumer,
+    OutboxDelivery,
+    OutboxEvent,
+    Sighting,
+)
+from claims.settings import set_setting
+from claims.worker.main import run_once
+from tests.conftest import login, make_user
+
+T0 = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
+PACK = "Show.S01.2160p.WEB-DL.DV-GRP"
+
+
+def item(n, name=PACK, hours=24, **over) -> dict:
+    return {
+        "source_item_id": str(n),
+        "raw_name": name,
+        "published_at": (T0 + timedelta(hours=hours)).isoformat(),
+        "external_ids": {"tmdb": {"media_type": "tv", "id": 1399}},
+        **over,
+    }
+
+
+@pytest.fixture
+def setup(client, db):
+    """A manager, a member with a season claim, and a trusted source."""
+    db.add_all(
+        [
+            CatalogTitle(media_type="tv", tmdb_id=1399, title="Show"),
+            CatalogSeason(series_id=1399, season_number=1),
+        ]
+    )
+    make_user(db, "boss", role="manager")
+    ann = make_user(db, "ann")
+    claim = Claim(
+        member_id=ann.id,
+        media_type="tv",
+        tmdb_id=1399,
+        season_number=1,
+        variant_key="res=2160p",
+        title_snapshot="Show",
+        created_at=T0,
+    )
+    db.add(claim)
+    set_setting(db, "matching.group_tags", ["GRP"])
+    db.commit()
+    login(client, "boss")
+    r = client.post("/api/sources", json={"name": "tracker", "label": "Tracker", "trusted": True})
+    return {"claim": claim.id, "token": r.json()["token"], "source": r.json()["id"]}
+
+
+def ingest(client, token, *items):
+    r = client.post(
+        "/api/ingest/v1/sightings",
+        json={"contract": "1.0", "sightings": list(items)},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def claim_state(db, claim_id) -> str:
+    db.expire_all()
+    return db.get(Claim, claim_id).state
+
+
+def count(db, model, *where) -> int:
+    return db.scalar(select(func.count()).select_from(model).where(*where))
+
+
+@pytest.fixture
+def consumer():
+    received: list[dict] = []
+    events.register_consumer("recorder", received.append)
+    yield received
+    events.unregister_consumer("recorder")
+
+
+# ---------------------------------------------------------------- worker
+
+
+def test_worker_completes_and_delivers(client, db, setup, consumer):
+    ingest(client, setup["token"], item(1))
+    run_once()
+    assert claim_state(db, setup["claim"]) == "completed"
+    assert [e["type"] for e in consumer] == ["claim.completed"]
+    assert consumer[0]["claim"]["id"] == setup["claim"]
+    # A restart (another iteration) changes nothing and delivers nothing twice.
+    run_once()
+    assert len(consumer) == 1
+    assert count(db, OutboxDelivery, OutboxDelivery.status == "delivered") == 1
+
+
+def test_matching_error_is_retried_then_reviewed(client, db, setup, monkeypatch):
+    ingest(client, setup["token"], item(1))
+
+    def boom(db, sid):
+        raise RuntimeError("database hiccup")
+
+    monkeypatch.setattr(queue, "process_sighting", boom)
+    stats = queue.process_pending()
+    assert stats.failed == 1
+    db.expire_all()
+    s = db.scalar(select(Sighting))
+    assert (s.match_status, s.attempts) == ("pending", 1)
+    assert "database hiccup" in s.last_error
+    # Not due yet: nothing happens until the backoff passes.
+    assert queue.process_pending().failed == 0
+
+    for _ in range(queue.MAX_ATTEMPTS - 1):
+        db.execute(text("UPDATE sighting SET next_attempt_at = now()"))
+        db.commit()
+        queue.process_pending()
+    db.expire_all()
+    s = db.scalar(select(Sighting))
+    assert (s.match_status, s.match_reason, s.attempts) == ("unresolved", "error", 5)
+
+    # Fixed: a manager matches it again.
+    monkeypatch.undo()
+    r = client.post(f"/api/sightings/{s.id}/rematch")
+    assert r.json()["status"] == "pending"
+    run_once()
+    assert claim_state(db, setup["claim"]) == "completed"
+
+
+def test_retry_delays():
+    assert [queue.retry_delay(n).total_seconds() for n in (1, 2, 3)] == [30, 60, 120]
+    assert events.retry_delay(1).total_seconds() == 30
+    assert events.retry_delay(30) == timedelta(hours=6)
+
+
+def test_failing_consumer_is_retried_and_then_failed(client, db, setup):
+    calls = []
+
+    def flaky(payload):
+        calls.append(payload["event_id"])
+        raise ConnectionError("tracker down")
+
+    events.register_consumer("flaky", flaky)
+    try:
+        ingest(client, setup["token"], item(1))
+        run_once()
+        assert claim_state(db, setup["claim"]) == "completed"  # never undone
+        d = db.scalar(select(OutboxDelivery))
+        assert (d.status, d.attempts) == ("pending", 1)
+        assert d.next_attempt_at > datetime.now(UTC)
+        assert "tracker down" in d.last_error
+
+        db.execute(
+            text("UPDATE outbox_delivery SET attempts = :n, next_attempt_at = now()"),
+            {"n": events.MAX_ATTEMPTS - 1},
+        )
+        db.commit()
+        events.deliver_due()
+        db.expire_all()
+        d = db.scalar(select(OutboxDelivery))
+        assert d.status == "failed"
+        assert len(set(calls)) == 1  # the same stable event id every time
+
+        failed = client.get("/api/deliveries").json()
+        assert [(f["consumer"], f["status"], f["title"]) for f in failed] == [
+            ("flaky", "failed", "Show")
+        ]
+        (c,) = [c for c in client.get("/api/consumers").json() if c["name"] == "flaky"]
+        assert c["failed"] == 1 and "tracker down" in c["last_error"]
+
+        # The tracker is back; the manager retries.
+        events.register_consumer("flaky", lambda payload: None)
+        assert client.post(f"/api/deliveries/{d.id}/retry").status_code == 204
+        events.deliver_due()
+        db.expire_all()
+        assert db.scalar(select(OutboxDelivery)).status == "delivered"
+        assert client.post(f"/api/deliveries/{d.id}/retry").status_code == 404
+    finally:
+        events.unregister_consumer("flaky")
+
+
+def test_consumer_starts_from_when_it_was_enabled(client, db, setup):
+    ingest(client, setup["token"], item(1))
+    run_once()  # completed with no consumer enabled
+    received = []
+    events.register_consumer("late", received.append)
+    try:
+        run_once()
+        assert received == []
+        assert db.get(Consumer, "late") is not None
+    finally:
+        events.unregister_consumer("late")
+
+
+def test_listed_consumer_that_is_not_installed(client, db, setup, monkeypatch):
+    monkeypatch.setenv("CLAIMS_CONSUMERS", "missing-one")
+    from claims.config import get_config
+
+    get_config.cache_clear()
+    try:
+        run_once()
+        (c,) = client.get("/api/consumers").json()
+        assert c["name"] == "missing-one" and c["enabled"] is True
+        assert "Not installed" in c["last_error"]
+    finally:
+        monkeypatch.delenv("CLAIMS_CONSUMERS")
+        get_config.cache_clear()
+
+
+# ---------------------------------------------------------------- review
+
+
+def test_review_list_dismiss_and_rematch(client, db, setup):
+    ingest(
+        client,
+        setup["token"],
+        item(1, hours=2),  # inside the tolerance window
+        item(2, name="Show.S01E01.2160p-GRP"),  # ignored, not in review
+    )
+    run_once()
+    page = client.get("/api/sightings").json()
+    assert page["total"] == 1 and page["unresolved"] == 1
+    (s,) = page["items"]
+    assert (s["reason"], s["source"], s["trusted"]) == ("tolerance_window", "tracker", True)
+    assert s["message"].startswith("Published too close")
+    assert s["claim"]["id"] == setup["claim"] and s["claim"]["member"] == "ann"
+    assert s["release_name"] == PACK
+    assert s["parsed"]["scope"] == "season"
+
+    everything = client.get("/api/sightings", params={"status": ""})
+    assert everything.status_code == 422  # status must be a known value
+    ignored = client.get("/api/sightings", params={"status": "ignored"}).json()
+    assert [i["reason"] for i in ignored["items"]] == ["episode"]
+    assert (
+        client.get("/api/sightings", params={"q": "s01e01", "status": "ignored"}).json()["total"]
+        == 1
+    )
+
+    r = client.post(f"/api/sightings/{s['id']}/dismiss", json={"reason": "uploaded early"})
+    assert r.json()["status"] == "dismissed"
+    assert r.json()["detail"] == "Dismissed by boss: uploaded early"
+    assert client.get("/api/sightings").json()["unresolved"] == 0
+
+    r = client.post(f"/api/sightings/{s['id']}/rematch")
+    assert r.json()["status"] == "pending"
+    run_once()
+    assert client.get("/api/sightings").json()["items"][0]["reason"] == "tolerance_window"
+
+
+def test_manual_completion_from_a_review_item(client, db, setup, consumer):
+    ingest(client, setup["token"], item(1, hours=2))
+    run_once()
+    sid = client.get("/api/sightings").json()["items"][0]["id"]
+
+    r = client.post(f"/api/claims/{setup['claim']}/complete", json={"reason": "  "})
+    assert r.json()["detail"]["code"] == "reason_required"
+    r = client.post(
+        f"/api/claims/{setup['claim']}/complete",
+        json={"reason": "Checked the upload log", "sighting_id": sid},
+    )
+    assert r.status_code == 200, r.text
+    db.expire_all()
+    claim = db.get(Claim, setup["claim"])
+    assert (claim.state, claim.completion_mode, claim.close_reason) == (
+        "completed",
+        "manual",
+        "Checked the upload log",
+    )
+    assert claim.completed_sighting_id == sid and claim.completed_release_id is not None
+    ev = db.scalar(select(ClaimEvent).where(ClaimEvent.kind == "completed"))
+    assert ev.actor_id == claim.closed_by_id and ev.reason == "Checked the upload log"
+    s = db.get(Sighting, sid)
+    assert (s.match_status, s.match_reason) == ("matched", "completed")
+
+    run_once()
+    assert consumer[0]["completion"] == {
+        "mode": "manual",
+        "reason": "Checked the upload log",
+        "actor": "boss",
+    }
+    # Once only.
+    r = client.post(f"/api/claims/{setup['claim']}/complete", json={"reason": "again"})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "not_active"
+    assert count(db, OutboxEvent) == 1
+    # A completing sighting can't be dismissed or re-matched.
+    assert client.post(f"/api/sightings/{sid}/dismiss", json={}).status_code == 409
+    assert client.post(f"/api/sightings/{sid}/rematch").status_code == 409
+
+
+def test_manual_completion_without_a_sighting(client, db, setup):
+    r = client.post(f"/api/claims/{setup['claim']}/complete", json={"reason": "Posted by hand"})
+    assert r.status_code == 200
+    client.cookies.clear()
+    login(client, "ann")
+    body = client.get(f"/api/claims/{setup['claim']}").json()
+    assert body["completion"]["mode"] == "manual" and body["completion"]["release_name"] is None
+    assert body["close_reason"] == "Posted by hand"
+
+
+def test_changing_group_tags_rematches(client, db, setup):
+    set_setting(db, "matching.group_tags", [])
+    db.commit()
+    ingest(client, setup["token"], item(1))
+    run_once()
+    assert client.get("/api/sightings").json()["items"][0]["reason"] == "group_tags_unset"
+    r = client.patch("/api/group", json={"group_tags": [" GRP ", "grp2"]})
+    assert r.json()["group_tags"] == ["GRP", "grp2"]
+    run_once()
+    assert claim_state(db, setup["claim"]) == "completed"
+
+
+def test_tolerance_setting(client, setup):
+    r = client.patch("/api/group", json={"tolerance_hours": 1.5})
+    assert r.json()["tolerance_hours"] == 1.5
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("get", "/api/sightings"),
+        ("post", "/api/sightings/1/dismiss"),
+        ("post", "/api/sightings/1/rematch"),
+        ("post", "/api/claims/1/complete"),
+        ("get", "/api/consumers"),
+        ("get", "/api/deliveries"),
+        ("post", "/api/deliveries/1/retry"),
+    ],
+)
+def test_review_needs_a_manager(client, db, method, path):
+    make_user(db, "ann")
+    assert getattr(client, method)(path, headers={"X-CSRF-Token": "x"}).status_code == 401
+    login(client, "ann")
+    kwargs = {"json": {"reason": "x"}} if method == "post" else {}
+    assert getattr(client, method)(path, **kwargs).status_code == 403

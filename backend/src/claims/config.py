@@ -42,6 +42,10 @@ class Config(BaseSettings):
     branding_logo_file: str = ""
     branding_favicon_file: str = ""
 
+    # Completion consumers to load: entry point names in group "claims.consumers",
+    # comma-separated (docs/contracts/completion-event.md).
+    consumers: str = ""
+
     # Worker loop.
     worker_poll_seconds: float = Field(default=15.0, gt=0)
 

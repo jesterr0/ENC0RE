@@ -17,6 +17,7 @@ from claims.web.routes import (
     group,
     ingest,
     members,
+    review,
     sources,
     suggestions,
 )
@@ -45,6 +46,7 @@ def create_app() -> FastAPI:
     api.include_router(suggestions.router)
     api.include_router(branding.router)
     api.include_router(sources.router)
+    api.include_router(review.router)
     app.include_router(api)
     # Bearer-token API for release sources: no cookie, so no CSRF check.
     app.include_router(ingest.router)

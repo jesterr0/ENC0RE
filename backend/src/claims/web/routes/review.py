@@ -1,0 +1,356 @@
+"""Operator review (manager): sightings, manual completion, and event deliveries."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Any, Literal
+
+from fastapi import APIRouter, HTTPException, Query, status
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.orm import aliased
+
+from claims.claiming import ClaimError
+from claims.events import enabled_names, retry_delivery
+from claims.matching.complete import complete_claim
+from claims.matching.match import REASONS
+from claims.models import (
+    Claim,
+    Consumer,
+    OutboxDelivery,
+    OutboxEvent,
+    Release,
+    ReleaseSource,
+    Sighting,
+    User,
+)
+from claims.web.deps import Db, Manager
+
+router = APIRouter(tags=["review"])
+
+SightingStatus = Literal["pending", "matched", "unresolved", "ignored", "dismissed"]
+
+
+class ClaimRef(BaseModel):
+    id: int
+    title: str
+    member: str
+    state: str
+    season_number: int | None
+    variant_key: str
+
+
+class SightingOut(BaseModel):
+    id: int
+    source: str
+    source_label: str
+    trusted: bool
+    source_item_id: str
+    raw_name: str
+    url: str | None
+    published_at: datetime
+    ingested_at: datetime
+    updated_at: datetime
+    status: SightingStatus
+    reason: str | None
+    message: str | None
+    detail: str | None
+    evidence: dict[str, Any]
+    external_ids: dict[str, Any]
+    parsed: dict[str, Any] | None
+    release_id: int | None
+    release_name: str | None
+    claim: ClaimRef | None
+    attempts: int
+    last_error: str | None
+
+
+class SightingPage(BaseModel):
+    items: list[SightingOut]
+    total: int
+    page: int
+    page_size: int
+    # Unresolved count over all sources, for the navigation badge.
+    unresolved: int
+
+
+def _sightings_out(db: Db, rows) -> list[SightingOut]:
+    claim_ids = {s.claim_id for s, *_ in rows if s.claim_id}
+    claims = {
+        c.id: ClaimRef(
+            id=c.id,
+            title=c.title_snapshot,
+            member=name,
+            state=c.state,
+            season_number=c.season_number,
+            variant_key=c.variant_key,
+        )
+        for c, name in db.execute(
+            select(Claim, User.username)
+            .join(User, User.id == Claim.member_id)
+            .where(Claim.id.in_(claim_ids))
+        )
+    }
+    out = []
+    for s, src, release_name in rows:
+        out.append(
+            SightingOut(
+                id=s.id,
+                source=src.name,
+                source_label=src.label,
+                trusted=src.trusted,
+                source_item_id=s.source_item_id,
+                raw_name=s.raw_name,
+                url=s.url,
+                published_at=s.published_at,
+                ingested_at=s.ingested_at,
+                updated_at=s.updated_at,
+                status=s.match_status,
+                reason=s.match_reason,
+                message=REASONS.get(s.match_reason) if s.match_reason else None,
+                detail=s.match_detail,
+                evidence=s.evidence,
+                external_ids=s.external_ids,
+                parsed=s.parsed,
+                release_id=s.release_id,
+                release_name=release_name,
+                claim=claims.get(s.claim_id),
+                attempts=s.attempts,
+                last_error=s.last_error,
+            )
+        )
+    return out
+
+
+def _sighting_query():
+    return (
+        select(Sighting, ReleaseSource, Release.name)
+        .join(ReleaseSource, ReleaseSource.id == Sighting.source_id)
+        .outerjoin(Release, Release.id == Sighting.release_id)
+    )
+
+
+@router.get("/sightings", response_model=SightingPage)
+def list_sightings(
+    db: Db,
+    _manager: Manager,
+    status_: SightingStatus | None = Query(default="unresolved", alias="status"),
+    source_id: int | None = None,
+    q: str | None = Query(default=None, max_length=100),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=100),
+) -> SightingPage:
+    where = []
+    if status_ is not None:
+        where.append(Sighting.match_status == status_)
+    if source_id is not None:
+        where.append(Sighting.source_id == source_id)
+    if q:
+        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        where.append(Sighting.raw_name.ilike(f"%{escaped}%", escape="\\"))
+    total = db.scalar(select(func.count()).select_from(Sighting).where(*where))
+    rows = db.execute(
+        _sighting_query()
+        .where(*where)
+        .order_by(Sighting.updated_at.desc(), Sighting.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    unresolved = db.scalar(
+        select(func.count()).select_from(Sighting).where(Sighting.match_status == "unresolved")
+    )
+    return SightingPage(
+        items=_sightings_out(db, rows),
+        total=total,
+        page=page,
+        page_size=page_size,
+        unresolved=unresolved,
+    )
+
+
+def _sighting(db: Db, sighting_id: int) -> SightingOut:
+    rows = db.execute(_sighting_query().where(Sighting.id == sighting_id)).all()
+    if not rows:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such sighting.")
+    return _sightings_out(db, rows)[0]
+
+
+def _locked_sighting(db: Db, sighting_id: int) -> Sighting:
+    s = db.scalar(select(Sighting).where(Sighting.id == sighting_id).with_for_update())
+    if s is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such sighting.")
+    return s
+
+
+class DismissIn(BaseModel):
+    reason: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/sightings/{sighting_id}/dismiss", response_model=SightingOut)
+def dismiss(sighting_id: int, body: DismissIn, db: Db, manager: Manager) -> SightingOut:
+    s = _locked_sighting(db, sighting_id)
+    if s.match_reason == "completed":
+        raise ClaimError(409, "completed", "This sighting completed a claim.")
+    s.match_status = "dismissed"
+    note = (body.reason or "").strip()
+    s.match_detail = f"Dismissed by {manager.username}" + (f": {note}" if note else ".")
+    db.commit()
+    return _sighting(db, sighting_id)
+
+
+@router.post("/sightings/{sighting_id}/rematch", response_model=SightingOut)
+def rematch(sighting_id: int, db: Db, _manager: Manager) -> SightingOut:
+    """Queue the sighting for matching again (the worker picks it up)."""
+    s = _locked_sighting(db, sighting_id)
+    if s.match_reason == "completed":
+        raise ClaimError(409, "completed", "This sighting completed a claim.")
+    s.match_status = "pending"
+    s.match_reason = s.match_detail = s.last_error = None
+    s.attempts = 0
+    s.next_attempt_at = None
+    db.commit()
+    return _sighting(db, sighting_id)
+
+
+class CompleteIn(BaseModel):
+    reason: str = Field(min_length=1, max_length=500)
+    # The sighting that justifies it, when there is one (e.g. a review item).
+    sighting_id: int | None = None
+
+
+@router.post("/claims/{claim_id}/complete")
+def complete_manually(claim_id: int, body: CompleteIn, db: Db, manager: Manager) -> dict:
+    reason = body.reason.strip()
+    if not reason:
+        raise ClaimError(422, "reason_required", "Give a reason for completing the claim.")
+    sighting = release = None
+    if body.sighting_id is not None:
+        sighting = _locked_sighting(db, body.sighting_id)
+        release = db.get(Release, sighting.release_id) if sighting.release_id else None
+    claim = complete_claim(
+        db,
+        claim_id,
+        mode="manual",
+        reason=reason,
+        actor=manager,
+        release=release,
+        sighting=sighting,
+    )
+    if claim is None:
+        if db.get(Claim, claim_id) is None:
+            raise ClaimError(404, "not_found", "No such claim.")
+        raise ClaimError(409, "not_active", "This claim is no longer active.")
+    if sighting is not None:
+        sighting.match_status = "matched"
+        sighting.match_reason = "completed"
+        sighting.match_detail = f"Completed by {manager.username}: {reason}"
+        sighting.claim_id = claim.id
+        sighting.matched_at = func.now()
+    db.commit()
+    return {"id": claim.id, "state": claim.state}
+
+
+# ---------------------------------------------------------------- deliveries
+
+
+class ConsumerOut(BaseModel):
+    name: str
+    enabled: bool
+    first_seen_at: datetime | None
+    last_success_at: datetime | None
+    last_error_at: datetime | None
+    last_error: str | None
+    pending: int
+    failed: int
+    delivered: int
+
+
+@router.get("/consumers", response_model=list[ConsumerOut])
+def list_consumers(db: Db, _manager: Manager) -> list[ConsumerOut]:
+    counts: dict[tuple[str, str], int] = {
+        (c, s): n
+        for c, s, n in db.execute(
+            select(OutboxDelivery.consumer, OutboxDelivery.status, func.count()).group_by(
+                OutboxDelivery.consumer, OutboxDelivery.status
+            )
+        )
+    }
+    rows = {c.name: c for c in db.scalars(select(Consumer))}
+    enabled = set(enabled_names())
+    out = []
+    for name in sorted(set(rows) | enabled):
+        c = rows.get(name)
+        out.append(
+            ConsumerOut(
+                name=name,
+                enabled=name in enabled,
+                first_seen_at=c.first_seen_at if c else None,
+                last_success_at=c.last_success_at if c else None,
+                last_error_at=c.last_error_at if c else None,
+                last_error=c.last_error if c else None,
+                pending=counts.get((name, "pending"), 0),
+                failed=counts.get((name, "failed"), 0),
+                delivered=counts.get((name, "delivered"), 0),
+            )
+        )
+    return out
+
+
+class DeliveryOut(BaseModel):
+    id: int
+    event_id: uuid.UUID
+    consumer: str
+    status: str
+    attempts: int
+    next_attempt_at: datetime
+    last_error: str | None
+    delivered_at: datetime | None
+    claim_id: int | None
+    title: str | None
+    created_at: datetime
+
+
+DeliveryStatus = Literal["pending", "delivered", "failed"]
+
+
+@router.get("/deliveries", response_model=list[DeliveryOut])
+def list_deliveries(
+    db: Db,
+    _manager: Manager,
+    status_: DeliveryStatus | None = Query(default="failed", alias="status"),
+    limit: int = Query(default=100, ge=1, le=500),
+) -> list[DeliveryOut]:
+    claim = aliased(Claim)
+    stmt = (
+        select(OutboxDelivery, OutboxEvent.claim_id, OutboxEvent.created_at, claim.title_snapshot)
+        .join(OutboxEvent, OutboxEvent.id == OutboxDelivery.event_id)
+        .outerjoin(claim, claim.id == OutboxEvent.claim_id)
+        .order_by(OutboxEvent.created_at.desc(), OutboxDelivery.id.desc())
+        .limit(limit)
+    )
+    if status_ is not None:
+        stmt = stmt.where(OutboxDelivery.status == status_)
+    return [
+        DeliveryOut(
+            id=d.id,
+            event_id=d.event_id,
+            consumer=d.consumer,
+            status=d.status,
+            attempts=d.attempts,
+            next_attempt_at=d.next_attempt_at,
+            last_error=d.last_error,
+            delivered_at=d.delivered_at,
+            claim_id=claim_id,
+            title=title,
+            created_at=created_at,
+        )
+        for d, claim_id, created_at, title in db.execute(stmt)
+    ]
+
+
+@router.post("/deliveries/{delivery_id}/retry", status_code=204)
+def retry(delivery_id: int, db: Db, _manager: Manager) -> None:
+    if not retry_delivery(db, delivery_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such undelivered delivery.")
+    db.commit()
