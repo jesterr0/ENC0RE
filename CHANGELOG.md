@@ -1,0 +1,27 @@
+# Changelog
+
+Enc0re's core follows [Semantic Versioning](https://semver.org/). The version lives in `backend/pyproject.toml`; `enc0re --version` and `GET /api/version` report it, and a `vX.Y.Z` tag publishes the image `ghcr.io/jesterr0/enc0re` as `X.Y.Z`, `X.Y` and `latest`.
+
+Extensions (release sources, completion consumers) depend on the contract versions, not on the core version. `GET /api/version` lists the contract versions this core supports. The reference adapter in `adapters/reference/` is versioned on its own.
+
+What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
+
+## [Unreleased]
+
+### Added
+- `enc0re --version` and a public `GET /api/version` with the core version, supported contract versions and event payload versions.
+- Tag-triggered image publishing to GHCR in CI.
+
+### Changed
+- Renamed to Enc0re: CLI and Python package `enc0re`, environment prefix `ENC0RE_` (the `CLAIMS_` names are gone), entry-point group `enc0re.consumers`, image `ghcr.io/jesterr0/enc0re`, reference adapter `enc0re-reference-adapter`.
+
+## [0.1.0] - not tagged yet
+
+The baseline that milestone 4's upgrade tests start from (database migration `0012`).
+
+- Catalog: a local copy of TMDB-Service's movies, series and seasons, refreshed on a schedule.
+- Members: invites, roles, password resets, avatars.
+- Claims: variant profiles, claim limits, lifetimes and renewals, the existing-release rule, history.
+- Suggestions, Browse with posters, title pages.
+- Release automation: release source contract 1.0 (HTTP), matching, operator review, confirming untrusted sightings, completion consumer contract 1.0 with at-least-once delivery.
+- Branding, themes, site and personal CSS.

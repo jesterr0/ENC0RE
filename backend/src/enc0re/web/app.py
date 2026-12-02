@@ -9,6 +9,7 @@ from enc0re.branding import CONTENT_TYPES, media_path
 from enc0re.claiming import ClaimError
 from enc0re.config import get_config
 from enc0re.ingest import IngestError
+from enc0re.version import version_info
 from enc0re.web.deps import csrf_protect
 from enc0re.web.routes import (
     auth,
@@ -38,6 +39,11 @@ def create_app() -> FastAPI:
     @api.get("/health", tags=["meta"])
     def health() -> dict:
         return {"status": "ok"}
+
+    @api.get("/version", tags=["meta"])
+    def get_version() -> dict:
+        """Public: the core version and the extension contract versions it supports."""
+        return version_info()
 
     api.include_router(auth.router)
     api.include_router(catalog.router)

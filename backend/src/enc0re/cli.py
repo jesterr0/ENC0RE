@@ -1,5 +1,6 @@
 """Command line entry point: `enc0re <command>`.
 
+enc0re --version               print the core version
 enc0re migrate                 apply database migrations
 enc0re web [--host H --port P] run the web server
 enc0re worker                  run the background worker
@@ -16,6 +17,7 @@ import logging
 import os
 import sys
 
+from enc0re import __version__
 from enc0re.config import get_config
 
 
@@ -109,6 +111,7 @@ def cmd_reparse(args) -> int:
 def main(argv: list[str] | None = None) -> int:
     _logging()
     parser = argparse.ArgumentParser(prog="enc0re")
+    parser.add_argument("--version", action="version", version=f"enc0re {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate").set_defaults(func=cmd_migrate)
     web = sub.add_parser("web")

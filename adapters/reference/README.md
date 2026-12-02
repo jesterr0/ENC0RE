@@ -30,3 +30,7 @@ ENC0RE_REFERENCE_EVENTS_FILE=/data/completions.jsonl
 ```
 
 The worker calls `enc0re_reference_adapter.consumer:deliver` for every completion. The consumer skips event ids it already wrote, because delivery is at least once.
+
+## Versions
+
+The adapter is versioned on its own (`version` in `pyproject.toml`), separately from the core. What ties the two together is the contract version: this adapter speaks release source 1.0 and completion consumer 1.0, and `GET /api/version` on a running core lists the versions it supports.
