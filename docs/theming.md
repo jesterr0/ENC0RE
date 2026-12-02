@@ -13,7 +13,13 @@ Stylesheets apply in this order. A later layer wins over an earlier one when sel
 
 The built-in theme, "Default", has a palette (Settings → Themes and CSS → Default → Edit colours) and no CSS of its own; use site CSS for that.
 
-Dark and light are a separate choice from the theme. Every palette has a value for each, and a member's choice of scheme is stored on their account.
+Dark and light are a separate choice from the theme. Every palette has a value for each, and a member's choice of scheme is stored on their account. The scheme in use is on the root element, `html[data-scheme='dark']` or `html[data-scheme='light']`, if a rule should apply to one only.
+
+### Why custom CSS wins
+
+The built-in global styles sit in CSS cascade layers (`@layer base`, `@layer utilities` and so on). Site, theme and personal CSS are not layered, and unlayered CSS beats layered CSS whatever the selector. So `button { border-radius: 0 }` in site CSS restyles every native button, with no need for `!important`.
+
+Styles written inside a component are the exception; see [Specificity of component styles](#specificity-of-component-styles).
 
 ## Limits
 
@@ -76,7 +82,7 @@ Text tokens should keep at least 4.5:1 contrast with the surfaces they sit on. T
 | `--font-sans`, `--font-mono` | System font stacks |
 | `--text-xs` … `--text-2xl` | 0.8rem … 1.75rem |
 | `--space-1` … `--space-6` | 0.25rem … 2rem |
-| `--radius-sm`, `--radius-md`, `--radius-lg` | 6px, 10px, 14px |
+| `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl` | 6px, 8px, 10px, 14px. Controls and panels use `lg`, dialogs `xl`. |
 | `--page-width` | 72rem; some pages set their own |
 
 ## Stable hooks
@@ -95,21 +101,28 @@ body[data-page='browse'] main {
 
 | Selector | What it is |
 | --- | --- |
-| `.site-header`, `.site-brand`, `.site-nav`, `.site-account` | The header, the site name and logo, the main navigation, the link to the Account page |
+| `.site-header`, `.site-brand`, `.site-nav` | The header, the site name and logo, the main navigation |
+| `.site-scheme` | The sun and moon button that switches dark and light |
+| `.site-account`, `.site-account-menu` | The avatar and name button in the header, and the menu it opens (Account, Sign out) |
 | `.site-footer` | The footer with the TMDB notice (the notice itself must stay visible) |
 | `main` | Each page's content |
 | `.card` | A panel |
 | `.field` | A label with its input and hint |
-| `.muted`, `.subtle`, `.error` | Secondary text, hint text, error text |
-| `button`, `button.secondary` | Primary and outlined buttons |
+| `.muted`, `.subtle`, `.error`, `.ok` | Secondary text, hint text, error text, success text |
+| `.feedback` | Where the result of a save appears, beside the button that was pressed |
+| `button`, `button.secondary` | Filled (accent) and outlined buttons |
+| `.app-select`, `.app-select-menu` | A drop-down list's button, and the list it opens |
+| `.app-dialog`, `.app-dialog-title` | A dialog, such as the claim dialog, and its heading |
+| `.app-segmented` | A view switch such as Cards / Table; the chosen option has `[aria-pressed='true']` |
 | `.table-wrapper` | Wraps every data table |
 | `.work-card` | A movie or series card on Browse and Suggestions |
 | `.poster` | A poster image or its placeholder |
 | `.state`, `.state-open`, `.state-claimed`, `.state-released` | A work's claim state |
 | `.title-head` | The poster header on a title page |
-| `dialog` | Dialogs, such as the claim dialog |
 
-Anything not listed here, including the generated `svelte-…` classes, may change in any version.
+Anything not listed here may change in any version. That includes the generated `svelte-…` classes, `data-slot` attributes, and utility classes such as `rounded-lg` or `px-2.5` on menus, dialogs and drop-down lists.
+
+**Menus, drop-down lists, dialogs and tooltips open at the end of the page**, outside the element that opened them. A selector such as `.site-header .site-account-menu` finds nothing; use the menu's own class (`.site-account-menu`).
 
 ## Specificity of component styles
 
