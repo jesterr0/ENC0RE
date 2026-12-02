@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, type HistoryPage } from '#lib/api.ts';
+	import Select from '#lib/components/Select.svelte';
 
 	const PAGE_SIZE = 50;
 	const STATES = ['active', 'completed', 'canceled', 'expired'] as const;
@@ -58,10 +59,10 @@
 	<form class="filters card" onsubmit={applyFilters}>
 		<div class="field">
 			<label for="everyone">Whose</label>
-			<select id="everyone" name="everyone" value={everyone ? 'true' : ''}>
-				<option value="">Mine</option>
-				<option value="true">Everyone</option>
-			</select>
+			<Select id="everyone" name="everyone" value={everyone ? 'true' : ''} options={[
+				{ value: '', label: 'Mine' },
+				{ value: 'true', label: 'Everyone' }
+			]} />
 		</div>
 		<div class="field">
 			<label for="member">Member</label>
@@ -70,10 +71,10 @@
 		</div>
 		<div class="field">
 			<label for="state">State</label>
-			<select id="state" name="state" value={stateFilter}>
-				<option value="">Any</option>
-				{#each STATES as s (s)}<option value={s}>{s}</option>{/each}
-			</select>
+			<Select id="state" name="state" value={stateFilter} options={[
+				{ value: '', label: 'Any' },
+				...STATES.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))
+			]} />
 		</div>
 		<button type="submit">Apply</button>
 	</form>

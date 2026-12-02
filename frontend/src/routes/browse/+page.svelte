@@ -12,6 +12,7 @@
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import WorkTable from '#lib/WorkTable.svelte';
 	import { session } from '#lib/session.svelte.ts';
+	import Select from '#lib/components/Select.svelte';
 
 
 	// Filters live in the URL so a view can be bookmarked, shared, and survives reload.
@@ -130,34 +131,29 @@
 	<form class="filters card" onsubmit={applyFilters}>
 		<div class="field">
 			<label for="media_type">Type</label>
-			<select id="media_type" name="media_type" value={mediaType}>
-				{#if scopes?.includes('season')}<option value="tv">TV seasons</option>{/if}
-				{#if scopes?.includes('movie')}<option value="movie">Movies</option>{/if}
-			</select>
+			<Select id="media_type" name="media_type" value={mediaType} options={[
+				...(scopes?.includes('season') ? [{ value: 'tv', label: 'TV seasons' }] : []),
+				...(scopes?.includes('movie') ? [{ value: 'movie', label: 'Movies' }] : [])
+			]} />
 		</div>
 		<div class="field">
 			<label for="variant">Variant</label>
-			<select id="variant" name="variant" value={variant}>
-				{#each variants as v (v.key)}
-					<option value={v.key}>{v.label}</option>
-				{/each}
-			</select>
+			<Select id="variant" name="variant" value={variant}
+				options={variants.map((v) => ({ value: v.key, label: v.label }))} />
 		</div>
 		<div class="field">
 			<label for="availability">Show</label>
-			<select id="availability" name="availability" value={availability}>
-				<option value="needs">Needs work</option>
-				<option value="all">Everything</option>
-			</select>
+			<Select id="availability" name="availability" value={availability} options={[
+				{ value: 'needs', label: 'Needs work' },
+				{ value: 'all', label: 'Everything' }
+			]} />
 		</div>
 		<div class="field">
 			<label for="genre">Genre</label>
-			<select id="genre" name="genre" value={params.get('genre') ?? ''}>
-				<option value="">Any</option>
-				{#each genres as g (g.id)}
-					<option value={String(g.id)}>{g.name}</option>
-				{/each}
-			</select>
+			<Select id="genre" name="genre" value={params.get('genre') ?? ''} options={[
+				{ value: '', label: 'Any' },
+				...genres.map((g) => ({ value: String(g.id), label: g.name ?? `Genre ${g.id}` }))
+			]} />
 		</div>
 		<div class="field">
 			<label for="year_from">From year</label>

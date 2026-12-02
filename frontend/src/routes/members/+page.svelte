@@ -3,6 +3,12 @@
 	import Avatar from '#lib/Avatar.svelte';
 	import IssuedLinkNotice from '#lib/IssuedLinkNotice.svelte';
 	import { session } from '#lib/session.svelte.ts';
+	import Select from '#lib/components/Select.svelte';
+
+	const ROLES: { value: Role; label: string }[] = [
+		{ value: 'member', label: 'Member' },
+		{ value: 'manager', label: 'Manager' }
+	];
 
 	let members = $state<Member[]>([]);
 	let invites = $state<Invite[]>([]);
@@ -30,10 +36,11 @@
 		error = null;
 		try {
 			await fn();
-			await reload();
 		} catch (e) {
 			error = (e as Error).message;
 		}
+		// Also after a refusal, so controls show what the server kept.
+		await reload();
 	}
 
 	function createInvite(event: SubmitEvent) {
@@ -88,10 +95,7 @@
 		<form class="row" onsubmit={createInvite}>
 			<div class="field">
 				<label for="invite-role">Role</label>
-				<select id="invite-role" name="role">
-					<option value="member">Member</option>
-					<option value="manager">Manager</option>
-				</select>
+				<Select id="invite-role" name="role" value="member" options={ROLES} />
 			</div>
 			<div class="field">
 				<label for="invite-days">Expires after (days)</label>
@@ -165,14 +169,11 @@
 								</span>
 							</th>
 							<td data-label="Role">
-								<select
-									aria-label={`Role for ${m.username}`}
-									value={m.role}
-									onchange={(e) => setRole(m, e.currentTarget.value as Role)}
-								>
-									<option value="member">Member</option>
-									<option value="manager">Manager</option>
-								</select>
+								<!-- Re-created on reload, so a refused change shows the kept role. -->
+								{#key m}
+									<Select aria-label={`Role for ${m.username}`} value={m.role} options={ROLES}
+										onchange={(role) => setRole(m, role)} />
+								{/key}
 							</td>
 							<td data-label="Active claims">{m.active_claims}</td>
 							<td data-label="Last sign-in">{when(m.last_login_at)}</td>

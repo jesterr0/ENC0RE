@@ -11,6 +11,7 @@
 	import { page } from '$app/state';
 	import ReleasesNav from '#lib/ReleasesNav.svelte';
 	import { session } from '#lib/session.svelte.ts';
+	import Select from '#lib/components/Select.svelte';
 
 	const STATUSES: { value: SightingStatus | 'all'; label: string }[] = [
 		{ value: 'unresolved', label: 'Needs review' },
@@ -145,16 +146,14 @@
 		<form class="filters" onsubmit={filter} role="search" aria-label="Filter sightings">
 			<div class="field">
 				<label for="status">Show</label>
-				<select id="status" bind:value={status} onchange={() => { pageNumber = 1; reload(); }}>
-					{#each STATUSES as s (s.value)}<option value={s.value}>{s.label}</option>{/each}
-				</select>
+				<Select id="status" bind:value={status} options={STATUSES} onchange={() => { pageNumber = 1; reload(); }} />
 			</div>
 			<div class="field">
 				<label for="source">Source</label>
-				<select id="source" bind:value={sourceId} onchange={() => { pageNumber = 1; reload(); }}>
-					<option value="">Any</option>
-					{#each sources as s (s.id)}<option value={String(s.id)}>{s.label}</option>{/each}
-				</select>
+				<Select id="source" bind:value={sourceId} onchange={() => { pageNumber = 1; reload(); }} options={[
+					{ value: '', label: 'Any' },
+					...sources.map((s) => ({ value: String(s.id), label: s.label }))
+				]} />
 			</div>
 			<div class="field grow">
 				<label for="q">Release name contains</label>

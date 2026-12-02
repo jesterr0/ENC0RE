@@ -13,6 +13,7 @@
 	} from '#lib/api.ts';
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import WorkTable from '#lib/WorkTable.svelte';
+	import Select from '#lib/components/Select.svelte';
 
 
 	// Same URL-driven filters as Browse; availability is always "needs work".
@@ -159,32 +160,29 @@
 	<form class="filters card" onsubmit={applyFilters}>
 		<div class="field">
 			<label for="media_type">Type</label>
-			<select id="media_type" name="media_type" value={mediaType}>
-				{#if scopes?.includes('season')}<option value="tv">TV seasons</option>{/if}
-				{#if scopes?.includes('movie')}<option value="movie">Movies</option>{/if}
-			</select>
+			<Select id="media_type" name="media_type" value={mediaType} options={[
+				...(scopes?.includes('season') ? [{ value: 'tv', label: 'TV seasons' }] : []),
+				...(scopes?.includes('movie') ? [{ value: 'movie', label: 'Movies' }] : [])
+			]} />
 		</div>
 		<div class="field">
 			<label for="variant">Needs</label>
-			<select id="variant" name="variant" value={variant}>
-				{#each variants as v (v.key)}<option value={v.key}>{v.label}</option>{/each}
-			</select>
+			<Select id="variant" name="variant" value={variant}
+				options={variants.map((v) => ({ value: v.key, label: v.label }))} />
 		</div>
 		<div class="field">
 			<label for="has_variant">Already released in</label>
-			<select id="has_variant" name="has_variant" value={hasVariant}>
-				<option value="">Any or none</option>
-				{#each variants as v (v.key)}
-					{#if v.key !== variant}<option value={v.key}>{v.label}</option>{/if}
-				{/each}
-			</select>
+			<Select id="has_variant" name="has_variant" value={hasVariant} options={[
+				{ value: '', label: 'Any or none' },
+				...variants.filter((v) => v.key !== variant).map((v) => ({ value: v.key, label: v.label }))
+			]} />
 		</div>
 		<div class="field">
 			<label for="genre">Genre</label>
-			<select id="genre" name="genre" value={params.get('genre') ?? ''}>
-				<option value="">Any</option>
-				{#each genres as g (g.id)}<option value={String(g.id)}>{g.name}</option>{/each}
-			</select>
+			<Select id="genre" name="genre" value={params.get('genre') ?? ''} options={[
+				{ value: '', label: 'Any' },
+				...genres.map((g) => ({ value: String(g.id), label: g.name ?? `Genre ${g.id}` }))
+			]} />
 		</div>
 		<button type="submit">Apply</button>
 	</form>

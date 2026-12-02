@@ -3,6 +3,7 @@
 	// Colours and CSS live in ThemeSettings.svelte.
 	import { api, type Branding } from './api.ts';
 	import { applyBranding, brand } from './branding.svelte.ts';
+	import Select from '#lib/components/Select.svelte';
 
 	const SCHEMES: [Branding['default_scheme'], string][] = [
 		['dark', 'Dark'],
@@ -85,9 +86,8 @@
 
 		<div class="field">
 			<label for="default-scheme">Default colour scheme</label>
-			<select id="default-scheme" bind:value={defaultScheme} aria-describedby="default-scheme-hint">
-				{#each SCHEMES as [value, label] (value)}<option {value}>{label}</option>{/each}
-			</select>
+			<Select id="default-scheme" bind:value={defaultScheme} aria-describedby="default-scheme-hint"
+				options={SCHEMES.map(([value, label]) => ({ value, label }))} />
 			<small id="default-scheme-hint" class="muted"
 				>What members see until they switch it themselves with the button in the header.</small
 			>

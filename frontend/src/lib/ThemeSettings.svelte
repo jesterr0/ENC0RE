@@ -9,6 +9,7 @@
 	import PaletteEditor from './PaletteEditor.svelte';
 	import { emptyPalette } from './palette.ts';
 	import { previewLayer, previewTheme } from './sheets.ts';
+	import Select from '#lib/components/Select.svelte';
 
 	interface Draft {
 		/** null: the built-in theme, whose palette is the branding palette and which has no CSS. */
@@ -139,8 +140,7 @@
 		}, `Theme “${d.name}” deleted. Members who used it now see the default theme.`);
 	}
 
-	function setDefault(event: Event) {
-		const value = (event.currentTarget as HTMLSelectElement).value;
+	function setDefault(value: string) {
 		run(async () => {
 			theming = await api.updateTheming({ default_theme_id: value ? Number(value) : null });
 			await loadBranding();
@@ -219,11 +219,11 @@
 	{:else}
 		<div class="field">
 			<label for="default-theme">Default theme</label>
-			<select id="default-theme" value={theming.default_theme_id === null ? '' : String(theming.default_theme_id)}
-				onchange={setDefault} aria-describedby="default-theme-hint">
-				<option value="">Default (built-in)</option>
-				{#each theming.themes as theme (theme.id)}<option value={String(theme.id)}>{theme.name}</option>{/each}
-			</select>
+			<Select id="default-theme" value={theming.default_theme_id === null ? '' : String(theming.default_theme_id)}
+				onchange={setDefault} aria-describedby="default-theme-hint" options={[
+					{ value: '', label: 'Default (built-in)' },
+					...theming.themes.map((t) => ({ value: String(t.id), label: t.name }))
+				]} />
 			<small id="default-theme-hint" class="muted">What visitors and members see until they pick another theme.</small>
 		</div>
 

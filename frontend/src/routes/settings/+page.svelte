@@ -12,6 +12,7 @@
 	import ThemeSettings from '#lib/ThemeSettings.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import Select from '#lib/components/Select.svelte';
 
 	const SLUG = '[a-z0-9][a-z0-9\\-]{0,31}';
 	const MAX_COMBINATIONS = 64;
@@ -246,10 +247,10 @@
 				</div>
 				<div class="field">
 					<label for="release-rule">When a release already exists</label>
-					<select id="release-rule" bind:value={releaseRule}>
-						<option value="warn">Warn, allow after confirming</option>
-						<option value="block">Block the claim</option>
-					</select>
+					<Select id="release-rule" bind:value={releaseRule} options={[
+						{ value: 'warn', label: 'Warn, allow after confirming' },
+						{ value: 'block', label: 'Block the claim' }
+					]} />
 				</div>
 			</div>
 			<div><button type="submit" disabled={scopes.length === 0}>Save</button></div>
@@ -312,12 +313,11 @@
 						</div>
 						<div class="field">
 							<label for={`attr-default-${ai}`}>Default for older claims</label>
-							<select id={`attr-default-${ai}`} bind:value={attr.default} onchange={edited}>
-								<option value={null}>None</option>
-								{#each attr.values as v (v)}
-									{#if v.key}<option value={v.key}>{v.label || v.key}</option>{/if}
-								{/each}
-							</select>
+							<Select id={`attr-default-${ai}`} value={attr.default ?? ''}
+								onchange={(key) => { attr.default = key || null; edited(); }} options={[
+									{ value: '', label: 'None' },
+									...attr.values.filter((v) => v.key).map((v) => ({ value: v.key, label: v.label || v.key }))
+								]} />
 						</div>
 						<button type="button" class="secondary small" onclick={() => removeAttribute(ai)}
 							disabled={attributes.length === 1}>Remove attribute</button>

@@ -6,6 +6,7 @@
 	import { brand } from '#lib/branding.svelte.ts';
 	import { BUILTIN_THEME, previewLayer } from '#lib/sheets.ts';
 	import Avatar from '#lib/Avatar.svelte';
+	import Select from '#lib/components/Select.svelte';
 	import { session, setAppearance, setAvatar } from '#lib/session.svelte.ts';
 
 	let settings = $state<AppearanceSettings | null>(null);
@@ -50,13 +51,11 @@
 		}
 	}
 
-	function setTheme(event: Event) {
-		const value = (event.currentTarget as HTMLSelectElement).value;
+	function setTheme(value: string) {
 		save({ theme_id: value ? Number(value) : null }, 'Theme saved.');
 	}
 
-	function setScheme(event: Event) {
-		const value = (event.currentTarget as HTMLSelectElement).value as 'dark' | 'light' | '';
+	function setScheme(value: '' | 'dark' | 'light') {
 		save({ color_scheme: value || null }, 'Colour scheme saved.');
 	}
 
@@ -153,20 +152,19 @@
 			<div class="row">
 				<div class="field">
 					<label for="theme">Theme</label>
-					<select id="theme" value={themeValue} onchange={setTheme}>
-						<option value="">Site default ({siteDefaultName})</option>
-						{#each brand.info.themes as theme (theme.id ?? 'builtin')}
-							<option value={String(theme.id ?? BUILTIN_THEME)}>{theme.name}</option>
-						{/each}
-					</select>
+					<Select id="theme" value={themeValue} onchange={setTheme} options={[
+						{ value: '', label: `Site default (${siteDefaultName})` },
+						...brand.info.themes.map((t) => ({ value: String(t.id ?? BUILTIN_THEME), label: t.name }))
+					]} />
 				</div>
 				<div class="field">
 					<label for="scheme">Colour scheme</label>
-					<select id="scheme" value={settings.color_scheme ?? ''} onchange={setScheme} aria-describedby="scheme-hint">
-						<option value="">Site default ({siteScheme})</option>
-						<option value="dark">Dark</option>
-						<option value="light">Light</option>
-					</select>
+					<Select id="scheme" value={settings.color_scheme ?? ''} onchange={setScheme} aria-describedby="scheme-hint"
+						options={[
+							{ value: '', label: `Site default (${siteScheme})` },
+							{ value: 'dark', label: 'Dark' },
+							{ value: 'light', label: 'Light' }
+						]} />
 					<small id="scheme-hint" class="muted">The sun and moon button in the header changes this too.</small>
 				</div>
 			</div>
