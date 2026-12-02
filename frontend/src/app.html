@@ -23,6 +23,23 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<!-- Theme stylesheets (lib/sheets.ts): site CSS, theme, personal CSS. In
+		     <body> so they come after every <head> sheet and win ties. -->
+		<link rel="stylesheet" data-layer="site" />
+		<link rel="stylesheet" data-layer="theme" />
+		<link rel="stylesheet" data-layer="user" />
+		<script>
+			// Before first paint: the stylesheets this browser used last time.
+			(function () {
+				try {
+					var urls = JSON.parse(localStorage.getItem('theme-sheets') || '{}');
+					document.querySelectorAll('link[data-layer]').forEach(function (link) {
+						var url = urls[link.getAttribute('data-layer')];
+						if (typeof url === 'string' && url.indexOf('/media/css/') === 0) link.href = url;
+					});
+				} catch (e) {}
+			})();
+		</script>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

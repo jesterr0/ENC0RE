@@ -44,7 +44,7 @@ def _check_url(value: str, node: ast.Node) -> None:
         return
     raise CssRejected(
         f"{_where(node)}: url({value!r}) is not allowed. Upload the file under "
-        "Settings → Branding → Assets and use its /media/ address."
+        "Settings → Themes and CSS → Files for CSS and use its /media/ address."
     )
 
 

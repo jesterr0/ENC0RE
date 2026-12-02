@@ -262,3 +262,12 @@ def test_rejected_assets(client, db, manager):
     assert r.status_code == 422 and "script" in r.json()["detail"]
     big = b"wOF2" + b"\x00" * (1024 * 1024)
     assert client.post("/api/theming/assets", content=big).status_code == 413
+
+
+def test_check_css_endpoint(client, db):
+    assert client.post("/api/theming/check-css", json={"css": "a{}"}).status_code in (401, 403)
+    make_user(db, "pat")
+    login(client, "pat")
+    assert client.post("/api/theming/check-css", json={"css": "a{color:red}"}).status_code == 204
+    r = client.post("/api/theming/check-css", json={"css": "@import 'x';"})
+    assert r.status_code == 422 and "@import" in r.json()["detail"]

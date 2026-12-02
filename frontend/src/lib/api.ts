@@ -7,8 +7,17 @@ export interface User {
 	role: 'manager' | 'member';
 }
 
+/** The member's own appearance choices; null fields mean the site default. */
+export interface Appearance {
+	theme_id: number | null;
+	color_scheme: 'dark' | 'light' | null;
+	/** Personal CSS stylesheet, or null when there is none or it is turned off. */
+	css_url: string | null;
+}
+
 export interface SessionInfo {
 	user: User | null;
+	appearance: Appearance | null;
 	csrf_token: string | null;
 	needs_setup: boolean;
 	group_name: string;
@@ -218,8 +227,49 @@ export interface Branding {
 	site_name: string;
 	logo_url: string | null;
 	favicon_url: string | null;
+	/** The built-in theme's palette. */
 	palette: Palette;
 	default_scheme: 'dark' | 'light' | 'system';
+	/** Every theme a visitor can pick; the built-in one (id null) first. */
+	themes: ThemeChoice[];
+	default_theme_id: number | null;
+	site_css_url: string | null;
+	/** Whether members may add personal CSS. */
+	personal_css: boolean;
+}
+
+export interface ThemeChoice {
+	id: number | null;
+	name: string;
+	css_url: string | null;
+}
+
+export interface Theme {
+	id: number;
+	name: string;
+	palette: Palette;
+	css: string;
+}
+
+export interface Asset {
+	file: string;
+	label: string;
+	bytes: number;
+	url: string;
+}
+
+/** Manager view of theming (GET /api/theming). */
+export interface Theming {
+	site_css: string;
+	personal_css: boolean;
+	default_theme_id: number | null;
+	themes: Theme[];
+	assets: Asset[];
+}
+
+export interface AppearanceSettings extends Appearance {
+	custom_css: string;
+	personal_css: boolean;
 }
 
 export class ApiError extends Error {
@@ -400,6 +450,18 @@ async function uploadImage(kind: 'logo' | 'favicon', file: File): Promise<Brandi
 	return res.json();
 }
 
+/** Upload a CSS asset (font or image) as the raw request body. */
+async function uploadAsset(file: File): Promise<Asset> {
+	const res = await fetch(`/api/theming/assets?label=${encodeURIComponent(file.name)}`, {
+		method: 'POST',
+		headers: { 'X-CSRF-Token': csrfToken ?? 'anonymous', Accept: 'application/json' },
+		body: file,
+		credentials: 'same-origin'
+	});
+	if (!res.ok) throw await failure(res);
+	return res.json();
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
 	const headers: Record<string, string> = { Accept: 'application/json' };
 	if (method !== 'GET') headers['X-CSRF-Token'] = csrfToken ?? 'anonymous';
@@ -500,6 +562,21 @@ export const api = {
 	uploadBrandingImage: uploadImage,
 	deleteBrandingImage: (kind: 'logo' | 'favicon') =>
 		request<Branding>('DELETE', `/branding/${kind}`),
+	theming: () => request<Theming>('GET', '/theming'),
+	updateTheming: (patch: { site_css?: string; personal_css?: boolean; default_theme_id?: number | null }) =>
+		request<Theming>('PATCH', '/theming', patch),
+	createTheme: (body: { name: string; palette?: Palette; css?: string }) =>
+		request<Theme>('POST', '/theming/themes', body),
+	updateTheme: (id: number, patch: { name?: string; palette?: Palette; css?: string }) =>
+		request<Theme>('PATCH', `/theming/themes/${id}`, patch),
+	deleteTheme: (id: number) => request<void>('DELETE', `/theming/themes/${id}`),
+	/** Resolves when the CSS would be accepted; throws ApiError (422) with the reason. */
+	checkCss: (css: string) => request<void>('POST', '/theming/check-css', { css }),
+	uploadAsset,
+	deleteAsset: (file: string) => request<void>('DELETE', `/theming/assets/${encodeURIComponent(file)}`),
+	appearance: () => request<AppearanceSettings>('GET', '/account/appearance'),
+	updateAppearance: (patch: Partial<Pick<AppearanceSettings, 'theme_id' | 'color_scheme' | 'custom_css'>>) =>
+		request<AppearanceSettings>('PATCH', '/account/appearance', patch),
 	myClaims: () => request<ClaimInfo[]>('GET', '/me/claims'),
 	activeClaims: () => request<ClaimInfo[]>('GET', '/claims/active'),
 	renewClaim: (id: number) => request<ClaimInfo>('POST', `/claims/${id}/renew`),

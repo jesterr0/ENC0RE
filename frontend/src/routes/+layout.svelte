@@ -6,6 +6,7 @@
 	import { api } from '#lib/api.ts';
 	import { brand, loadBranding } from '#lib/branding.svelte.ts';
 	import { initScheme, rendered, toggleScheme } from '#lib/scheme.svelte.ts';
+	import { applySheets, sheetsFor } from '#lib/sheets.ts';
 	import { applySession, loadSession, session } from '#lib/session.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -21,6 +22,12 @@
 		loadSession().catch((e) => (loadError = e.message));
 		// Branding is cosmetic: if it fails, the built-in look stays.
 		loadBranding().catch(() => {});
+	});
+
+	// Theme stylesheets follow branding and the member's own choices. Until both
+	// load, the slots keep the URLs app.html restored from the last visit.
+	$effect(() => {
+		if (brand.info && session.loaded) applySheets(sheetsFor(brand.info, session.info));
 	});
 
 	// Route guard: setup first, then login, then the app.

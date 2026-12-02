@@ -39,6 +39,16 @@ def _css(value: str | None) -> str:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
 
 
+class CssIn(BaseModel):
+    css: str
+
+
+@router.post("/theming/check-css", status_code=status.HTTP_204_NO_CONTENT)
+def check_css_only(body: CssIn, _user: CurrentUser) -> None:
+    """Check CSS without storing it, so an editor previews only CSS that would save."""
+    _css(body.css)
+
+
 # ---------------------------------------------------------------- managers
 
 

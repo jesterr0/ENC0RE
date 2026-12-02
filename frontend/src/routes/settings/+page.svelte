@@ -9,6 +9,7 @@
 		type Scope
 	} from '#lib/api.ts';
 	import BrandingSettings from '#lib/BrandingSettings.svelte';
+	import ThemeSettings from '#lib/ThemeSettings.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 
@@ -281,7 +282,8 @@
 			<div><button type="submit">Save</button></div>
 		</form>
 
-		{#if brand.info}<BrandingSettings />{/if}
+		{#if brand.info}<BrandingSettings />
+			<ThemeSettings />{/if}
 
 		<section class="card stack" aria-labelledby="profile-heading">
 			<div>
