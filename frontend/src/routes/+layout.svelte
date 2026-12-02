@@ -47,6 +47,12 @@
 		}
 	}
 
+	// <body data-page="…">: a stable hook for custom CSS (docs/theming.md). The
+	// route's first segment: browse, title, settings, account, login, …
+	$effect(() => {
+		document.body.dataset.page = page.route.id?.split('/')[1] || 'home';
+	});
+
 	// Route guard: setup first, then login, then the app.
 	$effect(() => {
 		if (!session.loaded || !session.info) return;
@@ -80,12 +86,12 @@
 	<main class="center"><p class="muted">Loading…</p></main>
 {:else}
 	{#if session.info?.user}
-		<header>
-			<a class="brand" href="/browse">
+		<header class="site-header">
+			<a class="site-brand" href="/browse">
 				{#if brand.info?.logo_url}<img src={brand.info.logo_url} alt="" height="28" />{/if}
 				{brand.info?.site_name ?? (session.info.group_name || 'Claims')}
 			</a>
-			<nav aria-label="Main">
+			<nav class="site-nav" aria-label="Main">
 				<a href="/browse" aria-current={page.url.pathname === '/browse' ? 'page' : undefined}
 					>Browse</a
 				>
@@ -121,7 +127,7 @@
 					<span class="visually-hidden">Switch to dark theme</span>
 				{/if}
 			</button>
-			<a class="user" href="/account" title="Your account and appearance"
+			<a class="user site-account" href="/account" title="Your account and appearance"
 				aria-current={page.url.pathname === '/account' ? 'page' : undefined}>{session.info.user.username}</a>
 			<button class="secondary" onclick={logout}>Sign out</button>
 		</header>
@@ -152,7 +158,7 @@
 		border-bottom: 1px solid var(--border);
 		background: var(--surface);
 	}
-	.brand {
+	.site-brand {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -160,7 +166,7 @@
 		color: var(--text);
 		text-decoration: none;
 	}
-	.brand img {
+	.site-brand img {
 		block-size: 28px;
 		inline-size: auto;
 		max-inline-size: 10rem;
@@ -206,7 +212,7 @@
 			order: 1;
 			flex-basis: 100%;
 		}
-		.brand {
+		.site-brand {
 			margin-inline-end: auto;
 		}
 	}
