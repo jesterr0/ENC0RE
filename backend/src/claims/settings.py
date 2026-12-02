@@ -37,6 +37,13 @@ DEFAULTS: dict[str, Any] = {
     "branding.logo": None,
     "branding.favicon": None,
     "branding.default_scheme": None,  # None means claims.branding.DEFAULT_SCHEME
+    # Theming (claims.theming). default_theme None is the built-in "Default" theme.
+    "branding.default_theme": None,
+    "branding.site_css": "",
+    # Whether members may add personal CSS (only they see it).
+    "branding.personal_css": True,
+    # Uploaded files CSS may use: [{"file": "asset-<hash>.woff2", "label": str, "bytes": int}].
+    "branding.assets": [],
 }
 
 

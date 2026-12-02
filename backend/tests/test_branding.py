@@ -45,6 +45,10 @@ def test_public_defaults_follow_group_name(client, db, manager):
         "favicon_url": None,
         "palette": {"light": {}, "dark": {}},
         "default_scheme": "dark",
+        "themes": [{"id": None, "name": "Default", "css_url": None}],
+        "default_theme_id": None,
+        "site_css_url": None,
+        "personal_css": True,
     }
 
 

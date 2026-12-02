@@ -16,6 +16,7 @@ def test_fresh_install_needs_setup(client):
     assert r.status_code == 200
     assert r.json() == {
         "user": None,
+        "appearance": None,
         "csrf_token": None,
         "needs_setup": True,
         "group_name": "",

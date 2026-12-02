@@ -12,6 +12,7 @@ from claims.models.events import DELIVERY_STATUSES, Consumer, OutboxDelivery, Ou
 from claims.models.links import LINK_KINDS, AccessLink
 from claims.models.settings import InstanceSetting, VariantProfile
 from claims.models.sources import MATCH_STATUSES, ReleaseSource, Sighting
+from claims.models.theming import Theme
 from claims.models.users import ROLES, User, UserSession
 from claims.models.work import (
     CLAIM_EVENT_KINDS,
@@ -46,6 +47,7 @@ __all__ = [
     "Release",
     "ReleaseSource",
     "Sighting",
+    "Theme",
     "User",
     "VariantProfile",
     "UserSession",

@@ -20,6 +20,7 @@ from claims.web.routes import (
     review,
     sources,
     suggestions,
+    theming,
 )
 from claims.web.routes import claims as claim_routes
 
@@ -47,9 +48,12 @@ def create_app() -> FastAPI:
     api.include_router(branding.router)
     api.include_router(sources.router)
     api.include_router(review.router)
+    api.include_router(theming.router)
     app.include_router(api)
     # Bearer-token API for release sources: no cookie, so no CSRF check.
     app.include_router(ingest.router)
+
+    app.include_router(theming.media_router)  # /media/css/..., before /media/{name}
 
     @app.get("/media/{name}", include_in_schema=False)
     def media(name: str) -> FileResponse:

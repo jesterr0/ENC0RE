@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     String,
+    Text,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -28,6 +29,13 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(default=True, server_default="true")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Appearance. None means the site default (claims.branding).
+    theme_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("theme.id", ondelete="SET NULL")
+    )
+    color_scheme: Mapped[str | None] = mapped_column(String(8))
+    # Personal CSS, shown only to this member; checked by claims.css.check_css.
+    custom_css: Mapped[str] = mapped_column(Text, server_default="")
 
     sessions: Mapped[list["UserSession"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
@@ -35,6 +43,7 @@ class User(Base):
 
     __table_args__ = (
         CheckConstraint("role IN ('manager', 'member')", name="role"),
+        CheckConstraint("color_scheme IN ('dark', 'light')", name="color_scheme"),
         # Usernames are unique regardless of case.
         Index("uq_app_user_username_lower", func.lower(username), unique=True),
     )

@@ -16,6 +16,7 @@ from claims.auth.sessions import create_session, end_all_sessions, end_session
 from claims.config import get_config
 from claims.models import User
 from claims.settings import get_setting, set_setting
+from claims.theming import appearance
 from claims.web.deps import CurrentSession, CurrentUser, Db
 
 router = APIRouter(tags=["auth"])
@@ -30,8 +31,16 @@ class UserOut(BaseModel):
     role: str
 
 
+class Appearance(BaseModel):
+    theme_id: int | None
+    color_scheme: str | None
+    css_url: str | None
+
+
 class MeOut(BaseModel):
     user: UserOut | None
+    # The member's own theme, scheme and personal CSS; None when logged out.
+    appearance: Appearance | None = None
     csrf_token: str | None
     needs_setup: bool
     group_name: str
@@ -74,6 +83,7 @@ def get_session(db: Db, session: CurrentSession) -> MeOut:
     """Everything the frontend needs on load. Never fails for anonymous users."""
     return MeOut(
         user=_user_out(session.user) if session else None,
+        appearance=Appearance(**appearance(db, session.user)) if session else None,
         csrf_token=session.csrf_token if session else None,
         needs_setup=_needs_setup(db),
         group_name=get_setting(db, "group.name"),
@@ -98,6 +108,7 @@ def first_run_setup(body: SetupIn, db: Db, response: Response) -> MeOut:
     _set_cookie(response, token)
     return MeOut(
         user=_user_out(user),
+        appearance=Appearance(**appearance(db, user)),
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=body.group_name.strip(),
@@ -117,6 +128,7 @@ def login(body: LoginIn, db: Db, response: Response) -> MeOut:
     _set_cookie(response, token)
     return MeOut(
         user=_user_out(user),
+        appearance=Appearance(**appearance(db, user)),
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=get_setting(db, "group.name"),
@@ -187,6 +199,7 @@ def accept_invite(token: str, body: AcceptInviteIn, db: Db, response: Response) 
     _set_cookie(response, token_value)
     return MeOut(
         user=_user_out(user),
+        appearance=Appearance(**appearance(db, user)),
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=get_setting(db, "group.name"),
@@ -211,6 +224,7 @@ def reset_password(token: str, body: ResetPasswordIn, db: Db, response: Response
     _set_cookie(response, token_value)
     return MeOut(
         user=_user_out(user),
+        appearance=Appearance(**appearance(db, user)),
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=get_setting(db, "group.name"),

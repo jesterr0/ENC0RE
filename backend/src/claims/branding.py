@@ -38,7 +38,9 @@ ImageKind = Literal["logo", "favicon"]
 MAX_BYTES: dict[str, int] = {"logo": 512 * 1024, "favicon": 128 * 1024}
 # The design tokens in frontend/src/app.css; each has a light and a dark value.
 HEX = r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
-MEDIA_NAME = re.compile(r"^(logo|favicon)-[0-9a-f]{16}\.(png|jpg|webp|gif|ico|svg)$")
+MEDIA_NAME = re.compile(
+    r"^(logo|favicon|asset)-[0-9a-f]{16}\.(png|jpg|webp|gif|ico|svg|woff2|woff)$"
+)
 CONTENT_TYPES = {
     "png": "image/png",
     "jpg": "image/jpeg",
@@ -46,6 +48,8 @@ CONTENT_TYPES = {
     "gif": "image/gif",
     "ico": "image/x-icon",
     "svg": "image/svg+xml",
+    "woff2": "font/woff2",
+    "woff": "font/woff",
 }
 
 
@@ -179,6 +183,8 @@ def media_path(name: str) -> Path | None:
 
 
 def branding(db: Session) -> dict:
+    from claims.theming import public_view  # theming imports this module
+
     site_name = get_setting(db, "branding.site_name") or get_setting(db, "group.name") or "Claims"
     logo = get_setting(db, "branding.logo")
     favicon = get_setting(db, "branding.favicon")
@@ -188,6 +194,7 @@ def branding(db: Session) -> dict:
         "favicon_url": f"/media/{favicon}" if favicon else None,
         "palette": get_setting(db, "branding.palette") or {"light": {}, "dark": {}},
         "default_scheme": get_setting(db, "branding.default_scheme") or DEFAULT_SCHEME,
+        **public_view(db),
     }
 
 

@@ -19,12 +19,22 @@ from claims.web.deps import Db, Manager
 router = APIRouter(tags=["branding"])
 
 
+class ThemeChoice(BaseModel):
+    id: int | None  # None: the built-in theme
+    name: str
+    css_url: str | None
+
+
 class BrandingOut(BaseModel):
     site_name: str
     logo_url: str | None
     favicon_url: str | None
-    palette: Palette
+    palette: Palette  # the built-in theme's palette
     default_scheme: Scheme
+    themes: list[ThemeChoice]
+    default_theme_id: int | None
+    site_css_url: str | None
+    personal_css: bool
 
 
 class BrandingPatch(BaseModel):
