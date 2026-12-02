@@ -138,5 +138,8 @@ The owner answers these. Until then, build with the stated default.
 | Default active claim limit per member. | 5 | Milestone 2 |
 | Existing-release rule default. | Warn and allow. | Milestone 2 |
 | Chronology tolerance window. | 6 hours | Milestone 3 |
+| What happens before a manager sets the group's release tags (`matching.group_tags`)? | Every sighting goes to review; nothing completes automatically. | Milestone 3 |
+| Do sightings from an enabled but untrusted source count as an existing release (Browse, Suggestions, claim form)? | Yes. Trust only decides who may complete a claim. | Milestone 3 |
+| A trusted sighting published before the claim (earlier than creation minus the tolerance). | Recorded as a release; the claim stays open, no review item. | Milestone 3 |
 
 **Next implementation task:** run milestone 0. Exercise the query "show seasons in this genre that still need an unclaimed 1080p release" against a representative catalog. The result determines the data boundary before the team commits to the scaffold and a full browse UI.
