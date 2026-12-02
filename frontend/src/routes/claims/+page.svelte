@@ -2,6 +2,7 @@
 	import { api, type ClaimInfo } from '#lib/api.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import Modal from '#lib/components/Modal.svelte';
+	import Segmented from '#lib/components/Segmented.svelte';
 
 	type Action = { kind: 'release' | 'extend'; claim: ClaimInfo };
 
@@ -76,11 +77,11 @@
 <main>
 	<h1>{view === 'all' ? 'All active claims' : 'My claims'}</h1>
 	{#if isManager}
-		<div class="tabs" role="group" aria-label="Whose claims">
-			<button type="button" class:secondary={view !== 'mine'} aria-pressed={view === 'mine'}
-				onclick={() => (view = 'mine')}>Mine</button>
-			<button type="button" class:secondary={view !== 'all'} aria-pressed={view === 'all'}
-				onclick={() => (view = 'all')}>Everyone</button>
+		<div class="tabs">
+			<Segmented label="Whose claims" value={view} onchange={(v) => (view = v)} options={[
+				{ value: 'mine', label: 'Mine' },
+				{ value: 'all', label: 'Everyone' }
+			]} />
 		</div>
 	{/if}
 
@@ -108,7 +109,7 @@
 						<strong>{c.title}</strong>
 						<span class="muted">· {scope(c)} · {c.variant_label}</span>
 						<div class="muted small">
-							{#if view === 'all'}{c.member} · {/if}Claimed {date(c.created_at)}
+							{#if view === 'all'}{`${c.member} · `}{/if}Claimed {date(c.created_at)}
 							{#if c.expires_at}
 								· <span class:due={c.expiring_soon}>expires {date(c.expires_at)}</span>
 							{/if}
@@ -168,8 +169,6 @@
 		--page-width: 48rem;
 	}
 	.tabs {
-		display: flex;
-		gap: 0.4rem;
 		margin-bottom: 1rem;
 	}
 	.list {

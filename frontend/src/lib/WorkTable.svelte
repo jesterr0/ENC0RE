@@ -3,6 +3,9 @@
 	// `view` URL parameter, cards by default), a Claim button per unit of work,
 	// optional extra actions, and a pager. A series' seasons group together.
 	import type { Snippet } from 'svelte';
+	import Segmented from './components/Segmented.svelte';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+	import Table2 from '@lucide/svelte/icons/table-2';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { BrowseItem, BrowsePage } from './api.ts';
@@ -51,10 +54,10 @@
 		{mediaType === 'tv' ? 'series' : result.total === 1 ? 'movie' : 'movies'}
 		{#if loading}· updating…{/if}
 	</p>
-	<div class="views" role="group" aria-label="View">
-		<button type="button" class="secondary" aria-pressed={view === 'cards'} onclick={() => setView('cards')}>Cards</button>
-		<button type="button" class="secondary" aria-pressed={view === 'table'} onclick={() => setView('table')}>Table</button>
-	</div>
+	<Segmented label="View" value={view} onchange={setView} options={[
+		{ value: 'cards', label: 'Cards', icon: LayoutGrid },
+		{ value: 'table', label: 'Table', icon: Table2 }
+	]} />
 </div>
 
 {#if view === 'cards'}
@@ -187,30 +190,6 @@
 	}
 	.toolbar p {
 		margin: 0;
-	}
-	.views {
-		display: flex;
-	}
-	.views button {
-		padding: 0.25rem 0.8rem;
-		font-size: var(--text-sm);
-		border-color: var(--border);
-		color: var(--muted);
-	}
-	.views button:first-child {
-		border-start-end-radius: 0;
-		border-end-end-radius: 0;
-	}
-	.views button:last-child {
-		border-start-start-radius: 0;
-		border-end-start-radius: 0;
-		margin-inline-start: -1px;
-	}
-	.views button[aria-pressed='true'] {
-		background: var(--raised);
-		color: var(--text);
-		border-color: var(--subtle);
-		position: relative;
 	}
 	.state {
 		font-weight: 600;
