@@ -2,7 +2,7 @@
 
 **First release goal.** A group can install the platform, configure the releases its members can claim, connect a tracker adapter it maintains, and upgrade the core while keeping its adapter, settings, and history. The primary member workflow is to find a title, declare work in progress, and have the claim cleared automatically when the matching release appears.
 
-**Status.** Milestones 0–3 are done. A design pass comes next; milestone 4 is on hold until the owner says so. The codebase is fully group-agnostic. It contains no group names, group-specific tracker code, or group-specific imports.
+**Status.** Milestones 0–3 and the design pass are done. Milestone 4 is next (approved 2026-12-02). The product is named **Enc0re**. The codebase is fully group-agnostic. It contains no group names, group-specific tracker code, or group-specific imports.
 
 **How to read this plan.** Items in the decision tables are settled unless they appear under [Open questions](#open-questions). Do not build anything listed under [Not in the first release](#not-in-the-first-release). When a requirement is unclear, stop and add it to Open questions instead of choosing silently.
 
@@ -133,12 +133,13 @@ The owner answers these. Until then, build with the stated default.
 
 | Question | Default until decided | Needed by |
 | --- | --- | --- |
-| The application's name. | "Claims" (working name). | Before the upstream repository is created. |
+| How much of the code is renamed to Enc0re. | Rename pending. | Before the contracts are marked stable (milestone 4). |
 
 ### Decided (owner, 2026-12-02)
 
 | Question | Decision |
 | --- | --- |
+| Application name. | **Enc0re** (owner, 2026-12-02). Until milestone 4 renames it, the code and docs say "claims". |
 | Repository license. | MIT. The upstream repository will live under github.com/jesterr0 and stays private for now; its name waits on the application's name. |
 | Default claim lifetime and reminder lead time. | No expiry by default. Managers can set a lifetime (and the reminder, 3 days by default) in Settings. |
 | Default active claim limit per member. | No limit by default. Managers can set one in Settings. |
