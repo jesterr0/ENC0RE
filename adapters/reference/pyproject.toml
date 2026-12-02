@@ -1,0 +1,17 @@
+[project]
+name = "claims-reference-adapter"
+version = "0.1.0"
+description = "Reference release source and completion consumer for the claims platform (synthetic input)"
+requires-python = ">=3.12"
+# Standard library only: an adapter needs nothing from the core.
+dependencies = []
+
+[project.scripts]
+claims-reference-adapter = "claims_reference_adapter.source:main"
+
+[project.entry-points."claims.consumers"]
+reference-jsonl = "claims_reference_adapter.consumer:deliver"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

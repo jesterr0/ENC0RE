@@ -2,7 +2,7 @@
 
 **First release goal.** A group can install the platform, configure the releases its members can claim, connect a tracker adapter it maintains, and upgrade the core while keeping its adapter, settings, and history. The primary member workflow is to find a title, declare work in progress, and have the claim cleared automatically when the matching release appears.
 
-**Status.** Milestones 0, 1, and 2 are done. Milestone 3 is next. The codebase is fully group-agnostic. It contains no group names, group-specific tracker code, or group-specific imports.
+**Status.** Milestones 0–3 are done. Milestone 4 is next. The codebase is fully group-agnostic. It contains no group names, group-specific tracker code, or group-specific imports.
 
 **How to read this plan.** Items in the decision tables are settled unless they appear under [Open questions](#open-questions). Do not build anything listed under [Not in the first release](#not-in-the-first-release). When a requirement is unclear, stop and add it to Open questions instead of choosing silently.
 

@@ -1,0 +1,11 @@
+{
+  "torrents": [
+    {"id": 1, "name": "Show.S01E01.2160p.WEB-DL.DV-GRP", "uploaded_at": "2026-12-01T20:00:00+00:00",
+     "tmdb": {"type": "tv", "id": 1399}, "link": "https://tracker.example/t/1"},
+    {"id": 2, "name": "Show.S01.2160p.WEB-DL.DV-GRP", "uploaded_at": "2026-12-01T21:00:00+00:00",
+     "tmdb": {"type": "tv", "id": 1399}, "imdb": "tt0944947", "season_pack": true, "season": 1,
+     "link": "https://tracker.example/t/2"},
+    {"id": 3, "name": "Movie.1999.1080p.BluRay.x264-OTHER", "uploaded_at": "2026-12-01T22:00:00+00:00",
+     "tmdb": {"type": "movie", "id": 603}, "link": "https://tracker.example/t/3"}
+  ]
+}
