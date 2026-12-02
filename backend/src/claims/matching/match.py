@@ -40,6 +40,7 @@ REASONS: dict[str, str] = {
     "no_active_claim": "Recorded the release; nobody had claimed it.",
     "untrusted_source": "Recorded the release; this source may not complete claims.",
     "predates_claim": "Recorded the release; it was published before the claim.",
+    "claim_closed": "Recorded the release; the claim was closed before it could complete.",
     # unresolved (review)
     "group_tags_unset": "The group's release tags are not set (Settings → Matching).",
     "no_group": "The release name has no group tag.",

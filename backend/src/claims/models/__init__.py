@@ -8,6 +8,7 @@ from claims.models.catalog import (
     CatalogTitle,
     CatalogTitleGenre,
 )
+from claims.models.events import DELIVERY_STATUSES, Consumer, OutboxDelivery, OutboxEvent
 from claims.models.links import LINK_KINDS, AccessLink
 from claims.models.settings import InstanceSetting, VariantProfile
 from claims.models.sources import MATCH_STATUSES, ReleaseSource, Sighting
@@ -23,6 +24,10 @@ from claims.models.work import (
 
 __all__ = [
     "LINK_KINDS",
+    "DELIVERY_STATUSES",
+    "Consumer",
+    "OutboxDelivery",
+    "OutboxEvent",
     "MATCH_STATUSES",
     "AccessLink",
     "CLAIM_EVENT_KINDS",

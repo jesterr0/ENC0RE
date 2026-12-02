@@ -79,6 +79,10 @@ class Sighting(Base):
     release_id: Mapped[int | None] = mapped_column(
         ForeignKey("release.id", ondelete="SET NULL"), index=True
     )
+    # The active claim the sighting matched (completed, or held for review).
+    claim_id: Mapped[int | None] = mapped_column(
+        ForeignKey("claim.id", ondelete="SET NULL"), index=True
+    )
     # Worker retries after an unexpected error.
     attempts: Mapped[int] = mapped_column(Integer, server_default="0")
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

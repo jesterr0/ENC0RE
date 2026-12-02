@@ -54,9 +54,22 @@ class Claim(Base):
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_by_id: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
     close_reason: Mapped[str | None] = mapped_column(Text)
+    # Completion evidence (claims.matching.complete). Manual completions may
+    # have no release or sighting; closed_by_id and close_reason say who and why.
+    completion_mode: Mapped[str | None] = mapped_column(String(16))
+    completed_release_id: Mapped[int | None] = mapped_column(
+        ForeignKey("release.id", ondelete="SET NULL", use_alter=True)
+    )
+    completed_sighting_id: Mapped[int | None] = mapped_column(
+        ForeignKey("sighting.id", ondelete="SET NULL", use_alter=True)
+    )
 
     __table_args__ = (
         CheckConstraint("state IN ('active', 'completed', 'canceled', 'expired')", name="state"),
+        CheckConstraint(
+            "completion_mode IS NULL OR completion_mode IN ('automatic', 'manual')",
+            name="completion_mode",
+        ),
         CheckConstraint("media_type IN ('movie', 'tv')", name="media_type"),
         CheckConstraint(
             "(media_type = 'movie' AND season_number IS NULL)"
@@ -81,7 +94,7 @@ class Claim(Base):
     )
 
 
-CLAIM_EVENT_KINDS = ("created", "renewed", "extended", "canceled", "expired")
+CLAIM_EVENT_KINDS = ("created", "renewed", "extended", "canceled", "expired", "completed")
 
 
 class ClaimEvent(Base):
@@ -100,7 +113,8 @@ class ClaimEvent(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "kind IN ('created', 'renewed', 'extended', 'canceled', 'expired')", name="kind"
+            "kind IN ('created', 'renewed', 'extended', 'canceled', 'expired', 'completed')",
+            name="kind",
         ),
     )
 

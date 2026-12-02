@@ -15,7 +15,16 @@ from claims.claiming import (
     extend_claim,
     renew_claim,
 )
-from claims.models import CatalogSeason, CatalogTitle, Claim, ClaimEvent, Release, User
+from claims.models import (
+    CatalogSeason,
+    CatalogTitle,
+    Claim,
+    ClaimEvent,
+    Release,
+    ReleaseSource,
+    Sighting,
+    User,
+)
 from claims.settings import get_setting
 from claims.variants import current_profile
 from claims.web.deps import CurrentUser, Db, Manager
@@ -70,6 +79,18 @@ class EligibilityOut(BaseModel):
     needs_confirmation: bool
 
 
+class CompletionOut(BaseModel):
+    """What completed a claim: the release, the source, and when it was published."""
+
+    mode: str
+    release_id: int | None
+    release_name: str | None
+    source: str | None
+    source_item_id: str | None
+    published_at: datetime | None
+    url: str | None
+
+
 class ClaimOut(BaseModel):
     id: int
     member: str
@@ -87,6 +108,7 @@ class ClaimOut(BaseModel):
     expiring_soon: bool
     closed_at: datetime | None
     close_reason: str | None
+    completion: CompletionOut | None = None
 
 
 def claims_out(db: Db, claims: list[Claim]) -> list[ClaimOut]:
@@ -96,6 +118,7 @@ def claims_out(db: Db, claims: list[Claim]) -> list[ClaimOut]:
     names = dict(db.execute(select(User.id, User.username).where(User.id.in_(user_ids))).all())
     reminder = timedelta(days=get_setting(db, "claims.reminder_days"))
     now = datetime.now(UTC)
+    completions = _completions(db, [c for c in claims if c.completion_mode])
     return [
         ClaimOut(
             id=c.id,
@@ -115,9 +138,43 @@ def claims_out(db: Db, claims: list[Claim]) -> list[ClaimOut]:
             ),
             closed_at=c.closed_at,
             close_reason=c.close_reason,
+            completion=completions.get(c.id),
         )
         for c in claims
     ]
+
+
+def _completions(db: Db, claims: list[Claim]) -> dict[int, CompletionOut]:
+    if not claims:
+        return {}
+    rows = db.execute(
+        select(
+            Claim.id,
+            Claim.completion_mode,
+            Release.id.label("release_id"),
+            Release.name,
+            ReleaseSource.label,
+            Sighting.source_item_id,
+            Sighting.published_at,
+            Sighting.url,
+        )
+        .outerjoin(Release, Release.id == Claim.completed_release_id)
+        .outerjoin(Sighting, Sighting.id == Claim.completed_sighting_id)
+        .outerjoin(ReleaseSource, ReleaseSource.id == Sighting.source_id)
+        .where(Claim.id.in_([c.id for c in claims]))
+    ).all()
+    return {
+        r.id: CompletionOut(
+            mode=r.completion_mode,
+            release_id=r.release_id,
+            release_name=r.name,
+            source=r.label,
+            source_item_id=r.source_item_id,
+            published_at=r.published_at,
+            url=r.url,
+        )
+        for r in rows
+    }
 
 
 def claim_out(db: Db, claim: Claim) -> ClaimOut:

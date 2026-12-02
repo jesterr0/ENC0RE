@@ -1,0 +1,288 @@
+"""Milestone 3.5: the completion transaction (once, atomically, with an outbox event)."""
+
+from __future__ import annotations
+
+import threading
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from sqlalchemy import func, select, text
+
+from claims.ingest import hash_token
+from claims.matching.apply import process_sighting
+from claims.models import (
+    CatalogSeason,
+    CatalogTitle,
+    Claim,
+    ClaimEvent,
+    OutboxEvent,
+    Release,
+    ReleaseSource,
+    Sighting,
+)
+from claims.settings import set_setting
+from tests.conftest import login, make_user
+
+T0 = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
+PACK = "Show.S01.2160p.WEB-DL.DV-GRP"
+
+
+@pytest.fixture
+def claim_id(db):
+    db.add_all(
+        [
+            CatalogTitle(media_type="tv", tmdb_id=1399, title="Show"),
+            CatalogSeason(series_id=1399, season_number=1),
+        ]
+    )
+    ann = make_user(db, "ann")
+    claim = Claim(
+        member_id=ann.id,
+        media_type="tv",
+        tmdb_id=1399,
+        season_number=1,
+        variant_key="res=2160p",
+        title_snapshot="Show",
+        created_at=T0,
+    )
+    db.add(claim)
+    set_setting(db, "matching.group_tags", ["GRP"])
+    db.commit()
+    return claim.id
+
+
+def source(db, name="tracker", trusted=True) -> ReleaseSource:
+    s = ReleaseSource(name=name, label=name.title(), trusted=trusted, token_hash=hash_token(name))
+    db.add(s)
+    db.commit()
+    return s
+
+
+def sighting(db, src, name=PACK, item="1", hours=24, evidence=None) -> int:
+    s = Sighting(
+        source_id=src.id,
+        source_item_id=item,
+        raw_name=name,
+        published_at=T0 + timedelta(hours=hours),
+        external_ids={"tmdb": {"media_type": "tv", "id": 1399}},
+        evidence=evidence or {},
+        url=f"https://{src.name}.example/t/{item}",
+    )
+    db.add(s)
+    db.commit()
+    return s.id
+
+
+def count(db, model, *where) -> int:
+    return db.scalar(select(func.count()).select_from(model).where(*where))
+
+
+def test_season_pack_completes_the_claim(db, claim_id):
+    sid = sighting(db, source(db))
+    d = process_sighting(db, sid)
+    db.commit()
+    assert d.reason == "completed"
+
+    db.expire_all()
+    claim = db.get(Claim, claim_id)
+    assert claim.state == "completed" and claim.closed_at is not None
+    assert claim.completion_mode == "automatic" and claim.closed_by_id is None
+    release = db.get(Release, claim.completed_release_id)
+    assert (release.name, release.name_key, release.group_tag) == (
+        PACK,
+        PACK.lower(),
+        "GRP",
+    )
+    assert release.published_at == T0 + timedelta(hours=24)
+    assert claim.completed_sighting_id == sid
+
+    s = db.get(Sighting, sid)
+    assert (s.match_status, s.match_reason, s.claim_id, s.release_id) == (
+        "matched",
+        "completed",
+        claim_id,
+        release.id,
+    )
+    assert s.parsed["attributes"]["dr"] == ["dv"]
+
+    kinds = list(db.scalars(select(ClaimEvent.kind).where(ClaimEvent.claim_id == claim_id)))
+    assert kinds == ["completed"]
+
+    (event,) = db.scalars(select(OutboxEvent))
+    assert event.type == "claim.completed" and event.claim_id == claim_id
+    p = event.payload
+    assert p["event_id"] == str(event.id)
+    assert p["claim"] == {
+        "id": claim_id,
+        "member": "ann",
+        "media_type": "tv",
+        "tmdb_id": 1399,
+        "season_number": 1,
+        "variant_key": "res=2160p",
+        "title": "Show",
+        "created_at": T0.isoformat(),
+    }
+    assert p["completion"]["mode"] == "automatic" and p["completion"]["actor"] is None
+    assert p["release"] == {"id": release.id, "name": PACK}
+    assert p["sighting"]["source"] == "tracker" and p["sighting"]["source_item_id"] == "1"
+
+
+def test_second_sighting_of_the_release_does_not_complete_again(db, claim_id):
+    first = sighting(db, source(db))
+    second = sighting(db, source(db, "mirror"), name="show s01 2160p web-dl dv-grp")
+    process_sighting(db, first)
+    db.commit()
+    d = process_sighting(db, second)
+    db.commit()
+    assert d.reason in ("claim_closed", "no_active_claim")
+    assert count(db, OutboxEvent) == 1
+    assert count(db, Release) == 1
+    assert db.get(Sighting, second).release_id == db.get(Sighting, first).release_id
+
+
+@pytest.mark.parametrize("same_release", [True, False], ids=["same release", "other releases"])
+def test_parallel_sightings_complete_at_most_once(db, claim_id, same_release):
+    """Six sightings race for one claim: one completion, one event.
+
+    With different release names the release upsert doesn't serialise them,
+    so only the claim row lock does (mutation-checked).
+    """
+    from claims.db import get_sessionmaker
+
+    ids = [
+        sighting(
+            db,
+            source(db, f"src{i}"),
+            name=PACK if same_release else f"Show.S01.2160p.WEB-DL.REPACK{i}-GRP",
+            item=str(i),
+        )
+        for i in range(6)
+    ]
+    barrier = threading.Barrier(len(ids))
+    reasons, errors = [], []
+
+    def work(sid):
+        session = get_sessionmaker()()
+        try:
+            barrier.wait()
+            d = process_sighting(session, sid)
+            session.commit()
+            reasons.append(d.reason)
+        except Exception as exc:  # pragma: no cover - reported below
+            errors.append(exc)
+        finally:
+            session.close()
+
+    threads = [threading.Thread(target=work, args=(i,)) for i in ids]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    assert reasons.count("completed") == 1
+    assert set(reasons) <= {"completed", "claim_closed", "no_active_claim"}
+    assert count(db, OutboxEvent) == 1
+    assert count(db, ClaimEvent, ClaimEvent.kind == "completed") == 1
+    assert count(db, Release) == (1 if same_release else 6)
+    assert count(db, Sighting, Sighting.match_reason == "completed") == 1
+
+
+def test_rollback_leaves_no_trace(db, claim_id):
+    sid = sighting(db, source(db))
+    process_sighting(db, sid)
+    db.rollback()
+    db.expire_all()
+    assert db.get(Claim, claim_id).state == "active"
+    assert count(db, OutboxEvent) == 0
+    assert count(db, ClaimEvent) == 0
+    assert db.get(Sighting, sid).match_status == "pending"
+
+
+def test_processed_sighting_is_skipped(db, claim_id):
+    sid = sighting(db, source(db))
+    process_sighting(db, sid)
+    db.commit()
+    assert process_sighting(db, sid) is None
+
+
+@pytest.mark.parametrize(
+    ("kw", "status", "reason", "release"),
+    [
+        ({"name": "Show.S01E05.2160p.WEB-DL-GRP"}, "ignored", "episode", False),
+        ({"hours": 3}, "unresolved", "tolerance_window", True),
+        ({"hours": -30}, "matched", "predates_claim", True),
+        (
+            {
+                "name": "Show.S01.2160p.WEB-DL.DV.HDR-GRP",
+                "evidence": {"resolution": ["1080p", "2160p"]},
+            },
+            "unresolved",
+            "ambiguous_variant",
+            False,
+        ),
+    ],
+)
+def test_claim_stays_open(db, claim_id, kw, status, reason, release):
+    sid = sighting(db, source(db), **kw)
+    process_sighting(db, sid)
+    db.commit()
+    db.expire_all()
+    assert db.get(Claim, claim_id).state == "active"
+    s = db.get(Sighting, sid)
+    assert (s.match_status, s.match_reason) == (status, reason)
+    assert (s.release_id is not None) == release
+    assert count(db, OutboxEvent) == 0
+
+
+def test_untrusted_source_records_an_existing_release(db, client, claim_id):
+    sid = sighting(db, source(db, trusted=False))
+    process_sighting(db, sid)
+    db.commit()
+    db.expire_all()
+    assert db.get(Claim, claim_id).state == "active"
+    assert db.get(Sighting, sid).match_reason == "untrusted_source"
+    # The claim form now shows the release (the existing-release rule applies).
+    make_user(db, "bob")
+    login(client, "bob")
+    db.execute(text("UPDATE claim SET state = 'canceled' WHERE id = :id"), {"id": claim_id})
+    db.commit()
+    r = client.get(
+        "/api/claims/check",
+        params={
+            "media_type": "tv",
+            "tmdb_id": 1399,
+            "season_number": 1,
+            "variant_key": "res=2160p",
+        },
+    )
+    assert r.status_code == 200, r.text
+    assert len(r.json()["releases"]) == 1
+
+
+def test_cancelled_claim_is_not_completed(db, claim_id):
+    sid = sighting(db, source(db))
+    db.execute(text("UPDATE claim SET state = 'canceled' WHERE id = :id"), {"id": claim_id})
+    db.commit()
+    assert process_sighting(db, sid).reason == "no_active_claim"
+    db.commit()
+    assert count(db, OutboxEvent) == 0
+
+
+def test_claim_detail_shows_what_completed_it(db, client, claim_id):
+    sid = sighting(db, source(db))
+    process_sighting(db, sid)
+    db.commit()
+    login(client, "ann")
+    body = client.get(f"/api/claims/{claim_id}").json()
+    published = datetime.fromisoformat(body["completion"].pop("published_at"))
+    assert published == T0 + timedelta(hours=24)
+    assert body["state"] == "completed"
+    assert body["completion"] == {
+        "mode": "automatic",
+        "release_id": db.get(Sighting, sid).release_id,
+        "release_name": PACK,
+        "source": "Tracker",
+        "source_item_id": "1",
+        "url": "https://tracker.example/t/1",
+    }
+    assert [e["kind"] for e in body["events"]] == ["completed"]
