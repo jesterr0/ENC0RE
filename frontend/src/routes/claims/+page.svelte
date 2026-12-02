@@ -206,7 +206,4 @@
 		padding: 0.5rem 0.75rem;
 		background: var(--surface);
 	}
-	.ok {
-		color: var(--accent);
-	}
 </style>

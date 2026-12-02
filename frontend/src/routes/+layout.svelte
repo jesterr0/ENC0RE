@@ -5,6 +5,7 @@
 	import AccountMenu from '#lib/components/AccountMenu.svelte';
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
@@ -39,6 +40,8 @@
 		const appearance = session.info?.user ? session.info.appearance : null;
 		if (appearance) applyAccountScheme(appearance.color_scheme);
 	});
+
+	const schemeLabel = $derived(rendered() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
 
 	async function switchScheme() {
 		const override = toggleScheme();
@@ -120,15 +123,19 @@
 					>
 				{/if}
 			</nav>
-			<button class="icon" onclick={switchScheme} title="Switch colour scheme">
-				{#if rendered() === 'dark'}
-					<Sun aria-hidden="true" />
-					<span class="visually-hidden">Switch to light theme</span>
-				{:else}
-					<Moon aria-hidden="true" />
-					<span class="visually-hidden">Switch to dark theme</span>
-				{/if}
-			</button>
+			<Tooltip.Provider delayDuration={300}>
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<button {...props} class="icon site-scheme" onclick={switchScheme}>
+								{#if rendered() === 'dark'}<Sun aria-hidden="true" />{:else}<Moon aria-hidden="true" />{/if}
+								<span class="visually-hidden">{schemeLabel}</span>
+							</button>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>{schemeLabel}</Tooltip.Content>
+				</Tooltip.Root>
+			</Tooltip.Provider>
 			<AccountMenu username={session.info.user.username} avatarUrl={session.info.user.avatar_url}
 				current={page.url.pathname === '/account'} onsignout={logout} />
 		</header>
@@ -210,13 +217,16 @@
 			margin-inline-end: auto;
 		}
 	}
+	/* A shadcn tooltip trigger (data-slot), so the global button styles don't apply. */
 	button.icon {
 		display: grid;
 		place-items: center;
 		padding: 0.35rem;
-		border-color: transparent;
+		border: 1px solid transparent;
+		border-radius: var(--radius-lg);
 		background: transparent;
 		color: var(--muted);
+		cursor: pointer;
 	}
 	button.icon:hover {
 		color: var(--text);

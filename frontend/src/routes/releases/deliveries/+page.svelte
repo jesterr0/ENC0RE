@@ -156,9 +156,6 @@
 		border-color: var(--danger);
 		color: var(--danger);
 	}
-	.ok {
-		color: var(--accent);
-	}
 	button.small {
 		padding: 0.2rem 0.6rem;
 		font-size: var(--text-sm);

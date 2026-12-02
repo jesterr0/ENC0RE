@@ -12,14 +12,17 @@
 	import ThemeSettings from '#lib/ThemeSettings.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import { Feedback } from '#lib/feedback.svelte.ts';
+	import FeedbackLine from '#lib/FeedbackLine.svelte';
 	import Select from '#lib/components/Select.svelte';
 
 	const SLUG = '[a-z0-9][a-z0-9\\-]{0,31}';
 	const MAX_COMBINATIONS = 64;
 
 	let group = $state<Group | null>(null);
+	// Loading errors. Results of actions appear beside the control used (feedback.svelte.ts).
 	let error = $state<string | null>(null);
-	let saved = $state<string | null>(null);
+	const feedback = new Feedback();
 
 	// Group basics
 	let name = $state('');
@@ -99,16 +102,7 @@
 		reload();
 	});
 
-	async function run(fn: () => Promise<void>, message?: string) {
-		error = null;
-		saved = null;
-		try {
-			await fn();
-			if (message) saved = message;
-		} catch (e) {
-			error = (e as Error).message;
-		}
-	}
+	const run = (fn: () => Promise<unknown>, message?: string) => feedback.run(fn, message);
 
 	function saveBasics(event: SubmitEvent) {
 		event.preventDefault();
@@ -189,12 +183,14 @@
 		});
 	}
 
-	function apply() {
-		run(async () => {
+	async function apply() {
+		let text = '';
+		const ok = await run(async () => {
 			const change = await api.applyProfile(definition);
 			await reload();
-			saved = `Profile version ${change.version} applied. ${change.rekeyed_claims} claims and ${change.rekeyed_releases} releases re-keyed.`;
+			text = `Profile version ${change.version} applied. ${change.rekeyed_claims} claims and ${change.rekeyed_releases} releases re-keyed.`;
 		});
+		if (ok) feedback.show('ok', text, 'profile');
 	}
 
 	function scopeOf(item: ReviewItem) {
@@ -202,15 +198,15 @@
 	}
 </script>
 
-<main>
+<main {@attach feedback.track}>
 	<h1>Settings</h1>
 	{#if session.info?.user?.role !== 'manager'}
 		<p class="error">Managers only.</p>
 	{:else if group}
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
-		{#if saved}<p class="ok" role="status">{saved}</p>{/if}
+		<FeedbackLine {feedback} at="top" />
 
-		<form class="card stack" onsubmit={saveBasics} aria-labelledby="basics-heading">
+		<form class="card stack" onsubmit={saveBasics} aria-labelledby="basics-heading" data-feedback="basics">
 			<h2 id="basics-heading">Group</h2>
 			<div class="field">
 				<label for="group-name">Group name</label>
@@ -254,9 +250,10 @@
 				</div>
 			</div>
 			<div><button type="submit" disabled={scopes.length === 0}>Save</button></div>
+			<FeedbackLine {feedback} at="basics" />
 		</form>
 
-		<form class="card stack" onsubmit={saveMatching} aria-labelledby="matching-heading">
+		<form class="card stack" onsubmit={saveMatching} aria-labelledby="matching-heading" data-feedback="matching">
 			<h2 id="matching-heading">Release matching</h2>
 			<p class="muted">
 				How sightings from release sources complete claims. Sources themselves are managed under
@@ -281,12 +278,13 @@
 				</div>
 			</div>
 			<div><button type="submit">Save</button></div>
+			<FeedbackLine {feedback} at="matching" />
 		</form>
 
 		{#if brand.info}<BrandingSettings />
 			<ThemeSettings />{/if}
 
-		<section class="card stack" aria-labelledby="profile-heading">
+		<section class="card stack" aria-labelledby="profile-heading" data-feedback="profile">
 			<div>
 				<h2 id="profile-heading">Release variants</h2>
 				<p class="muted">
@@ -365,6 +363,7 @@
 				<button type="button" onclick={apply} disabled={!preview}>Apply as version {group.profile.version + 1}</button>
 				<button type="button" class="secondary" onclick={reload}>Discard edits</button>
 			</div>
+			<FeedbackLine {feedback} at="profile" />
 
 			{#if preview}
 				<div class="preview" role="status">
@@ -473,8 +472,5 @@
 	.preview {
 		border-left: 4px solid var(--accent);
 		padding-left: 0.75rem;
-	}
-	.ok {
-		color: var(--accent);
 	}
 </style>

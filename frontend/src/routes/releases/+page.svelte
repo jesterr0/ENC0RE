@@ -353,9 +353,6 @@
 		font-size: var(--text-sm);
 		margin: 0;
 	}
-	.ok {
-		color: var(--accent);
-	}
 	button.link {
 		background: none;
 		border: 0;

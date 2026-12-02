@@ -347,6 +347,9 @@
 	.error {
 		color: var(--danger);
 	}
+	.ok {
+		color: var(--accent);
+	}
 
 	.muted {
 		color: var(--muted);

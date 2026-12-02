@@ -9,6 +9,8 @@
 	import PaletteEditor from './PaletteEditor.svelte';
 	import { emptyPalette } from './palette.ts';
 	import { previewLayer, previewTheme } from './sheets.ts';
+	import { Feedback } from './feedback.svelte.ts';
+	import FeedbackLine from './FeedbackLine.svelte';
 	import Select from '#lib/components/Select.svelte';
 
 	interface Draft {
@@ -27,13 +29,12 @@
 	let newName = $state('');
 	let siteCss = $state('');
 	let siteCssShown = $state(false);
-	let error = $state<string | null>(null);
-	let saved = $state<string | null>(null);
+	const feedback = new Feedback();
 	let cssProblem = $state<string | null>(null);
 	let siteCssProblem = $state<string | null>(null);
 
 	onMount(() => {
-		load().catch((e) => (error = (e as Error).message));
+		load().catch((e) => feedback.show('error', (e as Error).message, 'top'));
 		// Leaving the page drops unsaved previews.
 		return () => {
 			previewTheme(null);
@@ -46,16 +47,8 @@
 		siteCss = theming.site_css;
 	}
 
-	async function run(fn: () => Promise<void>, message: string) {
-		error = null;
-		saved = null;
-		try {
-			await fn();
-			saved = message;
-		} catch (e) {
-			error = (e as Error).message;
-		}
-	}
+	// Messages appear beside the control used (see feedback.svelte.ts).
+	const run = (fn: () => Promise<unknown>, message: string, at?: string) => feedback.run(fn, message, at);
 
 	function showDraft() {
 		if (draft) previewTheme({ palette: $state.snapshot(draft.palette) as Palette, css: draft.shownCss });
@@ -137,7 +130,7 @@
 			await api.deleteTheme(d.id!);
 			closeEditor();
 			await Promise.all([load(), loadBranding()]);
-		}, `Theme “${d.name}” deleted. Members who used it now see the default theme.`);
+		}, `Theme “${d.name}” deleted. Members who used it now see the default theme.`, 'themes');
 	}
 
 	function setDefault(value: string) {
@@ -209,15 +202,14 @@
 	}
 </script>
 
-<section class="card stack" aria-labelledby="themes-heading">
+<section class="card stack" aria-labelledby="themes-heading" {@attach feedback.track}>
 	<h2 id="themes-heading">Themes and CSS</h2>
-	{#if error}<p class="error" role="alert">{error}</p>{/if}
-	{#if saved}<p class="ok" role="status">{saved}</p>{/if}
+	<FeedbackLine {feedback} at="top" />
 
 	{#if !theming}
 		<p class="muted">Loading…</p>
 	{:else}
-		<div class="field">
+		<div class="field" data-feedback="default">
 			<label for="default-theme">Default theme</label>
 			<Select id="default-theme" value={theming.default_theme_id === null ? '' : String(theming.default_theme_id)}
 				onchange={setDefault} aria-describedby="default-theme-hint" options={[
@@ -225,8 +217,10 @@
 					...theming.themes.map((t) => ({ value: String(t.id), label: t.name }))
 				]} />
 			<small id="default-theme-hint" class="muted">What visitors and members see until they pick another theme.</small>
+			<FeedbackLine {feedback} at="default" />
 		</div>
 
+		<div class="stack" data-feedback="themes">
 		<ul class="themes" aria-label="Themes">
 			<li>
 				<span>Default <span class="muted">(built-in)</span></span>
@@ -247,9 +241,11 @@
 			<input id="new-theme" bind:value={newName} maxlength="64" required placeholder="Name" autocomplete="off" />
 			<button type="submit" class="secondary">Add theme</button>
 		</form>
+		<FeedbackLine {feedback} at="themes" />
+		</div>
 
 		{#if draft}
-			<form class="editor stack" onsubmit={saveDraft} aria-labelledby="editor-heading">
+			<form class="editor stack" onsubmit={saveDraft} aria-labelledby="editor-heading" data-feedback="editor">
 				<h3 id="editor-heading">Editing “{draft.name}”</h3>
 				<p class="muted">
 					You are previewing this theme. Only you see it until you save.
@@ -291,10 +287,11 @@
 						{/if}
 					{/if}
 				</div>
+				<FeedbackLine {feedback} at="editor" />
 			</form>
 		{/if}
 
-		<form class="stack" onsubmit={saveSiteCss}>
+		<form class="stack" onsubmit={saveSiteCss} data-feedback="site-css">
 			<div class="field">
 				<label for="site-css">Site CSS</label>
 				<textarea id="site-css" class="code" bind:value={siteCss} spellcheck="false" autocapitalize="off"
@@ -309,14 +306,18 @@
 				<button type="button" class="secondary" onclick={previewSiteCss}>Preview</button>
 				{#if siteCssShown}<button type="button" class="secondary" onclick={discardSiteCss}>Discard changes</button>{/if}
 			</div>
+			<FeedbackLine {feedback} at="site-css" />
 		</form>
 
-		<label class="check">
-			<input type="checkbox" checked={theming.personal_css} onchange={setPersonalCss} />
-			Let members add personal CSS (only they see it)
-		</label>
+		<div data-feedback="personal">
+			<label class="check">
+				<input type="checkbox" checked={theming.personal_css} onchange={setPersonalCss} />
+				Let members add personal CSS (only they see it)
+			</label>
+			<FeedbackLine {feedback} at="personal" />
+		</div>
 
-		<div class="stack">
+		<div class="stack" data-feedback="files">
 			<h3>Files for CSS</h3>
 			<p class="muted">
 				Fonts (WOFF2, WOFF) and images, up to 1 MB each. Use a file's address in <code>url()</code>, for example in
@@ -340,6 +341,7 @@
 				<label for="asset-file">Upload a file</label>
 				<input id="asset-file" type="file" accept=".woff2,.woff,font/woff2,font/woff,image/*" onchange={uploadAsset} />
 			</div>
+			<FeedbackLine {feedback} at="files" />
 		</div>
 	{/if}
 </section>
@@ -419,8 +421,5 @@
 		background: var(--danger);
 		border-color: var(--danger);
 		color: var(--bg);
-	}
-	.ok {
-		color: var(--accent);
 	}
 </style>

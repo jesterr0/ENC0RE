@@ -8,13 +8,15 @@
 	import Avatar from '#lib/Avatar.svelte';
 	import Select from '#lib/components/Select.svelte';
 	import { session, setAppearance, setAvatar } from '#lib/session.svelte.ts';
+	import { Feedback } from '#lib/feedback.svelte.ts';
+	import FeedbackLine from '#lib/FeedbackLine.svelte';
 
 	let settings = $state<AppearanceSettings | null>(null);
 	let css = $state('');
 	let cssShown = $state(false);
 	let cssProblem = $state<string | null>(null);
-	let error = $state<string | null>(null);
-	let saved = $state<string | null>(null);
+	// Messages appear beside the control used (see feedback.svelte.ts).
+	const feedback = new Feedback();
 
 	const siteDefaultName = $derived(
 		brand.info?.themes.find((t) => t.id === brand.info?.default_theme_id)?.name ?? 'Default'
@@ -32,23 +34,18 @@
 				settings = a;
 				css = a.custom_css;
 			})
-			.catch((e) => (error = (e as Error).message));
+			.catch((e) => feedback.show('error', (e as Error).message, 'top'));
 		return () => previewLayer('user', null);
 	});
 
 	async function save(patch: Parameters<typeof api.updateAppearance>[0], message: string) {
-		error = null;
-		saved = null;
-		try {
-			const a = await api.updateAppearance(patch);
+		let a: AppearanceSettings | null = null;
+		await feedback.run(async () => {
+			a = await api.updateAppearance(patch);
 			settings = a;
 			setAppearance({ theme_id: a.theme_id, color_scheme: a.color_scheme, css_url: a.css_url });
-			saved = message;
-			return a;
-		} catch (e) {
-			error = (e as Error).message;
-			return null;
-		}
+		}, message);
+		return a as AppearanceSettings | null;
 	}
 
 	function setTheme(value: string) {
@@ -79,8 +76,9 @@
 			previewLayer('user', null);
 			cssShown = false;
 		} else {
-			cssProblem = error;
-			error = null;
+			// Shown under the textarea instead, with aria-invalid.
+			cssProblem = feedback.error;
+			feedback.clear();
 		}
 	}
 
@@ -88,27 +86,15 @@
 		const input = event.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		if (!file) return;
-		error = null;
-		saved = null;
-		try {
-			setAvatar((await api.uploadAvatar(file)).avatar_url);
-			saved = 'Avatar updated.';
-		} catch (e) {
-			error = (e as Error).message;
-		}
+		await feedback.run(async () => setAvatar((await api.uploadAvatar(file)).avatar_url), 'Avatar updated.');
 		input.value = '';
 	}
 
-	async function removeAvatar() {
-		error = null;
-		saved = null;
-		try {
+	function removeAvatar() {
+		feedback.run(async () => {
 			await api.removeAvatar();
 			setAvatar(null);
-			saved = 'Avatar removed.';
-		} catch (e) {
-			error = (e as Error).message;
-		}
+		}, 'Avatar removed.');
 	}
 
 	function discardCss() {
@@ -121,16 +107,15 @@
 
 <svelte:head><title>Account · {brand.info?.site_name ?? 'Claims'}</title></svelte:head>
 
-<main>
+<main {@attach feedback.track}>
 	<h1>Account</h1>
 	<p class="muted">Signed in as {session.info?.user?.username}. These choices are saved to your account.</p>
-	{#if error}<p class="error" role="alert">{error}</p>{/if}
-	{#if saved}<p class="ok" role="status">{saved}</p>{/if}
+	<FeedbackLine {feedback} at="top" />
 
 	{#if !settings || !brand.info}
 		<p class="muted">Loading…</p>
 	{:else}
-		<section class="card stack" aria-labelledby="avatar-heading">
+		<section class="card stack" aria-labelledby="avatar-heading" data-feedback="avatar">
 			<h2 id="avatar-heading">Avatar</h2>
 			<div class="avatar-row">
 				<Avatar url={session.info?.user?.avatar_url} name={session.info?.user?.username ?? '?'} size={72} />
@@ -143,11 +128,12 @@
 					{#if session.info?.user?.avatar_url}
 						<div><button type="button" class="secondary small" onclick={removeAvatar}>Remove avatar</button></div>
 					{/if}
+					<FeedbackLine {feedback} at="avatar" />
 				</div>
 			</div>
 		</section>
 
-		<section class="card stack" aria-labelledby="appearance-heading">
+		<section class="card stack" aria-labelledby="appearance-heading" data-feedback="appearance">
 			<h2 id="appearance-heading">Appearance</h2>
 			<div class="row">
 				<div class="field">
@@ -168,9 +154,10 @@
 					<small id="scheme-hint" class="muted">The sun and moon button in the header changes this too.</small>
 				</div>
 			</div>
+			<FeedbackLine {feedback} at="appearance" />
 		</section>
 
-		<section class="card stack" aria-labelledby="css-heading">
+		<section class="card stack" aria-labelledby="css-heading" data-feedback="css">
 			<h2 id="css-heading">Personal CSS</h2>
 			{#if !settings.personal_css}
 				<p class="muted">Personal CSS is turned off on this site.</p>
@@ -198,6 +185,7 @@
 					</div>
 				</form>
 			{/if}
+			<FeedbackLine {feedback} at="css" />
 		</section>
 	{/if}
 </main>
@@ -253,8 +241,5 @@
 		min-block-size: 6lh;
 		max-block-size: 24lh;
 		tab-size: 2;
-	}
-	.ok {
-		color: var(--accent);
 	}
 </style>
