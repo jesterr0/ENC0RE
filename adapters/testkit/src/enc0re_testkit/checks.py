@@ -1,0 +1,237 @@
+"""Conformance checks an adapter author runs with pytest.
+
+Subclass a check class in your own test module and define one fixture:
+
+    from enc0re_testkit import Adapter, AdapterChecks
+
+    class TestMySource(AdapterChecks):
+        @pytest.fixture
+        def adapter(self):
+            return Adapter(run=lambda url, token: my_source.run_once(url, token),
+                           extension_id="my-tracker")
+
+`run(core_url, token)` is one pass of the adapter: read its input, submit
+whatever is new, and return. It must raise when the core refuses a request
+it cannot recover from. Give it the same input on every pass, with at least
+one item (and more than one batch, if it batches, to exercise recovery).
+
+`ConsumerChecks` does the same for a completion consumer with a `deliver`
+fixture.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+import pytest
+
+from enc0re_testkit.fake_core import FakeCore, Request
+from enc0re_testkit.registration import check_registration, installed_registration
+
+
+@dataclass
+class Adapter:
+    run: Callable[[str, str], Any]
+    """One pass against the core at this URL with this source token."""
+    reset: Callable[[], None] | None = None
+    """Forget any state the adapter keeps outside the core (a local cursor file)."""
+    uses_checkpoint: bool = True
+    """The adapter resumes from the checkpoint it stores in the core."""
+    extension_id: str | None = None
+    """Its ID in the enc0re.extensions entry point group, to check the registration."""
+
+
+def _describe(requests: list[Request]) -> str:
+    return "\n".join(f"  {r.method} {r.path} -> {r.status}: {r.answer}" for r in requests)
+
+
+def clean_pass(adapter: Adapter, core: FakeCore) -> list[Request]:
+    """Run one pass that must succeed; return the POSTs it made."""
+    start = len(core.requests)
+    try:
+        adapter.run(core.url, core.token)
+    except Exception as exc:
+        refused = core.rejected()
+        raise AssertionError(
+            f"the pass failed: {type(exc).__name__}: {exc}"
+            + (f"\nthe core refused:\n{_describe(refused)}" if refused else "")
+        ) from exc
+    new = core.requests[start:]
+    refused = [r for r in new if r.status >= 400]
+    assert not refused, f"the core refused requests:\n{_describe(refused)}"
+    return [r for r in new if r.method == "POST"]
+
+
+def _counts(posts: list[Request]) -> dict[str, int]:
+    total = {"created": 0, "updated": 0, "unchanged": 0}
+    for p in posts:
+        for key in total:
+            total[key] += p.answer[key]
+    return total
+
+
+class AdapterChecks:
+    """Release source conformance (docs/contracts/release-source.md)."""
+
+    @pytest.fixture
+    def adapter(self) -> Adapter:
+        pytest.fail("define an `adapter` fixture returning enc0re_testkit.Adapter")
+
+    @pytest.fixture
+    def core(self):
+        with FakeCore() as core:
+            yield core
+
+    def _reset(self, adapter: Adapter) -> None:
+        if adapter.reset:
+            adapter.reset()
+
+    # ------------------------------------------------------------ batches
+
+    def test_first_pass_is_accepted(self, adapter, core):
+        posts = clean_pass(adapter, core)
+        assert core.sightings, "the adapter sent no sightings; give it at least one input item"
+        for p in posts:
+            assert p.body["contract"] in core.contracts
+
+    def test_second_pass_creates_and_updates_nothing(self, adapter, core):
+        clean_pass(adapter, core)
+        before = core.snapshot()
+        counts = _counts(clean_pass(adapter, core))
+        assert counts["created"] == counts["updated"] == 0, counts
+        assert core.snapshot() == before
+
+    # ------------------------------------------------------------ checkpoints and replay
+
+    def test_resumes_from_its_checkpoint(self, adapter, core):
+        if not adapter.uses_checkpoint:
+            pytest.skip("the adapter keeps no checkpoint in the core")
+        clean_pass(adapter, core)
+        assert core.checkpoint is not None, "the adapter never sent a checkpoint"
+        seen = set(core.sightings)
+        resent = {i for p in clean_pass(adapter, core) for i in p.sighting_ids} & seen
+        assert not resent, f"resent items the core already had: {sorted(resent)[:10]}"
+
+    def test_replay_from_scratch_changes_nothing(self, adapter, core):
+        clean_pass(adapter, core)
+        before = core.snapshot()
+        core.checkpoint = None
+        self._reset(adapter)
+        posts = clean_pass(adapter, core)
+        sent = {i for p in posts for i in p.sighting_ids}
+        assert sent == set(before), (
+            "after losing its checkpoint (and local state, via reset) the adapter "
+            "should send everything again"
+        )
+        counts = _counts(posts)
+        assert counts["created"] == counts["updated"] == 0, (
+            f"replayed sightings differ from the first pass: {counts}; "
+            "build them only from the input, never from the clock"
+        )
+        assert core.snapshot() == before
+
+    # ------------------------------------------------------------ failures
+
+    @pytest.mark.parametrize("mode", ["before_store", "lost_response"])
+    def test_recovers_from_a_failed_request(self, adapter, core, mode):
+        with FakeCore() as baseline:
+            clean_pass(adapter, baseline)
+            expected = baseline.snapshot()
+            batches = len(baseline.posts())
+        assert batches, "the adapter sent no sightings"
+        self._reset(adapter)
+        core.fail_post(2 if batches > 1 else 1, mode)
+        with contextlib.suppress(Exception):
+            adapter.run(core.url, core.token)  # may raise; the next pass must catch up
+        clean_pass(adapter, core)
+        assert core.snapshot() == expected, "items were lost or changed after a failed request"
+
+    @pytest.mark.parametrize("refusal", ["bad_token", "source_disabled", "unsupported_contract"])
+    def test_reports_refusals(self, adapter, core, refusal):
+        token = core.token
+        if refusal == "bad_token":
+            token = "cs_wrong"
+        elif refusal == "source_disabled":
+            core.enabled = False
+        else:
+            core.contracts = ("99.0",)
+        with pytest.raises(Exception):  # noqa: B017 - any exception reports the failure
+            adapter.run(core.url, token)
+        assert not core.sightings
+
+    # ------------------------------------------------------------ registration
+
+    def test_registration(self, adapter):
+        if adapter.extension_id is None:
+            pytest.skip("no extension_id given")
+        raw = installed_registration(adapter.extension_id)
+        assert check_registration(adapter.extension_id, raw) == []
+        reg = raw() if callable(raw) else raw
+        assert "release_source" in reg["capabilities"], "declare the release_source capability"
+
+
+def sample_event(*, manual: bool = False, event_id: str | None = None) -> dict:
+    """A `claim.completed` version 1 event, as docs/contracts/completion-event.md shows."""
+    event = {
+        "event_id": event_id or str(uuid.uuid4()),
+        "type": "claim.completed",
+        "version": 1,
+        "occurred_at": "2026-12-01T20:15:00+00:00",
+        "claim": {
+            "id": 42,
+            "member": "alice",
+            "media_type": "tv",
+            "tmdb_id": 1399,
+            "season_number": 1,
+            "variant_key": "res=2160p",
+            "title": "Game of Thrones",
+            "created_at": "2026-11-20T10:00:00+00:00",
+        },
+        "completion": {
+            "mode": "automatic",
+            "reason": "Matched Show.S01.2160p.WEB-DL.DV-GRP from Tracker.",
+            "actor": None,
+        },
+        "release": {"id": 7, "name": "Show.S01.2160p.WEB-DL.DV-GRP"},
+        "sighting": {
+            "id": 19,
+            "source": "reference",
+            "source_item_id": "abc-123",
+            "published_at": "2026-12-01T20:00:00+00:00",
+            "url": "https://tracker.example/t/abc-123",
+        },
+    }
+    if manual:
+        event["completion"] = {"mode": "manual", "reason": "Seen on the tracker", "actor": "bob"}
+        event["release"] = event["sighting"] = None
+    return event
+
+
+class ConsumerChecks:
+    """Completion consumer conformance (docs/contracts/completion-event.md)."""
+
+    @pytest.fixture
+    def deliver(self) -> Callable[[dict], None]:
+        pytest.fail("define a `deliver` fixture returning the consumer's deliver function")
+
+    def test_accepts_an_automatic_completion(self, deliver):
+        deliver(sample_event())
+
+    def test_accepts_a_manual_completion(self, deliver):
+        deliver(sample_event(manual=True))
+
+    def test_accepts_the_same_event_twice(self, deliver):
+        # Delivery is at least once; deduplicating on event_id is the consumer's job.
+        event = sample_event()
+        deliver(event)
+        deliver(dict(event))
+
+    def test_ignores_unknown_fields(self, deliver):
+        event = sample_event()
+        event["added_in_a_later_minor"] = {"x": 1}
+        event["claim"]["also_new"] = True
+        deliver(event)

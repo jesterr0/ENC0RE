@@ -1,0 +1,228 @@
+"""Release source contract 1.0 rules, standard library only.
+
+The same rules as the core's ingest (docs/contracts/release-source.md), so an
+adapter can be checked without installing the core. The core's test suite
+runs a table of batches through both and fails when they disagree.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import UTC, datetime
+from typing import Any
+
+SUPPORTED_CONTRACTS = ("1.0",)
+MAX_BATCH = 500
+MAX_BODY_BYTES = 2 * 1024 * 1024
+MAX_CHECKPOINT = 1024
+
+SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+IMDB = re.compile(r"^tt\d{1,10}$")
+URL = re.compile(r"^https?://\S+$")
+RFC3339 = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$")
+SCOPES = ("movie", "season", "episode", "multi_season")
+
+
+class ContractError(Exception):
+    """A refusal in the core's error shape: {"detail": {"code", "message", ...}}."""
+
+    def __init__(self, status: int, code: str, message: str, **extra: Any):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.message = message
+        self.extra = extra
+
+    def detail(self) -> dict:
+        return {"code": self.code, "message": self.message, **self.extra}
+
+
+def _int(value: Any, lo: int, hi: int | None = None) -> bool:
+    return (
+        isinstance(value, int)
+        and not isinstance(value, bool)
+        and value >= lo
+        and (hi is None or value <= hi)
+    )
+
+
+def _text(value: Any, lo: int, hi: int) -> bool:
+    return isinstance(value, str) and lo <= len(value) <= hi
+
+
+def timestamp(value: Any) -> datetime | None:
+    """An RFC 3339 string with an offset, as an aware datetime; None if invalid."""
+    if not isinstance(value, str) or not RFC3339.match(value):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else None
+
+
+def _slug(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    value = value.strip().lower()
+    return value if SLUG.match(value) and len(value) <= 32 else None
+
+
+def _slug_or_list(value: Any) -> str | list[str] | None:
+    if isinstance(value, list):
+        if not 1 <= len(value) <= 8:
+            return None
+        slugs = [_slug(v) for v in value]
+        return None if None in slugs else slugs
+    return _slug(value)
+
+
+def check_sighting(raw: Any) -> tuple[dict | None, list[tuple[str, str]]]:
+    """(normalized sighting, [(field, message)]). The sighting is None when invalid."""
+    if not isinstance(raw, dict):
+        return None, [("", "must be an object")]
+    errors: list[tuple[str, str]] = []
+
+    def bad(field: str, message: str) -> None:
+        errors.append((field, message))
+
+    sid = raw.get("source_item_id")
+    if not _text(sid, 1, 255):
+        bad("source_item_id", "required, a string of 1 to 255 characters")
+    name = raw.get("raw_name")
+    if not _text(name, 1, 512) or not name.strip():
+        bad("raw_name", "required, a non-blank string of at most 512 characters")
+    published = timestamp(raw.get("published_at"))
+    if published is None:
+        bad("published_at", "required, an RFC 3339 timestamp string with an offset")
+    url = raw.get("url")
+    if url is not None and not (_text(url, 0, 2048) and URL.match(url)):
+        bad("url", "an http or https URL of at most 2048 characters")
+
+    ids: dict[str, Any] = {}
+    raw_ids = raw.get("external_ids", {})
+    if not isinstance(raw_ids, dict):
+        bad("external_ids", "must be an object")
+        raw_ids = {}
+    tmdb = raw_ids.get("tmdb")
+    if tmdb is not None:
+        if not isinstance(tmdb, dict):
+            bad("external_ids.tmdb", "must be an object")
+        else:
+            if tmdb.get("media_type") not in ("movie", "tv"):
+                bad("external_ids.tmdb.media_type", "required, 'movie' or 'tv'")
+            if not _int(tmdb.get("id"), 1):
+                bad("external_ids.tmdb.id", "required, an integer above 0")
+            ids["tmdb"] = {"media_type": tmdb.get("media_type"), "id": tmdb.get("id")}
+    imdb = raw_ids.get("imdb")
+    if imdb is not None:
+        if not (isinstance(imdb, str) and IMDB.fullmatch(imdb)):
+            bad("external_ids.imdb", "'tt' followed by digits")
+        ids["imdb"] = imdb
+    tvdb = raw_ids.get("tvdb")
+    if tvdb is not None:
+        if not _int(tvdb, 1):
+            bad("external_ids.tvdb", "an integer above 0")
+        ids["tvdb"] = tvdb
+
+    evidence: dict[str, Any] = {}
+    raw_ev = raw.get("evidence", {})
+    if not isinstance(raw_ev, dict):
+        bad("evidence", "must be an object")
+        raw_ev = {}
+    group = raw_ev.get("group")
+    if group is not None:
+        if not _text(group, 1, 64):
+            bad("evidence.group", "a string of 1 to 64 characters")
+        evidence["group"] = group
+    scope = raw_ev.get("scope")
+    if scope is not None:
+        if scope not in SCOPES:
+            bad("evidence.scope", f"one of {', '.join(SCOPES)}")
+        evidence["scope"] = scope
+    for key, hi in (("season", 9999), ("episode", 99999)):
+        value = raw_ev.get(key)
+        if value is not None:
+            if not _int(value, 0, hi):
+                bad(f"evidence.{key}", f"an integer from 0 to {hi}")
+            evidence[key] = value
+    for key in ("resolution", "dynamic_range", "cut"):
+        value = raw_ev.get(key)
+        if value is not None:
+            slugs = _slug_or_list(value)
+            if slugs is None:
+                bad(f"evidence.{key}", "a lowercase slug or a list of 1 to 8 of them")
+            evidence[key] = slugs
+    attrs = raw_ev.get("attributes")
+    if attrs is not None:
+        if not isinstance(attrs, dict) or len(attrs) > 16:
+            bad("evidence.attributes", "an object of at most 16 attributes")
+        else:
+            norm = {}
+            for k, v in attrs.items():
+                slug_k, slugs = _slug(k), _slug_or_list(v)
+                if slug_k is None:
+                    bad(f"evidence.attributes.{k}", "attribute keys are lowercase slugs")
+                if slugs is None:
+                    bad(f"evidence.attributes.{k}", "a lowercase slug or a list of 1 to 8")
+                norm[slug_k or k] = slugs
+            evidence["attributes"] = norm
+
+    if errors:
+        return None, errors
+    return {
+        "source_item_id": sid,
+        "raw_name": name.strip(),
+        "published_at": published.astimezone(UTC),
+        "url": url,
+        "external_ids": ids,
+        "evidence": evidence,
+    }, []
+
+
+def check_batch(
+    payload: Any, contracts: tuple[str, ...] | list[str] = SUPPORTED_CONTRACTS
+) -> tuple[str | None, list[dict]]:
+    """(checkpoint, normalized sightings) or ContractError listing every problem."""
+    contract = payload.get("contract") if isinstance(payload, dict) else None
+    if contract not in contracts:
+        raise ContractError(
+            422,
+            "unsupported_contract",
+            f"Contract {contract!r} is not supported.",
+            supported=list(contracts),
+        )
+    errors: list[dict] = []
+    checkpoint = payload.get("checkpoint")
+    if checkpoint is not None and not _text(checkpoint, 0, MAX_CHECKPOINT):
+        errors.append({"index": None, "field": "checkpoint", "message": "at most 1024 characters"})
+    items = payload.get("sightings")
+    if not isinstance(items, list) or not 1 <= len(items) <= MAX_BATCH:
+        errors.append(
+            {"index": None, "field": "sightings", "message": f"a list of 1 to {MAX_BATCH}"}
+        )
+    if errors:
+        raise ContractError(422, "invalid_batch", "The batch is not valid.", errors=errors)
+
+    out: list[dict] = []
+    seen: dict[str, int] = {}
+    for i, raw in enumerate(items):
+        sighting, problems = check_sighting(raw)
+        errors += [{"index": i, "field": f, "message": m} for f, m in problems]
+        if sighting is None:
+            continue
+        sid = sighting["source_item_id"]
+        if sid in seen:
+            errors.append(
+                {
+                    "index": i,
+                    "field": "source_item_id",
+                    "message": f"duplicates sighting {seen[sid]} in this batch",
+                }
+            )
+            continue
+        seen[sid] = i
+        out.append(sighting)
+    if errors:
+        raise ContractError(422, "invalid_batch", "The batch is not valid.", errors=errors)
+    return checkpoint, out

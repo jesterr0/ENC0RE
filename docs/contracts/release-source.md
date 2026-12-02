@@ -1,13 +1,14 @@
-# Release source contract 1.0 (draft)
+# Release source contract 1.0
 
-Status: **draft**. Milestone 3 builds the reference adapter against it. Milestone 4 stabilizes it and sets the deprecation window. Until then a minor version may still change.
+Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. Check an adapter against it with the test kit in `adapters/testkit` (see "Testing an adapter" below).
 
 A release source is a separately installed adapter that reads a tracker and tells the core which releases it saw. The core decides what a sighting means (matching), never the adapter. An adapter needs no core tables, no ORM models, and no code in this repository.
 
 ## Versioning
 
-- Every request body carries `"contract": "1.0"`. The core accepts any `1.x` whose minor version it knows. An unknown major version, or a newer minor, gets `422` with code `unsupported_contract` and the list of supported versions.
-- Within a major version the core only adds optional fields. Adapters must ignore response fields they don't know. The core ignores request fields it doesn't know, so an adapter written for `1.1` still talks to a `1.0` core (the extra fields are dropped).
+- Every request body carries `"contract": "1.0"`. The core accepts exactly the versions it lists in `contracts` (from `GET /api/ingest/v1/source`, or `GET /api/version`). Any other value gets `422` with code `unsupported_contract` and `supported`, the list of versions it accepts.
+- Within a major version the core only adds optional fields, and a newer core keeps accepting the older minor versions of that major. Adapters must ignore response fields they don't know. The core ignores request fields it doesn't know.
+- An adapter written for a newer minor (say `1.1`) can still talk to an older core: read `contracts`, and send the highest version both know (`1.0`). Fields that version lacks are ignored by that core.
 
 ## Transport
 
@@ -15,9 +16,9 @@ Two entry points share one implementation (`enc0re.ingest.submit`):
 
 1. **HTTP** (adapters running anywhere):
    - `POST /api/ingest/v1/sightings`: submit a batch.
-   - `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint.
+   - `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint. Answers `{"name", "label", "trusted", "enabled", "checkpoint", "contracts"}`; a disabled source still gets `200` here, with `"enabled": false`.
    - Auth: `Authorization: Bearer <token>`. A manager creates the source and is shown the token once. The core stores only its SHA-256. Rotating it invalidates the old token immediately. These endpoints use no cookie, so they need no CSRF header.
-2. **Python** (an adapter installed in the core's environment): `enc0re.ingest.submit(db, source_id, batch)`. Same validation, same result. The caller owns the transaction.
+2. **Python** (code running inside the core's process): `source = enc0re.ingest.find_source(db, token)`, then `enc0re.ingest.submit(db, source, batch)`. Same validation, same result, same `IngestError` codes. The caller owns the transaction and commits. Prefer HTTP: it is the only transport the test kit checks, and it keeps the adapter out of the core's process.
 
 ## Batch
 
@@ -30,15 +31,16 @@ Two entry points share one implementation (`enc0re.ingest.submit`):
 ```
 
 - 1 to 500 sightings, each `source_item_id` at most once per batch. A batch is all-or-nothing: if one sighting is invalid, nothing is stored, the checkpoint does not move, and the response lists every problem.
-- `checkpoint` is stored in the same transaction as the sightings. An adapter that polls should send its next cursor here and read it back from `GET /source` after a restart. The core never interprets it. Sending no checkpoint leaves the stored one unchanged.
+- `checkpoint` is stored in the same transaction as the sightings. An adapter that polls should send its next cursor here and read it back from `GET /source` after a restart. The core never interprets it. Sending no checkpoint (or `null`) leaves the stored one unchanged.
+- Types are checked strictly: a number must be a JSON integer (not `"5"`, `5.0` or `true`), and a timestamp must be a string.
 
 ### Sighting
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `source_item_id` | string, 1 to 255 chars | yes | The tracker's own ID for this item (torrent ID, post ID). Unique per source. |
-| `raw_name` | string, 1 to 512 chars | yes | The release name exactly as the tracker shows it. Kept forever so the parser can re-read it. |
-| `published_at` | RFC 3339 timestamp **with offset** | yes | When the tracker says the release was published. A timestamp without an offset is rejected. |
+| `raw_name` | string, 1 to 512 chars, not blank | yes | The release name exactly as the tracker shows it (leading and trailing spaces are trimmed). Kept forever so the parser can re-read it. |
+| `published_at` | RFC 3339 string **with offset** | yes | When the tracker says the release was published, e.g. `2026-12-01T20:00:00Z` or `…+02:00`. A timestamp without an offset, or a Unix number, is rejected. |
 | `url` | string, max 2048 chars | no | Link to the item on the tracker, shown to managers. `http` or `https` only. |
 | `external_ids` | object | no | See below. Without any usable ID the sighting can't be matched and goes to review. |
 | `evidence` | object | no | Structured facts the adapter knows better than the parser. See below. |
@@ -47,24 +49,26 @@ Two entry points share one implementation (`enc0re.ingest.submit`):
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `tmdb` | `{"media_type": "movie" \| "tv", "id": int}` | TMDb identity. TMDb IDs are only unique per media type, so both are required. |
-| `imdb` | string `tt` + digits | Resolved through the catalog's IMDb IDs. |
-| `tvdb` | int | Stored. Not used for matching in 1.0 (the catalog has no TVDB IDs). |
+| `tmdb` | `{"media_type": "movie" \| "tv", "id": int > 0}` | TMDb identity. TMDb IDs are only unique per media type, so both are required. |
+| `imdb` | string `tt` + 1 to 10 digits | Resolved through the catalog's IMDb IDs. |
+| `tvdb` | int > 0 | Stored. Not used for matching in 1.0 (the catalog has no TVDB IDs). |
+
+Each of them may also be `null` or left out. `external_ids` itself may be left out, but not `null`; the same goes for `evidence`.
 
 `evidence` (every field optional; a field the adapter sends wins over the parser's value for that field only):
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `group` | string | Release group tag, compared case-insensitively. |
+| `group` | string, 1 to 64 chars | Release group tag, compared case-insensitively. |
 | `scope` | `movie` \| `season` \| `episode` \| `multi_season` | What the release covers. |
-| `season` | int ≥ 0 | Season number for `season` and `episode`. |
-| `episode` | int ≥ 0 | Episode number for `episode`. |
-| `resolution` | string or list | Fills profile attribute `res`. |
-| `dynamic_range` | string or list | Fills profile attribute `dr`. |
-| `cut` | string or list | Fills profile attribute `cut`. |
-| `attributes` | object `{attr: string \| list}` | Any other profile attribute, by the profile's attribute key. |
+| `season` | int, 0 to 9999 | Season number for `season` and `episode`. |
+| `episode` | int, 0 to 99999 | Episode number for `episode`. |
+| `resolution` | slug or list | Fills profile attribute `res`. |
+| `dynamic_range` | slug or list | Fills profile attribute `dr`. |
+| `cut` | slug or list | Fills profile attribute `cut`. |
+| `attributes` | object, at most 16 entries, `{slug: slug \| list}` | Any other profile attribute, by the profile's attribute key. |
 
-A list means "one of these, I don't know which". Values use the same slug form as variant profiles (`[a-z0-9][a-z0-9-]*`). Well-known values the default parser emits:
+A list (1 to 8 slugs) means "one of these, I don't know which". A slug uses the same form as variant profiles: `[a-z0-9][a-z0-9-]*`, at most 32 chars. The core trims and lower-cases slugs before checking them, so `"2160P"` is stored as `2160p`. Well-known values the default parser emits:
 
 | Attribute | Values |
 | --- | --- |
@@ -96,9 +100,11 @@ Errors use the core's usual shape, `{"detail": {"code": "...", "message": "..."}
 | --- | --- | --- |
 | 401 | `bad_token` | Missing or unknown token. |
 | 403 | `source_disabled` | A manager disabled the source. Retry later; nothing was stored. |
-| 413 | `batch_too_large` | Body over 2 MB. |
-| 422 | `unsupported_contract` | See Versioning. |
-| 422 | `invalid_batch` | `errors` lists `{index, field, message}` for every bad sighting. |
+| 413 | `batch_too_large` | Body over 2 MB (2,097,152 bytes). |
+| 422 | `unsupported_contract` | See Versioning. `supported` lists the accepted versions. |
+| 422 | `invalid_batch` | `errors` lists `{index, field, message}` for every problem. `index` is the sighting's position in the batch, or `null` for a batch-level field (`sightings`, `checkpoint`). `field` is a dotted path such as `external_ids.tmdb.id`; `message` is for people and may change. A body that is not JSON gets this code with an empty `errors`. |
+
+The core checks in this order: token (401), body size and JSON (413, 422), disabled source (403), contract version (422), then the batch.
 
 Any `5xx` or network error: nothing is guaranteed stored. Resend the same batch; replays are safe.
 
@@ -112,12 +118,16 @@ Any `5xx` or network error: nothing is guaranteed stored. Resend the same batch;
 
 The adapter's job ends at `200`. Afterwards the worker matches each new or changed sighting (PROJECT_PLAN.md, "Matching behavior"):
 
-1. **Group:** the evidence group must be one of the instance setting `matching.group_tags`. Not ours → ignored. Setting empty → review (`group_tags_unset`), so nothing completes until a manager says which tags are the group's.
-2. **Media identity:** TMDb ID, else IMDb ID through the catalog. Both present and disagreeing → review.
-3. **Scope:** movie → movie claim; season pack → season claim. An episode never completes a season (ignored). A multi-season pack → review.
-4. **Variant:** evidence projected onto the current profile. No fitting variant → ignored. Several → review.
-5. **Trust:** a sighting from a source that is not **trusted** → review (`untrusted_source`). It records nothing until a manager confirms it; a confirmed sighting is then matched as if its source were trusted. Marking a source trusted re-matches its waiting sightings.
-6. **Release:** a matched sighting records (or joins) a release of that unit and variant. Releases count for Browse, Suggestions, and the claim form.
-7. **Completion:** a sighting published after the active claim's creation plus `matching.tolerance_hours` (default 0) completes the claim. Published inside the window around creation → review. Published before it → recorded, claim stays open. Send `published_at` in UTC or with the tracker's true offset: with the default window of 0, a wrong offset can complete or skip a claim.
+1. **Group:** the evidence group must be one of the instance setting `matching.group_tags`. Not ours → ignored (`not_our_group`). Setting empty → review (`group_tags_unset`), so nothing completes until a manager says which tags are the group's. No group in the name or evidence → review (`no_group`).
+2. **Media identity:** TMDb ID, else IMDb ID through the catalog. No usable ID → review (`no_external_ids`); an IMDb ID the catalog doesn't know → review (`unknown_title`); both present and disagreeing → review (`conflicting_ids`).
+3. **Scope:** movie → movie claim; season pack → season claim. An episode never completes a season (ignored, `episode`). A multi-season pack → review (`multi_season`). A series without a season number, or a scope that contradicts the media type → review (`unknown_scope`, `scope_conflict`). A scope the group doesn't claim → ignored (`scope_disabled`).
+4. **Variant:** evidence projected onto the current profile. A profile attribute the evidence doesn't mention and that has no default → review (`missing_evidence`). No fitting variant → ignored (`variant_not_claimable`). Several → review (`ambiguous_variant`).
+5. **Release identity:** the normalized name (separators, extension and trailing `[tags]` ignored, case-insensitive) identifies the release across sources. A name already matched to different work → review (`release_conflict`).
+6. **Trust:** a sighting from a source that is not **trusted** → review (`untrusted_source`). It records nothing until a manager confirms it; a confirmed sighting is then matched as if its source were trusted. Marking a source trusted re-matches its waiting sightings.
+7. **Release and completion:** a matched sighting records (or joins) a release of that unit and variant; releases count for Browse, Suggestions, and the claim form. If the work has an active claim, a sighting published after the claim's creation plus `matching.tolerance_hours` (default 0) completes it (`completed`). Published inside the window around creation → review (`tolerance_window`). Published before it → recorded, claim stays open (`predates_claim`). No active claim → recorded (`no_active_claim`). Send `published_at` in UTC or with the tracker's true offset: with the default window of 0, a wrong offset can complete or skip a claim.
 
-Managers see every unresolved sighting with its reason and can confirm it (untrusted sources), complete a claim by hand, dismiss the sighting, or match it again.
+Managers see every unresolved sighting with its reason and can confirm it (untrusted sources), complete a claim by hand, dismiss the sighting, or match it again. The reason codes in parentheses are what managers and the API show; adapters never see them.
+
+## Testing an adapter
+
+`adapters/testkit` is a separate package (Python 3.12+, pytest, nothing from the core). It runs an adapter against a fake core that applies the rules above and checks that its batches are valid, that a second pass changes nothing, that it resumes from its checkpoint, that a replay from scratch sends identical sightings, that it recovers when a request fails before or after the batch is stored, and that it reports refusals. See its README. The core's tests fail when the kit's rules drift from the core's.

@@ -24,6 +24,7 @@ from pydantic import (
     AfterValidator,
     AwareDatetime,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     ValidationError,
@@ -88,6 +89,16 @@ Slug = Annotated[str, AfterValidator(_slug)]
 SlugOrList = Slug | Annotated[list[Slug], Field(min_length=1, max_length=8)]
 
 
+def _timestamp_text(value: Any) -> Any:
+    # The contract says an RFC 3339 string; pydantic would also take a number.
+    if not isinstance(value, str):
+        raise ValueError("must be an RFC 3339 timestamp string with an offset")
+    return value
+
+
+Timestamp = Annotated[AwareDatetime, BeforeValidator(_timestamp_text)]
+
+
 class _Lenient(BaseModel):
     # Fields from a newer minor contract version are dropped, not rejected.
     model_config = ConfigDict(extra="ignore")
@@ -95,20 +106,20 @@ class _Lenient(BaseModel):
 
 class TmdbId(_Lenient):
     media_type: Literal["movie", "tv"]
-    id: int = Field(gt=0)
+    id: int = Field(gt=0, strict=True)
 
 
 class ExternalIds(_Lenient):
     tmdb: TmdbId | None = None
     imdb: str | None = Field(default=None, pattern=r"^tt\d{1,10}$")
-    tvdb: int | None = Field(default=None, gt=0)
+    tvdb: int | None = Field(default=None, gt=0, strict=True)
 
 
 class Evidence(_Lenient):
     group: str | None = Field(default=None, min_length=1, max_length=64)
     scope: Literal["movie", "season", "episode", "multi_season"] | None = None
-    season: int | None = Field(default=None, ge=0, le=9999)
-    episode: int | None = Field(default=None, ge=0, le=99999)
+    season: int | None = Field(default=None, ge=0, le=9999, strict=True)
+    episode: int | None = Field(default=None, ge=0, le=99999, strict=True)
     resolution: SlugOrList | None = None
     dynamic_range: SlugOrList | None = None
     cut: SlugOrList | None = None
@@ -118,7 +129,7 @@ class Evidence(_Lenient):
 class SightingIn(_Lenient):
     source_item_id: str = Field(min_length=1, max_length=255)
     raw_name: str = Field(min_length=1, max_length=512)
-    published_at: AwareDatetime
+    published_at: Timestamp
     url: str | None = Field(default=None, max_length=2048)
     external_ids: ExternalIds = Field(default_factory=ExternalIds)
     evidence: Evidence = Field(default_factory=Evidence)

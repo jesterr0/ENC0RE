@@ -33,6 +33,14 @@ ENC0RE_REFERENCE_EVENTS_FILE=/data/completions.jsonl
 
 The worker calls `enc0re_reference_adapter.consumer:deliver` for every completion. The consumer skips event ids it already wrote, because delivery is at least once.
 
+## Tests
+
+`tests/test_contract.py` runs the adapter test kit (`adapters/testkit`) against both halves. It is the worked example for your own adapter. From the repository root:
+
+```sh
+uv run --no-project --python 3.13 --with ./adapters/reference --with ./adapters/testkit   pytest adapters/reference/tests
+```
+
 ## Versions
 
 The adapter is versioned on its own (`version` in `pyproject.toml`), separately from the core. What ties the two together is the contract version: this adapter speaks release source 1.0 and completion consumer 1.0, and `GET /api/version` on a running core lists the versions it supports.

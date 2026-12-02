@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import re
+import sys
 import threading
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 from sqlalchemy import func, select, text
@@ -127,6 +131,35 @@ def test_season_pack_completes_the_claim(db, claim_id):
     assert p["completion"]["mode"] == "automatic" and p["completion"]["actor"] is None
     assert p["release"] == {"id": release.id, "name": PACK}
     assert p["sighting"]["source"] == "tracker" and p["sighting"]["source_item_id"] == "1"
+
+
+def _shape(value):
+    """Keys all the way down; leaves become their JSON type (None stays None)."""
+    if isinstance(value, dict):
+        return {k: _shape(v) for k, v in value.items()}
+    return None if value is None else type(value).__name__
+
+
+def test_event_matches_the_documented_example(db, claim_id):
+    """docs/contracts/completion-event.md's example and the test kit's sample_event
+    have exactly the fields and types of a real event."""
+    sid = sighting(db, source(db))
+    process_sighting(db, sid)
+    db.commit()
+    (event,) = db.scalars(select(OutboxEvent))
+    doc = (Path(__file__).resolve().parents[2] / "docs/contracts/completion-event.md").read_text(
+        "utf-8"
+    )
+    example = json.loads(re.search(r"```json\n(.*?)```", doc, re.S)[1])
+    assert _shape(event.payload) == _shape(example)
+    assert event.payload["completion"]["reason"] == f"Matched {PACK} from Tracker."
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "adapters" / "testkit" / "src"))
+    from enc0re_testkit import sample_event
+
+    assert _shape(sample_event()) == _shape(example)
+    manual = sample_event(manual=True)
+    assert manual["release"] is None and manual["completion"]["actor"]
 
 
 def test_second_sighting_of_the_release_does_not_complete_again(db, claim_id):

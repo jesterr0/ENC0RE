@@ -1,6 +1,8 @@
-# Completion consumer contract 1.0 (draft)
+# Completion consumer contract 1.0
 
-Status: **draft**, stabilized in milestone 4. A completion consumer is trusted server software installed next to the core. It reacts to finished claims (posting to a tracker, updating a credit sheet). It never changes claims.
+Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the test kit in `adapters/testkit`.
+
+A completion consumer is trusted server software installed next to the core. It reacts to finished claims (posting to a tracker, updating a credit sheet). It never changes claims.
 
 ## Registration
 
@@ -42,7 +44,7 @@ The callable signature is `deliver(event: dict) -> None`. Returning means delive
   },
   "completion": {
     "mode": "automatic",
-    "reason": "matched",
+    "reason": "Matched Show.S01.2160p.WEB-DL.DV-GRP from Tracker.",
     "actor": null
   },
   "release": {
@@ -60,5 +62,11 @@ The callable signature is `deliver(event: dict) -> None`. Returning means delive
 ```
 
 - `event_id` is stable: retries send the same value.
-- `completion.mode` is `automatic` or `manual`. For `manual`, `actor` is the manager's username, `reason` is their text, and `release` and `sighting` may be `null`.
+- `occurred_at` is when the claim was completed. Every timestamp is RFC 3339 in UTC (`+00:00`).
+- `claim.member` is the claimer's username and `claim.title` the title when the claim was made, both as of completion. `claim.season_number` is `null` for a movie. `claim.variant_key` lists the variant's attributes as `key=value` pairs sorted by key and joined by `|` (`dr=dv|res=2160p`).
+- `completion.mode` is `automatic` or `manual`.
+  - `automatic`: `actor` is `null`, and `reason` is a sentence for people, `Matched <release name> from <source label>.`, ending `, confirmed by <manager>.` when a manager confirmed a sighting from an untrusted source. Don't parse it; use `release` and `sighting`.
+  - `manual`: `actor` is the manager's username and `reason` is their text. `sighting` is the sighting they completed it from, or `null`; `release` is that sighting's release, or `null`.
+- `sighting.source` is the source's name (its short ID, as on **Releases → Sources**). `sighting.url` may be `null`.
+- Within version 1, later core releases may add fields. Ignore fields you don't know.
 - Payloads carry no secrets and no credentials.
