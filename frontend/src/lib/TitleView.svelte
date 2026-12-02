@@ -9,11 +9,19 @@
 	let data = $state<TitleHistory | null>(null);
 	let variants = $state<Variant[]>([]);
 	let error = $state<string | null>(null);
+	// The group may claim only movies or only seasons; hide Claim where disabled.
+	let claimable = $state(true);
 	let claimDialog: ClaimDialog;
 
 	async function reload() {
 		try {
-			[data, variants] = await Promise.all([api.titleHistory(mediaType, tmdbId), api.variants()]);
+			const [history, vs, group] = await Promise.all([
+				api.titleHistory(mediaType, tmdbId),
+				api.variants(),
+				api.group()
+			]);
+			[data, variants] = [history, vs];
+			claimable = group.scopes.includes(mediaType === 'movie' ? 'movie' : 'season');
 		} catch (e) {
 			error = (e as Error).message;
 		}
@@ -59,6 +67,9 @@
 			{#if mediaType === 'tv' && data.seasons.length === 0}· not in the catalog any more{/if}
 		</p>
 
+		{#if !claimable}
+			<p class="muted">This group does not claim {mediaType === 'movie' ? 'movies' : 'seasons'}.</p>
+		{/if}
 		<section aria-labelledby="work-heading">
 			<h2 id="work-heading">{mediaType === 'movie' ? 'Variants' : 'Seasons'}</h2>
 			{#if specials}
@@ -85,13 +96,13 @@
 											<span class="muted">Claimed by {c.by}</span>
 										{:else}
 											<span class="state-{c.state}">{c.state === 'released' ? 'Released' : 'Needs work'}</span>
-											<button type="button" class="small"
+											{#if claimable}<button type="button" class="small"
 												aria-label={`Claim ${data.title}, ${scope(season)}, ${v.label}`}
 												onclick={() =>
 													claimDialog.open(
 														{ media_type: mediaType, tmdb_id: tmdbId, season_number: season, variant_key: v.key },
 														season === null ? null : scope(season)
-													)}>Claim</button>
+													)}>Claim</button>{/if}
 										{/if}
 									</td>
 								{/each}
