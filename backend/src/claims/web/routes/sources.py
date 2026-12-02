@@ -1,0 +1,120 @@
+"""Manager API for release sources: register an adapter, rotate its token, trust it."""
+
+from datetime import datetime
+
+from fastapi import APIRouter, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+
+from claims.ingest import new_token
+from claims.models import ReleaseSource, Sighting
+from claims.web.deps import Db, Manager
+
+router = APIRouter(tags=["sources"])
+
+
+class SourceOut(BaseModel):
+    id: int
+    name: str
+    label: str
+    trusted: bool
+    enabled: bool
+    created_at: datetime
+    last_batch_at: datetime | None
+    last_batch_size: int | None
+    checkpoint: str | None
+    sightings: int = 0
+    pending: int = 0
+    unresolved: int = 0
+
+
+class SourceCreated(SourceOut):
+    # Shown once; only its hash is stored.
+    token: str
+
+
+class SourceCreate(BaseModel):
+    name: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,31}$")
+    label: str = Field(min_length=1, max_length=80)
+    trusted: bool = False
+
+
+class SourcePatch(BaseModel):
+    label: str | None = Field(default=None, min_length=1, max_length=80)
+    trusted: bool | None = None
+    enabled: bool | None = None
+
+
+def _out(db, source: ReleaseSource) -> SourceOut:
+    counts = dict(
+        db.execute(
+            select(Sighting.match_status, func.count())
+            .where(Sighting.source_id == source.id)
+            .group_by(Sighting.match_status)
+        ).all()
+    )
+    return SourceOut(
+        id=source.id,
+        name=source.name,
+        label=source.label,
+        trusted=source.trusted,
+        enabled=source.enabled,
+        created_at=source.created_at,
+        last_batch_at=source.last_batch_at,
+        last_batch_size=source.last_batch_size,
+        checkpoint=source.checkpoint,
+        sightings=sum(counts.values()),
+        pending=counts.get("pending", 0),
+        unresolved=counts.get("unresolved", 0),
+    )
+
+
+def _get(db, source_id: int) -> ReleaseSource:
+    source = db.get(ReleaseSource, source_id)
+    if source is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such source.")
+    return source
+
+
+@router.get("/sources", response_model=list[SourceOut])
+def list_sources(db: Db, _manager: Manager) -> list[SourceOut]:
+    return [_out(db, s) for s in db.scalars(select(ReleaseSource).order_by(ReleaseSource.name))]
+
+
+@router.post("/sources", response_model=SourceCreated, status_code=201)
+def create_source(body: SourceCreate, db: Db, manager: Manager) -> SourceCreated:
+    token, token_hash = new_token()
+    source = ReleaseSource(
+        name=body.name,
+        label=body.label.strip(),
+        trusted=body.trusted,
+        token_hash=token_hash,
+        created_by_id=manager.id,
+    )
+    try:
+        with db.begin_nested():
+            db.add(source)
+    except IntegrityError:
+        raise HTTPException(status.HTTP_409_CONFLICT, "A source with that name exists.") from None
+    db.commit()
+    return SourceCreated(**_out(db, source).model_dump(), token=token)
+
+
+@router.patch("/sources/{source_id}", response_model=SourceOut)
+def update_source(source_id: int, body: SourcePatch, db: Db, _manager: Manager) -> SourceOut:
+    source = _get(db, source_id)
+    for field in ("label", "trusted", "enabled"):
+        value = getattr(body, field)
+        if field in body.model_fields_set and value is not None:
+            setattr(source, field, value.strip() if isinstance(value, str) else value)
+    db.commit()
+    return _out(db, source)
+
+
+@router.post("/sources/{source_id}/rotate-token", response_model=SourceCreated)
+def rotate_token(source_id: int, db: Db, _manager: Manager) -> SourceCreated:
+    source = _get(db, source_id)
+    token, source.token_hash = new_token()
+    db.commit()
+    return SourceCreated(**_out(db, source).model_dump(), token=token)

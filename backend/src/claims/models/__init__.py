@@ -10,6 +10,7 @@ from claims.models.catalog import (
 )
 from claims.models.links import LINK_KINDS, AccessLink
 from claims.models.settings import InstanceSetting, VariantProfile
+from claims.models.sources import MATCH_STATUSES, ReleaseSource, Sighting
 from claims.models.users import ROLES, User, UserSession
 from claims.models.work import (
     CLAIM_EVENT_KINDS,
@@ -22,6 +23,7 @@ from claims.models.work import (
 
 __all__ = [
     "LINK_KINDS",
+    "MATCH_STATUSES",
     "AccessLink",
     "CLAIM_EVENT_KINDS",
     "CLAIM_STATES",
@@ -37,6 +39,8 @@ __all__ = [
     "HiddenSuggestion",
     "InstanceSetting",
     "Release",
+    "ReleaseSource",
+    "Sighting",
     "User",
     "VariantProfile",
     "UserSession",

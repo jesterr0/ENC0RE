@@ -106,7 +106,12 @@ class ClaimEvent(Base):
 
 
 class Release(Base):
-    """A release observed for a unit of work (extended with sightings in milestone 3)."""
+    """The work observed: one release of a unit of work and variant.
+
+    Several sightings (from one or more sources) can point at one release. A
+    release seen through sightings is identified by `name_key`, its normalized
+    release name. Rows without a name predate milestone 3.
+    """
 
     __tablename__ = "release"
 
@@ -119,9 +124,16 @@ class Release(Base):
     first_seen_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # Raw name of the first sighting, and its normalized form (the identity).
+    name: Mapped[str | None] = mapped_column(String(512))
+    name_key: Mapped[str | None] = mapped_column(String(512))
+    group_tag: Mapped[str | None] = mapped_column(String(64))
+    # Earliest reported publication time over its sightings.
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         CheckConstraint("media_type IN ('movie', 'tv')", name="media_type"),
+        Index("uq_release_name_key", "name_key", unique=True),
         Index(
             "ix_release_work",
             "media_type",

@@ -8,8 +8,18 @@ from fastapi.responses import FileResponse, JSONResponse
 from claims.branding import CONTENT_TYPES, media_path
 from claims.claiming import ClaimError
 from claims.config import get_config
+from claims.ingest import IngestError
 from claims.web.deps import csrf_protect
-from claims.web.routes import auth, branding, catalog, group, members, suggestions
+from claims.web.routes import (
+    auth,
+    branding,
+    catalog,
+    group,
+    ingest,
+    members,
+    sources,
+    suggestions,
+)
 from claims.web.routes import claims as claim_routes
 
 
@@ -34,7 +44,10 @@ def create_app() -> FastAPI:
     api.include_router(claim_routes.router)
     api.include_router(suggestions.router)
     api.include_router(branding.router)
+    api.include_router(sources.router)
     app.include_router(api)
+    # Bearer-token API for release sources: no cookie, so no CSRF check.
+    app.include_router(ingest.router)
 
     @app.get("/media/{name}", include_in_schema=False)
     def media(name: str) -> FileResponse:
@@ -54,7 +67,8 @@ def create_app() -> FastAPI:
         )
 
     @app.exception_handler(ClaimError)
-    def claim_error(_request: Request, exc: ClaimError) -> JSONResponse:
+    @app.exception_handler(IngestError)
+    def claim_error(_request: Request, exc: ClaimError | IngestError) -> JSONResponse:
         # detail is an object with a stable `code` and a human `message`.
         return JSONResponse({"detail": exc.detail()}, status_code=exc.status)
 

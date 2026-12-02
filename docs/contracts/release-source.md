@@ -29,7 +29,7 @@ Two entry points share one implementation (`claims.ingest.submit`):
 }
 ```
 
-- 1 to 500 sightings. A batch is all-or-nothing: if one sighting is invalid, nothing is stored, the checkpoint does not move, and the response lists every problem.
+- 1 to 500 sightings, each `source_item_id` at most once per batch. A batch is all-or-nothing: if one sighting is invalid, nothing is stored, the checkpoint does not move, and the response lists every problem.
 - `checkpoint` is stored in the same transaction as the sightings. An adapter that polls should send its next cursor here and read it back from `GET /source` after a restart. The core never interprets it. Sending no checkpoint leaves the stored one unchanged.
 
 ### Sighting
