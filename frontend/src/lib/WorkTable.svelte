@@ -11,6 +11,7 @@
 	import type { BrowseItem, BrowsePage } from './api.ts';
 	import WorkCards from './WorkCards.svelte';
 	import { STATE_LABEL, groupWork, itemName, itemYear, summary, yearRange } from './work.ts';
+	import MemberName from './MemberName.svelte';
 
 	let {
 		result,
@@ -136,7 +137,7 @@
 					<td data-label="Year">{itemYear(item)}</td>
 					<td data-label="State">
 						<span class="state state-{item.state}">{STATE_LABEL[item.state]}</span>
-						{#if item.claimed_by}<span class="muted"> by {item.claimed_by}</span>{/if}
+						{#if item.claimed_by}<span class="muted"> by <MemberName name={item.claimed_by} /></span>{/if}
 					</td>
 					<td class="row-action">
 						{#if item.state !== 'claimed'}

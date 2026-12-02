@@ -13,6 +13,7 @@
 	import { session } from '#lib/session.svelte.ts';
 	import Modal from '#lib/components/Modal.svelte';
 	import Select from '#lib/components/Select.svelte';
+	import MemberName from '#lib/MemberName.svelte';
 
 	const STATUSES: { value: SightingStatus | 'all'; label: string }[] = [
 		{ value: 'unresolved', label: 'Needs review' },
@@ -212,7 +213,7 @@
 								<dt>Claim</dt>
 								<dd>
 									{s.claim.title}{#if s.claim.season_number !== null}, season {s.claim.season_number}{/if}
-									· {s.claim.member} · {s.claim.state}
+									· <MemberName name={s.claim.member} /> · {s.claim.state}
 								</dd>
 							{/if}
 						</dl>

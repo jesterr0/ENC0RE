@@ -6,6 +6,7 @@
 	import CompletionNote from './CompletionNote.svelte';
 	import Poster from './Poster.svelte';
 	import { imdbPage, tmdbPage } from './tmdb.ts';
+	import MemberName from './MemberName.svelte';
 
 	let { mediaType, tmdbId }: { mediaType: 'movie' | 'tv'; tmdbId: number } = $props();
 
@@ -120,7 +121,7 @@
 									{@const c = cell(season, v.key)}
 									<td data-label={v.label}>
 										{#if c.state === 'claimed'}
-											<span class="muted">Claimed by {c.by}</span>
+											<span class="muted">Claimed by <MemberName name={c.by ?? ''} /></span>
 										{:else}
 											<span class="state-{c.state}">{c.state === 'released' ? 'Released' : 'Needs work'}</span>
 											{#if claimable}<button type="button" class="small"
@@ -153,7 +154,7 @@
 							<details>
 								<summary>
 									<strong>{scope(c.season_number)} · {c.variant_label}</strong>
-									<span class="muted">· {c.member} · {c.state} · claimed {date(c.created_at)}</span>
+									<span class="muted">· <MemberName name={c.member} /> · {c.state} · claimed {date(c.created_at)}</span>
 								</summary>
 								<ol class="events">
 									{#each c.events as e, i (i)}

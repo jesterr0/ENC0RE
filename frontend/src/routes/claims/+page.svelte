@@ -3,6 +3,7 @@
 	import { session } from '#lib/session.svelte.ts';
 	import Modal from '#lib/components/Modal.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
+	import MemberName from '#lib/MemberName.svelte';
 
 	type Action = { kind: 'release' | 'extend'; claim: ClaimInfo };
 
@@ -109,7 +110,7 @@
 						<strong>{c.title}</strong>
 						<span class="muted">· {scope(c)} · {c.variant_label}</span>
 						<div class="muted small">
-							{#if view === 'all'}{`${c.member} · `}{/if}Claimed {date(c.created_at)}
+							{#if view === 'all'}<MemberName name={c.member} />{' · '}{/if}Claimed {date(c.created_at)}
 							{#if c.expires_at}
 								· <span class:due={c.expiring_soon}>expires {date(c.expires_at)}</span>
 							{/if}

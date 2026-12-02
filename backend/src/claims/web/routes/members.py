@@ -170,6 +170,15 @@ async def _avatar_body(request: Request) -> bytes:
     return b"".join(chunks)
 
 
+@router.get("/avatars", response_model=dict[str, str])
+def member_avatars(db: Db, _user: CurrentUser) -> dict[str, str]:
+    """Username → avatar URL for every member who has one, for showing avatars next
+    to names anywhere (claim owners, history). Any signed-in member; groups are small,
+    so the client fetches this once rather than every list carrying URLs."""
+    rows = db.execute(select(User.username, User.avatar).where(User.avatar.is_not(None))).all()
+    return {name: f"/media/{avatar}" for name, avatar in rows}
+
+
 @router.put("/account/avatar", response_model=AvatarOut)
 async def upload_avatar(request: Request, db: Db, user: CurrentUser) -> AvatarOut:
     """Body: the image bytes. The type is detected from the bytes, not the headers."""

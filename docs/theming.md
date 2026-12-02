@@ -109,6 +109,7 @@ body[data-page='browse'] main {
 | `.card` | A panel |
 | `.field` | A label with its input and hint |
 | `.muted`, `.subtle`, `.error`, `.ok` | Secondary text, hint text, error text, success text |
+| `.member-name`, `.avatar` | A username with its avatar in front (claim owners, history); the avatar or initial circle itself |
 | `.feedback` | Where the result of a save appears, beside the button that was pressed |
 | `button`, `button.secondary` | Filled (accent) and outlined buttons |
 | `.app-select`, `.app-select-menu` | A drop-down list's button, and the list it opens |

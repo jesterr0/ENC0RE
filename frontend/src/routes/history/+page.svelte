@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { api, type HistoryPage } from '#lib/api.ts';
 	import Select from '#lib/components/Select.svelte';
+	import MemberName from '#lib/MemberName.svelte';
 
 	const PAGE_SIZE = 50;
 	const STATES = ['active', 'completed', 'canceled', 'expired'] as const;
@@ -91,7 +92,7 @@
 							· {c.media_type === 'movie' ? 'Movie' : `Season ${c.season_number}`} · {c.variant_label}
 						</span>
 						<div class="muted small">
-							{#if everyone || member}{c.member} · {/if}Claimed {date(c.created_at)}
+							{#if everyone || member}<MemberName name={c.member} />{' · '}{/if}Claimed {date(c.created_at)}
 							{#if c.closed_at}· {c.state} {date(c.closed_at)}{/if}
 							{#if c.close_reason}· “{c.close_reason}”{/if}
 						</div>

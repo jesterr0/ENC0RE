@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Poster cards for Browse and Suggestions: one card per movie, or per series with
 	// its seasons on this page listed inside (each with its own Claim button).
+	import MemberName from './MemberName.svelte';
 	import type { Snippet } from 'svelte';
 	import type { BrowseItem } from './api.ts';
 	import Poster from './Poster.svelte';
@@ -62,7 +63,7 @@
 					{#if mediaType === 'movie' || group.items.length === 1}
 						<p class="status">
 							<span class="state state-{head.state}">{STATE_LABEL[head.state]}</span>
-							{#if head.claimed_by}<span class="muted"> by {head.claimed_by}</span>{/if}
+							{#if head.claimed_by}<span class="muted"> by <MemberName name={head.claimed_by} /></span>{/if}
 						</p>
 						<footer>
 							{#if head.state !== 'claimed'}
@@ -90,7 +91,7 @@
 												>{/if}
 										</span>
 										{#if item.state === 'claimed'}
-											<span class="muted" title={`Claimed by ${item.claimed_by}`}>{item.claimed_by}</span>
+											<span class="muted" title={`Claimed by ${item.claimed_by}`}><MemberName name={item.claimed_by ?? ''} /></span>
 										{:else if item.state === 'released'}
 											<span class="state state-released">Released</span>
 										{/if}

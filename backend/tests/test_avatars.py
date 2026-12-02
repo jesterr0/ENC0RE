@@ -92,3 +92,18 @@ def test_members_cannot_remove_others(client, db):
     make_user(db, "pat")
     login(client, "pat")
     assert client.delete(f"/api/members/{boss.id}/avatar").status_code == 403
+
+
+def test_avatar_map_for_members(client, db):
+    make_user(db, "pat")
+    make_user(db, "sam")
+    login(client, "pat")
+    url = put(client, GIF).json()["avatar_url"]
+    client.cookies.clear()
+    client.headers.pop("X-CSRF-Token", None)
+    login(client, "sam")
+    r = client.get("/api/avatars")
+    assert r.status_code == 200
+    assert r.json() == {"pat": url}  # sam has none, so is left out
+    client.cookies.clear()
+    assert client.get("/api/avatars").status_code == 401

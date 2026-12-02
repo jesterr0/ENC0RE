@@ -524,6 +524,8 @@ export const api = {
 	removeMemberAvatar: (id: number) => request<Member>('DELETE', `/members/${id}/avatar`),
 	uploadAvatar,
 	removeAvatar: () => request<{ avatar_url: null }>('DELETE', '/account/avatar'),
+	/** Username to avatar URL, for members who have one. */
+	avatars: () => request<Record<string, string>>('GET', '/avatars'),
 	updateMember: (id: number, patch: { role?: Role; is_active?: boolean }) =>
 		request<Member>('PATCH', `/members/${id}`, patch),
 	issuePasswordReset: (id: number, hours = 24) =>
