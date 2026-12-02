@@ -3,6 +3,7 @@
 	// full claim history with each claim's events.
 	import { api, type TitleHistory, type Variant } from './api.ts';
 	import ClaimDialog from './ClaimDialog.svelte';
+	import CompletionNote from './CompletionNote.svelte';
 
 	let { mediaType, tmdbId }: { mediaType: 'movie' | 'tv'; tmdbId: number } = $props();
 
@@ -139,6 +140,7 @@
 										</li>
 									{/each}
 								</ol>
+								{#if c.completion}<p><CompletionNote completion={c.completion} /></p>{/if}
 							</details>
 						</li>
 					{/each}
@@ -151,7 +153,7 @@
 				<h2 id="releases-heading">Releases</h2>
 				<ul>
 					{#each data.releases as r (r.id)}
-						<li>{scope(r.season_number)} · {r.variant_label} · {r.title}
+						<li>{scope(r.season_number)} · {r.variant_label} · {#if r.name}<code>{r.name}</code>{:else}{r.title}{/if}
 							<span class="muted">· seen {date(r.first_seen_at)}</span></li>
 					{/each}
 				</ul>

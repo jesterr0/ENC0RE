@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CompletionNote from '#lib/CompletionNote.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, type HistoryPage } from '#lib/api.ts';
@@ -93,6 +94,9 @@
 							{#if c.closed_at}· {c.state} {date(c.closed_at)}{/if}
 							{#if c.close_reason}· “{c.close_reason}”{/if}
 						</div>
+						{#if c.completion}
+							<div class="small"><CompletionNote completion={c.completion} /></div>
+						{/if}
 					</div>
 					<span class="badge state-{c.state}">{c.state}</span>
 				</li>

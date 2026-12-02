@@ -73,6 +73,9 @@
 					>History</a
 				>
 				{#if session.info.user.role === 'manager'}
+					<a href="/releases" aria-current={page.url.pathname.startsWith('/releases') ? 'page' : undefined}
+						>Releases</a
+					>
 					<a href="/members" aria-current={page.url.pathname === '/members' ? 'page' : undefined}
 						>Members</a
 					>

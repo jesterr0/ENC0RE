@@ -239,8 +239,8 @@ def test_review_list_dismiss_and_rematch(client, db, setup):
     assert s["release_name"] == PACK
     assert s["parsed"]["scope"] == "season"
 
-    everything = client.get("/api/sightings", params={"status": ""})
-    assert everything.status_code == 422  # status must be a known value
+    assert client.get("/api/sightings", params={"status": ""}).status_code == 422
+    assert client.get("/api/sightings", params={"status": "all"}).json()["total"] == 2
     ignored = client.get("/api/sightings", params={"status": "ignored"}).json()
     assert [i["reason"] for i in ignored["items"]] == ["episode"]
     assert (

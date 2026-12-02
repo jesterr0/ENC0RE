@@ -135,14 +135,14 @@ def _sighting_query():
 def list_sightings(
     db: Db,
     _manager: Manager,
-    status_: SightingStatus | None = Query(default="unresolved", alias="status"),
+    status_: SightingStatus | Literal["all"] = Query(default="unresolved", alias="status"),
     source_id: int | None = None,
     q: str | None = Query(default=None, max_length=100),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=100),
 ) -> SightingPage:
     where = []
-    if status_ is not None:
+    if status_ != "all":
         where.append(Sighting.match_status == status_)
     if source_id is not None:
         where.append(Sighting.source_id == source_id)

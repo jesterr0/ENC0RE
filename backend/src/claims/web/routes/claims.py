@@ -403,6 +403,7 @@ def title_history(
             "variant_key": r.variant_key,
             "variant_label": labels.get(r.variant_key, r.variant_key),
             "title": r.title_snapshot,
+            "name": r.name,
             "first_seen_at": r.first_seen_at,
         }
         for r in db.scalars(

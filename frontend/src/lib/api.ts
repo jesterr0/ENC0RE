@@ -125,6 +125,8 @@ export interface Group {
 	existing_release_rule: 'warn' | 'block';
 	lifetime_days: number | null;
 	reminder_days: number;
+	group_tags: string[];
+	tolerance_hours: number;
 	profile: { version: number; definition: ProfileDef; variants: ProfileVariant[] };
 }
 
@@ -147,7 +149,7 @@ export interface ProfileChange {
 }
 
 export interface ClaimEventInfo {
-	kind: 'created' | 'renewed' | 'extended' | 'canceled' | 'expired';
+	kind: 'created' | 'renewed' | 'extended' | 'canceled' | 'expired' | 'completed';
 	actor: string | null;
 	reason: string | null;
 	expires_at: string | null;
@@ -177,6 +179,7 @@ export interface TitleHistory {
 		variant_key: string;
 		variant_label: string;
 		title: string;
+		name: string | null;
 		first_seen_at: string;
 	}[];
 }
@@ -254,6 +257,112 @@ export interface ClaimInfo extends WorkRef {
 	expiring_soon: boolean;
 	closed_at: string | null;
 	close_reason: string | null;
+	completion: Completion | null;
+}
+
+/** What completed a claim (automatic: the matched release; manual: maybe nothing). */
+export interface Completion {
+	mode: 'automatic' | 'manual';
+	release_id: number | null;
+	release_name: string | null;
+	source: string | null;
+	source_item_id: string | null;
+	published_at: string | null;
+	url: string | null;
+}
+
+export interface ReleaseSource {
+	id: number;
+	name: string;
+	label: string;
+	trusted: boolean;
+	enabled: boolean;
+	created_at: string;
+	last_batch_at: string | null;
+	last_batch_size: number | null;
+	checkpoint: string | null;
+	sightings: number;
+	pending: number;
+	unresolved: number;
+}
+
+export interface ReleaseSourceCreated extends ReleaseSource {
+	/** Shown once; the server keeps only its hash. */
+	token: string;
+}
+
+export type SightingStatus = 'pending' | 'matched' | 'unresolved' | 'ignored' | 'dismissed';
+
+export interface Sighting {
+	id: number;
+	source: string;
+	source_label: string;
+	trusted: boolean;
+	source_item_id: string;
+	raw_name: string;
+	url: string | null;
+	published_at: string;
+	ingested_at: string;
+	updated_at: string;
+	status: SightingStatus;
+	reason: string | null;
+	message: string | null;
+	detail: string | null;
+	evidence: Record<string, unknown>;
+	external_ids: { tmdb?: { media_type: 'movie' | 'tv'; id: number }; imdb?: string; tvdb?: number };
+	parsed: {
+		group: string | null;
+		scope: string | null;
+		season: number | null;
+		episode: number | null;
+		attributes: Record<string, string[]>;
+	} | null;
+	release_id: number | null;
+	release_name: string | null;
+	claim: {
+		id: number;
+		title: string;
+		member: string;
+		state: ClaimInfo['state'];
+		season_number: number | null;
+		variant_key: string;
+	} | null;
+	attempts: number;
+	last_error: string | null;
+}
+
+export interface SightingPage {
+	items: Sighting[];
+	total: number;
+	page: number;
+	page_size: number;
+	unresolved: number;
+}
+
+export interface ConsumerInfo {
+	name: string;
+	enabled: boolean;
+	first_seen_at: string | null;
+	last_success_at: string | null;
+	last_error_at: string | null;
+	last_error: string | null;
+	pending: number;
+	failed: number;
+	delivered: number;
+}
+
+export interface Delivery {
+	id: number;
+	event_id: string;
+	consumer: string;
+	status: 'pending' | 'delivered' | 'failed';
+	attempts: number;
+	next_attempt_at: string;
+	last_error: string | null;
+	delivered_at: string | null;
+	claim_id: number | null;
+	title: string | null;
+	created_at: string;
 }
 
 let csrfToken: string | null = null;
@@ -341,6 +450,8 @@ export const api = {
 		existing_release_rule?: 'warn' | 'block';
 		lifetime_days?: number | null;
 		reminder_days?: number;
+		group_tags?: string[];
+		tolerance_hours?: number;
 	}) =>
 		request<Group>('PATCH', '/group', patch),
 	previewProfile: (def: ProfileDef) =>
@@ -379,6 +490,27 @@ export const api = {
 	renewClaim: (id: number) => request<ClaimInfo>('POST', `/claims/${id}/renew`),
 	extendClaim: (id: number, days: number, reason: string) =>
 		request<ClaimInfo>('POST', `/claims/${id}/extend`, { days, reason }),
+
+	sources: () => request<ReleaseSource[]>('GET', '/sources'),
+	createSource: (name: string, label: string, trusted: boolean) =>
+		request<ReleaseSourceCreated>('POST', '/sources', { name, label, trusted }),
+	updateSource: (id: number, patch: { label?: string; trusted?: boolean; enabled?: boolean }) =>
+		request<ReleaseSource>('PATCH', `/sources/${id}`, patch),
+	rotateSourceToken: (id: number) =>
+		request<ReleaseSourceCreated>('POST', `/sources/${id}/rotate-token`),
+	sightings: (q: URLSearchParams) => request<SightingPage>('GET', `/sightings?${q}`),
+	dismissSighting: (id: number, reason: string) =>
+		request<Sighting>('POST', `/sightings/${id}/dismiss`, { reason: reason || null }),
+	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),
+	completeClaim: (id: number, reason: string, sighting_id: number | null) =>
+		request<{ id: number; state: string }>('POST', `/claims/${id}/complete`, {
+			reason,
+			sighting_id
+		}),
+	consumers: () => request<ConsumerInfo[]>('GET', '/consumers'),
+	deliveries: (status: Delivery['status'] = 'failed') =>
+		request<Delivery[]>('GET', `/deliveries?status=${status}`),
+	retryDelivery: (id: number) => request<void>('POST', `/deliveries/${id}/retry`),
 
 	linkInfo: (token: string) => request<LinkInfo>('GET', `/links/${encodeURIComponent(token)}`),
 	acceptInvite: (token: string, username: string, password: string) =>

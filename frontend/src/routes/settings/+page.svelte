@@ -28,6 +28,10 @@
 	let lifetime = $state<number | null | undefined>(null);
 	let reminder = $state<number | null | undefined>(3);
 
+	// Matching
+	let groupTags = $state('');
+	let tolerance = $state<number | null | undefined>(6);
+
 	// Profile editor (a working copy of the current definition)
 	let attributes = $state<AttributeDef[]>([]);
 	let enabled = $state<Set<string>>(new Set());
@@ -73,6 +77,8 @@
 		releaseRule = g.existing_release_rule;
 		lifetime = g.lifetime_days;
 		reminder = g.reminder_days;
+		groupTags = g.group_tags.join(', ');
+		tolerance = g.tolerance_hours;
 		attributes = structuredClone(g.profile.definition.attributes);
 		enabled = new Set(g.profile.variants.map((v) => v.key));
 		preview = null;
@@ -118,6 +124,24 @@
 					})
 				),
 			'Group settings saved.'
+		);
+	}
+
+	function saveMatching(event: SubmitEvent) {
+		event.preventDefault();
+		const tags = groupTags
+			.split(',')
+			.map((t) => t.trim())
+			.filter(Boolean);
+		run(
+			async () =>
+				load(
+					await api.updateGroup({
+						group_tags: tags,
+						tolerance_hours: typeof tolerance === 'number' && tolerance >= 0 ? tolerance : 6
+					})
+				),
+			'Matching settings saved. Sightings in review are matched again.'
 		);
 	}
 
@@ -228,6 +252,33 @@
 				</div>
 			</div>
 			<div><button type="submit" disabled={scopes.length === 0}>Save</button></div>
+		</form>
+
+		<form class="card stack" onsubmit={saveMatching} aria-labelledby="matching-heading">
+			<h2 id="matching-heading">Release matching</h2>
+			<p class="muted">
+				How sightings from release sources complete claims. Sources themselves are managed under
+				<a href="/releases/sources">Releases → Sources</a>.
+			</p>
+			<div class="row">
+				<div class="field grow">
+					<label for="group-tags">The group's release tags</label>
+					<input id="group-tags" bind:value={groupTags} placeholder="e.g. GRP, GRP-X" autocomplete="off"
+						aria-describedby="group-tags-hint" />
+					<small id="group-tags-hint" class="muted">
+						Comma-separated, any case. Until this is set, every sighting waits for review.
+					</small>
+				</div>
+				<div class="field">
+					<label for="tolerance">Tolerance window (hours)</label>
+					<input id="tolerance" type="number" inputmode="decimal" min="0" max="168" step="0.5"
+						bind:value={tolerance} aria-describedby="tolerance-hint" />
+					<small id="tolerance-hint" class="muted">
+						A release published this close to a claim's creation goes to review.
+					</small>
+				</div>
+			</div>
+			<div><button type="submit">Save</button></div>
 		</form>
 
 		{#if brand.info}<BrandingSettings />{/if}
@@ -383,6 +434,10 @@
 		padding: 0.75rem 1rem;
 		display: grid;
 		gap: 0.6rem;
+	}
+	.grow {
+		flex: 1;
+		min-width: 14rem;
 	}
 	.row {
 		display: flex;
