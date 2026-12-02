@@ -5,6 +5,7 @@ claims web [--host H --port P] run the web server
 claims worker                  run the background worker
 claims create-manager NAME     create a manager account (prompts for password)
 claims catalog-refresh         refresh the catalog projection now
+claims reparse [--unresolved]  match stored sightings again (after a parser fix)
 """
 
 from __future__ import annotations
@@ -94,6 +95,17 @@ def cmd_catalog_refresh(_args) -> int:
     return 0
 
 
+def cmd_reparse(args) -> int:
+    from claims.db import session_scope
+    from claims.matching.queue import requeue
+
+    statuses = ("unresolved",) if args.unresolved else ("unresolved", "ignored", "matched")
+    with session_scope() as db:
+        count = requeue(db, statuses=statuses)
+    print(f"{count} sightings queued for matching; the worker picks them up")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     _logging()
     parser = argparse.ArgumentParser(prog="claims")
@@ -108,6 +120,9 @@ def main(argv: list[str] | None = None) -> int:
     cm.add_argument("username")
     cm.set_defaults(func=cmd_create_manager)
     sub.add_parser("catalog-refresh").set_defaults(func=cmd_catalog_refresh)
+    rp = sub.add_parser("reparse")
+    rp.add_argument("--unresolved", action="store_true", help="only sightings in review")
+    rp.set_defaults(func=cmd_reparse)
     args = parser.parse_args(argv)
     return args.func(args)
 
