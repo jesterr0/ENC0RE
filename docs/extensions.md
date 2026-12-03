@@ -97,8 +97,10 @@ Consumers and registrations are read inside Enc0re's image, so install the exten
 
 ```dockerfile
 # Dockerfile.extensions
-ARG ENC0RE_VERSION=0.1.0
-FROM ghcr.io/jesterr0/enc0re:${ENC0RE_VERSION}
+# The image your installation runs: a published release, or enc0re:local
+# when you build Enc0re from the checkout (docs/install.md, step 2).
+ARG ENC0RE_IMAGE=ghcr.io/jesterr0/enc0re:0.1.0
+FROM ${ENC0RE_IMAGE}
 USER root
 # From an index, pinned:
 RUN uv pip install --python /opt/venv/bin/python my-tracker==1.2.0
@@ -117,7 +119,14 @@ services:
   worker:
     image: enc0re-local:0.1.0-ext
     build: {context: ., dockerfile: Dockerfile.extensions}
+    volumes:
+      - enc0re_ext:/data/ext   # the extension's own files
+
+volumes:
+  enc0re_ext:
 ```
+
+A consumer runs in the worker as the unprivileged `enc0re` user, which can write only to `/data/media` (Enc0re's uploads; served to anyone, so not for an extension's state) and `/data/ext`. Keep the extension's files under `/data/ext` on a volume, as above, so they survive a rebuild; a consumer that remembers delivered event IDs in a file would otherwise forget them and post again. Back that volume up along with Enc0re ([install.md, Backups](install.md#backups)), e.g. `docker compose exec -T worker tar -C /data/ext -cf - . > "$B/ext.tar"`.
 
 In `.env`, add the file to `COMPOSE_FILE` (keep any others already there), enable the extension and set its settings:
 
@@ -125,9 +134,17 @@ In `.env`, add the file to `COMPOSE_FILE` (keep any others already there), enabl
 COMPOSE_FILE=compose.yaml:compose.extensions.yaml
 ENC0RE_EXTENSIONS=my-tracker
 MY_TRACKER_API_KEY=...
+MY_TRACKER_STATE_FILE=/data/ext/my-tracker.json
 ```
 
-Then `docker compose build && docker compose up -d`, and check with `docker compose exec web enc0re extensions`. When you upgrade Enc0re, change `ENC0RE_VERSION` and the image tag, and rebuild.
+Then `docker compose build && docker compose up -d`, and check with `docker compose exec web enc0re extensions`. When you upgrade Enc0re, change `ENC0RE_IMAGE` (in `.env` and in `Dockerfile.extensions`) and the image tag, and rebuild.
+
+When the base is `enc0re:local`, the build must use Docker's own builder: a `docker-container` buildx builder (`docker buildx ls` marks the current one with `*`) can't see local images and fails with `pull access denied … enc0re:local`. With `compose.extensions.yaml` in `COMPOSE_FILE`, `docker compose build` builds only the derived image, so build the base first:
+
+```sh
+BUILDX_BUILDER=default docker build -t enc0re:local .
+BUILDX_BUILDER=default docker compose build
+```
 
 ### A release source
 
@@ -140,7 +157,11 @@ A release source only needs to reach Enc0re's web address; it doesn't have to be
     environment:
       MY_TRACKER_CORE_URL: http://web:8080
       MY_TRACKER_SOURCE_TOKEN: ${MY_TRACKER_SOURCE_TOKEN}
+    depends_on:
+      web: {condition: service_healthy}   # web answers once its migrations ran
     restart: unless-stopped
 ```
+
+The token goes in `.env` (`MY_TRACKER_SOURCE_TOKEN=cs_…`, from **Releases → Sources**). A pass that fails (Enc0re restarting, a network error) exits non-zero; the loop tries again at its next round.
 
 Pin the extension's version as you pin Enc0re's. The contract versions are what tie the two together: `GET /api/version` lists the ones a running core supports, and the extension's registration says which it was written for.

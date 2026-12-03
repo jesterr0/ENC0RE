@@ -17,7 +17,8 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH" \
-    ENC0RE_FRONTEND_DIR=/app/frontend     ENC0RE_MEDIA_DIR=/data/media
+    ENC0RE_FRONTEND_DIR=/app/frontend \
+    ENC0RE_MEDIA_DIR=/data/media
 
 WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
@@ -27,8 +28,11 @@ RUN uv sync --frozen --no-dev
 
 COPY --from=frontend /src/frontend/build /app/frontend
 COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+# /data/ext: a writable place for extensions' own files; mount a volume there
+# (docs/extensions.md).
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && useradd --system --uid 10001 enc0re     && mkdir -p /data/media && chown enc0re /data/media
+    && useradd --system --uid 10001 enc0re \
+    && mkdir -p /data/media /data/ext && chown enc0re /data/media /data/ext
 USER enc0re
 
 EXPOSE 8080

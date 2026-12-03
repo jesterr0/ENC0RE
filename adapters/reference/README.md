@@ -26,7 +26,7 @@ Install the package into the core's environment, then enable the extension by it
 
 ```sh
 ENC0RE_EXTENSIONS=reference
-ENC0RE_REFERENCE_EVENTS_FILE=/data/completions.jsonl
+ENC0RE_REFERENCE_EVENTS_FILE=/data/ext/completions.jsonl
 ```
 
 `enc0re extensions` shows it with its capabilities and settings; `enc0re check` fails if it is enabled but missing, incompatible, or `ENC0RE_REFERENCE_EVENTS_FILE` is unset. The registration is the `EXTENSION` dict in `src/enc0re_reference_adapter/__init__.py`, exposed through the `enc0re.extensions` entry point in `pyproject.toml` (format: `docs/contracts/extensions.md`).

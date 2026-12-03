@@ -142,7 +142,7 @@ docker compose up -d
 docker compose logs -f web worker
 ```
 
-On every start, `enc0re web` and `enc0re worker` first do what `enc0re check` does (refuse to start with a missing or incompatible extension), then what `enc0re migrate` does (create or upgrade the database; web and worker take turns), then serve. The same happens outside Docker. `--no-migrate` skips both, for setups that run `enc0re check` and `enc0re migrate` as a separate step. `docker compose ps` should show `db` healthy and `web` and `worker` running.
+On every start, `enc0re web` and `enc0re worker` first do what `enc0re check` does (refuse to start with a missing or incompatible extension), then what `enc0re migrate` does (create or upgrade the database; web and worker take turns), then serve. The same happens outside Docker. `--no-migrate` skips both, for setups that run `enc0re check` and `enc0re migrate` as a separate step. `docker compose ps` should show `db` and `web` healthy and `worker` running.
 
 ## 7. First-run setup
 
@@ -169,7 +169,7 @@ The worker copies the catalog in its first round after start (about 20 seconds f
 1. Read [CHANGELOG.md](../CHANGELOG.md) from your version up to the new one.
 2. Make a backup (see [Backups](#backups)).
 3. Update the files from step 1 to the new tag (`git fetch --tags && git checkout vX.Y.Z`) and set the new `ENC0RE_IMAGE` tag in `.env`.
-4. `docker compose pull && docker compose up -d`. Migrations run on start.
+4. `docker compose pull && docker compose up -d`. Migrations run on start. When you build the image yourself, `docker compose build && docker compose up -d` instead; with extensions in a derived image, change its base too ([extensions.md](extensions.md#installing-into-an-installation)).
 
 Going back to an older version after its migrations ran is not supported; restore the backup instead.
 
@@ -186,13 +186,14 @@ A backup is three files:
 Run from the folder that holds `compose.yaml`, with the stack running:
 
 ```sh
+umask 077   # the dump holds password hashes: only you may read it
 B=backups/$(date +%F-%H%M) && mkdir -p "$B"
 docker compose exec -T web enc0re --version > "$B/version.txt"
 docker compose exec -T db pg_dump -U enc0re -d enc0re --format=custom --no-owner --no-privileges --exclude-table-data='catalog_(title|genre|title_genre|season|episode_group_part)' > "$B/database.dump"
 docker compose exec -T web tar -C /data/media -cf - . > "$B/media.tar"
 ```
 
-Dump the database first, then the media. A logo or avatar replaced between the two commands can go missing from the backup; run it when nobody is changing them. Keep copies on another machine. The commands fit in a nightly cron job.
+Extensions keep their own files elsewhere (see [extensions.md](extensions.md)); back those up too. Dump the database first, then the media. A logo or avatar replaced between the two commands can go missing from the backup; run it when nobody is changing them. Keep copies on another machine. The commands fit in a nightly cron job.
 
 ### Restore a backup
 
@@ -203,7 +204,7 @@ The same steps restore into a new installation (another machine, or after `docke
 
    ```sh
    docker compose stop web worker
-   docker compose up -d db
+   docker compose up -d --wait db
    docker compose exec db dropdb -U enc0re --force --if-exists enc0re
    docker compose exec db createdb -U enc0re enc0re
    ```
