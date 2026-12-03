@@ -13,7 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from sqlalchemy import and_, exists, func, or_, select
+from sqlalchemy import Text, and_, exists, func, or_, select
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Session
 
 from enc0re.models import CatalogTitle, Release, ReleaseSource, Sighting
@@ -88,7 +89,12 @@ def list_releases(
     if f.media_type:
         where.append(Release.media_type == f.media_type)
     if f.variant_key:
-        where.append(Release.variant_key == f.variant_key)
+        # A base variant also finds its qualified releases ("2160p" finds
+        # "2160p · Director's Cut"): every pair of the filter's key is in the release's.
+        pairs = f.variant_key.split("|")
+        where.append(
+            func.string_to_array(Release.variant_key, "|", type_=ARRAY(Text)).contains(pairs)
+        )
     if f.seen_on:
         where.append(_seen_on(f.seen_on))
     if f.not_seen_on:
@@ -130,7 +136,7 @@ def list_releases(
         ):
             seen.setdefault(release_id, []).append(SeenOn(name, label, url, published_at))
 
-    labels = {v.key: v.label for v in current_profile(db).variants}
+    profile = current_profile(db)
     items = [
         ReleaseRow(
             id=r.id,
@@ -138,7 +144,7 @@ def list_releases(
             tmdb_id=r.tmdb_id,
             season_number=r.season_number,
             variant_key=r.variant_key,
-            variant_label=labels.get(r.variant_key, r.variant_key),
+            variant_label=profile.label_or_key(r.variant_key),
             title=row_title,
             poster_path=poster,
             name=r.name,

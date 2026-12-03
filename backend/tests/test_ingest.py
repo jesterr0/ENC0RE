@@ -98,7 +98,7 @@ def test_who_am_i(client, token):
         "trusted": True,
         "enabled": True,
         "checkpoint": None,
-        "contracts": ["1.0", "1.1"],
+        "contracts": ["1.0", "1.1", "1.2"],
     }
 
 
@@ -258,7 +258,7 @@ def test_unsupported_contract(manager, token):
     r = post(manager, token, batch(item(1), contract="2.0"))
     assert r.status_code == 422
     assert r.json()["detail"]["code"] == "unsupported_contract"
-    assert r.json()["detail"]["supported"] == ["1.0", "1.1"]
+    assert r.json()["detail"]["supported"] == ["1.0", "1.1", "1.2"]
 
 
 def test_unknown_fields_are_ignored(manager, token, db):

@@ -1,4 +1,4 @@
-# Release source contract 1.1
+# Release source contract 1.2
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. Check an adapter against it with the test kit in `adapters/testkit` (see "Testing an adapter" below).
 
@@ -15,6 +15,7 @@ A release source is a separately installed adapter that reads a tracker and tell
 | --- | --- | --- |
 | 1.0 | 0.1.0 | First version. |
 | 1.1 | next release after 0.1.0 | `GET /api/ingest/v1/source` adds `mode` (`trusted`, `review` or `observe`; see "Trust" below). `trusted` stays, and is `true` only in mode `trusted`. Batches are unchanged; a 1.0 adapter needs no change. |
+| 1.2 | next release after 0.1.0 | Evidence adds `extra` (fills the profile's `extra` qualifier, e.g. `imax`, `open-matte`). `cut` now usually fills a qualifier rather than an attribute (decision 0003); its values are the profile's. A 1.1 adapter needs no change. |
 
 ## Transport
 
@@ -71,7 +72,8 @@ Each of them may also be `null` or left out. `external_ids` itself may be left o
 | `episode` | int, 0 to 99999 | Episode number for `episode`. |
 | `resolution` | slug or list | Fills profile attribute `res`. |
 | `dynamic_range` | slug or list | Fills profile attribute `dr`. |
-| `cut` | slug or list | Fills profile attribute `cut`. |
+| `cut` | slug or list | Fills profile attribute or qualifier `cut`. |
+| `extra` | slug or list | Fills profile qualifier `extra` (since 1.2). |
 | `attributes` | object, at most 16 entries, `{slug: slug \| list}` | Any other profile attribute, by the profile's attribute key. |
 
 A list (1 to 8 slugs) means "one of these, I don't know which". A slug uses the same form as variant profiles: `[a-z0-9][a-z0-9-]*`, at most 32 chars. The core trims and lower-cases slugs before checking them, so `"2160P"` is stored as `2160p`. Well-known values the default parser emits:
@@ -80,10 +82,13 @@ A list (1 to 8 slugs) means "one of these, I don't know which". A slug uses the 
 | --- | --- |
 | `res` | `480p`, `576p`, `720p`, `1080p`, `2160p`, `4320p` |
 | `dr` | `hdr`, `hdr10plus`, `dv`, `hlg` (the parser never infers `sdr`; set a profile default instead) |
-| `cut` | `theatrical`, `extended`, `directors`, `unrated`, `uncut`, `imax` |
+| `cut` | with a `cut` qualifier: that qualifier's values, from their labels and aliases (the preset list: `theatrical`, `extended`, `directors`, `directors-definitive`, `alternative`, `unrated`, `uncut`, `uncensored`, `ultimate`, `special`, `collectors`, `deluxe`, `limited`, `criterion`, `festival`, `fan`). Without one, the built-in `theatrical`, `extended`, `directors`, `unrated`, `uncut`, `imax` |
+| `extra` | the profile's `extra` qualifier values (preset: `imax`, `open-matte`, `remastered`, `restored`) |
 | `source` | `remux`, `bluray`, `webdl`, `webrip`, `hdtv`, `dvd` |
 
 A variant profile that wants automatic matching should use these attribute keys. An attribute the evidence doesn't mention takes the profile attribute's `default`. Without a default the sighting goes to review.
+
+Qualifiers (decision 0003) work differently: a qualifier the evidence doesn't mention means "none", so the release is the plain variant. Qualifiers must match a claim exactly (a Director's Cut release never completes a plain claim, nor the reverse). Two values of one qualifier go to review (`ambiguous_variant`); a value the profile doesn't list fits nothing (`variant_not_claimable`).
 
 ## Response
 

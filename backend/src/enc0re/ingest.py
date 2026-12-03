@@ -35,7 +35,7 @@ from sqlalchemy.orm import Session
 
 from enc0re.models import ReleaseSource
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1")
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2")
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 
@@ -123,6 +123,7 @@ class Evidence(_Lenient):
     resolution: SlugOrList | None = None
     dynamic_range: SlugOrList | None = None
     cut: SlugOrList | None = None
+    extra: SlugOrList | None = None  # since 1.2
     attributes: dict[Slug, SlugOrList] | None = Field(default=None, max_length=16)
 
 

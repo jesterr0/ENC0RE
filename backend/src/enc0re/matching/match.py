@@ -6,7 +6,9 @@ Decision; enc0re.matching.apply records it (release, completion). Checks:
 1. group identity   evidence group in `matching.group_tags`
 2. media identity   TMDb ID, else IMDb ID through the catalog; disagreement -> review
 3. scope            an episode never completes a season; several seasons -> review
-4. variant          evidence projected onto the current profile; several fits -> review
+4. variant          evidence projected onto the current profile; several fits -> review.
+                    Qualifiers (cut, extra) must match exactly: none in the
+                    name means none; two values of one qualifier -> review
 5. release          the normalized name identifies the release; another unit -> review
 6. trust            a review-mode source (not confirmed by a manager) -> review;
                     its release counts only once a manager confirms the sighting
@@ -36,7 +38,7 @@ from sqlalchemy.orm import Session
 from enc0re.matching.parser import Evidence, evidence_for
 from enc0re.models import CatalogTitle, Claim, Release
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
-from enc0re.variants import Profile, current_profile, variant_key
+from enc0re.variants import Profile, current_profile, parse_key, variant_key
 
 Status = Literal["matched", "unresolved", "ignored"]
 Mode = Literal["trusted", "review", "observe"]
@@ -156,6 +158,22 @@ def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[st
     fits = sorted(keys & profile.keys)
     if not fits:
         return "none", [], None
+    # Qualifiers: no value means none; a value the profile lacks fits nothing.
+    extra = []
+    for q in profile.definition.qualifiers:
+        values = evidence.attributes.get(q.key)
+        if not values:
+            continue
+        known = {v.key for v in q.values}
+        if any(v not in known for v in values):
+            return "none", [], None
+        extra.append([(q.key, v) for v in values])
+    if extra:
+        fits = sorted(
+            variant_key({**parse_key(base), **dict(combo)})
+            for base in fits
+            for combo in itertools.product(*extra)
+        )
     return ("ok" if len(fits) == 1 else "ambiguous"), fits, None
 
 
@@ -205,7 +223,8 @@ def decide(db: Session, facts: Facts, *, profile: Profile | None = None) -> Deci
 
 
 def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
-    evidence = evidence_for(facts.raw_name, facts.evidence)
+    profile = profile or current_profile(db)
+    evidence = evidence_for(facts.raw_name, facts.evidence, profile.definition.qualifiers)
 
     def out(status: Status, reason: str, **kw) -> Decision:
         return Decision(status=status, reason=reason, evidence=evidence, **kw)
@@ -249,18 +268,16 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
         return out("ignored", "scope_disabled")
 
     # 4. variant
-    profile = profile or current_profile(db)
     outcome, keys, missing = project_evidence(profile, evidence)
     if outcome == "missing":
         return out("unresolved", "missing_evidence", detail=f"Missing: {missing}.")
     if outcome == "none":
         return out("ignored", "variant_not_claimable")
     if outcome == "ambiguous":
-        labels = {v.key: v.label for v in profile.variants}
         return out(
             "unresolved",
             "ambiguous_variant",
-            detail="Could be: " + ", ".join(labels[k] for k in keys) + ".",
+            detail="Could be: " + ", ".join(profile.label_or_key(k) for k in keys) + ".",
         )
     unit = Unit(media_type, tmdb_id, season, keys[0])
 

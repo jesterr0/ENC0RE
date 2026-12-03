@@ -101,7 +101,7 @@ def hide(body: WorkIn, db: Db, user: CurrentUser) -> None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Movies have no season.")
     db.execute(
         insert(HiddenSuggestion)
-        .values(user_id=user.id, **body.model_dump())
+        .values(user_id=user.id, **body.model_dump(exclude={"qualifiers"}))
         .on_conflict_do_nothing()
     )
     db.commit()

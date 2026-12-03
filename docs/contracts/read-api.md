@@ -1,4 +1,4 @@
-# Read API 1.1
+# Read API 1.2
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -125,8 +125,8 @@ What the title page shows: the title, its seasons, and each variant's state. `me
 
 - `in_catalog` is `false` for a title that left the catalog but still has claims; then the catalog fields are `null` and `title` is the name recorded with a claim.
 - `seasons` (series only) are TMDB's seasons plus any season with a claim or a release that TMDB doesn't list (`listed: false`). Movies have `[]`.
-- `variants` are the group's claimable variants in the manager's order.
-- `works` has one entry per season (or one for a movie, with `season_number: null`) per variant. `state` is `released` when a release of that work exists, else `claimed` when it has an active claim, else `open`, as on Browse. A work can be both released and claimed (when the group only warns about existing releases): `released` and `claim` give both.
+- `variants` are the group's claimable variants in the manager's order. Since 1.2 they are followed by the qualified variants (a cut or an extra added to a variant, e.g. `{"key": "cut=directors|res=1080p", "label": "1080p · Director's Cut"}`) that have an active claim or a release on this title, and only those.
+- `works` has one entry per season (or one for a movie, with `season_number: null`) per variant. `state` is `released` when a release of that work exists, else `claimed` when it has an active claim, else `open`, as on Browse. A work can be both released and claimed (when the group only warns about existing releases): `released` and `claim` give both. A qualified variant (1.2) has entries only for the seasons where it has a claim or a release.
 - `releases` lists every release recorded for the title, oldest first per season. `name` can be `null` for a release recorded without one.
 
 ### `GET /api/v1/releases` (1.1)
@@ -137,7 +137,7 @@ The group's recorded releases, newest first (by the earliest reported publicatio
 | --- | --- | --- |
 | `q` | none | The title (current or original) or the release name contains this, case-insensitive. Up to 100 characters. |
 | `media_type` | any | `movie` or `tv` |
-| `variant_key` | any | One variant, e.g. `res=2160p` |
+| `variant_key` | any | One variant, e.g. `res=2160p`. Also finds that variant's qualified releases (`cut=directors|res=2160p`) since 1.2; a qualified key finds only itself. |
 | `seen_on` | any | A source's `source` name: only releases seen there |
 | `not_seen_on` | none | A source's `source` name: only releases not seen there (yet). With `seen_on`, "on X but not on Y". |
 | `page` | 1 | 1 or more |
@@ -182,5 +182,6 @@ The group's recorded releases, newest first (by the earliest reported publicatio
 | --- | --- | --- |
 | 1.0 | next release after 0.1.0 | First version: `/me`, `/claims`, `/titles/{media_type}/{tmdb_id}`. |
 | 1.1 | next release after 0.1.0 | `GET /api/v1/releases`. |
+| 1.2 | next release after 0.1.0 | Qualified variants (cuts, extras; decision 0003): `/titles` lists those with a claim or a release after the base variants, and the `variant_key` filter of `/releases` also finds a variant's qualified releases. Variant keys and labels may carry a qualifier anywhere (`/claims`, `/releases`). |
 
 Planned additions (minor versions): member labels and contribution standing on `/me` when those modules exist.

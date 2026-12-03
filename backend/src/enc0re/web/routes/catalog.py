@@ -121,6 +121,30 @@ def list_variants(db: Db, _user: CurrentUser) -> list[VariantOut]:
     return [VariantOut(key=v.key, label=v.label) for v in current_profile(db).variants]
 
 
+class QualifierValueOut(BaseModel):
+    key: str
+    label: str
+
+
+class QualifierOut(BaseModel):
+    key: str
+    label: str
+    values: list[QualifierValueOut]
+
+
+@router.get("/qualifiers", response_model=list[QualifierOut])
+def list_qualifiers(db: Db, _user: CurrentUser) -> list[QualifierOut]:
+    """Optional qualifiers (cuts, extras) any variant may carry when claimed."""
+    return [
+        QualifierOut(
+            key=q.key,
+            label=q.label,
+            values=[QualifierValueOut(key=v.key, label=v.label) for v in q.values],
+        )
+        for q in current_profile(db).definition.qualifiers
+    ]
+
+
 def _status(db: Db) -> CatalogStatusOut:
     s = db.get(CatalogSyncState, 1)
     return CatalogStatusOut(

@@ -5,6 +5,11 @@ name doesn't contain (no "sdr" because no HDR token was found; no "movie"
 because no season marker was found). Missing facts are filled later from the
 variant profile's attribute defaults, or the sighting goes to review.
 
+Qualifiers (cuts, extras) come from the variant profile: each qualifier
+value's label and aliases are matched as whole words, and they replace the
+built-in patterns for that attribute key (the built-in `cut` list stays for
+profiles that have `cut` as an ordinary attribute).
+
 Adapter-supplied evidence wins over the parser, field by field (`merge`).
 Bump PARSER_VERSION whenever the output for some name changes, then run
 `enc0re reparse` so stored sightings are matched again.
@@ -13,15 +18,18 @@ Bump PARSER_VERSION whenever the output for some name changes, then run
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Any
+
+from enc0re.variants import QualifierDef, alias_words
 
 PARSER_VERSION = 1
 
 # Profile attribute keys the parser fills (docs/contracts/release-source.md).
-RES, DR, CUT, SOURCE = "res", "dr", "cut", "source"
+RES, DR, CUT, EXTRA, SOURCE = "res", "dr", "cut", "extra", "source"
 # Contract evidence field -> profile attribute key.
-NAMED_FIELDS = {"resolution": RES, "dynamic_range": DR, "cut": CUT}
+NAMED_FIELDS = {"resolution": RES, "dynamic_range": DR, "cut": CUT, "extra": EXTRA}
 
 
 @dataclass
@@ -137,15 +145,41 @@ def _scope(text: str) -> tuple[str | None, int | None, int | None]:
     return None, None, None
 
 
-def parse(raw_name: str) -> Evidence:
+def _qualifier_values(qualifier: QualifierDef, words: str) -> list[str]:
+    """Values whose label or alias appears as whole words, longest spelling
+    first; a matched stretch can't also match a shorter spelling inside it."""
+    spellings = sorted(
+        ((alias_words(s), v.key) for v in qualifier.values for s in [v.label, *v.aliases]),
+        key=lambda pair: -len(pair[0]),
+    )
+    text = f" {words} "
+    found: list[str] = []
+    for spelling, value in spellings:
+        needle = f" {spelling} "
+        if spelling and needle in text:
+            text = text.replace(needle, " | ")
+            found.append(value)
+    # In the profile's order, like the built-in lists.
+    return [v.key for v in qualifier.values if v.key in found]
+
+
+def parse(raw_name: str, qualifiers: Sequence[QualifierDef] = ()) -> Evidence:
+    """Evidence from a release name; `qualifiers` from the current profile."""
     name = _clean(raw_name)
     # Matching runs on a space-separated copy; "HDR10+" keeps its plus.
     text = _SEPARATORS.sub(" ", name)
     scope, season, episode = _scope(text)
     attributes: dict[str, list[str]] = {}
+    own = {q.key for q in qualifiers}
     for key, patterns in ((RES, _RESOLUTION), (DR, _DYNAMIC_RANGE), (CUT, _CUT)):
+        if key in own:
+            continue
         if values := _all(patterns, text):
             attributes[key] = values
+    words = alias_words(name)
+    for qualifier in qualifiers:
+        if values := _qualifier_values(qualifier, words):
+            attributes[qualifier.key] = values
     sources = _all(_SOURCE, text)
     if "remux" in sources:
         sources = ["remux"]  # "BluRay REMUX" is a remux
@@ -190,5 +224,7 @@ def merge(parsed: Evidence, adapter: dict[str, Any] | None) -> Evidence:
     return out
 
 
-def evidence_for(raw_name: str, adapter: dict[str, Any] | None) -> Evidence:
-    return merge(parse(raw_name), adapter)
+def evidence_for(
+    raw_name: str, adapter: dict[str, Any] | None, qualifiers: Sequence[QualifierDef] = ()
+) -> Evidence:
+    return merge(parse(raw_name, qualifiers), adapter)

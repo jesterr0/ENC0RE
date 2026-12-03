@@ -60,6 +60,13 @@ export interface Variant {
 	label: string;
 }
 
+/** An optional qualifier (cut, extra) a claim may add to any variant (decision 0003). */
+export interface Qualifier {
+	key: string;
+	label: string;
+	values: Variant[];
+}
+
 export interface CatalogStatus {
 	configured: boolean;
 	requested_at: string | null;
@@ -134,9 +141,23 @@ export interface AttributeDef {
 	default: string | null;
 }
 
+export interface QualifierValueDef {
+	key: string;
+	label: string;
+	/** Release-name spellings the parser matches, besides the label. */
+	aliases: string[];
+}
+
+export interface QualifierDef {
+	key: string;
+	label: string;
+	values: QualifierValueDef[];
+}
+
 export interface ProfileDef {
 	attributes: AttributeDef[];
 	variants: Record<string, string>[];
+	qualifiers: QualifierDef[];
 }
 
 export interface ProfileVariant {
@@ -157,7 +178,12 @@ export interface Group {
 	group_tags: string[];
 	tolerance_hours: number;
 	catalog_refresh_hours: number;
-	profile: { version: number; definition: ProfileDef; variants: ProfileVariant[] };
+	profile: {
+		version: number;
+		definition: ProfileDef;
+		variants: ProfileVariant[];
+		qualifier_presets: QualifierDef[];
+	};
 }
 
 export interface ReviewItem {
@@ -609,6 +635,7 @@ export const api = {
 	genres: (mediaType: string) =>
 		request<Genre[]>('GET', `/genres?media_type=${encodeURIComponent(mediaType)}`),
 	variants: () => request<Variant[]>('GET', '/variants'),
+	qualifiers: () => request<Qualifier[]>('GET', '/qualifiers'),
 	catalogStatus: () => request<CatalogStatus>('GET', '/catalog/status'),
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
 
@@ -651,17 +678,29 @@ export const api = {
 	applyProfile: (def: ProfileDef) => request<ProfileChange>('PUT', '/variant-profile', def),
 	profileReview: () => request<ReviewItem[]>('GET', '/variant-profile/review'),
 
-	checkClaim: (work: WorkRef) => {
+	/** `qualifiers`: qualifier key -> value key; an empty value means none. */
+	checkClaim: (work: WorkRef, qualifiers: Record<string, string> = {}) => {
 		const q = new URLSearchParams({
 			media_type: work.media_type,
 			tmdb_id: String(work.tmdb_id),
 			variant_key: work.variant_key
 		});
 		if (work.season_number !== null) q.set('season_number', String(work.season_number));
+		for (const [k, v] of Object.entries(qualifiers)) if (v) q.append('qualifier', `${k}=${v}`);
 		return request<Eligibility>('GET', `/claims/check?${q}`);
 	},
-	createClaim: (work: WorkRef, confirm = false, confirmUnlisted = false) =>
-		request<ClaimInfo>('POST', '/claims', { ...work, confirm, confirm_unlisted: confirmUnlisted }),
+	createClaim: (
+		work: WorkRef,
+		confirm = false,
+		confirmUnlisted = false,
+		qualifiers: Record<string, string> = {}
+	) =>
+		request<ClaimInfo>('POST', '/claims', {
+			...work,
+			qualifiers: Object.fromEntries(Object.entries(qualifiers).filter(([, v]) => v)),
+			confirm,
+			confirm_unlisted: confirmUnlisted
+		}),
 	cancelClaim: (id: number, reason?: string) =>
 		request<ClaimInfo>('POST', `/claims/${id}/cancel`, { reason: reason || null }),
 	history: (q: URLSearchParams) => request<HistoryPage>('GET', `/claims/history?${q}`),

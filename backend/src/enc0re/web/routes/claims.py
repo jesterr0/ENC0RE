@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from enc0re.catalog.browse import series_seasons
 from enc0re.claiming import (
     MAX_SEASON,
+    ClaimError,
     Work,
     cancel_claim,
     check_work,
@@ -28,7 +29,7 @@ from enc0re.models import (
     User,
 )
 from enc0re.settings import get_setting
-from enc0re.variants import current_profile
+from enc0re.variants import current_profile, with_qualifiers
 from enc0re.web.deps import CurrentUser, Db, Manager
 
 router = APIRouter(tags=["claims"])
@@ -36,14 +37,25 @@ router = APIRouter(tags=["claims"])
 MediaType = Literal["movie", "tv"]
 
 
+def _full_key(variant_key: str, qualifiers: dict[str, str | None]) -> str:
+    """The base variant plus the chosen qualifiers (decision 0003)."""
+    try:
+        return with_qualifiers(variant_key, qualifiers)
+    except ValueError:
+        raise ClaimError(422, "unknown_variant", "That variant is not claimable.") from None
+
+
 class WorkIn(BaseModel):
     media_type: MediaType
     tmdb_id: int = Field(ge=1)
     season_number: int | None = Field(default=None, ge=0, le=MAX_SEASON)
     variant_key: str = Field(min_length=1, max_length=255)
+    # Optional qualifier values by qualifier key, e.g. {"cut": "directors"}.
+    qualifiers: dict[str, str | None] = Field(default_factory=dict, max_length=8)
 
     def work(self) -> Work:
-        return Work(self.media_type, self.tmdb_id, self.season_number, self.variant_key)
+        key = _full_key(self.variant_key, self.qualifiers)
+        return Work(self.media_type, self.tmdb_id, self.season_number, key)
 
 
 class ClaimIn(WorkIn):
@@ -122,7 +134,7 @@ class ClaimOut(BaseModel):
 
 def claims_out(db: Db, claims: list[Claim]) -> list[ClaimOut]:
     """Serialise claims, loading labels, usernames, and settings once."""
-    labels = {v.key: v.label for v in current_profile(db).variants}
+    profile = current_profile(db)
     user_ids = {c.member_id for c in claims}
     names = dict(db.execute(select(User.id, User.username).where(User.id.in_(user_ids))).all())
     reminder = timedelta(days=get_setting(db, "claims.reminder_days"))
@@ -136,7 +148,7 @@ def claims_out(db: Db, claims: list[Claim]) -> list[ClaimOut]:
             tmdb_id=c.tmdb_id,
             season_number=c.season_number,
             variant_key=c.variant_key,
-            variant_label=labels.get(c.variant_key, c.variant_key),
+            variant_label=profile.label_or_key(c.variant_key),
             title=c.title_snapshot,
             state=c.state,
             created_at=c.created_at,
@@ -198,9 +210,14 @@ def check(
     tmdb_id: int = Query(ge=1),
     variant_key: str = Query(min_length=1, max_length=255),
     season_number: int | None = Query(default=None, ge=0, le=MAX_SEASON),
+    qualifier: list[str] = Query(default=[], max_length=8),
 ) -> EligibilityOut:
-    """What the claim form shows. Uses the same calculation as POST /claims."""
-    elig = check_work(db, user, Work(media_type, tmdb_id, season_number, variant_key))
+    """What the claim form shows. Uses the same calculation as POST /claims.
+
+    `qualifier` is repeated, one `key=value` each (e.g. `qualifier=cut=directors`)."""
+    chosen = dict(q.partition("=")[::2] for q in qualifier)
+    key = _full_key(variant_key, chosen)
+    elig = check_work(db, user, Work(media_type, tmdb_id, season_number, key))
     blocked = elig.blocked_reason
     return EligibilityOut(
         title=elig.title,
@@ -461,13 +478,13 @@ def title_history(
                 EpisodeGroupOut(id=p.group_id, name=p.group_name, type=p.group_type, parts=[]),
             )
             group.parts.append(GroupPartOut.model_validate(p, from_attributes=True))
-    labels = {v.key: v.label for v in current_profile(db).variants}
+    profile = current_profile(db)
     releases = [
         {
             "id": r.id,
             "season_number": r.season_number,
             "variant_key": r.variant_key,
-            "variant_label": labels.get(r.variant_key, r.variant_key),
+            "variant_label": profile.label_or_key(r.variant_key),
             "title": r.title_snapshot,
             "name": r.name,
             "first_seen_at": r.first_seen_at,

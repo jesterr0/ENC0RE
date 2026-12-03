@@ -6,6 +6,7 @@
 		type Group,
 		type ProfileChange,
 		type ProfileDef,
+		type QualifierDef,
 		type ReviewItem,
 		type Scope
 	} from '#lib/api.ts';
@@ -20,6 +21,7 @@
 
 	const SLUG = '[a-z0-9][a-z0-9\\-]{0,31}';
 	const MAX_COMBINATIONS = 64;
+	const MAX_QUALIFIERS = 4;
 
 	let group = $state<Group | null>(null);
 	// Loading errors. Results of actions appear beside the control used (feedback.svelte.ts).
@@ -46,6 +48,8 @@
 	// Profile editor (a working copy of the current definition)
 	let attributes = $state<AttributeDef[]>([]);
 	let enabled = $state<Set<string>>(new Set());
+	// Optional on any variant, outside the combinations (decision 0003).
+	let qualifiers = $state<QualifierDef[]>([]);
 	let preview = $state<ProfileChange | null>(null);
 	let review = $state<ReviewItem[]>([]);
 
@@ -77,8 +81,15 @@
 
 	const definition = $derived<ProfileDef>({
 		attributes: attributes.map((a) => ({ ...a, default: a.default || null })),
-		variants: combinations.filter((c) => enabled.has(variantKey(c)))
+		variants: combinations.filter((c) => enabled.has(variantKey(c))),
+		qualifiers: qualifiers.map((q) => ({
+			...q,
+			values: q.values.map((v) => ({ ...v, aliases: v.aliases.filter((a) => a.trim()) }))
+		}))
 	});
+	const presets = $derived(
+		(group?.profile.qualifier_presets ?? []).filter((p) => !qualifiers.some((q) => q.key === p.key))
+	);
 
 	function load(g: Group) {
 		group = g;
@@ -93,6 +104,7 @@
 		refreshHours = g.catalog_refresh_hours;
 		attributes = structuredClone(g.profile.definition.attributes);
 		enabled = new Set(g.profile.variants.map((v) => v.key));
+		qualifiers = structuredClone(g.profile.definition.qualifiers ?? []);
 		preview = null;
 	}
 
@@ -194,6 +206,25 @@
 
 	function removeValue(attr: AttributeDef, i: number) {
 		attr.values.splice(i, 1);
+		edited();
+	}
+
+	function addQualifier(preset?: QualifierDef) {
+		qualifiers.push(
+			preset
+				? structuredClone($state.snapshot(preset))
+				: { key: '', label: '', values: [{ key: '', label: '', aliases: [] }] }
+		);
+		edited();
+	}
+
+	function removeQualifier(i: number) {
+		qualifiers.splice(i, 1);
+		edited();
+	}
+
+	function setAliases(value: { aliases: string[] }, text: string) {
+		value.aliases = text.split(',').map((a) => a.trim());
 		edited();
 	}
 
@@ -400,6 +431,63 @@
 					disabled={attributes.length >= 8}>Add attribute</button>
 			</div>
 
+			<div class="stack">
+				<h3>Qualifiers</h3>
+				<p class="muted">
+					Optional extras such as cuts. A member may add one value of each qualifier to any variant
+					above when claiming ("2160p · DV · Director's Cut"), or none. Each value is its own unit of
+					work: a Director's Cut release completes only a Director's Cut claim. Release names are
+					matched on the label and the aliases, as whole words, ignoring case and punctuation.
+					Qualifiers don't count towards the {MAX_COMBINATIONS} combinations.
+				</p>
+			</div>
+			{#each qualifiers as q, qi (qi)}
+				<fieldset class="attribute">
+					<legend>Qualifier {qi + 1}</legend>
+					<div class="row">
+						<div class="field">
+							<label for={`q-label-${qi}`}>Label</label>
+							<input id={`q-label-${qi}`} bind:value={q.label} oninput={edited} required maxlength="40" />
+						</div>
+						<div class="field">
+							<label for={`q-key-${qi}`}>Key</label>
+							<input id={`q-key-${qi}`} bind:value={q.key} oninput={edited} required pattern={SLUG}
+								class="mono" />
+						</div>
+						<button type="button" class="secondary small" onclick={() => removeQualifier(qi)}>Remove qualifier</button>
+					</div>
+					<details open={q.values.length <= 6}>
+						<summary>Values ({q.values.length})</summary>
+						<ul class="values">
+							{#each q.values as value, vi (vi)}
+								<li class="row">
+									<input aria-label={`${q.label || 'Qualifier'} value ${vi + 1} label`} placeholder="Label"
+										bind:value={value.label} oninput={edited} maxlength="40" />
+									<input aria-label={`${q.label || 'Qualifier'} value ${vi + 1} key`} placeholder="key"
+										class="mono" bind:value={value.key} oninput={edited} pattern={SLUG} />
+									<input aria-label={`${q.label || 'Qualifier'} value ${vi + 1} aliases`} class="grow"
+										placeholder="Other spellings, comma-separated" value={value.aliases.join(', ')}
+										onchange={(e) => setAliases(value, e.currentTarget.value)} />
+									<button type="button" class="secondary small"
+										onclick={() => { q.values.splice(vi, 1); edited(); }}
+										disabled={q.values.length === 1}>Remove</button>
+								</li>
+							{/each}
+						</ul>
+						<button type="button" class="secondary small"
+							onclick={() => { q.values.push({ key: '', label: '', aliases: [] }); edited(); }}>Add value</button>
+					</details>
+				</fieldset>
+			{/each}
+			<div class="row">
+				{#each presets as p (p.key)}
+					<button type="button" class="secondary" onclick={() => addQualifier(p)}
+						disabled={qualifiers.length >= MAX_QUALIFIERS}>Add the {p.label.toLowerCase()} list</button>
+				{/each}
+				<button type="button" class="secondary" onclick={() => addQualifier()}
+					disabled={qualifiers.length >= MAX_QUALIFIERS}>Add qualifier</button>
+			</div>
+
 			<fieldset>
 				<legend>Claimable combinations</legend>
 				{#if combinations.length > MAX_COMBINATIONS}
@@ -486,6 +574,14 @@
 	h2 {
 		margin: 0;
 		font-size: var(--text-lg);
+	}
+	h3 {
+		margin: 0;
+		font-size: var(--text-base);
+	}
+	details summary {
+		cursor: pointer;
+		margin-block-end: 0.4rem;
 	}
 	fieldset {
 		border: 1px solid var(--border);

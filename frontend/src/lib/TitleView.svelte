@@ -1,7 +1,14 @@
 <script lang="ts">
 	// One title: a season × variant grid with state and Claim buttons, then the
 	// full claim history with each claim's events.
-	import { api, type EpisodeGroup, type GroupPart, type TitleHistory, type Variant } from './api.ts';
+	import {
+		api,
+		type EpisodeGroup,
+		type GroupPart,
+		type Qualifier,
+		type TitleHistory,
+		type Variant
+	} from './api.ts';
 	import ClaimDialog from './ClaimDialog.svelte';
 	import CompletionNote from './CompletionNote.svelte';
 	import Poster from './Poster.svelte';
@@ -14,6 +21,7 @@
 
 	let data = $state<TitleHistory | null>(null);
 	let variants = $state<Variant[]>([]);
+	let qualifiers = $state<Qualifier[]>([]);
 	let error = $state<string | null>(null);
 	// The group may claim only movies or only seasons; hide Claim where disabled.
 	let claimable = $state(true);
@@ -21,12 +29,13 @@
 
 	async function reload() {
 		try {
-			const [history, vs, group] = await Promise.all([
+			const [history, vs, group, qs] = await Promise.all([
 				api.titleHistory(mediaType, tmdbId),
 				api.variants(),
-				api.group()
+				api.group(),
+				api.qualifiers()
 			]);
-			[data, variants] = [history, vs];
+			[data, variants, qualifiers] = [history, vs, qs];
 			if (!otherVariant) otherVariant = vs[0]?.key ?? '';
 			claimable = group.scopes.includes(mediaType === 'movie' ? 'movie' : 'season');
 		} catch (e) {
@@ -63,6 +72,35 @@
 			(r) => r.season_number === season && r.variant_key === variantKey
 		);
 		return { state: released ? ('released' as const) : ('open' as const), by: null };
+	}
+
+	// Qualified units (cut, extra; decision 0003) sit under their base variant:
+	// a key minus its qualifier pairs is the base variant's key.
+	const qualifierLabels = $derived(
+		new Map(qualifiers.map((q) => [q.key, new Map(q.values.map((v) => [v.key, v.label]))]))
+	);
+	function splitKey(key: string) {
+		const base: string[] = [];
+		const extra: string[] = [];
+		for (const pair of key.split('|')) {
+			const [attr, value] = pair.split('=');
+			const label = qualifierLabels.get(attr)?.get(value);
+			if (qualifierLabels.has(attr)) extra.push(label ?? value);
+			else base.push(pair);
+		}
+		return { base: base.join('|'), label: extra.join(' · ') };
+	}
+	function qualified(season: number | null, baseKey: string) {
+		const keys = new Set(
+			[
+				...(data?.claims.filter((c) => c.state === 'active') ?? []),
+				...(data?.releases ?? [])
+			]
+				.filter((x) => x.season_number === season && x.variant_key !== baseKey)
+				.map((x) => x.variant_key)
+				.filter((k) => splitKey(k).base === baseKey)
+		);
+		return [...keys].sort().map((key) => ({ key, label: splitKey(key).label, ...cell(season, key) }));
 	}
 
 	// Claim a season by number, e.g. one TMDB doesn't list (decision 0002). The
@@ -185,6 +223,13 @@
 														season === null ? null : scope(season)
 													)}>Claim</button>{/if}
 										{/if}
+										{#each qualified(season, v.key) as q (q.key)}
+											<div class="qualified">
+												{q.label}:
+												{#if q.state === 'claimed'}<span class="muted">claimed by <MemberName name={q.by ?? ''} /></span>
+												{:else}<span class="state-released">released</span>{/if}
+											</div>
+										{/each}
 									</td>
 								{/each}
 							</tr>
@@ -384,6 +429,10 @@
 		padding: 0.15rem 0.6rem;
 		font-size: var(--text-sm);
 		margin-inline-start: 0.5rem;
+	}
+	.qualified {
+		font-size: var(--text-sm);
+		margin-block-start: 0.2rem;
 	}
 	.state-open {
 		color: var(--accent);

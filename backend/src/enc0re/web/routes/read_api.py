@@ -23,7 +23,7 @@ from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.1"
+VERSION = "1.2"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -227,7 +227,8 @@ def title(media_type: MediaType, tmdb_id: int, db: Db, user: TokenUser) -> Title
         if exc.status_code == status.HTTP_404_NOT_FOUND:
             raise _error(exc.status_code, "not_found", "Unknown title.") from None
         raise
-    variants = [VariantOut(key=v.key, label=v.label) for v in current_profile(db).variants]
+    profile = current_profile(db)
+    variants = [VariantOut(key=v.key, label=v.label) for v in profile.variants]
     released = {(r["season_number"], r["variant_key"]) for r in page.releases}
     claims = {
         (c.season_number, c.variant_key): ActiveClaimOut(
@@ -239,10 +240,20 @@ def title(media_type: MediaType, tmdb_id: int, db: Db, user: TokenUser) -> Title
     seasons: list[int | None] = (
         [s.season_number for s in page.seasons] if media_type == "tv" else [None]
     )
+    # Qualified variants (decision 0003, read API 1.2) are listed only where a
+    # claim or a release has one, after the base variants.
+    qualified = sorted(
+        {k for _, k in [*released, *claims] if k not in profile.keys and profile.claimable(k)},
+        key=profile.label_or_key,
+    )
+    variants += [VariantOut(key=k, label=profile.label_or_key(k)) for k in qualified]
+    seen = released | set(claims)
     works = []
     for season in seasons:
         for v in variants:
             key = (season, v.key)
+            if v.key in qualified and key not in seen:
+                continue
             claim = claims.get(key)
             is_released = key in released
             works.append(

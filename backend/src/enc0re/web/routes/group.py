@@ -10,8 +10,10 @@ from enc0re.matching.queue import requeue
 from enc0re.models import Claim, User
 from enc0re.settings import enabled_scopes, get_setting, set_setting
 from enc0re.variants import (
+    QUALIFIER_PRESETS,
     ProfileChange,
     ProfileDef,
+    QualifierDef,
     apply_profile,
     current_profile,
     review_items,
@@ -33,6 +35,8 @@ class ProfileOut(BaseModel):
     version: int
     definition: ProfileDef
     variants: list[VariantOut]
+    # Qualifier lists a manager can start from (cuts, extras).
+    qualifier_presets: list[QualifierDef] = QUALIFIER_PRESETS
 
 
 ReleaseRule = Literal["warn", "block"]
@@ -203,6 +207,9 @@ def preview_profile(body: ProfileDef, db: Db, manager: Manager) -> ProfileChange
 @router.put("/variant-profile", response_model=ProfileChangeOut)
 def replace_profile(body: ProfileDef, db: Db, manager: Manager) -> ProfileChangeOut:
     change = apply_profile(db, body, manager.id)
+    # Attributes and qualifiers decide what a release name means: match again
+    # what waits for review or was ignored (completed claims never reopen).
+    requeue(db, statuses=("unresolved", "ignored"))
     out = _change_out(db, change)
     db.commit()
     return out

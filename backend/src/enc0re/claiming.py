@@ -165,8 +165,8 @@ def _validate(db: Session, work: Work) -> tuple[str, str, list[int] | None]:
         what = "movies" if scope == "movie" else "seasons"
         raise ClaimError(422, "scope_disabled", f"This group does not claim {what}.")
 
-    variant = next((v for v in current_profile(db).variants if v.key == work.variant_key), None)
-    if variant is None:
+    label = current_profile(db).label(work.variant_key)
+    if label is None:
         raise ClaimError(422, "unknown_variant", "That variant is not claimable.")
 
     title = db.scalar(
@@ -185,7 +185,7 @@ def _validate(db: Session, work: Work) -> tuple[str, str, list[int] | None]:
                 .order_by(CatalogSeason.season_number)
             )
         )
-    return title, variant.label, listed
+    return title, label, listed
 
 
 def check_work(db: Session, member: User, work: Work) -> Eligibility:

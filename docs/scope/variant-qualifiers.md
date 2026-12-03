@@ -1,6 +1,12 @@
 # Scope: variant qualifiers (cuts and extras)
 
-Status: **draft for owner review**, 2026-12-03. Ends in decision 0003 once built.
+Status: **built** 2026-12-03, as `docs/decisions/0003-variant-qualifiers.md`.
+
+What differed from this note when built:
+- Qualifiers are seeded as two **preset lists** (Cut, Extra) the manager adds in one click, not put into any profile automatically (on upgrade that would change what existing release names mean). guessit's IMAX, Remastered and Restored went to Extra with Open Matte, so "Extended IMAX" is one cut plus one extra rather than two cuts.
+- Ambiguous common words are seeded only in their longer form ("Special Edition", "Limited Edition", "Fan Edit", "Festival Cut"), so a title word like "Limited" doesn't read as a cut.
+- Release source contract went to 1.2 for `extra`; the read API to 1.2 (qualified variants on `/titles`, base variant filter on `/releases` finds qualified releases).
+- Applying a profile now re-matches sightings in review and ignored ones.
 
 ## Problem
 

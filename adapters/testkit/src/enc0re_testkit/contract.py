@@ -11,7 +11,7 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1")
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2")
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 MAX_CHECKPOINT = 1024
@@ -146,7 +146,7 @@ def check_sighting(raw: Any) -> tuple[dict | None, list[tuple[str, str]]]:
             if not _int(value, 0, hi):
                 bad(f"evidence.{key}", f"an integer from 0 to {hi}")
             evidence[key] = value
-    for key in ("resolution", "dynamic_range", "cut"):
+    for key in ("resolution", "dynamic_range", "cut", "extra"):
         value = raw_ev.get(key)
         if value is not None:
             slugs = _slug_or_list(value)

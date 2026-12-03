@@ -1,8 +1,11 @@
 <script lang="ts">
 	// Claim confirmation. Shows the exact scope and the same eligibility result the
-	// server enforces (GET /api/claims/check), then POSTs the claim.
-	import { api, ApiError, type Eligibility, type WorkRef } from './api.ts';
+	// server enforces (GET /api/claims/check), then POSTs the claim. Optional
+	// qualifiers (cut, extra; decision 0003) make it a separate unit of work, so
+	// changing one checks again.
+	import { api, ApiError, type Eligibility, type Qualifier, type WorkRef } from './api.ts';
 	import Modal from './components/Modal.svelte';
+	import Select from './components/Select.svelte';
 
 	let { onclaimed }: { onclaimed: () => void } = $props();
 
@@ -15,20 +18,43 @@
 	// A season TMDB doesn't list (decision 0002) needs its own confirmation.
 	let confirmUnlisted = $state(false);
 	let busy = $state(false);
+	let qualifiers = $state<Qualifier[]>([]);
+	// Qualifier key -> chosen value key; '' is none.
+	let chosen = $state<Record<string, string>>({});
+	// Answers to an older choice are dropped.
+	let checkSeq = 0;
 
-	export async function open(target: WorkRef, season: string | null) {
-		work = target;
-		seasonLabel = season;
+	async function check() {
+		if (!work) return;
+		const seq = ++checkSeq;
 		elig = null;
 		error = null;
 		confirmRelease = false;
-		confirmUnlisted = false;
-		shown = true;
 		try {
-			elig = await api.checkClaim(target);
+			const result = await api.checkClaim(work, chosen);
+			if (seq === checkSeq) elig = result;
 		} catch (e) {
-			error = (e as Error).message;
+			if (seq === checkSeq) error = (e as Error).message;
 		}
+	}
+
+	export async function open(
+		target: WorkRef,
+		season: string | null,
+		preset: Record<string, string> = {}
+	) {
+		work = target;
+		seasonLabel = season;
+		confirmUnlisted = false;
+		chosen = { ...preset };
+		shown = true;
+		qualifiers = await api.qualifiers().catch(() => []);
+		await check();
+	}
+
+	function choose(key: string, value: string) {
+		chosen = { ...chosen, [key]: value };
+		check();
 	}
 
 	async function submit(event: SubmitEvent) {
@@ -37,13 +63,13 @@
 		busy = true;
 		error = null;
 		try {
-			await api.createClaim(work, confirmRelease, confirmUnlisted);
+			await api.createClaim(work, confirmRelease, confirmUnlisted, chosen);
 			shown = false;
 			onclaimed();
 		} catch (e) {
 			error = (e as Error).message;
 			// Someone else won the race or rules changed: show the fresh state.
-			if (e instanceof ApiError && e.code) elig = await api.checkClaim(work).catch(() => elig);
+			if (e instanceof ApiError && e.code) elig = await api.checkClaim(work, chosen).catch(() => elig);
 		} finally {
 			busy = false;
 		}
@@ -65,8 +91,20 @@
 			<dt>Scope</dt>
 			<dd>{work.media_type === 'movie' ? 'Movie' : (seasonLabel ?? `Season ${work.season_number}`)}</dd>
 			<dt>Variant</dt>
-			<dd>{elig?.variant_label ?? work.variant_key}</dd>
+			<dd>{elig?.variant_label ?? '…'}</dd>
 		</dl>
+		{#if qualifiers.length}
+			<div class="qualifiers">
+				{#each qualifiers as q (q.key)}
+					<div class="field">
+						<label for={`claim-q-${q.key}`}>{q.label}</label>
+						<Select id={`claim-q-${q.key}`} value={chosen[q.key] ?? ''}
+							onchange={(v) => choose(q.key, v)}
+							options={[{ value: '', label: 'None' }, ...q.values.map((v) => ({ value: v.key, label: v.label }))]} />
+					</div>
+				{/each}
+			</div>
+		{/if}
 	{/if}
 
 	{#if elig}
@@ -127,6 +165,12 @@
 	.scope dd {
 		margin: 0;
 		font-weight: 600;
+	}
+	.qualifiers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-block-start: 0.75rem;
 	}
 	.unlisted {
 		margin: 0.75rem 0 0;

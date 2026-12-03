@@ -8,6 +8,13 @@ The canonical `variant_key` of a variant is its `attribute=value` pairs sorted
 by attribute and joined with `|`, e.g. `dr=hdr|res=2160p`. `variant_key()` is
 the only function that builds one.
 
+Qualifiers (cuts, extras; docs/decisions/0003-variant-qualifiers.md) are
+optional attributes outside the enumerated variants: any variant may carry at
+most one value of each qualifier, or none. A qualifier with a value joins the
+key like any attribute (`cut=directors|res=2160p`); without one it is left
+out, so a plain variant's key never changes. The 64-variant cap counts base
+variants only.
+
 Changing the profile re-keys active claims and releases by projecting their
 attributes onto the new profile (PROJECT_PLAN.md, "Claim uniqueness"). Claims
 that would collide, or no longer fit, keep their old key and are listed for
@@ -31,6 +38,9 @@ PROFILE_LOCK_ID = 7_340_004
 SLUG = r"^[a-z0-9][a-z0-9-]{0,31}$"
 MAX_ATTRIBUTES = 8
 MAX_VARIANTS = 64
+MAX_QUALIFIERS = 4
+MAX_QUALIFIER_VALUES = 64
+MAX_ALIASES = 16
 
 # ---------------------------------------------------------------- definition
 
@@ -57,16 +67,73 @@ class AttributeDef(BaseModel):
         return self
 
 
+def alias_words(text: str) -> str:
+    """How qualifier aliases and release names are compared: lower case,
+    apostrophes dropped, every other run of punctuation or spaces one space.
+    "Director's.Cut" and "directors cut" are the same."""
+    text = re.sub(r"['\u2019]", "", text.lower())
+    return re.sub(r"[^a-z0-9+]+", " ", text).strip()
+
+
+class QualifierValueDef(BaseModel):
+    key: str = Field(pattern=SLUG)
+    label: str = Field(min_length=1, max_length=40)
+    # Release-name spellings the default parser matches, besides the label.
+    aliases: list[str] = Field(default_factory=list, max_length=MAX_ALIASES)
+
+    @model_validator(mode="after")
+    def _check(self) -> QualifierValueDef:
+        cleaned = []
+        for alias in self.aliases:
+            alias = alias.strip()
+            if not alias or len(alias) > 60 or not alias_words(alias):
+                raise ValueError(f"aliases of {self.key!r} must have 1 to 60 characters")
+            if alias not in cleaned:
+                cleaned.append(alias)
+        self.aliases = cleaned
+        return self
+
+    def spellings(self) -> set[str]:
+        return {alias_words(a) for a in [self.label, *self.aliases]} - {""}
+
+
+class QualifierDef(BaseModel):
+    key: str = Field(pattern=SLUG)
+    label: str = Field(min_length=1, max_length=40)
+    values: list[QualifierValueDef] = Field(min_length=1, max_length=MAX_QUALIFIER_VALUES)
+
+    @model_validator(mode="after")
+    def _check(self) -> QualifierDef:
+        keys = [v.key for v in self.values]
+        if len(set(keys)) != len(keys):
+            raise ValueError(f"qualifier {self.key!r} has duplicate values")
+        owner: dict[str, str] = {}
+        for value in self.values:
+            for spelling in value.spellings():
+                if owner.setdefault(spelling, value.key) != value.key:
+                    raise ValueError(
+                        f"{spelling!r} names both {owner[spelling]!r} and {value.key!r}"
+                    )
+        return self
+
+
 class ProfileDef(BaseModel):
     attributes: list[AttributeDef] = Field(min_length=1, max_length=MAX_ATTRIBUTES)
     # Each variant assigns exactly one value to every attribute.
     variants: list[dict[str, str]] = Field(min_length=1, max_length=MAX_VARIANTS)
+    # Optional on any variant, never enumerated (docs/decisions/0003-variant-qualifiers.md).
+    qualifiers: list[QualifierDef] = Field(default_factory=list, max_length=MAX_QUALIFIERS)
 
     @model_validator(mode="after")
     def _check(self) -> ProfileDef:
         attrs = {a.key: {v.key for v in a.values} for a in self.attributes}
         if len(attrs) != len(self.attributes):
             raise ValueError("duplicate attribute keys")
+        qualifier_keys = [q.key for q in self.qualifiers]
+        if len(set(qualifier_keys)) != len(qualifier_keys):
+            raise ValueError("duplicate qualifier keys")
+        if clash := set(qualifier_keys) & set(attrs):
+            raise ValueError(f"{sorted(clash)[0]!r} is both an attribute and a qualifier")
         seen = set()
         for variant in self.variants:
             if set(variant) != set(attrs):
@@ -99,6 +166,60 @@ def parse_key(key: str) -> dict[str, str]:
             raise ValueError(f"malformed variant key {key!r}")
         out[m.group(1)] = m.group(2)
     return out
+
+
+def with_qualifiers(key: str, qualifiers: dict[str, str | None]) -> str:
+    """A base variant's key with qualifier values added (None or "" adds nothing)."""
+    assignment = parse_key(key)
+    for attr, value in qualifiers.items():
+        if value:
+            if attr in assignment:
+                raise ValueError(f"{attr!r} is already part of {key!r}")
+            assignment[attr] = value
+    return variant_key(assignment)
+
+
+# The preset lists a manager can add in Settings → Variants: guessit's
+# editions plus Open Matte. Keys `cut` and `extra` are the contract's evidence
+# fields of the same name (docs/contracts/release-source.md).
+def _v(key: str, label: str, *aliases: str) -> QualifierValueDef:
+    return QualifierValueDef(key=key, label=label, aliases=list(aliases))
+
+
+QUALIFIER_PRESETS = [
+    QualifierDef(
+        key="cut",
+        label="Cut",
+        values=[
+            _v("theatrical", "Theatrical", "Theatrical Cut", "Theatrical Edition"),
+            _v("extended", "Extended", "Extended Cut", "Extended Edition"),
+            _v("directors", "Director's Cut", "Directors Edition", "Director's Edition"),
+            _v("directors-definitive", "Director's Definitive Cut"),
+            _v("alternative", "Alternative Cut", "Alternate Cut"),
+            _v("unrated", "Unrated"),
+            _v("uncut", "Uncut"),
+            _v("uncensored", "Uncensored"),
+            _v("ultimate", "Ultimate Edition", "Ultimate Cut"),
+            _v("special", "Special Edition"),
+            _v("collectors", "Collector's Edition", "Collector Edition"),
+            _v("deluxe", "Deluxe Edition"),
+            _v("limited", "Limited Edition"),
+            _v("criterion", "Criterion", "Criterion Collection"),
+            _v("festival", "Festival Cut", "Festival Edition"),
+            _v("fan", "Fan Edit", "Fan Edition"),
+        ],
+    ),
+    QualifierDef(
+        key="extra",
+        label="Extra",
+        values=[
+            _v("imax", "IMAX", "IMAX Edition"),
+            _v("open-matte", "Open Matte"),
+            _v("remastered", "Remastered", "Remaster"),
+            _v("restored", "Restored"),
+        ],
+    ),
+]
 
 
 DEFAULT_PROFILE = ProfileDef(
@@ -144,10 +265,55 @@ class Profile:
 
     @property
     def keys(self) -> set[str]:
+        """Base variants' keys (no qualifiers)."""
         return {v.key for v in self.variants}
 
-    def project(self, key: str) -> str | None:
-        """Map a key from any profile onto this one, or None if it does not fit."""
+    @property
+    def qualifiers(self) -> dict[str, QualifierDef]:
+        return {q.key: q for q in self.definition.qualifiers}
+
+    def split(self, key: str) -> tuple[str, dict[str, str]] | None:
+        """(base variant key, qualifier values), or None if the key doesn't fit."""
+        try:
+            assignment = parse_key(key)
+        except ValueError:
+            return None
+        base_attrs = {a.key for a in self.definition.attributes}
+        base = {k: v for k, v in assignment.items() if k in base_attrs}
+        if len(base) != len(base_attrs) or variant_key(base) not in self.keys:
+            return None
+        qualifiers = {k: v for k, v in assignment.items() if k not in base_attrs}
+        known = self.qualifiers
+        for attr, value in qualifiers.items():
+            if attr not in known or value not in {v.key for v in known[attr].values}:
+                return None
+        return variant_key(base), qualifiers
+
+    def claimable(self, key: str) -> bool:
+        return self.split(key) is not None
+
+    def label(self, key: str) -> str | None:
+        """'2160p · DV · Director's Cut'; None for a key that doesn't fit."""
+        parts = self.split(key)
+        if parts is None:
+            return None
+        base, qualifiers = parts
+        label = next(v.label for v in self.variants if v.key == base)
+        for q in self.definition.qualifiers:
+            if q.key in qualifiers:
+                label += " · " + next(v.label for v in q.values if v.key == qualifiers[q.key])
+        return label
+
+    def label_or_key(self, key: str) -> str:
+        return self.label(key) or key
+
+    def project(self, key: str, *, keep: frozenset[str] | set[str] = frozenset()) -> str | None:
+        """Map a key from any profile onto this one, or None if it does not fit.
+
+        An old attribute this profile doesn't know is dropped (removing an
+        attribute merges its variants), unless it is in `keep`: the old
+        profile's qualifiers, which must survive or the claim goes to review.
+        """
         try:
             old = parse_key(key)
         except ValueError:
@@ -158,8 +324,16 @@ class Profile:
             if value is None:
                 return None
             new[attr.key] = value
+        known = self.qualifiers
+        for attr, value in old.items():
+            if attr in new:
+                continue
+            if attr in known:
+                new[attr] = value  # checked by claimable() below
+            elif attr in keep:
+                return None
         candidate = variant_key(new)
-        return candidate if candidate in self.keys else None
+        return candidate if self.claimable(candidate) else None
 
 
 def current_profile(db: Session) -> Profile:
@@ -208,8 +382,9 @@ def apply_profile(
 
     targets: dict[int, str] = {}
     by_unit: dict[tuple, list[int]] = defaultdict(list)
+    keep = frozenset(current.qualifiers)
     for c in claims:
-        proposed = new.project(c.variant_key)
+        proposed = new.project(c.variant_key, keep=keep)
         if proposed is None:
             change.review.append(ReviewItem(c.id, c.variant_key, "not_in_profile"))
             continue
@@ -252,7 +427,7 @@ def apply_profile(
     releases = db.execute(select(Release.id, Release.variant_key)).all()
     release_moves = {}
     for r in releases:
-        proposed = new.project(r.variant_key)
+        proposed = new.project(r.variant_key, keep=keep)
         if proposed is not None and proposed != r.variant_key:
             release_moves[r.id] = proposed
     change.rekeyed_releases = len(release_moves)
@@ -295,7 +470,7 @@ def review_items(db: Session) -> list[ReviewItem]:
     ).all()
     out = []
     for cid, key in rows:
-        if key not in profile.keys:
+        if not profile.claimable(key):
             proposed = profile.project(key)
             out.append(
                 ReviewItem(cid, key, "collision" if proposed else "not_in_profile", proposed)
