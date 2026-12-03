@@ -56,7 +56,7 @@ class Request:
 class FakeCore:
     name: str = "testkit"
     label: str = "Test kit"
-    trusted: bool = True
+    mode: str = "trusted"  # trusted, review or observe (contract 1.1)
     enabled: bool = True
     contracts: tuple[str, ...] = SUPPORTED_CONTRACTS
     token: str = field(default_factory=lambda: "cs_" + secrets.token_urlsafe(16))
@@ -129,7 +129,8 @@ class FakeCore:
         return {
             "name": self.name,
             "label": self.label,
-            "trusted": self.trusted,
+            "mode": self.mode,
+            "trusted": self.mode == "trusted",
             "enabled": self.enabled,
             "checkpoint": self.checkpoint,
             "contracts": list(self.contracts),
@@ -154,7 +155,7 @@ class FakeCore:
         if checkpoint is not None:
             self.checkpoint = checkpoint
         return {
-            "contract": self.contracts[-1],
+            "contract": payload["contract"],
             "accepted": len(items),
             "created": created,
             "updated": updated,

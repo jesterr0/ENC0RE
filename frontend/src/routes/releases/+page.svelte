@@ -1,296 +1,166 @@
 <script lang="ts">
-	// Operator review: sightings the matcher could not settle on its own.
-	import {
-		api,
-		type ReleaseSource,
-		type Sighting,
-		type SightingPage,
-		type SightingStatus
-	} from '#lib/api.ts';
-	import { ago, dateTime } from '#lib/format.ts';
+	// The group's releases, for every member: where each one was seen, and
+	// "on X but not on Y yet". Filters live in the URL so a view can be shared.
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { api, type ReleaseItem, type ReleasePage } from '#lib/api.ts';
+	import { ago, dateTime } from '#lib/format.ts';
+	import Poster from '#lib/Poster.svelte';
 	import ReleasesNav from '#lib/ReleasesNav.svelte';
-	import { session } from '#lib/session.svelte.ts';
-	import Modal from '#lib/components/Modal.svelte';
 	import Select from '#lib/components/Select.svelte';
-	import MemberName from '#lib/MemberName.svelte';
 
-	const STATUSES: { value: SightingStatus | 'all'; label: string }[] = [
-		{ value: 'unresolved', label: 'Needs review' },
-		{ value: 'pending', label: 'Waiting for the worker' },
-		{ value: 'matched', label: 'Matched' },
-		{ value: 'ignored', label: 'Ignored' },
-		{ value: 'dismissed', label: 'Dismissed' },
-		{ value: 'all', label: 'All' }
-	];
-	const PAGE_SIZE = 25;
+	const PAGE_SIZE = 50;
+	const FILTERS = ['q', 'media_type', 'variant_key', 'seen_on', 'not_seen_on'] as const;
 
-	let status = $state<SightingStatus | 'all'>('unresolved');
-	// The Sources page links here with ?source=<id>.
-	let sourceId = $state(page.url.searchParams.get('source') ?? '');
-	let query = $state('');
-	let pageNumber = $state(1);
-	let result = $state<SightingPage | null>(null);
-	let sources = $state<ReleaseSource[]>([]);
+	const params = $derived(page.url.searchParams);
+	const pageNumber = $derived(Math.max(1, Number(params.get('page')) || 1));
+
+	let result = $state<ReleasePage | null>(null);
 	let error = $state<string | null>(null);
-	let notice = $state<string | null>(null);
-
-	// The action dialog: complete the candidate claim, or dismiss the sighting.
-	let dialogOpen = $state(false);
-	let action = $state<{ kind: 'complete' | 'dismiss'; sighting: Sighting } | null>(null);
-	let reason = $state('');
-	let busy = $state(false);
-
 	const totalPages = $derived(result ? Math.max(1, Math.ceil(result.total / PAGE_SIZE)) : 1);
 
-	async function reload() {
-		const q = new URLSearchParams({
-			status,
-			page: String(pageNumber),
-			page_size: String(PAGE_SIZE)
-		});
-		if (sourceId) q.set('source_id', sourceId);
-		if (query.trim()) q.set('q', query.trim());
-		try {
-			result = await api.sightings(q);
-			error = null;
-		} catch (e) {
-			error = (e as Error).message;
-		}
-	}
-
+	// Links from before the review queue moved to /releases/review.
 	$effect(() => {
-		reload();
-		api.sources().then((s) => (sources = s)).catch(() => {});
+		if (params.has('source') || params.has('status')) goto(`/releases/review?${params}`, { replace: true });
 	});
 
-	function filter(event: SubmitEvent) {
+	$effect(() => {
+		if (params.has('source') || params.has('status')) return;
+		const q = new URLSearchParams({ page: String(pageNumber), page_size: String(PAGE_SIZE) });
+		for (const key of FILTERS) {
+			const value = params.get(key);
+			if (value) q.set(key, value);
+		}
+		let cancelled = false;
+		api
+			.releases(q)
+			.then((r) => {
+				if (!cancelled) {
+					result = r;
+					error = null;
+				}
+			})
+			.catch((e) => {
+				if (!cancelled) error = e.message;
+			});
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	function applyFilters(event: SubmitEvent) {
 		event.preventDefault();
-		pageNumber = 1;
-		reload();
+		const form = new FormData(event.currentTarget as HTMLFormElement);
+		const next = new URLSearchParams();
+		for (const [key, value] of form) if (String(value).trim() !== '') next.set(key, String(value).trim());
+		goto(`?${next}`);
 	}
 
 	function gotoPage(n: number) {
-		pageNumber = n;
-		reload();
+		const next = new URLSearchParams(params.toString());
+		next.set('page', String(n));
+		goto(`?${next}`);
 	}
 
-	async function act(fn: () => Promise<unknown>, message: string) {
-		error = null;
-		notice = null;
-		try {
-			await fn();
-			notice = message;
-			await reload();
-		} catch (e) {
-			error = (e as Error).message;
+	/** One badge per source; a source can have seen the release more than once. */
+	function bySource(r: ReleaseItem) {
+		const out = new Map<string, { label: string; urls: string[]; count: number; first: string }>();
+		for (const s of r.seen_on) {
+			const entry = out.get(s.source) ?? { label: s.source_label, urls: [], count: 0, first: s.published_at };
+			entry.count += 1;
+			if (s.url) entry.urls.push(s.url);
+			out.set(s.source, entry);
 		}
+		return [...out.entries()].map(([source, e]) => ({ source, ...e }));
 	}
 
-	function rematch(s: Sighting) {
-		act(() => api.rematchSighting(s.id), 'Queued for matching. The worker picks it up shortly.');
-	}
-
-	function confirm(s: Sighting) {
-		act(async () => {
-			const done = await api.confirmSighting(s.id);
-			if (done.reason === 'completed') return;
-			if (done.status !== 'matched') throw new Error(`Confirmed, but: ${done.message ?? done.reason}`);
-		}, s.claim?.state === 'active' ? 'Confirmed. The claim is complete.' : 'Confirmed. The release is recorded.');
-	}
-
-	function openAction(kind: 'complete' | 'dismiss', sighting: Sighting) {
-		action = { kind, sighting };
-		reason = '';
-		dialogOpen = true;
-	}
-
-	async function submitAction(event: SubmitEvent) {
-		event.preventDefault();
-		if (!action) return;
-		const { kind, sighting } = action;
-		busy = true;
-		try {
-			if (kind === 'complete' && sighting.claim) {
-				await act(
-					() => api.completeClaim(sighting.claim!.id, reason.trim(), sighting.id),
-					`Claim on ${sighting.claim.title} completed.`
-				);
-			} else {
-				await act(() => api.dismissSighting(sighting.id, reason.trim()), 'Sighting dismissed.');
-			}
-			dialogOpen = false;
-		} finally {
-			busy = false;
-		}
-	}
-
-	function scopeText(s: Sighting) {
-		const p = s.parsed;
-		if (!p) return null;
-		const parts: string[] = [];
-		if (p.scope === 'season') parts.push(`Season ${p.season}`);
-		else if (p.scope === 'episode') parts.push(p.season !== null ? `S${p.season}E${p.episode}` : 'Episode');
-		else if (p.scope) parts.push(p.scope.replace('_', ' '));
-		for (const [key, values] of Object.entries(p.attributes)) parts.push(`${key}: ${values.join(' or ')}`);
-		if (p.group) parts.push(`group ${p.group}`);
-		return parts.join(' · ');
-	}
-
-	function ids(s: Sighting) {
-		const out: string[] = [];
-		if (s.external_ids.tmdb) out.push(`TMDb ${s.external_ids.tmdb.media_type}/${s.external_ids.tmdb.id}`);
-		if (s.external_ids.imdb) out.push(`IMDb ${s.external_ids.imdb}`);
-		if (s.external_ids.tvdb) out.push(`TVDB ${s.external_ids.tvdb}`);
-		return out.join(' · ') || 'No external IDs';
-	}
+	const sourceOptions = $derived([
+		{ value: '', label: 'Any' },
+		...(result?.sources ?? []).map((s) => ({ value: s.name, label: s.label }))
+	]);
 </script>
 
 <main>
 	<h1>Releases</h1>
 	<ReleasesNav />
 
-	{#if session.info?.user?.role !== 'manager'}
-		<p class="error">Managers only.</p>
-	{:else}
-		<form class="filters" onsubmit={filter} role="search" aria-label="Filter sightings">
-			<div class="field">
-				<label for="status">Show</label>
-				<Select id="status" bind:value={status} options={STATUSES} onchange={() => { pageNumber = 1; reload(); }} />
-			</div>
-			<div class="field">
-				<label for="source">Source</label>
-				<Select id="source" bind:value={sourceId} onchange={() => { pageNumber = 1; reload(); }} options={[
-					{ value: '', label: 'Any' },
-					...sources.map((s) => ({ value: String(s.id), label: s.label }))
-				]} />
-			</div>
-			<div class="field grow">
-				<label for="q">Release name contains</label>
-				<input id="q" type="search" bind:value={query} maxlength="100" autocomplete="off" />
-			</div>
-			<button type="submit">Filter</button>
-		</form>
+	<form class="filters card" onsubmit={applyFilters} role="search" aria-label="Filter releases">
+		<div class="field grow">
+			<label for="q">Title or release name</label>
+			<input id="q" name="q" type="search" value={params.get('q') ?? ''} maxlength="100" autocomplete="off" />
+		</div>
+		<div class="field">
+			<label for="media_type">Type</label>
+			<Select id="media_type" name="media_type" value={params.get('media_type') ?? ''} options={[
+				{ value: '', label: 'Any' },
+				{ value: 'movie', label: 'Movies' },
+				{ value: 'tv', label: 'Seasons' }
+			]} />
+		</div>
+		<div class="field">
+			<label for="variant_key">Variant</label>
+			<Select id="variant_key" name="variant_key" value={params.get('variant_key') ?? ''} options={[
+				{ value: '', label: 'Any' },
+				...(result?.variants ?? []).map((v) => ({ value: v.key, label: v.label }))
+			]} />
+		</div>
+		<div class="field">
+			<label for="seen_on">Seen on</label>
+			<Select id="seen_on" name="seen_on" value={params.get('seen_on') ?? ''} options={sourceOptions} />
+		</div>
+		<div class="field">
+			<label for="not_seen_on">Not seen on</label>
+			<Select id="not_seen_on" name="not_seen_on" value={params.get('not_seen_on') ?? ''} options={sourceOptions} />
+		</div>
+		<button type="submit">Apply</button>
+	</form>
 
-		{#if error}<p class="error" role="alert">{error}</p>{/if}
-		{#if notice}<p class="ok" role="status">{notice}</p>{/if}
-
-		{#if result}
-			<p class="muted">
-				{result.total.toLocaleString()} sighting{result.total === 1 ? '' : 's'}
-				{#if status !== 'unresolved' && result.unresolved}
-					· <button class="link" onclick={() => { status = 'unresolved'; pageNumber = 1; reload(); }}>
-						{result.unresolved} need review
-					</button>
-				{/if}
-			</p>
-			<ul class="list">
-				{#each result.items as s (s.id)}
-					<li class="card stack">
-						<div class="head">
-							<code class="name">{s.raw_name}</code>
-							<span class="badge status-{s.status}">{s.status}</span>
+	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if result}
+		<p class="muted">{result.total.toLocaleString()} release{result.total === 1 ? '' : 's'}</p>
+		<ul class="list">
+			{#each result.items as r (r.id)}
+				<li class="card release">
+					<a class="thumb" href={`/title/${r.media_type}/${r.tmdb_id}`} tabindex="-1" aria-hidden="true">
+						<Poster path={r.poster_path} sizes="3rem" />
+					</a>
+					<div class="body">
+						<div>
+							<a href={`/title/${r.media_type}/${r.tmdb_id}`}><strong>{r.title}</strong></a>
+							<span class="muted">
+								· {r.media_type === 'movie' ? 'Movie' : `Season ${r.season_number}`} · {r.variant_label}
+							</span>
 						</div>
-						{#if s.message}
-							<p class="reason">
-								<strong>{s.message}</strong>
-								{#if s.detail}<span>{s.detail}</span>{/if}
-							</p>
-						{/if}
-						{#if s.last_error}<p class="error small">Last error: {s.last_error}</p>{/if}
-						<dl class="facts">
-							<dt>Source</dt>
-							<dd>
-								{s.source_label}{#if !s.trusted} <span class="muted">(not trusted)</span>{/if}
-								{#if s.confirmed_by}
-									<span class="muted">· confirmed by <MemberName name={s.confirmed_by} /></span>
-								{/if}
-								· item
-								{#if s.url}
-									<a href={s.url} rel="noopener noreferrer" target="_blank">{s.source_item_id}</a>
+						{#if r.name}<code class="name">{r.name}</code>{/if}
+						<div class="seen small">
+							<span class="muted" title={dateTime(r.published_at ?? r.first_seen_at)}>
+								{ago(r.published_at ?? r.first_seen_at)}
+							</span>
+							{#each bySource(r) as s (s.source)}
+								{#if s.urls.length}
+									<a class="badge" href={s.urls[0]} rel="noopener noreferrer" target="_blank"
+										title={`Seen on ${s.label} ${dateTime(s.first)}`}>{s.label}{#if s.count > 1} ×{s.count}{/if}</a>
 								{:else}
-									{s.source_item_id}
+									<span class="badge" title={`Seen on ${s.label} ${dateTime(s.first)}`}
+										>{s.label}{#if s.count > 1} ×{s.count}{/if}</span>
 								{/if}
-							</dd>
-							<dt>Published</dt>
-							<dd title={dateTime(s.published_at)}>{ago(s.published_at)}</dd>
-							<dt>Identity</dt>
-							<dd>{ids(s)}</dd>
-							{#if scopeText(s)}
-								<dt>Read as</dt>
-								<dd>{scopeText(s)}</dd>
-							{/if}
-							{#if s.claim}
-								<dt>Claim</dt>
-								<dd>
-									{s.claim.title}{#if s.claim.season_number !== null}, season {s.claim.season_number}{/if}
-									· <MemberName name={s.claim.member} /> · {s.claim.state}
-								</dd>
-							{/if}
-						</dl>
-						<div class="actions">
-							{#if s.reason === 'untrusted_source' && s.status === 'unresolved'}
-								<button onclick={() => confirm(s)}>
-									{s.claim?.state === 'active' ? 'Confirm and complete claim' : 'Confirm release'}
-								</button>
-							{:else if s.claim?.state === 'active' && s.reason !== 'completed'}
-								<button onclick={() => openAction('complete', s)}>Complete claim…</button>
-							{/if}
-							{#if s.reason !== 'completed' && s.status !== 'pending'}
-								<button class="secondary" onclick={() => rematch(s)}>Match again</button>
-							{/if}
-							{#if s.reason !== 'completed' && s.status !== 'dismissed'}
-								<button class="secondary" onclick={() => openAction('dismiss', s)}>Dismiss…</button>
-							{/if}
+							{/each}
 						</div>
-					</li>
-				{:else}
-					<li class="muted">
-						{status === 'unresolved' ? 'Nothing needs review.' : 'No sightings match.'}
-					</li>
-				{/each}
-			</ul>
-			{#if totalPages > 1}
-				<nav class="pager" aria-label="Pagination">
-					<button class="secondary" disabled={pageNumber <= 1} onclick={() => gotoPage(pageNumber - 1)}>Previous</button>
-					<span>Page {result.page} of {totalPages}</span>
-					<button class="secondary" disabled={pageNumber >= totalPages} onclick={() => gotoPage(pageNumber + 1)}>Next</button>
-				</nav>
-			{/if}
+					</div>
+				</li>
+			{:else}
+				<li class="muted">No releases match.</li>
+			{/each}
+		</ul>
+		{#if totalPages > 1}
+			<nav class="pager" aria-label="Pagination">
+				<button class="secondary" disabled={pageNumber <= 1} onclick={() => gotoPage(pageNumber - 1)}>Previous</button>
+				<span>Page {result.page} of {totalPages}</span>
+				<button class="secondary" disabled={pageNumber >= totalPages} onclick={() => gotoPage(pageNumber + 1)}>Next</button>
+			</nav>
 		{/if}
 	{/if}
 </main>
-
-<Modal bind:open={dialogOpen} dismissable={false} onclosed={() => (action = null)}
-	title={action?.kind === 'complete' ? 'Complete this claim?' : 'Dismiss this sighting?'}>
-	{#if action}
-		<p><code class="name">{action.sighting.raw_name}</code></p>
-		{#if action.kind === 'complete' && action.sighting.claim}
-			<p>
-				Marks {action.sighting.claim.member}'s claim on {action.sighting.claim.title} as completed by
-				this release. This can't be undone.
-			</p>
-		{:else}
-			<p class="muted">It leaves the review list. Nothing else changes; you can match it again later.</p>
-		{/if}
-		<form class="stack" onsubmit={submitAction}>
-			<div class="field">
-				<label for="action-reason">
-					Reason{action.kind === 'dismiss' ? ' (optional)' : ''}
-				</label>
-				<textarea id="action-reason" bind:value={reason} maxlength="500" rows="3"
-					required={action.kind === 'complete'}></textarea>
-			</div>
-			<div class="actions">
-				<!-- Initial focus on the safe action of an irreversible confirm. -->
-				<button type="button" class="secondary" data-autofocus onclick={() => (dialogOpen = false)}>Cancel</button>
-				<button type="submit" disabled={busy || (action.kind === 'complete' && !reason.trim())}>
-					{action.kind === 'complete' ? 'Complete claim' : 'Dismiss'}
-				</button>
-			</div>
-		</form>
-	{/if}
-</Modal>
 
 <style>
 	main {
@@ -305,6 +175,7 @@
 		flex-wrap: wrap;
 		gap: 0.9rem;
 		align-items: end;
+		padding: 1rem;
 	}
 	.grow {
 		flex: 1;
@@ -315,77 +186,50 @@
 		padding: 0;
 		margin: 0;
 		display: grid;
-		gap: 0.75rem;
+		gap: 0.5rem;
 	}
-	.head {
+	.release {
 		display: flex;
-		justify-content: space-between;
+		gap: 0.9rem;
 		align-items: start;
-		gap: 0.75rem;
+	}
+	.thumb {
+		flex: none;
+		width: 3rem;
+	}
+	.body {
+		display: grid;
+		gap: 0.3rem;
+		min-width: 0;
 	}
 	.name {
 		font-size: var(--text-sm);
 		overflow-wrap: anywhere;
 	}
-	.reason {
-		margin: 0;
-		display: grid;
-		gap: 0.15rem;
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 0.2rem 0.9rem;
-		margin: 0;
+	.small {
 		font-size: var(--text-sm);
 	}
-	.facts dt {
-		color: var(--muted);
-	}
-	.facts dd {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-	.actions {
+	.seen {
 		display: flex;
-		gap: 0.5rem;
 		flex-wrap: wrap;
+		gap: 0.4rem;
+		align-items: center;
 	}
 	.badge {
 		font-size: var(--text-xs);
-		padding: 0.05rem 0.5rem;
+		padding: 0.05rem 0.55rem;
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		white-space: nowrap;
+		text-decoration: none;
 	}
-	.status-unresolved {
-		border-color: var(--danger);
-		color: var(--danger);
-	}
-	.status-matched {
+	a.badge:hover {
 		border-color: var(--accent);
-	}
-	.small {
-		font-size: var(--text-sm);
-		margin: 0;
-	}
-	button.link {
-		background: none;
-		border: 0;
-		padding: 0;
-		color: var(--accent);
-		text-decoration: underline;
-		cursor: pointer;
 	}
 	.pager {
 		display: flex;
-		gap: 0.75rem;
+		gap: 1rem;
 		align-items: center;
 		justify-content: center;
-	}
-	@media (width < 520px) {
-		.facts {
-			grid-template-columns: 1fr;
-		}
 	}
 </style>

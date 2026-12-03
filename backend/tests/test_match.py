@@ -53,13 +53,13 @@ def world(db):
     return {"season": season.id, "movie": movie.id}
 
 
-def facts(name, ids=SHOW, *, hours=24, trusted=True, evidence=None) -> Facts:
+def facts(name, ids=SHOW, *, hours=24, mode="trusted", evidence=None) -> Facts:
     return Facts(
         raw_name=name,
         published_at=T0 + timedelta(hours=hours),
         external_ids=ids,
         evidence=evidence or {},
-        trusted=trusted,
+        mode=mode,
     )
 
 
@@ -85,9 +85,20 @@ CASES = [
     ("7 h before", facts(PACK, hours=-7), "matched", "predates_claim", None),
     # never completes
     ("episode", facts("Show.S01E05.2160p.WEB-DL-GRP"), "ignored", "episode", None),
-    ("untrusted", facts(PACK, trusted=False), "unresolved", "untrusted_source", "season"),
-    ("untrusted, unclaimed", facts("Show.S02.2160p.WEB-DL-GRP", trusted=False),
+    ("untrusted", facts(PACK, mode="review"), "unresolved", "untrusted_source", "season"),
+    ("untrusted, unclaimed", facts("Show.S02.2160p.WEB-DL-GRP", mode="review"),
      "unresolved", "untrusted_source", None),
+    # observe-only: never completes, never asks for review
+    ("observe", facts(PACK, mode="observe"), "matched", "observed_only", "season"),
+    ("observe in the window", facts(PACK, hours=3, mode="observe"), "matched", "observed_only", "season"),
+    ("observe before the claim", facts(PACK, hours=-7, mode="observe"), "matched", "predates_claim", None),
+    ("observe, unclaimed", facts("Show.S02.2160p.WEB-DL-GRP", mode="observe"),
+     "matched", "no_active_claim", None),
+    ("observe, no group", facts("Show.S01.2160p.WEB-DL", mode="observe"), "ignored", "no_group", None),
+    ("observe, ambiguous", facts(PACK, evidence={"resolution": ["1080p", "2160p"]}, mode="observe"),
+     "ignored", "ambiguous_variant", None),
+    ("observe, other group", facts("Show.S01.2160p.WEB-DL-NOPE", mode="observe"),
+     "ignored", "not_our_group", None),
     ("other group", facts("Show.S01.2160p.WEB-DL-NOPE"), "ignored", "not_our_group", None),
     ("no group", facts("Show.S01.2160p.WEB-DL"), "unresolved", "no_group", None),
     ("720p", facts("Show.S01.720p.WEB-DL-GRP"), "ignored", "variant_not_claimable", None),

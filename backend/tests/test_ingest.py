@@ -36,8 +36,8 @@ def manager(client, db):
     return client
 
 
-def create_source(client, name="tracker", trusted=True) -> dict:
-    r = client.post("/api/sources", json={"name": name, "label": "Tracker", "trusted": trusted})
+def create_source(client, name="tracker", mode="trusted") -> dict:
+    r = client.post("/api/sources", json={"name": name, "label": "Tracker", "mode": mode})
     assert r.status_code == 201, r.text
     return r.json()
 
@@ -94,10 +94,11 @@ def test_who_am_i(client, token):
     assert r.json() == {
         "name": "tracker",
         "label": "Tracker",
+        "mode": "trusted",
         "trusted": True,
         "enabled": True,
         "checkpoint": None,
-        "contracts": ["1.0"],
+        "contracts": ["1.0", "1.1"],
     }
 
 
@@ -195,7 +196,7 @@ def test_completion_is_never_reopened_by_an_update(manager, token, db):
 
 
 def test_same_item_from_two_sources_is_kept_twice(manager, token, db):
-    other = create_source(manager, name="mirror", trusted=False)["token"]
+    other = create_source(manager, name="mirror", mode="review")["token"]
     post(manager, token, batch(item(1)))
     post(manager, other, batch(item(1)))
     assert len(sightings(db)) == 2
@@ -257,7 +258,7 @@ def test_unsupported_contract(manager, token):
     r = post(manager, token, batch(item(1), contract="2.0"))
     assert r.status_code == 422
     assert r.json()["detail"]["code"] == "unsupported_contract"
-    assert r.json()["detail"]["supported"] == ["1.0"]
+    assert r.json()["detail"]["supported"] == ["1.0", "1.1"]
 
 
 def test_unknown_fields_are_ignored(manager, token, db):

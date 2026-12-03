@@ -1,21 +1,25 @@
 <script lang="ts">
-	// Sub-navigation for the manager's release automation pages.
+	// Sub-navigation of the Releases pages. Members see only the list, so they get none.
 	import { page } from '$app/state';
+	import { session } from '#lib/session.svelte.ts';
 
 	const LINKS = [
-		{ href: '/releases', label: 'Review' },
+		{ href: '/releases', label: 'All releases' },
+		{ href: '/releases/review', label: 'Review' },
 		{ href: '/releases/sources', label: 'Sources' },
 		{ href: '/releases/deliveries', label: 'Deliveries' }
 	];
 </script>
 
-<nav aria-label="Release automation" class="subnav">
-	{#each LINKS as link (link.href)}
-		<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}
-			>{link.label}</a
-		>
-	{/each}
-</nav>
+{#if session.info?.user?.role === 'manager'}
+	<nav aria-label="Releases" class="subnav">
+		{#each LINKS as link (link.href)}
+			<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}
+				>{link.label}</a
+			>
+		{/each}
+	</nav>
+{/if}
 
 <style>
 	.subnav {

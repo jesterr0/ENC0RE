@@ -1,6 +1,7 @@
-"""Manager API for release sources: register an adapter, rotate its token, trust it."""
+"""Manager API for release sources: register an adapter, rotate its token, set its mode."""
 
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
@@ -13,11 +14,15 @@ from enc0re.web.deps import Db, Manager
 
 router = APIRouter(tags=["sources"])
 
+Mode = Literal["trusted", "review", "observe"]
+
 
 class SourceOut(BaseModel):
     id: int
     name: str
     label: str
+    mode: Mode
+    # mode == "trusted", kept for clients written before modes.
     trusted: bool
     enabled: bool
     created_at: datetime
@@ -27,6 +32,7 @@ class SourceOut(BaseModel):
     sightings: int = 0
     pending: int = 0
     unresolved: int = 0
+    ignored: int = 0
 
 
 class SourceCreated(SourceOut):
@@ -37,12 +43,12 @@ class SourceCreated(SourceOut):
 class SourceCreate(BaseModel):
     name: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,31}$")
     label: str = Field(min_length=1, max_length=80)
-    trusted: bool = False
+    mode: Mode = "review"
 
 
 class SourcePatch(BaseModel):
     label: str | None = Field(default=None, min_length=1, max_length=80)
-    trusted: bool | None = None
+    mode: Mode | None = None
     enabled: bool | None = None
 
 
@@ -58,6 +64,7 @@ def _out(db, source: ReleaseSource) -> SourceOut:
         id=source.id,
         name=source.name,
         label=source.label,
+        mode=source.mode,
         trusted=source.trusted,
         enabled=source.enabled,
         created_at=source.created_at,
@@ -67,6 +74,7 @@ def _out(db, source: ReleaseSource) -> SourceOut:
         sightings=sum(counts.values()),
         pending=counts.get("pending", 0),
         unresolved=counts.get("unresolved", 0),
+        ignored=counts.get("ignored", 0),
     )
 
 
@@ -88,7 +96,7 @@ def create_source(body: SourceCreate, db: Db, manager: Manager) -> SourceCreated
     source = ReleaseSource(
         name=body.name,
         label=body.label.strip(),
-        trusted=body.trusted,
+        mode=body.mode,
         token_hash=token_hash,
         created_by_id=manager.id,
     )
@@ -104,13 +112,14 @@ def create_source(body: SourceCreate, db: Db, manager: Manager) -> SourceCreated
 @router.patch("/sources/{source_id}", response_model=SourceOut)
 def update_source(source_id: int, body: SourcePatch, db: Db, _manager: Manager) -> SourceOut:
     source = _get(db, source_id)
-    was_trusted = source.trusted
-    for field in ("label", "trusted", "enabled"):
+    was = source.mode
+    for field in ("label", "mode", "enabled"):
         value = getattr(body, field)
         if field in body.model_fields_set and value is not None:
             setattr(source, field, value.strip() if isinstance(value, str) else value)
-    if source.trusted and not was_trusted:
-        # Its sightings waiting for confirmation no longer need it.
+    if was == "review" and source.mode != "review":
+        # Its sightings waiting for confirmation no longer need it: they are
+        # matched again under the new mode. Other sightings keep their outcome.
         db.execute(
             update(Sighting)
             .where(

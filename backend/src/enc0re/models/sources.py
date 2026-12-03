@@ -29,6 +29,12 @@ from enc0re.db import Base
 
 MATCH_STATUSES = ("pending", "matched", "unresolved", "ignored", "dismissed")
 
+# What a source's sightings may do (docs/contracts/release-source.md, "Trust"):
+# trusted  records releases and completes claims;
+# review   every sighting waits for a manager to confirm it;
+# observe  records releases but never completes a claim and never asks for review.
+SOURCE_MODES = ("trusted", "review", "observe")
+
 
 class ReleaseSource(Base):
     __tablename__ = "release_source"
@@ -37,8 +43,8 @@ class ReleaseSource(Base):
     # Stable slug, used in completion events and logs.
     name: Mapped[str] = mapped_column(String(32), unique=True)
     label: Mapped[str] = mapped_column(String(80))
-    # Only trusted sources may complete a claim.
-    trusted: Mapped[bool] = mapped_column(default=False, server_default="false")
+    # One of SOURCE_MODES. Only `trusted` sources complete claims on their own.
+    mode: Mapped[str] = mapped_column(String(16), default="review", server_default="review")
     enabled: Mapped[bool] = mapped_column(default=True, server_default="true")
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     # Opaque adapter cursor, written in the same transaction as its batch.
@@ -50,6 +56,12 @@ class ReleaseSource(Base):
     # The last batch the core accepted (the "last successful update").
     last_batch_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_batch_size: Mapped[int | None] = mapped_column(Integer)
+
+    __table_args__ = (CheckConstraint("mode IN ('trusted', 'review', 'observe')", name="mode"),)
+
+    @property
+    def trusted(self) -> bool:
+        return self.mode == "trusted"
 
 
 class Sighting(Base):
@@ -83,7 +95,7 @@ class Sighting(Base):
     claim_id: Mapped[int | None] = mapped_column(
         ForeignKey("claim.id", ondelete="SET NULL"), index=True
     )
-    # A manager vouched for a sighting from an untrusted source: it is matched as
+    # A manager vouched for a sighting from a review-mode source: it is matched as
     # if the source were trusted (records the release, may complete a claim).
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     confirmed_by: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))

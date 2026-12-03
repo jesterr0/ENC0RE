@@ -391,11 +391,14 @@ export interface Completion {
 	url: string | null;
 }
 
+/** trusted: completes claims; review: waits for a manager; observe: records, never completes. */
+export type SourceMode = 'trusted' | 'review' | 'observe';
+
 export interface ReleaseSource {
 	id: number;
 	name: string;
 	label: string;
-	trusted: boolean;
+	mode: SourceMode;
 	enabled: boolean;
 	created_at: string;
 	last_batch_at: string | null;
@@ -404,11 +407,39 @@ export interface ReleaseSource {
 	sightings: number;
 	pending: number;
 	unresolved: number;
+	ignored: number;
 }
 
 export interface ReleaseSourceCreated extends ReleaseSource {
 	/** Shown once; the server keeps only its hash. */
 	token: string;
+}
+
+/** One release of the group's, as members see it (Releases). */
+export interface ReleaseItem {
+	id: number;
+	media_type: 'movie' | 'tv';
+	tmdb_id: number;
+	season_number: number | null;
+	variant_key: string;
+	variant_label: string;
+	title: string;
+	poster_path: string | null;
+	name: string | null;
+	group_tag: string | null;
+	published_at: string | null;
+	first_seen_at: string;
+	/** One entry per sighting, oldest first; several can share a source. */
+	seen_on: { source: string; source_label: string; url: string | null; published_at: string }[];
+}
+
+export interface ReleasePage {
+	items: ReleaseItem[];
+	total: number;
+	page: number;
+	page_size: number;
+	sources: { name: string; label: string }[];
+	variants: { key: string; label: string }[];
 }
 
 export type SightingStatus = 'pending' | 'matched' | 'unresolved' | 'ignored' | 'dismissed';
@@ -417,7 +448,7 @@ export interface Sighting {
 	id: number;
 	source: string;
 	source_label: string;
-	trusted: boolean;
+	source_mode: SourceMode;
 	source_item_id: string;
 	raw_name: string;
 	url: string | null;
@@ -439,7 +470,7 @@ export interface Sighting {
 	} | null;
 	release_id: number | null;
 	release_name: string | null;
-	/** The manager who confirmed a sighting from an untrusted source. */
+	/** The manager who confirmed a sighting from a review-mode source. */
 	confirmed_by: string | null;
 	confirmed_at: string | null;
 	claim: {
@@ -672,13 +703,14 @@ export const api = {
 		request<ClaimInfo>('POST', `/claims/${id}/extend`, { days, reason }),
 
 	sources: () => request<ReleaseSource[]>('GET', '/sources'),
-	createSource: (name: string, label: string, trusted: boolean) =>
-		request<ReleaseSourceCreated>('POST', '/sources', { name, label, trusted }),
-	updateSource: (id: number, patch: { label?: string; trusted?: boolean; enabled?: boolean }) =>
+	createSource: (name: string, label: string, mode: SourceMode) =>
+		request<ReleaseSourceCreated>('POST', '/sources', { name, label, mode }),
+	updateSource: (id: number, patch: { label?: string; mode?: SourceMode; enabled?: boolean }) =>
 		request<ReleaseSource>('PATCH', `/sources/${id}`, patch),
 	rotateSourceToken: (id: number) =>
 		request<ReleaseSourceCreated>('POST', `/sources/${id}/rotate-token`),
 	sightings: (q: URLSearchParams) => request<SightingPage>('GET', `/sightings?${q}`),
+	releases: (q: URLSearchParams) => request<ReleasePage>('GET', `/releases?${q}`),
 	dismissSighting: (id: number, reason: string) =>
 		request<Sighting>('POST', `/sightings/${id}/dismiss`, { reason: reason || null }),
 	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),

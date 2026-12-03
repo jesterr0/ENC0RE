@@ -13,6 +13,13 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Migration `0003` adds `consumer_subscription`; existing consumers keep their `claim.completed` stream from when they were first seen.
 - Personal API tokens and read API 1.0 (`docs/contracts/read-api.md`) for members' own tools. **Account → API tokens**: a member creates up to 5 named tokens (`pt_…`, shown once, only the SHA-256 stored), sees when each was created and last used, and revokes them. **Members** shows each member's token count; managers see the names and dates and can revoke. Deactivating a member revokes all of their tokens. Tokens are read-only, sent as `Authorization: Bearer pt_…`, and accepted only under `/api/v1/`; that API never accepts the session cookie. Endpoints: `GET /api/v1/me` (the "is this an active member" check), `GET /api/v1/claims` (the token owner's claims, filtered by state, paginated), `GET /api/v1/titles/{media_type}/{tmdb_id}` (seasons and each variant's state with its active claim). Wrong tokens count toward the failed-login limit per address. `GET /api/version` lists `read_api` 1.0.
 - Migration `0004` adds `api_token`.
+- Source modes: a release source is **trusted** (completes claims), **review** (each release waits for a manager; was "untrusted") or **observe only** (records releases, which count as existing releases, but never completes a claim and never fills the review queue; what can't be matched is kept as ignored with its reason). Picked under **Releases → Sources**, which also links to a source's ignored sightings. Release source contract 1.1: `GET /api/ingest/v1/source` adds `mode`; `trusted` stays. New reason code `observed_only`.
+- **Releases** for every member: the group's recorded releases, newest first, with a badge per source each was seen on (linking to the tracker page), search by title or release name, and filters by type, variant, **seen on** and **not seen on** a source (the "on X but not on Y yet" view). Filters are in the URL. Read API 1.1 adds the same list as `GET /api/v1/releases`.
+- Migration `0005` replaces `release_source.trusted` with `mode` (`true` → `trusted`, `false` → `review`).
+
+### Changed
+- The managers' review queue moved from `/releases` to `/releases/review` (old links with `?source=` or `?status=` redirect there). The browser API's sources and sightings return `mode` / `source_mode` instead of `trusted` (sources keep `trusted` as a derived field); creating or changing a source takes `mode`.
+- A batch's response from `POST /api/ingest/v1/sightings` carries the batch's own `contract` version, so a 1.0 adapter still gets `"1.0"`.
 
 ## [0.1.0] - 2026-12-03
 

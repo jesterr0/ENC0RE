@@ -1,4 +1,4 @@
-# Release source contract 1.0
+# Release source contract 1.1
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. Check an adapter against it with the test kit in `adapters/testkit` (see "Testing an adapter" below).
 
@@ -9,6 +9,12 @@ A release source is a separately installed adapter that reads a tracker and tell
 - Every request body carries `"contract": "1.0"`. The core accepts exactly the versions it lists in `contracts` (from `GET /api/ingest/v1/source`, or `GET /api/version`). Any other value gets `422` with code `unsupported_contract` and `supported`, the list of versions it accepts.
 - Within a major version the core only adds optional fields, and a newer core keeps accepting the older minor versions of that major. Adapters must ignore response fields they don't know. The core ignores request fields it doesn't know.
 - An adapter written for a newer minor (say `1.1`) can still talk to an older core: read `contracts`, and send the highest version both know (`1.0`). Fields that version lacks are ignored by that core.
+- The response to a batch carries the batch's own `contract` version.
+
+| Version | Core | Change |
+| --- | --- | --- |
+| 1.0 | 0.1.0 | First version. |
+| 1.1 | next release after 0.1.0 | `GET /api/ingest/v1/source` adds `mode` (`trusted`, `review` or `observe`; see "Trust" below). `trusted` stays, and is `true` only in mode `trusted`. Batches are unchanged; a 1.0 adapter needs no change. |
 
 ## Transport
 
@@ -16,7 +22,7 @@ Two entry points share one implementation (`enc0re.ingest.submit`):
 
 1. **HTTP** (adapters running anywhere):
    - `POST /api/ingest/v1/sightings`: submit a batch.
-   - `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint. Answers `{"name", "label", "trusted", "enabled", "checkpoint", "contracts"}`; a disabled source still gets `200` here, with `"enabled": false`.
+   - `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint. Answers `{"name", "label", "mode", "trusted", "enabled", "checkpoint", "contracts"}` (`mode` since 1.1); a disabled source still gets `200` here, with `"enabled": false`.
    - Auth: `Authorization: Bearer <token>`. A manager creates the source and is shown the token once. The core stores only its SHA-256. Rotating it invalidates the old token immediately. These endpoints use no cookie, so they need no CSRF header.
 2. **Python** (code running inside the core's process): `source = enc0re.ingest.find_source(db, token)`, then `enc0re.ingest.submit(db, source, batch)`. Same validation, same result, same `IngestError` codes. The caller owns the transaction and commits. Prefer HTTP: it is the only transport the test kit checks, and it keeps the adapter out of the core's process.
 
@@ -123,10 +129,14 @@ The adapter's job ends at `200`. Afterwards the worker matches each new or chang
 3. **Scope:** movie → movie claim; season pack → season claim. An episode never completes a season (ignored, `episode`). A multi-season pack → review (`multi_season`). A series without a season number, or a scope that contradicts the media type → review (`unknown_scope`, `scope_conflict`). A scope the group doesn't claim → ignored (`scope_disabled`).
 4. **Variant:** evidence projected onto the current profile. A profile attribute the evidence doesn't mention and that has no default → review (`missing_evidence`). No fitting variant → ignored (`variant_not_claimable`). Several → review (`ambiguous_variant`).
 5. **Release identity:** the normalized name (separators, extension and trailing `[tags]` ignored, case-insensitive) identifies the release across sources. A name already matched to different work → review (`release_conflict`).
-6. **Trust:** a sighting from a source that is not **trusted** → review (`untrusted_source`). It records nothing until a manager confirms it; a confirmed sighting is then matched as if its source were trusted. Marking a source trusted re-matches its waiting sightings.
+6. **Trust:** each source has a mode, set by a manager.
+   - `trusted`: on to step 7.
+   - `review`: every sighting goes to review (`untrusted_source`). It records nothing until a manager confirms it; a confirmed sighting is then matched as if its source were trusted. Moving a source out of `review` re-matches its waiting sightings under the new mode.
+   - `observe`: for cross-posts and archives. The sighting records (or joins) the release like a trusted one, so it counts as an existing release, but it never completes a claim (`observed_only` where it would have, or would have waited on the tolerance window) and never goes to review: what steps 1–5 would send to review is ignored with the same reason. A trusted sighting of the same release later completes the claim as usual.
+   - A disabled source's waiting sightings are matched as `review` if the source was `trusted`.
 7. **Release and completion:** a matched sighting records (or joins) a release of that unit and variant; releases count for Browse, Suggestions, and the claim form. If the work has an active claim, a sighting published after the claim's creation plus `matching.tolerance_hours` (default 0) completes it (`completed`). Published inside the window around creation → review (`tolerance_window`). Published before it → recorded, claim stays open (`predates_claim`). No active claim → recorded (`no_active_claim`). Send `published_at` in UTC or with the tracker's true offset: with the default window of 0, a wrong offset can complete or skip a claim.
 
-Managers see every unresolved sighting with its reason and can confirm it (untrusted sources), complete a claim by hand, dismiss the sighting, or match it again. The reason codes in parentheses are what managers and the API show; adapters never see them.
+Managers see every unresolved sighting with its reason and can confirm it (review-mode sources), complete a claim by hand, dismiss the sighting, or match it again. The reason codes in parentheses are what managers and the API show; adapters never see them.
 
 ## Testing an adapter
 

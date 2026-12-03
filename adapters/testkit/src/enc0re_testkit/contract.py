@@ -1,4 +1,4 @@
-"""Release source contract 1.0 rules, standard library only.
+"""Release source contract 1.x rules, standard library only.
 
 The same rules as the core's ingest (docs/contracts/release-source.md), so an
 adapter can be checked without installing the core. The core's test suite
@@ -11,7 +11,7 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
-SUPPORTED_CONTRACTS = ("1.0",)
+SUPPORTED_CONTRACTS = ("1.0", "1.1")
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 MAX_CHECKPOINT = 1024

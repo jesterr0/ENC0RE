@@ -49,6 +49,16 @@ def _record_release(db: Session, decision: Decision, sighting: Sighting) -> int 
     return row.id if Unit(*row[1:]) == unit else None
 
 
+def _mode(source: ReleaseSource, sighting: Sighting) -> str:
+    """How to match this sighting: its source's mode, or trusted once confirmed."""
+    if sighting.confirmed_at is not None:
+        return "trusted"
+    if source.mode == "trusted" and not source.enabled:
+        # A disabled source's queued sightings no longer complete on their own.
+        return "review"
+    return source.mode
+
+
 def process_sighting(db: Session, sighting_id: int) -> Decision | None:
     sighting = db.scalar(
         select(Sighting)
@@ -60,6 +70,7 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
         return None
     source = db.get(ReleaseSource, sighting.source_id)
     confirmer = db.get(User, sighting.confirmed_by) if sighting.confirmed_by else None
+    mode = _mode(source, sighting)
     decision = decide(
         db,
         Facts(
@@ -67,12 +78,12 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
             published_at=sighting.published_at,
             evidence=sighting.evidence,
             external_ids=sighting.external_ids,
-            trusted=(source.trusted and source.enabled) or sighting.confirmed_at is not None,
+            mode=mode,
         ),
     )
 
     release_id = None
-    # An untrusted sighting records nothing until a manager confirms it.
+    # A review-mode sighting records nothing until a manager confirms it.
     if decision.unit is not None and decision.reason not in (
         "release_conflict",
         "untrusted_source",
@@ -80,7 +91,7 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
         release_id = _record_release(db, decision, sighting)
         if release_id is None:
             decision.status, decision.reason, decision.claim_id = (
-                "unresolved",
+                "ignored" if mode == "observe" else "unresolved",
                 "release_conflict",
                 None,
             )

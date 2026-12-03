@@ -57,8 +57,8 @@ def claim_id(db):
     return claim.id
 
 
-def source(db, name="tracker", trusted=True) -> ReleaseSource:
-    s = ReleaseSource(name=name, label=name.title(), trusted=trusted, token_hash=hash_token(name))
+def source(db, name="tracker", mode="trusted") -> ReleaseSource:
+    s = ReleaseSource(name=name, label=name.title(), mode=mode, token_hash=hash_token(name))
     db.add(s)
     db.commit()
     return s
@@ -327,7 +327,7 @@ def check_releases(client, claim_id, db) -> int:
 
 
 def test_untrusted_source_waits_for_confirmation(db, client, claim_id):
-    sid = sighting(db, source(db, trusted=False))
+    sid = sighting(db, source(db, mode="review"))
     process_sighting(db, sid)
     db.commit()
     db.expire_all()
@@ -347,7 +347,7 @@ def test_untrusted_source_waits_for_confirmation(db, client, claim_id):
 
 
 def test_confirming_an_untrusted_sighting(db, client, claim_id):
-    sid = sighting(db, source(db, trusted=False))
+    sid = sighting(db, source(db, mode="review"))
     process_sighting(db, sid)
     db.commit()
     make_user(db, "boss", role="manager")
@@ -374,7 +374,7 @@ def test_confirming_an_untrusted_sighting(db, client, claim_id):
 def test_confirming_without_a_claim_records_the_release(db, client, claim_id):
     db.execute(text("UPDATE claim SET state = 'canceled' WHERE id = :id"), {"id": claim_id})
     db.commit()
-    sid = sighting(db, source(db, trusted=False))
+    sid = sighting(db, source(db, mode="review"))
     process_sighting(db, sid)
     db.commit()
     make_user(db, "boss", role="manager")
@@ -386,13 +386,13 @@ def test_confirming_without_a_claim_records_the_release(db, client, claim_id):
 
 
 def test_trusting_a_source_matches_its_waiting_sightings(db, client, claim_id):
-    src = source(db, trusted=False)
+    src = source(db, mode="review")
     sid = sighting(db, src)
     process_sighting(db, sid)
     db.commit()
     make_user(db, "boss", role="manager")
     login(client, "boss")
-    assert client.patch(f"/api/sources/{src.id}", json={"trusted": True}).status_code == 200
+    assert client.patch(f"/api/sources/{src.id}", json={"mode": "trusted"}).status_code == 200
     db.expire_all()
     assert db.get(Sighting, sid).match_status == "pending"
     process_sighting(db, sid)

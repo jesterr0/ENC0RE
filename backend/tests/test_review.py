@@ -64,7 +64,7 @@ def setup(client, db):
     set_setting(db, "matching.tolerance_hours", 6)
     db.commit()
     login(client, "boss")
-    r = client.post("/api/sources", json={"name": "tracker", "label": "Tracker", "trusted": True})
+    r = client.post("/api/sources", json={"name": "tracker", "label": "Tracker", "mode": "trusted"})
     return {"claim": claim.id, "token": r.json()["token"], "source": r.json()["id"]}
 
 
@@ -236,7 +236,11 @@ def test_review_list_dismiss_and_rematch(client, db, setup):
     page = client.get("/api/sightings").json()
     assert page["total"] == 1 and page["unresolved"] == 1
     (s,) = page["items"]
-    assert (s["reason"], s["source"], s["trusted"]) == ("tolerance_window", "tracker", True)
+    assert (s["reason"], s["source"], s["source_mode"]) == (
+        "tolerance_window",
+        "tracker",
+        "trusted",
+    )
     assert s["message"].startswith("Published too close")
     assert s["claim"]["id"] == setup["claim"] and s["claim"]["member"] == "ann"
     assert s["release_name"] == PACK

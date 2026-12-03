@@ -45,7 +45,7 @@ List every environment variable the extension reads in `config`. `enc0re extensi
 
 ## A release source
 
-A release source runs as its own process, anywhere that can reach Enc0re over HTTP. A manager adds a source under **Releases → Sources**, marks it trusted or not, and gives you its token once.
+A release source runs as its own process, anywhere that can reach Enc0re over HTTP. A manager adds a source under **Releases → Sources**, picks its mode (trusted: completes claims; review: a manager confirms each release; observe only: records releases, never completes a claim), and gives you its token once.
 
 One pass of a polling source:
 

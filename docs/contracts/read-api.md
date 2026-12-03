@@ -1,4 +1,4 @@
-# Read API 1.0
+# Read API 1.1
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -129,10 +129,58 @@ What the title page shows: the title, its seasons, and each variant's state. `me
 - `works` has one entry per season (or one for a movie, with `season_number: null`) per variant. `state` is `released` when a release of that work exists, else `claimed` when it has an active claim, else `open`, as on Browse. A work can be both released and claimed (when the group only warns about existing releases): `released` and `claim` give both.
 - `releases` lists every release recorded for the title, oldest first per season. `name` can be `null` for a release recorded without one.
 
+### `GET /api/v1/releases` (1.1)
+
+The group's recorded releases, newest first (by the earliest reported publication time), with the sources each was seen on. The members' **Releases** page shows the same list.
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `q` | none | The title (current or original) or the release name contains this, case-insensitive. Up to 100 characters. |
+| `media_type` | any | `movie` or `tv` |
+| `variant_key` | any | One variant, e.g. `res=2160p` |
+| `seen_on` | any | A source's `source` name: only releases seen there |
+| `not_seen_on` | none | A source's `source` name: only releases not seen there (yet). With `seen_on`, "on X but not on Y". |
+| `page` | 1 | 1 or more |
+| `page_size` | 50 | 1 to 100 |
+
+```json
+{
+  "total": 1,
+  "page": 1,
+  "page_size": 50,
+  "items": [
+    {
+      "id": 7,
+      "media_type": "tv",
+      "tmdb_id": 100,
+      "season_number": 1,
+      "variant_key": "res=2160p",
+      "variant_label": "2160p",
+      "title": "The Show",
+      "poster_path": "/abc.jpg",
+      "name": "The.Show.S01.2160p.WEB-DL-GRP",
+      "group_tag": "GRP",
+      "published_at": "2026-10-01T08:00:00Z",
+      "first_seen_at": "2026-10-01T08:05:12Z",
+      "seen_on": [
+        { "source": "tracker", "source_label": "My tracker", "url": "https://tracker.example/torrents/123", "published_at": "2026-10-01T08:00:00Z" },
+        { "source": "archive", "source_label": "Cross-posts", "url": null, "published_at": "2026-10-02T11:30:00Z" }
+      ]
+    }
+  ]
+}
+```
+
+- `seen_on` has one entry per sighting, oldest first; a source can appear more than once. A sighting a manager dismissed is left out, and a sighting from a source in review mode appears only once a manager confirms it. A release can have an empty `seen_on` (recorded before sources existed, or every sighting dismissed).
+- `source` is the source's stable name; `source_label` is for people and may change.
+- `title` is the catalog's current title, else the name recorded with the release. `published_at` can be `null` for a release recorded without sightings; `first_seen_at` is when the core first recorded it.
+- An unknown source name in `seen_on` matches nothing; in `not_seen_on`, everything.
+
 ## Versions
 
 | Version | Core | Change |
 | --- | --- | --- |
 | 1.0 | next release after 0.1.0 | First version: `/me`, `/claims`, `/titles/{media_type}/{tmdb_id}`. |
+| 1.1 | next release after 0.1.0 | `GET /api/v1/releases`. |
 
-Planned additions (minor versions): `GET /api/v1/releases` (the members' releases list, with observe-only sources), member labels and contribution standing on `/me` when those modules exist.
+Planned additions (minor versions): member labels and contribution standing on `/me` when those modules exist.

@@ -8,13 +8,18 @@ Decision; enc0re.matching.apply records it (release, completion). Checks:
 3. scope            an episode never completes a season; several seasons -> review
 4. variant          evidence projected onto the current profile; several fits -> review
 5. release          the normalized name identifies the release; another unit -> review
-6. trust            an untrusted source (not confirmed by a manager) -> review; its
-                    release counts only once a manager confirms the sighting
+6. trust            a review-mode source (not confirmed by a manager) -> review;
+                    its release counts only once a manager confirms the sighting
 7. completion       active claim, published after creation + tolerance;
                     inside the tolerance window around creation -> review
 
-Outcomes: `matched` (with reason `completed`, `no_active_claim`, or
-`predates_claim`), `unresolved` (review), `ignored`.
+Outcomes: `matched` (with reason `completed`, `no_active_claim`,
+`predates_claim`, or `observed_only`), `unresolved` (review), `ignored`.
+
+An observe-mode source never completes a claim and never asks for review:
+what would have gone to review is `ignored` with the same reason, and what
+would have completed a claim (or waited on the tolerance window) is recorded
+as the release only (`observed_only`).
 """
 
 from __future__ import annotations
@@ -34,6 +39,7 @@ from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
 from enc0re.variants import Profile, current_profile, variant_key
 
 Status = Literal["matched", "unresolved", "ignored"]
+Mode = Literal["trusted", "review", "observe"]
 
 # Every reason code, with the text managers see. Codes are stable (API, events).
 REASONS: dict[str, str] = {
@@ -42,6 +48,7 @@ REASONS: dict[str, str] = {
     "no_active_claim": "Recorded the release; nobody had claimed it.",
     "predates_claim": "Recorded the release; it was published before the claim.",
     "claim_closed": "Recorded the release; the claim was closed before it could complete.",
+    "observed_only": "Recorded the release; the source only observes, so the claim stays open.",
     # unresolved (review)
     "group_tags_unset": "The group's release tags are not set (Settings → Matching).",
     "no_group": "The release name has no group tag.",
@@ -55,7 +62,7 @@ REASONS: dict[str, str] = {
     "ambiguous_variant": "Several claimable variants fit this release.",
     "release_conflict": "A release with this name was already matched to other work.",
     "tolerance_window": "Published too close to the claim's creation to be sure.",
-    "untrusted_source": "Seen on a source that isn't trusted. Confirm it to record the release.",
+    "untrusted_source": "Seen on a source in review mode. Confirm it to record the release.",
     "error": "Matching failed repeatedly; see the error.",
     # ignored
     "not_our_group": "Released by another group.",
@@ -81,7 +88,9 @@ class Facts:
     published_at: datetime
     evidence: dict[str, Any] = field(default_factory=dict)
     external_ids: dict[str, Any] = field(default_factory=dict)
-    trusted: bool = False
+    # The source's mode (enc0re.models.SOURCE_MODES); a sighting a manager
+    # confirmed is matched as `trusted`.
+    mode: Mode = "review"
 
 
 @dataclass
@@ -187,6 +196,15 @@ def _title(db: Session, media_type: str, tmdb_id: int) -> str | None:
 
 
 def decide(db: Session, facts: Facts, *, profile: Profile | None = None) -> Decision:
+    decision = _decide(db, facts, profile)
+    if facts.mode == "observe" and decision.status == "unresolved":
+        # An observe-only source never fills the review queue.
+        decision.status = "ignored"
+        decision.claim_id = None
+    return decision
+
+
+def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     evidence = evidence_for(facts.raw_name, facts.evidence)
 
     def out(status: Status, reason: str, **kw) -> Decision:
@@ -280,7 +298,7 @@ def decide(db: Session, facts: Facts, *, profile: Profile | None = None) -> Deci
     }
 
     # 6. trust
-    if not facts.trusted:
+    if facts.mode == "review":
         return out("unresolved", "untrusted_source", claim_id=claim.id if claim else None, **found)
 
     # 7. completion
@@ -289,6 +307,8 @@ def decide(db: Session, facts: Facts, *, profile: Profile | None = None) -> Deci
     window = tolerance(db)
     if facts.published_at < claim.created_at - window:
         return out("matched", "predates_claim", **found)
+    if facts.mode == "observe":
+        return out("matched", "observed_only", claim_id=claim.id, **found)
     if facts.published_at <= claim.created_at + window:
         return out("unresolved", "tolerance_window", claim_id=claim.id, **found)
     return out("matched", "completed", claim_id=claim.id, **found)

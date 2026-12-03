@@ -146,6 +146,7 @@ None open (2026-12-02).
 | Chronology tolerance window. | 0 by default. Sources send timestamps with an offset (UTC is easiest), so a release published after the claim completes it at once. Managers can widen it in Settings for a source with unreliable clocks. |
 | What happens before a manager sets the group's release tags (`matching.group_tags`)? | Every sighting goes to review; nothing completes automatically until the site is set up. |
 | Do sightings from an enabled but untrusted source count as an existing release (Browse, Suggestions, claim form)? | No. They wait in the review queue until a manager confirms them (or, later, another confirmation path such as an API). A confirmed sighting is matched as if its source were trusted. Marking a source trusted re-matches its waiting sightings. |
+| Do sightings from an observe-only source count as an existing release? (2026-12-03, G2) | Yes. They pass the same group and identity checks; they never complete a claim and never go to review. |
 | A trusted sighting published before the claim (earlier than creation minus the tolerance). | Recorded as a release; the claim stays open, no review item. |
 
 **Next implementation task:** run milestone 0. Exercise the query "show seasons in this genre that still need an unclaimed 1080p release" against a representative catalog. The result determines the data boundary before the team commits to the scaffold and a full browse UI.

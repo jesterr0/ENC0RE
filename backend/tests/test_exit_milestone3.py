@@ -118,10 +118,8 @@ def world(client, db):
     db.commit()
     login(client, "boss")
     tokens = {}
-    for name, trusted in (("tracker", True), ("mirror", False)):
-        r = client.post(
-            "/api/sources", json={"name": name, "label": name.title(), "trusted": trusted}
-        )
+    for name, mode in (("tracker", "trusted"), ("mirror", "review")):
+        r = client.post("/api/sources", json={"name": name, "label": name.title(), "mode": mode})
         tokens[name] = r.json()["token"]
     return {"claim": claim.id, "tokens": tokens}
 

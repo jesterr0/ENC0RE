@@ -35,7 +35,7 @@ from sqlalchemy.orm import Session
 
 from enc0re.models import ReleaseSource
 
-SUPPORTED_CONTRACTS = ("1.0",)
+SUPPORTED_CONTRACTS = ("1.0", "1.1")
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 
@@ -157,7 +157,8 @@ class Batch(_Lenient):
 
 
 class IngestResult(BaseModel):
-    contract: str = SUPPORTED_CONTRACTS[-1]
+    # The batch's own contract version: an adapter is answered in the version it speaks.
+    contract: str
     accepted: int
     created: int
     updated: int
@@ -298,6 +299,7 @@ def submit(db: Session, source: ReleaseSource, payload: Any) -> IngestResult:
     db.flush()
     db.refresh(source)
     return IngestResult(
+        contract=batch.contract,
         accepted=len(items),
         created=created,
         updated=updated,

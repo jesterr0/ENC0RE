@@ -1,11 +1,19 @@
 <script lang="ts">
 	// Release sources: register an adapter, hand over its token once, trust or disable it.
-	import { api, type ReleaseSource, type ReleaseSourceCreated } from '#lib/api.ts';
+	import { api, type ReleaseSource, type ReleaseSourceCreated, type SourceMode } from '#lib/api.ts';
+	import Select from '#lib/components/Select.svelte';
 	import { ago, dateTime } from '#lib/format.ts';
 	import ReleasesNav from '#lib/ReleasesNav.svelte';
 	import { session } from '#lib/session.svelte.ts';
 
+	const MODES: { value: SourceMode; label: string }[] = [
+		{ value: 'trusted', label: 'Trusted' },
+		{ value: 'review', label: 'Review' },
+		{ value: 'observe', label: 'Observe only' }
+	];
+
 	let sources = $state<ReleaseSource[]>([]);
+	let newMode = $state<SourceMode>('review');
 	let error = $state<string | null>(null);
 	let issued = $state<{ source: ReleaseSourceCreated; rotated: boolean } | null>(null);
 	let copyStatus = $state('');
@@ -41,10 +49,11 @@
 			const source = await api.createSource(
 				String(form.get('name')),
 				String(form.get('label')),
-				form.get('trusted') === 'on'
+				newMode
 			);
 			issued = { source, rotated: false };
 			formEl.reset();
+			newMode = 'review';
 		});
 	}
 
@@ -102,9 +111,17 @@
 			<h2 id="add-heading">Add a source</h2>
 			<p class="muted">
 				A source is an adapter that reports releases from a tracker (release source contract
-				1.0). Releases from a trusted source are recorded and complete claims at once. Releases
-				from an untrusted source wait in the review queue until a manager confirms them.
+				1.x). Its mode says what its releases may do:
 			</p>
+			<ul class="modes muted">
+				<li><strong>Trusted:</strong> recorded, and they complete claims at once.</li>
+				<li><strong>Review:</strong> each one waits in the review queue until a manager confirms it.</li>
+				<li>
+					<strong>Observe only:</strong> recorded and shown on Releases, but they never complete a
+					claim and never go to review (for cross-posts and archives). What can't be matched is
+					kept as ignored, with its reason.
+				</li>
+			</ul>
 			<form class="row" onsubmit={create}>
 				<div class="field">
 					<label for="source-name">ID</label>
@@ -116,7 +133,10 @@
 					<label for="source-label">Name</label>
 					<input id="source-label" name="label" required maxlength="80" autocomplete="off" />
 				</div>
-				<label class="inline"><input type="checkbox" name="trusted" /> Trusted</label>
+				<div class="field">
+					<label for="source-mode">Mode</label>
+					<Select id="source-mode" bind:value={newMode} options={MODES} />
+				</div>
 				<button type="submit">Create and show token</button>
 			</form>
 		</section>
@@ -134,7 +154,7 @@
 								<th scope="col">Source</th>
 								<th scope="col">Last update</th>
 								<th scope="col">Sightings</th>
-								<th scope="col">Trusted</th>
+								<th scope="col">Mode</th>
 								<th scope="col">Enabled</th>
 								<th scope="col"><span class="visually-hidden">Actions</span></th>
 							</tr>
@@ -149,12 +169,13 @@
 									</td>
 									<td data-label="Sightings">
 										{s.sightings}
-										{#if s.unresolved}· <a href={`/releases?source=${s.id}`}>{s.unresolved} need review</a>{/if}
+										{#if s.unresolved}· <a href={`/releases/review?source=${s.id}`}>{s.unresolved} need review</a>{/if}
+										{#if s.ignored}· <a href={`/releases/review?source=${s.id}&status=ignored`}>{s.ignored} ignored</a>{/if}
 										{#if s.pending}<span class="muted">· {s.pending} waiting</span>{/if}
 									</td>
-									<td data-label="Trusted">
-										<input type="checkbox" checked={s.trusted} aria-label={`${s.label} may complete claims`}
-											onchange={(e) => act(() => api.updateSource(s.id, { trusted: e.currentTarget.checked }))} />
+									<td data-label="Mode">
+										<Select id={`mode-${s.id}`} value={s.mode} options={MODES} aria-label={`${s.label} mode`}
+											onchange={(value) => act(() => api.updateSource(s.id, { mode: value as SourceMode }))} />
 									</td>
 									<td data-label="Enabled">
 										<input type="checkbox" checked={s.enabled} aria-label={`${s.label} enabled`}
@@ -206,11 +227,11 @@
 		flex: 1;
 		min-width: 14rem;
 	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-		padding-block-end: 0.45rem;
+	.modes {
+		margin: 0;
+		padding-inline-start: 1.2rem;
+		display: grid;
+		gap: 0.2rem;
 	}
 	tr.disabled th,
 	tr.disabled td[data-label] {

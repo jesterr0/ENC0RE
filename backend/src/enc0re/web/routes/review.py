@@ -46,7 +46,7 @@ class SightingOut(BaseModel):
     id: int
     source: str
     source_label: str
-    trusted: bool
+    source_mode: str
     source_item_id: str
     raw_name: str
     url: str | None
@@ -63,7 +63,7 @@ class SightingOut(BaseModel):
     release_id: int | None
     release_name: str | None
     claim: ClaimRef | None
-    # The manager who confirmed a sighting from an untrusted source.
+    # The manager who confirmed a sighting from a review-mode source.
     confirmed_by: str | None
     confirmed_at: datetime | None
     attempts: int
@@ -109,7 +109,7 @@ def _sightings_out(db: Db, rows) -> list[SightingOut]:
                 id=s.id,
                 source=src.name,
                 source_label=src.label,
-                trusted=src.trusted,
+                source_mode=src.mode,
                 source_item_id=s.source_item_id,
                 raw_name=s.raw_name,
                 url=s.url,
@@ -227,7 +227,7 @@ def rematch(sighting_id: int, db: Db, _manager: Manager) -> SightingOut:
 
 @router.post("/sightings/{sighting_id}/confirm", response_model=SightingOut)
 def confirm(sighting_id: int, db: Db, manager: Manager) -> SightingOut:
-    """Vouch for a sighting from an untrusted source, then match it again at once.
+    """Vouch for a sighting (from a review-mode source), then match it again at once.
 
     It is matched as if its source were trusted: the release is recorded, and an
     active claim it fits completes (subject to the usual chronology rules).

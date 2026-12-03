@@ -39,6 +39,8 @@ Source = Annotated[ReleaseSource, Depends(require_source)]
 class SourceInfo(BaseModel):
     name: str
     label: str
+    # Contract 1.1: trusted, review or observe. `trusted` is mode == "trusted".
+    mode: str
     trusted: bool
     enabled: bool
     checkpoint: str | None
@@ -50,6 +52,7 @@ def who_am_i(source: Source) -> SourceInfo:
     return SourceInfo(
         name=source.name,
         label=source.label,
+        mode=source.mode,
         trusted=source.trusted,
         enabled=source.enabled,
         checkpoint=source.checkpoint,

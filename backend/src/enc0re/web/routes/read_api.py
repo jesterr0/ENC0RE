@@ -7,6 +7,7 @@ separately from the browser API's, so the browser API can change freely.
 """
 
 import math
+from dataclasses import asdict
 from datetime import date, datetime
 from typing import Annotated, Literal
 
@@ -16,12 +17,13 @@ from sqlalchemy import func, select
 
 from enc0re.auth.tokens import find_token
 from enc0re.models import Claim, User
+from enc0re.releases import ReleaseFilter, list_releases
 from enc0re.settings import get_setting
 from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.0"
+VERSION = "1.1"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -266,3 +268,59 @@ def title(media_type: MediaType, tmdb_id: int, db: Db, user: TokenUser) -> Title
         works=works,
         releases=[TitleReleaseOut.model_validate(r) for r in page.releases],
     )
+
+
+# ---------------------------------------------------------------- /releases (1.1)
+
+
+class SeenOnOut(BaseModel):
+    source: str
+    source_label: str
+    url: str | None
+    published_at: datetime
+
+
+class ReleaseOut(BaseModel):
+    id: int
+    media_type: MediaType
+    tmdb_id: int
+    season_number: int | None
+    variant_key: str
+    variant_label: str
+    title: str
+    poster_path: str | None
+    name: str | None
+    group_tag: str | None
+    published_at: datetime | None
+    first_seen_at: datetime
+    seen_on: list[SeenOnOut]
+
+
+class ReleasePageOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[ReleaseOut]
+
+
+@router.get("/releases", response_model=ReleasePageOut)
+def releases(
+    db: Db,
+    _user: TokenUser,
+    q: str | None = Query(default=None, max_length=100),
+    media_type: MediaType | None = None,
+    variant_key: str | None = Query(default=None, max_length=255),
+    seen_on: str | None = Query(default=None, max_length=32),
+    not_seen_on: str | None = Query(default=None, max_length=32),
+    page: int = Query(default=1, ge=1, le=100_000),
+    page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
+) -> ReleasePageOut:
+    """The group's recorded releases, newest first, with the sources each was seen on."""
+    total, rows = list_releases(
+        db,
+        ReleaseFilter(q, media_type, variant_key, seen_on, not_seen_on),
+        page=page,
+        page_size=page_size,
+    )
+    items = [ReleaseOut.model_validate(asdict(r)) for r in rows]
+    return ReleasePageOut(total=total, page=page, page_size=page_size, items=items)

@@ -1,6 +1,15 @@
 # Scope: observe-only sources and the releases list
 
-Status: **draft for owner review**, 2026-12-03.
+Status: **built** (2026-12-03).
+
+**What differed from the draft:**
+- The read API endpoint shipped here as read API 1.1, not in G5.
+- Release source contract 1.1: `GET /api/ingest/v1/source` adds `mode` and keeps `trusted` (true only in `trusted` mode). A batch's response now carries the batch's own contract version.
+- A sighting a manager dismissed is not a "seen on" badge and doesn't count for the seen-on filters.
+- Changing a source's mode re-matches only its sightings waiting for confirmation (when leaving `review`); settled sightings keep their outcome. A manager can still confirm or "Complete claim…" an `observed_only` sighting by hand.
+- A disabled `trusted` source's queued sightings are matched as `review` (as before).
+- One exception to "no review items": a sighting whose matching keeps raising (5 attempts) still goes to review as `error`, whatever its source's mode, since it signals a fault rather than a release.
+- The browser's source list keeps a derived `trusted` field next to `mode`, so the upgrade check's before/after comparison still works.
 
 ## Problem
 
