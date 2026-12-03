@@ -27,6 +27,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
+      # pg_dump and pg_restore matching the service's major, for tests/test_backup.py.
+      - name: PostgreSQL 18 client
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .

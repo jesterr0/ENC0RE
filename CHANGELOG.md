@@ -13,6 +13,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Tag-triggered image publishing to GHCR in CI.
 - Extension registration: one `enc0re.extensions` entry point per extension declares its ID, capabilities with contract versions, and settings. `ENC0RE_EXTENSIONS` enables them by ID. `enc0re extensions` lists them; `enc0re check` (run by the Docker entrypoint before migrating) refuses to start with a missing or incompatible one. Compatibility and deprecation policy in `docs/contracts/extensions.md`.
 - Docs: `docs/install.md` (Compose install, catalog setups, HTTPS, upgrading), `docs/configuration.md` (every environment variable and instance setting, kept complete by a test), `docs/extensions.md` (writing, testing and installing extensions).
+- Backups: `docs/install.md` "Backups" documents backing up the database (without the catalog copy) and the media volume, and restoring them into a new or the current installation. A test runs the documented commands.
 - Adapter test kit `enc0re-adapter-testkit` (`adapters/testkit/`): a fake core and pytest checks for release sources (valid batches, checkpoints, replay, recovery after a failed request, refusals, registration) and completion consumers. CI runs it against the reference adapter.
 
 ### Changed
