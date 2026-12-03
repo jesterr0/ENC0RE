@@ -4,6 +4,8 @@ Status: **accepted** (owner, 2026-12-02), with the simplification below: no per-
 
 > **Owner's simplification:** Enc0re is not a media database to curate. A member picks the show and a season number and claims the pack; a release named `… S01 …` with the claimed attributes completes it. Nobody edits a show's numbering. So point 4 is reduced to: TMDB-Service stores episode groups, and Enc0re shows them on the title page for members to pick a season number from (Frieren: "Seasons" → Season 2, S1E29–S1E38). No manager setting, and no rule deciding which groups are "season-style" (owner, 2026-12-02: show them all, the member picks).
 
+**Principle (owner, 2026-12-02):** treat TMDB as a metadata provider, not as the authority over Enc0re's structure. Releases decide season numbers; TMDB supplies IDs, names, dates, posters and suggestions. Edge cases are then handled the way UNIT3D does, by accepting what releases say.
+
 ## Decision
 
 **A season number in Enc0re is the release's numbering**, the number in release names and in a tracker's season field (UNIT3D's `season_number`). TMDB supplies metadata only: which seasons to suggest, their names, episode counts and air dates.
@@ -78,3 +80,4 @@ Not blocking 0.1.0: none of it changes claim identity, so it can land before or 
    - Title page only. Browse and Suggestions keep TMDB's seasons plus seasons with claims or releases.
    - Source: TMDB-Service's episode-groups tables (branch `episode-groups`). Without them the projection is empty and the section is hidden. IMDb's datasets were considered as another source and rejected: their license allows individual personal use only, not a database other people use, and their numbering is a third scheme anyway.
 2. Unlisted seasons: any number 0–9999 (the contract's range), with the confirmation.
+3. Claiming still requires the title in the catalog (`not_in_catalog`). A title new on TMDB waits for the next TMDB-Service sweep and catalog refresh, at most about a day. Claim-by-TMDB-ID for titles not yet in the catalog was offered and declined (owner, 2026-12-02).
