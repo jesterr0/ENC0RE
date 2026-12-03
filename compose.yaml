@@ -83,7 +83,7 @@ services:
 
   tmdb_service:
     profiles: ["bundled-catalog"]
-    image: ghcr.io/jessielw/tmdb-service:${TMDB_SERVICE_VERSION:-1.4.0}
+    image: ghcr.io/jessielw/tmdb-service:${TMDB_SERVICE_VERSION:-1.5.0}
     restart: unless-stopped
     depends_on:
       - tmdb_postgres

@@ -8,6 +8,9 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Changed
+- The bundled TMDB-Service (`bundled-catalog` profile) defaults to 1.5.0 (`TMDB_SERVICE_VERSION`), which stores TMDB's episode groups for the title page's "Other season orders on TMDB". A shared TMDB-Service on 1.4.0 still works; that list stays empty.
+
 ### Added
 - MIT `LICENSE` and `THIRD_PARTY_NOTICES.md` (Python packages in the image, bundled npm packages, uv, the base image, TMDB's logo and data); both are copied into the image under `/app/`. The frontend build writes `third-party-licenses.txt` (full license texts of every bundled npm package), served at `/third-party-licenses.txt`. The core, the reference adapter and the test kit declare `license = "MIT"`.
 

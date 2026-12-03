@@ -67,7 +67,7 @@ Bundled TMDB-Service only (`--profile bundled-catalog`):
 | `TMDB_READ_ACCESS_TOKEN` | (empty) | TMDB API read access token for TMDB-Service. Required for its imports. |
 | `TMDB_DB_PASSWORD` | (empty) | Password of TMDB-Service's own database user. |
 | `ENC0RE_READER_PASSWORD` | (empty) | Password for the read-only `enc0re_reader` role, created on the TMDB database's first start by `deploy/tmdb-readonly-role.sh`. Use the same password in `ENC0RE_CATALOG_DATABASE_URL`. |
-| `TMDB_SERVICE_VERSION` | `1.4.0` | TMDB-Service image tag. |
+| `TMDB_SERVICE_VERSION` | `1.5.0` | TMDB-Service image tag. 1.5.0 or later stores TMDB's episode groups; with 1.4.0 the catalog copy works but has none. |
 
 ### Development only
 

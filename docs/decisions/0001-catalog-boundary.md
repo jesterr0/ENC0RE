@@ -72,7 +72,7 @@ The worker reads these TMDB-Service tables and columns, read-only, with `COPY (S
 | `movie_genres_assoc` | `movie_id, genre_id` |
 | `series_genres_assoc` | `series_id, genre_id` |
 
-- **Required TMDB-Service version:** 1.4.0 or later (these tables are unchanged since 1.2).
+- **Required TMDB-Service version:** 1.4.0 or later (these tables are unchanged since 1.2). 1.5.0 or later adds `series_episode_groups` and `series_episode_group_parts` (decision 0002); with an older version the catalog copy leaves the episode-group projection empty.
 - **Connection:** the claims app takes a separate `CATALOG_DATABASE_URL`. Operators should give it a role that has `SELECT` on these tables and nothing else.
 - **Refresh logic:** in the claims app (`backend/src/claims/catalog/sync.py`), not in TMDB-Service.
 
