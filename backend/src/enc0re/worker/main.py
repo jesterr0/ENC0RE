@@ -55,6 +55,15 @@ def expire_claims() -> int:
     return len(ids)
 
 
+def refresh_contribution() -> None:
+    from enc0re.contribution import refresh_standings
+
+    with session_scope() as db:
+        changes = refresh_standings(db)
+    if changes:
+        log.info("contribution standings changed for %d members", len(changes))
+
+
 def match_sightings() -> None:
     stats = process_pending()
     if stats.processed or stats.failed:
@@ -70,7 +79,13 @@ def deliver_events() -> None:
 
 
 def run_once() -> None:
-    for job in (ensure_consumers, expire_claims, match_sightings, deliver_events):
+    for job in (
+        ensure_consumers,
+        expire_claims,
+        match_sightings,
+        deliver_events,
+        refresh_contribution,
+    ):
         try:
             job()
         except Exception:

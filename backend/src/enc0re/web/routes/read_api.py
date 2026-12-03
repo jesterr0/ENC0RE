@@ -16,6 +16,8 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 
 from enc0re.auth.tokens import find_token
+from enc0re.contribution import enabled as contribution_enabled
+from enc0re.contribution import summaries
 from enc0re.models import Claim, User
 from enc0re.releases import ReleaseFilter, list_releases
 from enc0re.settings import get_setting
@@ -23,7 +25,7 @@ from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.2"
+VERSION = "1.3"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -82,12 +84,20 @@ class GroupOut(BaseModel):
     name: str
 
 
+class ContributionOut(BaseModel):
+    active_points: float
+    all_time_points: float
+    status: Literal["on_track", "at_risk", "below", "new"]
+
+
 class MeOut(BaseModel):
     id: int
     username: str
     role: Literal["manager", "member"]
     member_since: datetime
     group: GroupOut
+    # 1.3: null while the group doesn't track contribution.
+    contribution: ContributionOut | None = None
 
 
 @router.get("/me", response_model=MeOut)
@@ -99,7 +109,18 @@ def me(db: Db, user: TokenUser) -> MeOut:
         role=user.role,
         member_since=user.created_at,
         group=GroupOut(name=get_setting(db, "group.name")),
+        contribution=_contribution(db, user.id),
     )
+
+
+def _contribution(db: Db, member_id: int) -> ContributionOut | None:
+    if not contribution_enabled(db):
+        return None
+    found = summaries(db, member_id=member_id)
+    if not found:
+        return None
+    s = found[0]
+    return ContributionOut(active_points=s.active, all_time_points=s.all_time, status=s.status)
 
 
 # ---------------------------------------------------------------- /claims

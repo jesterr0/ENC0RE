@@ -9,6 +9,12 @@ from enc0re.models.catalog import (
     CatalogTitle,
     CatalogTitleGenre,
 )
+from enc0re.models.contribution import (
+    ENTRY_KINDS,
+    STANDINGS,
+    ContributionEntry,
+    ContributionStanding,
+)
 from enc0re.models.events import (
     DELIVERY_STATUSES,
     Consumer,
@@ -31,6 +37,10 @@ from enc0re.models.work import (
 )
 
 __all__ = [
+    "ENTRY_KINDS",
+    "STANDINGS",
+    "ContributionEntry",
+    "ContributionStanding",
     "LINK_KINDS",
     "DELIVERY_STATUSES",
     "Consumer",

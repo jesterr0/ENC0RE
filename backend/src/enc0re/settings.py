@@ -48,6 +48,22 @@ DEFAULTS: dict[str, Any] = {
     "branding.personal_css": True,
     # Uploaded files CSS may use: [{"file": "asset-<hash>.woff2", "label": str, "bytes": int}].
     "branding.assets": [],
+    # Contribution module (enc0re.contribution, decision 0004). Off by default.
+    "contribution.enabled": False,
+    # Points count toward a member's standing for this many days, then fall off.
+    "contribution.window_days": 42,
+    # First matching rule wins; the last one matches everything (enc0re.contribution.Rules).
+    "contribution.rules": [
+        {"label": "Default", "match": {}, "movie": 1.0, "episode": 0.5},
+    ],
+    # Round a season's points up to a whole point.
+    "contribution.round_up_seasons": False,
+    # Active points every member should hold; None: no minimum, everyone is on track.
+    "contribution.minimum": None,
+    # Members who joined this many days ago or less show as "new", not at risk or below.
+    "contribution.grace_days": 42,
+    # "At risk": on track today, below once the points falling off within this many days go.
+    "contribution.warning_days": 14,
 }
 
 

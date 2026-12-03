@@ -99,5 +99,12 @@ Managers change these in the app. A setting that was never saved uses its defaul
 | `branding.site_css` | `""` | **Settings → Themes and CSS**, "Site CSS" | CSS for every page, under the limits in `docs/theming.md`. |
 | `branding.personal_css` | `true` | **Settings → Themes and CSS** | Whether members may add personal CSS on their Account page (only they see it). |
 | `branding.assets` | `[]` | **Settings → Themes and CSS**, "Files for CSS" | Uploaded fonts and images that CSS may reference (`/media/asset-…`). |
+| `contribution.enabled` | `false` | **Settings → Contribution**, "Track contribution" | The contribution module (decision 0004). Off: its page, navigation and endpoints are hidden and blocked; entries are kept. |
+| `contribution.window_days` | `42` | **Settings → Contribution**, "Points count for (days)" | Points count toward a member's active total for this many days, then fall off. Applies to everyone at once. |
+| `contribution.rules` | `[{"label": "Default", "match": {}, "movie": 1.0, "episode": 0.5}]` | **Settings → Contribution**, "Point rules" | First matching rule wins: `match` (variant key pairs, e.g. `{"res": "2160p"}`), `movie` (points per movie), `episode` (points per episode of a season). The last rule matches everything and values both. |
+| `contribution.round_up_seasons` | `false` | **Settings → Contribution**, "Round a season up to a whole point" | |
+| `contribution.minimum` | `null` | **Settings → Contribution**, "Minimum active points" | `null`: no minimum, everyone is on track. |
+| `contribution.grace_days` | `42` | **Settings → Contribution**, "New members' grace (days)" | Members who joined this recently show as "new" instead of at risk or below. |
+| `contribution.warning_days` | `14` | **Settings → Contribution**, "Warn this many days ahead" | "At risk": on track now, below once the points falling off within this many days are gone. |
 
 The variant profile (**Settings → Release variants**), themes, members, sources and claims are stored in their own tables rather than as settings. Members choose their own theme, colour scheme and personal CSS on the Account page.

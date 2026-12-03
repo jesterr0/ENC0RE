@@ -120,6 +120,7 @@ body[data-page='browse'] main {
 | `.app-segmented` | A view switch such as Cards / Table; the chosen option has `[aria-pressed='true']` |
 | `.table-wrapper` | Wraps every data table |
 | `.work-card` | A movie or series card on Browse and Suggestions |
+| `.contribution-status`, `.contribution-notice` | A member's contribution status badge (with `.status-on_track`, `.status-at_risk`, `.status-below` or `.status-new`); the at-risk or below notice under the header |
 | `.poster` | A poster image or its placeholder |
 | `.state`, `.state-open`, `.state-claimed`, `.state-released` | A work's claim state |
 | `.season-unlisted` | The "not on TMDB" marker on a season TMDB doesn't list (it has a claim or a release) |

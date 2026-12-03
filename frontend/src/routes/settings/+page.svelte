@@ -12,6 +12,7 @@
 	} from '#lib/api.ts';
 	import BrandingSettings from '#lib/BrandingSettings.svelte';
 	import ThemeSettings from '#lib/ThemeSettings.svelte';
+	import ContributionSettings from '#lib/ContributionSettings.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { Feedback } from '#lib/feedback.svelte.ts';
@@ -371,6 +372,8 @@
 			</div>
 			<FeedbackLine {feedback} at="catalog" />
 		</form>
+
+		<ContributionSettings />
 
 		{#if brand.info}<BrandingSettings />
 			<ThemeSettings />{/if}

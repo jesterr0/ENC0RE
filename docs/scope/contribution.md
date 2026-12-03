@@ -1,6 +1,6 @@
 # Scope: contribution module
 
-Status: **draft for owner review**, 2026-12-03. Approved direction (owner, 2026-12-03): a core module, off by default; point values, what they're worth and the fall-off period are settings; one minimum for everyone, with room to customise.
+Status: **built** 2026-12-03, as `docs/decisions/0004-contribution.md`. What differed: the scope's "points per movie, or per episode" became one rule with both values (`movie`, `episode`), either left empty to pass that scope to the next rule; adjustments fall off like other entries; there is no `contribution.status_changed` event yet (the outbox is per claim); notices are a banner under the header, dismissed by the member. Approved direction (owner, 2026-12-03): a core module, off by default; point values, what they're worth and the fall-off period are settings; one minimum for everyone, with room to customise.
 
 ## Purpose
 

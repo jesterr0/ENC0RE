@@ -3,8 +3,8 @@
 `complete_claim()` locks the claim row FOR UPDATE and only proceeds while it is
 active. Two sightings of one release racing for the same claim therefore
 serialise on the row lock; the second sees `completed` and stops. The state
-change, the `completed` claim event, and the outbox event are written in the
-caller's transaction, so they commit (or roll back) together.
+change, the `completed` claim event, the contribution entry and the outbox
+event are written in the caller's transaction, so they commit (or roll back) together.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from enc0re.claiming import _event
+from enc0re.contribution import award
 from enc0re.event_types import CLAIM_COMPLETED
 from enc0re.models import Claim, Release, ReleaseSource, Sighting, User
 from enc0re.outbox import iso, publish
@@ -78,6 +79,8 @@ def complete_claim(
     db.flush()
     db.refresh(claim)
     _event(db, claim, "completed", actor.id if actor else None, reason)
+    # Contribution points commit with the completion (no-op when the module is off).
+    award(db, claim)
 
     publish(
         db,

@@ -1,4 +1,4 @@
-# Read API 1.2
+# Read API 1.3
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -37,11 +37,12 @@ The token's member. `200` means an active member; `401` means not (or no longer)
   "username": "ann",
   "role": "member",
   "member_since": "2026-11-02T18:04:11.201Z",
-  "group": { "name": "My Group" }
+  "group": { "name": "My Group" },
+  "contribution": { "active_points": 12.5, "all_time_points": 140, "status": "on_track" }
 }
 ```
 
-`role` is `member` or `manager`.
+`role` is `member` or `manager`. `contribution` (1.3) is `null` while the group doesn't track contribution; otherwise the member's active points (within the group's window), all-time points and `status`: `on_track`, `at_risk` (below the minimum once points falling off soon are gone), `below`, or `new` (joined recently, so not yet held to the minimum).
 
 ### `GET /api/v1/claims`
 
@@ -183,5 +184,6 @@ The group's recorded releases, newest first (by the earliest reported publicatio
 | 1.0 | next release after 0.1.0 | First version: `/me`, `/claims`, `/titles/{media_type}/{tmdb_id}`. |
 | 1.1 | next release after 0.1.0 | `GET /api/v1/releases`. |
 | 1.2 | next release after 0.1.0 | Qualified variants (cuts, extras; decision 0003): `/titles` lists those with a claim or a release after the base variants, and the `variant_key` filter of `/releases` also finds a variant's qualified releases. Variant keys and labels may carry a qualifier anywhere (`/claims`, `/releases`). |
+| 1.3 | next release after 0.1.0 | `/me` adds `contribution` (decision 0004). |
 
-Planned additions (minor versions): member labels and contribution standing on `/me` when those modules exist.
+Planned additions (minor versions): member labels on `/me` when that module exists.

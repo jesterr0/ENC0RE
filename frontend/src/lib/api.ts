@@ -23,6 +23,78 @@ export interface SessionInfo {
 	csrf_token: string | null;
 	needs_setup: boolean;
 	group_name: string;
+	/** The contribution module is on (decision 0004). */
+	contribution_enabled: boolean;
+}
+
+// ---------------------------------------------------------------- contribution
+
+export type ContributionStatus = 'on_track' | 'at_risk' | 'below' | 'new';
+
+export interface ContributionRule {
+	label: string;
+	/** Variant key pairs the claim must contain, e.g. { res: '2160p' }; {} matches all. */
+	match: Record<string, string>;
+	movie: number | null;
+	episode: number | null;
+}
+
+export interface ContributionSettings {
+	enabled: boolean;
+	window_days: number;
+	rules: ContributionRule[];
+	round_up_seasons: boolean;
+	minimum: number | null;
+	grace_days: number;
+	warning_days: number;
+	unbackfilled: number;
+	backfilled: number | null;
+}
+
+export interface ContributionSummary {
+	member_id: number;
+	username: string;
+	joined_at: string;
+	active_points: number;
+	all_time_points: number;
+	falling_points: number;
+	last_completion: string | null;
+	needs_value: number;
+	status: ContributionStatus;
+}
+
+export interface ContributionClaim {
+	id: number;
+	title: string;
+	media_type: 'movie' | 'tv';
+	tmdb_id: number;
+	season_number: number | null;
+	variant_label: string;
+}
+
+export interface ContributionEntry {
+	id: number;
+	kind: 'claim' | 'adjustment';
+	/** null: needs a value from a manager. */
+	points: number | null;
+	episodes: number | null;
+	rule: string | null;
+	earned_at: string;
+	falls_off_at: string;
+	active: boolean;
+	reason: string | null;
+	actor: string | null;
+	claim: ContributionClaim | null;
+}
+
+export interface ContributionMember {
+	summary: ContributionSummary;
+	minimum: number | null;
+	window_days: number;
+	warning_days: number;
+	entries: ContributionEntry[];
+	pending: { claim: ContributionClaim; points: number | null; episodes: number | null; rule: string }[];
+	notice: { status: 'at_risk' | 'below'; since: string } | null;
 }
 
 export interface BrowseItem {
@@ -636,6 +708,24 @@ export const api = {
 		request<Genre[]>('GET', `/genres?media_type=${encodeURIComponent(mediaType)}`),
 	variants: () => request<Variant[]>('GET', '/variants'),
 	qualifiers: () => request<Qualifier[]>('GET', '/qualifiers'),
+
+	contributionSettings: () => request<ContributionSettings>('GET', '/contribution/settings'),
+	updateContributionSettings: (
+		patch: Partial<Omit<ContributionSettings, 'unbackfilled' | 'backfilled'>> & { backfill?: boolean }
+	) => request<ContributionSettings>('PATCH', '/contribution/settings', patch),
+	myContribution: (all = false) =>
+		request<ContributionMember>('GET', `/contribution/me${all ? '?all=true' : ''}`),
+	dismissContributionNotice: () => request<void>('POST', '/contribution/notice/dismiss'),
+	contributionMembers: (status?: ContributionStatus) =>
+		request<ContributionSummary[]>('GET', `/contribution/members${status ? `?status=${status}` : ''}`),
+	memberContribution: (id: number, all = false) =>
+		request<ContributionMember>('GET', `/contribution/members/${id}${all ? '?all=true' : ''}`),
+	adjustContribution: (id: number, points: number, reason: string) =>
+		request<ContributionMember>('POST', `/contribution/members/${id}/adjustments`, { points, reason }),
+	setEntryPoints: (entryId: number, points: number, reason: string) =>
+		request<ContributionMember>('PUT', `/contribution/entries/${entryId}/points`, { points, reason }),
+	recomputeContribution: (id: number) =>
+		request<{ changed: number }>('POST', `/contribution/members/${id}/recompute`),
 	catalogStatus: () => request<CatalogStatus>('GET', '/catalog/status'),
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
 

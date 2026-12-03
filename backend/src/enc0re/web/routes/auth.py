@@ -48,6 +48,8 @@ class MeOut(BaseModel):
     csrf_token: str | None
     needs_setup: bool
     group_name: str
+    # Optional modules that are switched on (navigation shows them).
+    contribution_enabled: bool = False
 
 
 class SetupIn(BaseModel):
@@ -91,6 +93,7 @@ def get_session(db: Db, session: CurrentSession) -> MeOut:
         csrf_token=session.csrf_token if session else None,
         needs_setup=_needs_setup(db),
         group_name=get_setting(db, "group.name"),
+        contribution_enabled=bool(get_setting(db, "contribution.enabled")),
     )
 
 

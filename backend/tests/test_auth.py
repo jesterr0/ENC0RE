@@ -20,6 +20,7 @@ def test_fresh_install_needs_setup(client):
         "csrf_token": None,
         "needs_setup": True,
         "group_name": "",
+        "contribution_enabled": False,
     }
 
 

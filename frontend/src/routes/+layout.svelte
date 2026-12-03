@@ -17,6 +17,22 @@
 
 	let { children }: LayoutProps = $props();
 	let loadError = $state<string | null>(null);
+	// Contribution notice (decision 0004): shown once per status change until dismissed.
+	let contributionNotice = $state<'at_risk' | 'below' | null>(null);
+
+	$effect(() => {
+		contributionNotice = null;
+		if (!session.info?.user || !session.info.contribution_enabled) return;
+		api.myContribution().then(
+			(m) => (contributionNotice = m.notice?.status ?? null),
+			() => {}
+		);
+	});
+
+	function dismissNotice() {
+		contributionNotice = null;
+		api.dismissContributionNotice().catch(() => {});
+	}
 
 	const PUBLIC_PATHS = ['/login', '/setup'];
 	// One-time links work whether or not someone is signed in.
@@ -114,6 +130,11 @@
 				<a href="/releases" aria-current={page.url.pathname.startsWith('/releases') ? 'page' : undefined}
 					>Releases</a
 				>
+				{#if session.info.contribution_enabled}
+					<a href="/contribution" aria-current={page.url.pathname === '/contribution' ? 'page' : undefined}
+						>Contribution</a
+					>
+				{/if}
 				{#if session.info.user.role === 'manager'}
 					<a href="/members" aria-current={page.url.pathname === '/members' ? 'page' : undefined}
 						>Members</a
@@ -139,6 +160,17 @@
 			<AccountMenu username={session.info.user.username} avatarUrl={session.info.user.avatar_url}
 				current={page.url.pathname === '/account'} onsignout={logout} />
 		</header>
+		{#if contributionNotice}
+			<div class="contribution-notice" role="status">
+				<p>
+					{contributionNotice === 'below'
+						? 'Your active contribution points are below the group’s minimum.'
+						: 'Your contribution is at risk: points falling off soon will take you below the minimum.'}
+					<a href="/contribution">See your contribution</a>
+				</p>
+				<button type="button" class="secondary small" onclick={dismissNotice}>Dismiss</button>
+			</div>
+		{/if}
 	{/if}
 	{@render children()}
 {/if}
@@ -157,6 +189,25 @@
 </footer>
 
 <style>
+	.contribution-notice {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		align-items: center;
+		justify-content: space-between;
+		max-width: var(--page-width, 60rem);
+		margin: 0.75rem auto 0;
+		padding: 0.5rem 1rem;
+		border-left: 4px solid var(--danger);
+		background: var(--surface);
+	}
+	.contribution-notice p {
+		margin: 0;
+	}
+	.contribution-notice button {
+		padding: 0.15rem 0.6rem;
+		font-size: var(--text-sm);
+	}
 	header {
 		display: flex;
 		flex-wrap: wrap;
