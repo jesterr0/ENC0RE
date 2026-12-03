@@ -122,6 +122,7 @@ body[data-page='browse'] main {
 | `.work-card` | A movie or series card on Browse and Suggestions |
 | `.poster` | A poster image or its placeholder |
 | `.state`, `.state-open`, `.state-claimed`, `.state-released` | A work's claim state |
+| `.season-unlisted` | The "not on TMDB" marker on a season TMDB doesn't list (it has a claim or a release) |
 | `.title-head` | The poster header on a title page |
 
 Anything not listed here may change in any version. That includes the generated `svelte-…` classes, `data-slot` attributes, and utility classes such as `rounded-lg` or `px-2.5` on menus, dialogs and drop-down lists.

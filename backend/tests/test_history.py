@@ -145,7 +145,8 @@ def test_title_history_survives_catalog_removal(client, db, catalog):
         )
 
     h = client.get("/api/titles/tv/1/history").json()
-    assert h["title"] == "Show One" and h["seasons"] == [1, 2]
+    assert h["title"] == "Show One" and h["in_catalog"] is True
+    assert [(s["season_number"], s["listed"]) for s in h["seasons"]] == [(1, True), (2, True)]
     assert h["poster_path"] == "/one.jpg" and h["imdb_id"] == "tt0000001"
     assert [c["season_number"] for c in h["claims"]] == [1, 2]
     assert [r["season_number"] for r in h["releases"]] == [1]
@@ -155,7 +156,10 @@ def test_title_history_survives_catalog_removal(client, db, catalog):
     db.execute(delete(CatalogTitle))
     db.commit()
     gone = client.get("/api/titles/tv/1/history").json()
-    assert gone["title"] == "Show One" and gone["seasons"] == [] and len(gone["claims"]) == 2
+    assert gone["title"] == "Show One" and gone["in_catalog"] is False
+    assert len(gone["claims"]) == 2
+    # Its claimed seasons stay, now unlisted.
+    assert [(s["season_number"], s["listed"]) for s in gone["seasons"]] == [(1, False), (2, False)]
     assert gone["poster_path"] is None
 
     assert client.get("/api/titles/movie/999/history").status_code == 404

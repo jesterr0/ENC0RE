@@ -2,6 +2,7 @@
 	// Poster cards for Browse and Suggestions: one card per movie, or per series with
 	// its seasons on this page listed inside (each with its own Claim button).
 	import MemberName from './MemberName.svelte';
+	import NotOnTmdb from './NotOnTmdb.svelte';
 	import type { Snippet } from 'svelte';
 	import type { BrowseItem } from './api.ts';
 	import Poster from './Poster.svelte';
@@ -86,6 +87,7 @@
 									<li>
 										<span class="season">
 											{seasonLabel(item)}
+											{#if item.listed === false}<NotOnTmdb />{/if}
 											{#if !seasonLabel(item).includes(itemYear(item))}<span class="subtle"
 													>{itemYear(item)}</span
 												>{/if}

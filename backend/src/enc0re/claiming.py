@@ -28,6 +28,10 @@ from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
 from enc0re.variants import PROFILE_LOCK_ID, current_profile
 
 ACTIVE_WORK_INDEX = "uq_claim_active_work"
+# A season number is the release's own numbering (decision 0002), so any number
+# in the release-source contract's range can be claimed; one TMDB doesn't list
+# needs the member's confirmation.
+MAX_SEASON = 9999
 
 
 class ClaimError(Exception):
@@ -84,6 +88,9 @@ class Eligibility:
     release_rule: str = "warn"
     active_claims: int = 0
     claim_limit: int | None = None
+    # Seasons only: the season numbers TMDB lists, and whether it lists this one.
+    listed_seasons: list[int] | None = None
+    season_listed: bool = True
 
     @property
     def blocked_reason(self) -> ClaimError | None:
@@ -116,12 +123,42 @@ class Eligibility:
     def needs_confirmation(self) -> bool:
         return bool(self.releases) and self.release_rule == "warn"
 
+    def unlisted_message(self, season_number: int | None) -> str | None:
+        """The confirmation for a season TMDB doesn't list; None when it does."""
+        if self.season_listed or season_number is None:
+            return None
+        return (
+            f"{describe_seasons(self.listed_seasons or [])}. "
+            f"Claim Season {season_number} anyway? Releases may number seasons differently."
+        )
 
-def _validate(db: Session, work: Work) -> tuple[str, str]:
-    """Check scope, variant, and catalog identity. Returns (title, variant label)."""
+
+def describe_seasons(numbers: list[int]) -> str:
+    """'TMDB lists seasons 1–3, 5' (specials left out)."""
+    regular = sorted(n for n in numbers if n > 0)
+    if not regular:
+        return "TMDB lists no seasons for this series"
+    runs: list[list[int]] = []
+    for n in regular:
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    text_runs = ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in runs)
+    return f"TMDB lists season{'s' if len(regular) > 1 else ''} {text_runs}"
+
+
+def _validate(db: Session, work: Work) -> tuple[str, str, list[int] | None]:
+    """Check scope, variant, and catalog identity.
+
+    Returns (title, variant label, TMDB's season numbers for a season claim). The
+    series must be in the catalog; the season need not be (decision 0002).
+    """
     scope = MEDIA_TYPE_SCOPE.get(work.media_type)
     if scope is None or (work.season_number is None) != (work.media_type == "movie"):
         raise ClaimError(422, "bad_scope", "Movies have no season; seasons need one.")
+    if work.season_number is not None and not 0 <= work.season_number <= MAX_SEASON:
+        raise ClaimError(422, "bad_scope", f"Season numbers run from 0 to {MAX_SEASON}.")
     if scope not in enabled_scopes(db):
         what = "movies" if scope == "movie" else "seasons"
         raise ClaimError(422, "scope_disabled", f"This group does not claim {what}.")
@@ -137,23 +174,23 @@ def _validate(db: Session, work: Work) -> tuple[str, str]:
     )
     if title is None:
         raise ClaimError(404, "not_in_catalog", "That title is not in the catalog.")
+    listed = None
     if work.season_number is not None:
-        exists = db.scalar(
-            select(func.count())
-            .select_from(CatalogSeason)
-            .where(
-                CatalogSeason.series_id == work.tmdb_id,
-                CatalogSeason.season_number == work.season_number,
+        listed = list(
+            db.scalars(
+                select(CatalogSeason.season_number)
+                .where(CatalogSeason.series_id == work.tmdb_id)
+                .order_by(CatalogSeason.season_number)
             )
         )
-        if not exists:
-            raise ClaimError(404, "not_in_catalog", "That season is not in the catalog.")
-    return title, variant.label
+    return title, variant.label, listed
 
 
 def check_work(db: Session, member: User, work: Work) -> Eligibility:
-    title, label = _validate(db, work)
-    elig = Eligibility(title=title, variant_label=label)
+    title, label, listed = _validate(db, work)
+    elig = Eligibility(title=title, variant_label=label, listed_seasons=listed)
+    if listed is not None:
+        elig.season_listed = work.season_number in listed
 
     owner = db.execute(
         select(User.username, Claim.created_at)
@@ -181,7 +218,16 @@ def check_work(db: Session, member: User, work: Work) -> Eligibility:
     return elig
 
 
-def create_claim(db: Session, member: User, work: Work, *, confirm: bool = False) -> Claim:
+def create_claim(
+    db: Session,
+    member: User,
+    work: Work,
+    *,
+    confirm: bool = False,
+    confirm_unlisted: bool = False,
+) -> Claim:
+    """Create a claim. `confirm` accepts an existing release (rule "warn");
+    `confirm_unlisted` accepts a season number TMDB doesn't list."""
     db.execute(text("SELECT pg_advisory_xact_lock_shared(:id)"), {"id": PROFILE_LOCK_ID})
     # Serialises this member's claim attempts so the limit check holds.
     db.execute(select(User.id).where(User.id == member.id).with_for_update())
@@ -189,6 +235,13 @@ def create_claim(db: Session, member: User, work: Work, *, confirm: bool = False
     elig = check_work(db, member, work)
     if (err := elig.blocked_reason) is not None:
         raise err
+    if not elig.season_listed and not confirm_unlisted:
+        raise ClaimError(
+            409,
+            "season_not_listed",
+            elig.unlisted_message(work.season_number) or "",
+            listed_seasons=elig.listed_seasons,
+        )
     if elig.needs_confirmation and not confirm:
         raise ClaimError(
             409,

@@ -133,6 +133,45 @@ def test_season_pack_completes_the_claim(db, claim_id):
     assert p["sighting"]["source"] == "tracker" and p["sighting"]["source_item_id"] == "1"
 
 
+def test_pack_for_a_season_tmdb_does_not_list(db, client, claim_id):
+    """Decision 0002: a season number is the release's own. The series lists only
+    season 1; an S02 pack records a visible release and completes an S2 claim."""
+    s2 = Claim(
+        member_id=db.get(Claim, claim_id).member_id,
+        media_type="tv",
+        tmdb_id=1399,
+        season_number=2,
+        variant_key="res=2160p",
+        title_snapshot="Show",
+        created_at=T0,
+    )
+    db.add(s2)
+    db.commit()
+    src = source(db)
+    sid = sighting(db, src, name="Show.S02.2160p.WEB-DL.DV-GRP")
+    assert process_sighting(db, sid).reason == "completed"
+    db.commit()
+    db.expire_all()
+    assert db.get(Claim, s2.id).state == "completed"
+    assert db.get(Claim, claim_id).state == "active"
+
+    # Nobody claimed S3: its pack is still recorded, and shows on the title page.
+    sid = sighting(db, src, name="Show.S03.2160p.WEB-DL.DV-GRP", item="2")
+    assert process_sighting(db, sid).reason == "no_active_claim"
+    db.commit()
+    login(client, "ann")
+    h = client.get("/api/titles/tv/1399/history").json()
+    assert [(s["season_number"], s["listed"]) for s in h["seasons"]] == [
+        (1, True),
+        (2, False),
+        (3, False),
+    ]
+    assert [(r["season_number"], r["name"]) for r in h["releases"]] == [
+        (2, "Show.S02.2160p.WEB-DL.DV-GRP"),
+        (3, "Show.S03.2160p.WEB-DL.DV-GRP"),
+    ]
+
+
 def _shape(value):
     """Keys all the way down; leaves become their JSON type (None stays None)."""
     if isinstance(value, dict):

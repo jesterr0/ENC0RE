@@ -162,7 +162,8 @@ def test_existing_release_warns_then_blocks(client, db, catalog):
     [
         ({**MOVIE, "variant_key": "res=720p"}, 422, "unknown_variant"),
         ({**MOVIE, "tmdb_id": 999}, 404, "not_in_catalog"),
-        ({**SEASON, "season_number": 9}, 404, "not_in_catalog"),
+        ({**SEASON, "tmdb_id": 999}, 404, "not_in_catalog"),
+        ({**SEASON, "season_number": 9}, 409, "season_not_listed"),
         ({**MOVIE, "season_number": 1}, 422, "bad_scope"),
         ({**SEASON, "season_number": None}, 422, "bad_scope"),
     ],
@@ -172,6 +173,83 @@ def test_invalid_work_is_rejected(client, db, catalog, body, status, code):
     r = claim(client, body)
     assert r.status_code == status
     assert r.json()["detail"]["code"] == code
+
+
+def test_unlisted_season_needs_confirmation(client, db, catalog):
+    """Decision 0002: a season TMDB doesn't list is claimable once confirmed."""
+    as_member(client, db)
+    unlisted = {**SEASON, "season_number": 5}
+    check = client.get("/api/claims/check", params=unlisted).json()
+    assert check["blocked"] is None
+    assert check["season_listed"] is False and check["listed_seasons"] == [1, 2]
+    assert check["unlisted_message"].startswith("TMDB lists seasons 1–2. Claim Season 5 anyway?")
+    listed = client.get("/api/claims/check", params=SEASON).json()
+    assert listed["season_listed"] is True and listed["unlisted_message"] is None
+    movie = client.get("/api/claims/check", params=MOVIE).json()
+    assert movie["season_listed"] is True and movie["listed_seasons"] is None
+
+    r = claim(client, unlisted)
+    assert r.status_code == 409
+    assert r.json()["detail"]["code"] == "season_not_listed"
+    assert r.json()["detail"]["listed_seasons"] == [1, 2]
+    # Confirming an existing release doesn't confirm the season.
+    assert claim(client, unlisted, confirm=True).json()["detail"]["code"] == "season_not_listed"
+    r = claim(client, unlisted, confirm_unlisted=True)
+    assert r.status_code == 201 and r.json()["season_number"] == 5
+    # The other rules still apply to it.
+    client.cookies.clear()
+    as_member(client, db, "bob")
+    r = claim(client, unlisted, confirm_unlisted=True)
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "taken"
+    # Confirming a listed season is harmless.
+    assert claim(client, SEASON, confirm_unlisted=True).status_code == 201
+
+
+def test_unlisted_season_shows_on_browse_and_title_page(client, db, catalog):
+    as_member(client, db)
+    cid = claim(client, {**SEASON, "season_number": 7}, confirm_unlisted=True).json()["id"]
+    browse = client.get(
+        "/api/browse", params={"media_type": "tv", "variant": "res=1080p", "availability": "all"}
+    ).json()
+    rows = [(i["season_number"], i["listed"], i["state"]) for i in browse["items"]]
+    assert rows == [(1, True, "open"), (2, True, "open"), (7, False, "claimed")]
+    movies = client.get("/api/browse", params={"media_type": "movie", "variant": "res=1080p"})
+    assert {i["listed"] for i in movies.json()["items"]} == {None}
+
+    # Canceled, it stays visible: its history is on the title page.
+    client.post(f"/api/claims/{cid}/cancel", json={})
+    h = client.get("/api/titles/tv/100/history").json()
+    assert [(s["season_number"], s["listed"], s["name"]) for s in h["seasons"]] == [
+        (1, True, "Season 1"),
+        (2, True, "Season 2"),
+        (7, False, None),
+    ]
+    needs = client.get("/api/browse", params={"media_type": "tv", "variant": "res=1080p"})
+    assert [i["season_number"] for i in needs.json()["items"]] == [1, 2, 7]
+
+
+@pytest.mark.parametrize("season", [-1, 10000])
+def test_season_number_range(client, db, catalog, season):
+    as_member(client, db)
+    assert claim(client, {**SEASON, "season_number": season}).status_code == 422
+    params = {**SEASON, "season_number": season}
+    assert client.get("/api/claims/check", params=params).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("numbers", "text"),
+    [
+        ([], "TMDB lists no seasons for this series"),
+        ([0], "TMDB lists no seasons for this series"),
+        ([1], "TMDB lists season 1"),
+        ([0, 1, 2, 3], "TMDB lists seasons 1–3"),
+        ([1, 2, 4, 6, 7], "TMDB lists seasons 1–2, 4, 6–7"),
+    ],
+)
+def test_describe_seasons(numbers, text):
+    from enc0re.claiming import describe_seasons
+
+    assert describe_seasons(numbers) == text
 
 
 def test_season_only_group(client, db, catalog):

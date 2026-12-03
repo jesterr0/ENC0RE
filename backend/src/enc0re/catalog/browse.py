@@ -18,6 +18,11 @@ tmdb_id, then season_number, which is stable across pages.
 matching seasons, and `total` counts series. The series page walks titles in
 popularity order and checks for a matching season with EXISTS, so it can stop
 after a page's worth of series like the per-season query does.
+
+A series' seasons are TMDB's plus season numbers TMDB doesn't list that have a
+claim (any state) or a release (decision 0002: a season number is the
+release's own numbering). `_sql` reads them as two sources, `catalog_season` and
+`unlisted_season` (UNLISTED_SEASONS_CTE); `listed` is false for the second.
 """
 
 from __future__ import annotations
@@ -32,6 +37,56 @@ from sqlalchemy.orm import Session
 MediaType = Literal["movie", "tv"]
 Availability = Literal["needs", "all"]
 MAX_PAGE_SIZE = 100
+
+# Season numbers that have a claim (any state) or a release but that TMDB
+# doesn't list (decision 0002). Few rows, so a statement computes them once:
+# start it with UNLISTED_SEASONS_CTE, then read `unlisted_season`, whose columns
+# match catalog_season's.
+UNLISTED_SEASONS_CTE = """WITH unlisted_season AS MATERIALIZED (
+    SELECT u.tmdb_id AS series_id, u.season_number, NULL::text AS name,
+           NULL::int AS episode_count, NULL::date AS air_date
+    FROM (
+        SELECT tmdb_id, season_number FROM claim
+        WHERE media_type = 'tv' AND season_number IS NOT NULL
+        UNION
+        SELECT tmdb_id, season_number FROM release
+        WHERE media_type = 'tv' AND season_number IS NOT NULL
+    ) u
+    WHERE NOT EXISTS (SELECT 1 FROM catalog_season x
+                      WHERE x.series_id = u.tmdb_id AND x.season_number = u.season_number)
+)
+"""
+
+
+@dataclass
+class SeasonRow:
+    season_number: int
+    name: str | None
+    episode_count: int | None
+    air_date: date | None
+    listed: bool
+
+
+def series_seasons(db: Session, tmdb_id: int) -> list[SeasonRow]:
+    """One series' seasons: TMDB's plus unlisted ones with a claim or a release."""
+    rows = db.execute(
+        text("""
+        SELECT season_number, name, episode_count, air_date, true AS listed
+        FROM catalog_season WHERE series_id = :id
+        UNION ALL
+        SELECT u.season_number, NULL, NULL, NULL, false FROM (
+            SELECT season_number FROM claim
+            WHERE media_type = 'tv' AND tmdb_id = :id AND season_number IS NOT NULL
+            UNION
+            SELECT season_number FROM release
+            WHERE media_type = 'tv' AND tmdb_id = :id AND season_number IS NOT NULL
+        ) u
+        WHERE NOT EXISTS (SELECT 1 FROM catalog_season x
+                          WHERE x.series_id = :id AND x.season_number = u.season_number)
+        ORDER BY 1"""),
+        {"id": tmdb_id},
+    )
+    return [SeasonRow(*r) for r in rows]
 
 
 @dataclass(frozen=True)
@@ -72,6 +127,8 @@ class BrowseItem:
     episode_count: int | None
     # The season's own first air date (TV only); release_date is the series'.
     air_date: date | None
+    # False for a season TMDB doesn't list (it has a claim or a release); None for movies.
+    listed: bool | None
     state: Literal["open", "claimed", "released"]
     claimed_by: str | None
 
@@ -85,27 +142,25 @@ class BrowsePage:
 
 
 def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
-    """Return (page SQL, count SQL, params). Only fixed fragments are interpolated."""
+    """Return (page SQL, count SQL, params). Only fixed fragments are interpolated.
+
+    A series' seasons come from two sources: TMDB's (`catalog_season`) and the
+    unlisted ones. Each source is its own branch of a UNION ALL rather than one
+    joined union, so the TMDB branch keeps its plan (walk series by popularity,
+    stop after a page); the unlisted branch is a handful of rows.
+    """
     params: dict = {"mt": q.media_type, "variant": q.variant_key}
     where = ["t.media_type = :mt"]
+    tv = q.media_type == "tv"
 
-    if q.media_type == "tv":
-        frm = "catalog_title t JOIN catalog_season s ON s.series_id = t.tmdb_id"
+    if tv:
         where.append("s.season_number >= 0" if q.include_specials else "s.season_number > 0")
-        season_expr = "s.season_number"
-        season_cols = "s.season_number, s.name AS season_name, s.episode_count, s.air_date"
         # A season's year is its own air date; fall back to the series' first air date.
         year_expr = "coalesce(s.air_date, t.release_date)"
-        order = "t.popularity DESC NULLS LAST, t.tmdb_id, s.season_number"
+        sources = [("catalog_season", "true"), ("unlisted_season", "false")]
     else:
-        frm = "catalog_title t"
-        season_expr = "-1"
-        season_cols = (
-            "NULL::int AS season_number, NULL::text AS season_name, NULL::int AS episode_count,"
-            " NULL::date AS air_date"
-        )
         year_expr = "t.release_date"
-        order = "t.popularity DESC NULLS LAST, t.tmdb_id"
+        sources = [(None, "NULL::boolean")]
 
     if q.genre_id is not None:
         where.append(
@@ -120,73 +175,102 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         where.append(f"{year_expr} < make_date(:year_to + 1, 1, 1)")
         params["year_to"] = q.year_to
 
-    claim_match = (
-        "c.media_type = t.media_type AND c.tmdb_id = t.tmdb_id"
-        f" AND coalesce(c.season_number, -1) = {season_expr} AND c.variant_key = :variant"
-    )
-    release_match = (
-        "r.media_type = t.media_type AND r.tmdb_id = t.tmdb_id"
-        f" AND coalesce(r.season_number, -1) = {season_expr} AND r.variant_key = :variant"
-    )
+    def work_match(alias: str, row: str, season_expr: str, variant: str = ":variant") -> str:
+        return (
+            f"{alias}.media_type = {row}.media_type AND {alias}.tmdb_id = {row}.tmdb_id"
+            f" AND coalesce({alias}.season_number, -1) = {season_expr}"
+            f" AND {alias}.variant_key = {variant}"
+        )
 
+    season_expr = "s.season_number" if tv else "-1"
     if q.has_variant is not None:
         where.append(
-            "EXISTS (SELECT 1 FROM release h WHERE h.media_type = t.media_type"
-            f" AND h.tmdb_id = t.tmdb_id AND coalesce(h.season_number, -1) = {season_expr}"
-            " AND h.variant_key = :has_variant)"
+            "EXISTS (SELECT 1 FROM release h WHERE "
+            + work_match("h", "t", season_expr, ":has_variant")
+            + ")"
         )
         params["has_variant"] = q.has_variant
     if q.hidden_for is not None:
         where.append(
-            "NOT EXISTS (SELECT 1 FROM hidden_suggestion x WHERE x.user_id = :hidden_for"
-            " AND x.media_type = t.media_type AND x.tmdb_id = t.tmdb_id"
-            f" AND coalesce(x.season_number, -1) = {season_expr} AND x.variant_key = :variant)"
+            "NOT EXISTS (SELECT 1 FROM hidden_suggestion x WHERE x.user_id = :hidden_for AND "
+            + work_match("x", "t", season_expr)
+            + ")"
         )
         params["hidden_for"] = q.hidden_for
-
     if q.availability == "needs":
         where.append(
-            f"NOT EXISTS (SELECT 1 FROM claim c WHERE c.state = 'active' AND {claim_match})"
+            "NOT EXISTS (SELECT 1 FROM claim c WHERE c.state = 'active' AND "
+            + work_match("c", "t", season_expr)
+            + ")"
         )
-        where.append(f"NOT EXISTS (SELECT 1 FROM release r WHERE {release_match})")
+        where.append(
+            "NOT EXISTS (SELECT 1 FROM release r WHERE " + work_match("r", "t", season_expr) + ")"
+        )
 
     where_sql = " AND ".join(where)
     params["limit"] = q.page_size
     params["offset"] = (q.page - 1) * q.page_size
 
-    if q.media_type == "tv" and q.group_series:
-        # where_sql refers to t and s; inside EXISTS, t is the outer series row.
-        has_match = (
-            f"EXISTS (SELECT 1 FROM catalog_season s WHERE s.series_id = t.tmdb_id AND {where_sql})"
+    def frm(source: str | None) -> str:
+        if source is None:
+            return "catalog_title t"
+        return f"catalog_title t JOIN {source} s ON s.series_id = t.tmdb_id"
+
+    def rows(source: str | None, listed: str, extra: str = "") -> str:
+        season_cols = (
+            "s.season_number, s.name AS season_name, s.episode_count, s.air_date"
+            if source
+            else "NULL::int AS season_number, NULL::text AS season_name,"
+            " NULL::int AS episode_count, NULL::date AS air_date"
         )
+        return (
+            "SELECT t.media_type, t.tmdb_id, t.title, t.release_date, t.popularity,"
+            f" t.poster_path, {season_cols}, {listed} AS listed"
+            f" FROM {frm(source)} WHERE {where_sql}{extra}"
+        )
+
+    order = "popularity DESC NULLS LAST, tmdb_id, season_number"
+    # Claim and release state for a page row `u`, computed only for rows returned.
+    u_season = "coalesce(u.season_number, -1)"
+    outer = f"""
+        SELECT u.*,
+               EXISTS (SELECT 1 FROM release r WHERE {work_match("r", "u", u_season)}) AS released,
+               (SELECT a.username FROM claim c JOIN app_user a ON a.id = c.member_id
+                 WHERE c.state = 'active' AND {work_match("c", "u", u_season)}) AS claimed_by"""
+    cte = UNLISTED_SEASONS_CTE if tv else ""
+
+    if tv and q.group_series:
+        listed_match, unlisted_match = (
+            f"EXISTS (SELECT 1 FROM {src} s WHERE s.series_id = t.tmdb_id AND {where_sql})"
+            for src, _ in sources
+        )
+        has_match = f"{listed_match} OR {unlisted_match}"
         series_page = f"""
             SELECT t.tmdb_id FROM catalog_title t
-            WHERE t.media_type = :mt AND {has_match}
+            WHERE t.media_type = :mt AND ({has_match})
             ORDER BY t.popularity DESC NULLS LAST, t.tmdb_id
             LIMIT :limit OFFSET :offset"""
-        page_sql = f"""
-        SELECT t.media_type, t.tmdb_id, t.title, t.release_date, t.popularity, t.poster_path,
-               {season_cols},
-               EXISTS (SELECT 1 FROM release r WHERE {release_match}) AS released,
-               (SELECT u.username FROM claim c JOIN app_user u ON u.id = c.member_id
-                 WHERE c.state = 'active' AND {claim_match}) AS claimed_by
-        FROM {frm}
-        WHERE {where_sql} AND t.tmdb_id IN ({series_page})
-        ORDER BY {order}"""
-        count_sql = f"SELECT count(*) FROM catalog_title t WHERE t.media_type = :mt AND {has_match}"
+        in_page = " AND t.tmdb_id IN (SELECT tmdb_id FROM page_series)"
+        union = " UNION ALL ".join(rows(src, listed, in_page) for src, listed in sources)
+        page_sql = f"""{cte}, page_series AS MATERIALIZED ({series_page})
+        {outer} FROM ({union}) u ORDER BY {order}"""
+        # Two counts rather than one OR, which would stop the semi-join: series
+        # with a matching TMDB season, plus series matched only by unlisted ones.
+        count_sql = f"""{cte}
+        SELECT (SELECT count(*) FROM catalog_title t WHERE t.media_type = :mt AND {listed_match})
+             + (SELECT count(*) FROM catalog_title t WHERE t.media_type = :mt
+                AND {unlisted_match} AND NOT ({listed_match}))"""
         return page_sql, count_sql, params
 
-    page_sql = f"""
-        SELECT t.media_type, t.tmdb_id, t.title, t.release_date, t.popularity, t.poster_path,
-               {season_cols},
-               EXISTS (SELECT 1 FROM release r WHERE {release_match}) AS released,
-               (SELECT u.username FROM claim c JOIN app_user u ON u.id = c.member_id
-                 WHERE c.state = 'active' AND {claim_match}) AS claimed_by
-        FROM {frm}
-        WHERE {where_sql}
-        ORDER BY {order}
-        LIMIT :limit OFFSET :offset"""
-    count_sql = f"SELECT count(*) FROM {frm} WHERE {where_sql}"
+    # Each branch can stop after offset + limit rows; the outer query merges them.
+    branch = f" ORDER BY {order} LIMIT :limit + :offset"
+    union = " UNION ALL ".join(f"({rows(src, listed)}{branch})" for src, listed in sources)
+    page_sql = f"""{cte}
+        {outer} FROM ({union}) u
+        ORDER BY {order} LIMIT :limit OFFSET :offset"""
+    count_sql = f"{cte} SELECT " + " + ".join(
+        f"(SELECT count(*) FROM {frm(src)} WHERE {where_sql})" for src, _ in sources
+    )
     return page_sql, count_sql, params
 
 
@@ -206,6 +290,7 @@ def browse(db: Session, q: BrowseQuery) -> BrowsePage:
             season_name=r["season_name"],
             episode_count=r["episode_count"],
             air_date=r["air_date"],
+            listed=r["listed"],
             state="released" if r["released"] else ("claimed" if r["claimed_by"] else "open"),
             claimed_by=r["claimed_by"],
         )

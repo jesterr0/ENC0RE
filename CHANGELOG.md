@@ -9,6 +9,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ## [Unreleased]
 
 ### Added
+- Seasons TMDB doesn't list (decision 0002): members can claim any season number from 0 to 9999 after confirming it (`POST /api/claims` refuses with `season_not_listed` unless `confirm_unlisted` is set; `GET /api/claims/check` reports `season_listed`, `listed_seasons` and `unlisted_message`). Browse, Suggestions and the title page show a season that has a claim (any state) or a release even when TMDB doesn't list it, marked `listed: false`; title history `seasons` are now objects with name, episode count, air date and `listed`, plus `in_catalog`. The series itself must still be in the catalog.
 - `enc0re --version` and a public `GET /api/version` with the core version, supported contract versions and event payload versions.
 - Tag-triggered image publishing to GHCR in CI.
 - Extension registration: one `enc0re.extensions` entry point per extension declares its ID, capabilities with contract versions, and settings. `ENC0RE_EXTENSIONS` enables them by ID. `enc0re extensions` lists them; `enc0re check` (run by the Docker entrypoint before migrating) refuses to start with a missing or incompatible one. Compatibility and deprecation policy in `docs/contracts/extensions.md`.

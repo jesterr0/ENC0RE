@@ -70,8 +70,21 @@ def dataset(db):
 
     units = [("movie", t.tmdb_id, None) for t in titles if t.media_type == "movie"]
     units += [("tv", s.series_id, s.season_number) for s in seasons]
+    # Seasons TMDB doesn't list (decision 0002): past the last listed one, or
+    # specials on a series without them. They show once they have a claim of
+    # any state or a release.
+    listed = {(s.series_id, s.season_number) for s in seasons}
+    unlisted = set()
+    for tid in range(1, 41):
+        if rng.random() < 0.35:
+            last = max(n for (t, n) in listed if t == tid)
+            sn = rng.choice([last + rng.randint(1, 3), 0])
+            if (tid, sn) not in listed:
+                unlisted.add((tid, sn))
+    units += [("tv", tid, sn) for tid, sn in sorted(unlisted)]
     released, active, hidden = set(), {}, set()
     for mt, tid, sn in units:
+        touched = False
         for v in VARIANTS:
             if rng.random() < 0.15:
                 # Hidden by alice; independent of state, so some hidden units are open.
@@ -86,7 +99,10 @@ def dataset(db):
                     )
                 )
             roll = rng.random()
+            if (tid, sn) in unlisted and v == VARIANTS[-1] and not touched:
+                roll = rng.random() * 0.5  # make sure the unit shows
             key = (mt, tid, sn, v)
+            touched = touched or roll < 0.5
             if roll < 0.2:
                 released.add(key)
                 db.add(
@@ -130,6 +146,7 @@ def dataset(db):
         "titles": titles,
         "genres": {(g.media_type, g.tmdb_id, g.genre_id) for g in genres},
         "seasons": seasons,
+        "unlisted": unlisted,
         "released": released,
         "active": active,
         "hidden": hidden,
@@ -147,6 +164,10 @@ def reference(data, q: BrowseQuery) -> list[tuple]:
             (s.series_id, s.season_number, s.air_date)
             for s in data["seasons"]
             if s.season_number > 0 or (q.include_specials and s.season_number == 0)
+        ] + [
+            (tid, sn, None)
+            for tid, sn in data["unlisted"]
+            if sn > 0 or (q.include_specials and sn == 0)
         ]
     out = []
     for tid, sn, aired in units:
@@ -314,6 +335,12 @@ def test_dataset_exercises_the_hard_cases(dataset):
     pops = [t.popularity for t in dataset["titles"]]
     assert None in pops and pops.count(7.0) > 2
     assert any(s.season_number == 0 for s in dataset["seasons"])
+    unlisted = dataset["unlisted"]
+    assert any(sn > 0 for _, sn in unlisted) and any(sn == 0 for _, sn in unlisted)
+    # Unlisted seasons in every state, including one with only a closed claim.
+    tv_units = {(tid, sn) for (mt, tid, sn, _) in dataset["released"] if mt == "tv"}
+    claimed = {(tid, sn) for (mt, tid, sn, _) in dataset["active"] if mt == "tv"}
+    assert unlisted & tv_units and unlisted & claimed and unlisted - tv_units - claimed
     assert {k[0] for k in dataset["released"]} == {"movie", "tv"}
     assert {k[0] for k in dataset["active"]} == {"movie", "tv"}
     movie_ids = {t.tmdb_id for t in dataset["titles"] if t.media_type == "movie"}

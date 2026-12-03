@@ -7,7 +7,9 @@ from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
+from enc0re.catalog.browse import series_seasons
 from enc0re.claiming import (
+    MAX_SEASON,
     Work,
     cancel_claim,
     check_work,
@@ -16,7 +18,6 @@ from enc0re.claiming import (
     renew_claim,
 )
 from enc0re.models import (
-    CatalogSeason,
     CatalogTitle,
     Claim,
     ClaimEvent,
@@ -37,7 +38,7 @@ MediaType = Literal["movie", "tv"]
 class WorkIn(BaseModel):
     media_type: MediaType
     tmdb_id: int = Field(ge=1)
-    season_number: int | None = Field(default=None, ge=0)
+    season_number: int | None = Field(default=None, ge=0, le=MAX_SEASON)
     variant_key: str = Field(min_length=1, max_length=255)
 
     def work(self) -> Work:
@@ -47,6 +48,8 @@ class WorkIn(BaseModel):
 class ClaimIn(WorkIn):
     # Required when a release of the variant already exists and the rule is "warn".
     confirm: bool = False
+    # Required for a season number TMDB doesn't list (decision 0002).
+    confirm_unlisted: bool = False
 
 
 class CancelIn(BaseModel):
@@ -77,6 +80,11 @@ class EligibilityOut(BaseModel):
     blocked: str | None
     blocked_message: str | None
     needs_confirmation: bool
+    # Seasons: TMDB's season numbers and whether it lists this one. When it
+    # doesn't, POST /claims needs confirm_unlisted; unlisted_message asks for it.
+    listed_seasons: list[int] | None
+    season_listed: bool
+    unlisted_message: str | None
 
 
 class CompletionOut(BaseModel):
@@ -188,7 +196,7 @@ def check(
     media_type: MediaType,
     tmdb_id: int = Query(ge=1),
     variant_key: str = Query(min_length=1, max_length=255),
-    season_number: int | None = Query(default=None, ge=0),
+    season_number: int | None = Query(default=None, ge=0, le=MAX_SEASON),
 ) -> EligibilityOut:
     """What the claim form shows. Uses the same calculation as POST /claims."""
     elig = check_work(db, user, Work(media_type, tmdb_id, season_number, variant_key))
@@ -207,12 +215,17 @@ def check(
         blocked=blocked.code if blocked else None,
         blocked_message=blocked.message if blocked else None,
         needs_confirmation=elig.needs_confirmation,
+        listed_seasons=elig.listed_seasons,
+        season_listed=elig.season_listed,
+        unlisted_message=elig.unlisted_message(season_number),
     )
 
 
 @router.post("/claims", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
 def claim(body: ClaimIn, db: Db, user: CurrentUser) -> ClaimOut:
-    created = create_claim(db, user, body.work(), confirm=body.confirm)
+    created = create_claim(
+        db, user, body.work(), confirm=body.confirm, confirm_unlisted=body.confirm_unlisted
+    )
     db.commit()
     db.refresh(created)
     return claim_out(db, created)
@@ -353,6 +366,15 @@ def claim_detail(claim_id: int, db: Db, _user: CurrentUser) -> ClaimDetailOut:
     return _details(db, [claim])[0]
 
 
+class SeasonOut(BaseModel):
+    season_number: int
+    name: str | None
+    episode_count: int | None
+    air_date: date | None
+    # False for a season TMDB doesn't list that has a claim or a release.
+    listed: bool
+
+
 class TitleHistoryOut(BaseModel):
     media_type: MediaType
     tmdb_id: int
@@ -362,7 +384,10 @@ class TitleHistoryOut(BaseModel):
     release_date: date | None = None
     poster_path: str | None = None
     imdb_id: str | None = None
-    seasons: list[int]
+    # False once the title left the catalog.
+    in_catalog: bool = True
+    # Series only: TMDB's seasons plus unlisted ones with a claim or a release.
+    seasons: list[SeasonOut]
     claims: list[ClaimDetailOut]
     releases: list[dict]
 
@@ -391,15 +416,7 @@ def title_history(
     if title is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown title.")
     seasons = (
-        list(
-            db.scalars(
-                select(CatalogSeason.season_number)
-                .where(CatalogSeason.series_id == tmdb_id)
-                .order_by(CatalogSeason.season_number)
-            )
-        )
-        if media_type == "tv"
-        else []
+        [SeasonOut(**vars(r)) for r in series_seasons(db, tmdb_id)] if media_type == "tv" else []
     )
     labels = {v.key: v.label for v in current_profile(db).variants}
     releases = [
@@ -426,6 +443,7 @@ def title_history(
         release_date=entry.release_date if entry else None,
         poster_path=entry.poster_path if entry else None,
         imdb_id=entry.imdb_id if entry else None,
+        in_catalog=entry is not None,
         seasons=seasons,
         claims=_details(db, claims),
         releases=releases,

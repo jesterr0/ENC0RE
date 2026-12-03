@@ -61,7 +61,7 @@ Each of them may also be `null` or left out. `external_ids` itself may be left o
 | --- | --- | --- |
 | `group` | string, 1 to 64 chars | Release group tag, compared case-insensitively. |
 | `scope` | `movie` \| `season` \| `episode` \| `multi_season` | What the release covers. |
-| `season` | int, 0 to 9999 | Season number for `season` and `episode`. |
+| `season` | int, 0 to 9999 | Season number for `season` and `episode`: the release's own numbering, as in its name or the tracker's season field. It may differ from TMDB's (a show TMDB lists as one season can be released as S01 and S02); the core matches it against claims as is and records releases for seasons TMDB doesn't list. |
 | `episode` | int, 0 to 99999 | Episode number for `episode`. |
 | `resolution` | slug or list | Fills profile attribute `res`. |
 | `dynamic_range` | slug or list | Fills profile attribute `dr`. |

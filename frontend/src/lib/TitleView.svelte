@@ -7,6 +7,8 @@
 	import Poster from './Poster.svelte';
 	import { imdbPage, tmdbPage } from './tmdb.ts';
 	import MemberName from './MemberName.svelte';
+	import NotOnTmdb from './NotOnTmdb.svelte';
+	import Select from './components/Select.svelte';
 
 	let { mediaType, tmdbId }: { mediaType: 'movie' | 'tv'; tmdbId: number } = $props();
 
@@ -25,6 +27,7 @@
 				api.group()
 			]);
 			[data, variants] = [history, vs];
+			if (!otherVariant) otherVariant = vs[0]?.key ?? '';
 			claimable = group.scopes.includes(mediaType === 'movie' ? 'movie' : 'season');
 		} catch (e) {
 			error = (e as Error).message;
@@ -35,11 +38,19 @@
 		reload();
 	});
 
-	// Movies have one row (season null); series one row per catalog season.
-	const rows = $derived<(number | null)[]>(
-		mediaType === 'movie' ? [null] : (data?.seasons.filter((n) => n > 0) ?? [])
+	// Movies have one row (season null); series one row per season: TMDB's, plus
+	// season numbers TMDB doesn't list that have a claim or a release.
+	const seasonNumbers = $derived(data?.seasons.map((s) => s.season_number) ?? []);
+	const unlisted = $derived(
+		new Set(data?.seasons.filter((s) => !s.listed).map((s) => s.season_number) ?? [])
 	);
-	const specials = $derived(mediaType === 'tv' && !!data?.seasons.includes(0));
+	const listedCount = $derived(
+		data?.seasons.filter((s) => s.listed && s.season_number > 0).length ?? 0
+	);
+	const rows = $derived<(number | null)[]>(
+		mediaType === 'movie' ? [null] : seasonNumbers.filter((n) => n > 0)
+	);
+	const specials = $derived(mediaType === 'tv' && seasonNumbers.includes(0));
 	let showSpecials = $state(false);
 	const visibleRows = $derived(showSpecials ? [0, ...rows] : rows);
 
@@ -52,6 +63,19 @@
 			(r) => r.season_number === season && r.variant_key === variantKey
 		);
 		return { state: released ? ('released' as const) : ('open' as const), by: null };
+	}
+
+	// Claim a season by number, e.g. one TMDB doesn't list (decision 0002). The
+	// dialog shows what TMDB lists and asks for a confirmation.
+	let otherSeason = $state<number | null>(null);
+	let otherVariant = $state('');
+	function claimOther(event: SubmitEvent) {
+		event.preventDefault();
+		if (otherSeason === null || !otherVariant) return;
+		claimDialog.open(
+			{ media_type: 'tv', tmdb_id: tmdbId, season_number: otherSeason, variant_key: otherVariant },
+			scope(otherSeason)
+		);
 	}
 
 	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '');
@@ -78,10 +102,10 @@
 					{[
 						mediaType === 'movie' ? 'Movie' : 'Series',
 						data.release_date?.slice(0, 4),
-						mediaType === 'tv' && data.seasons.length
-							? `${data.seasons.filter((n) => n > 0).length} seasons`
+						mediaType === 'tv' && listedCount
+							? `${listedCount} season${listedCount === 1 ? '' : 's'} on TMDB`
 							: null,
-						mediaType === 'tv' && data.seasons.length === 0 ? 'not in the catalog any more' : null
+						data.in_catalog ? null : 'not in the catalog any more'
 					]
 						.filter(Boolean)
 						.join(' · ')}
@@ -116,7 +140,7 @@
 					<tbody>
 						{#each visibleRows as season (season)}
 							<tr>
-								<th scope="row">{scope(season)}</th>
+								<th scope="row">{scope(season)}{#if season !== null && unlisted.has(season)}<NotOnTmdb />{/if}</th>
 								{#each variants as v (v.key)}
 									{@const c = cell(season, v.key)}
 									<td data-label={v.label}>
@@ -141,6 +165,26 @@
 					</tbody>
 				</table>
 			</div>
+			{#if mediaType === 'tv' && claimable && data.in_catalog && variants.length}
+				<form class="other-season" onsubmit={claimOther} aria-labelledby="other-heading">
+					<h3 id="other-heading">Claim another season</h3>
+					<div class="field">
+						<label for="other-season">Season</label>
+						<input id="other-season" type="number" inputmode="numeric" min="0" max="9999" required
+							bind:value={otherSeason} aria-describedby="other-hint" />
+					</div>
+					<div class="field">
+						<label for="other-variant">Variant</label>
+						<Select id="other-variant" bind:value={otherVariant}
+							options={variants.map((v) => ({ value: v.key, label: v.label }))} />
+					</div>
+					<button type="submit" class="secondary">Claim…</button>
+					<p id="other-hint" class="subtle">
+						For a season TMDB doesn't list, numbered the way releases number it (S02 of a show TMDB has
+						as one long season). You confirm it in the next step.
+					</p>
+				</form>
+			{/if}
 		</section>
 
 		<section aria-labelledby="history-heading">
@@ -232,6 +276,26 @@
 		gap: 0.4rem;
 		align-items: center;
 		margin-block-end: 0.5rem;
+	}
+	.other-season {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		align-items: end;
+		margin-block-start: var(--space-4);
+	}
+	.other-season h3 {
+		flex-basis: 100%;
+		margin: 0;
+		font-size: var(--text-base);
+	}
+	.other-season input {
+		width: 7rem;
+	}
+	.other-season p {
+		flex-basis: 100%;
+		margin: 0;
+		font-size: var(--text-sm);
 	}
 	td button.small {
 		padding: 0.15rem 0.6rem;

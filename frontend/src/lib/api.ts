@@ -37,6 +37,8 @@ export interface BrowseItem {
 	episode_count: number | null;
 	/** The season's own air date (TV); release_date is the series' first air date. */
 	air_date: string | null;
+	/** False for a season TMDB doesn't list that has a claim or a release; null for movies. */
+	listed: boolean | null;
 	state: 'open' | 'claimed' | 'released';
 	claimed_by: string | null;
 }
@@ -182,6 +184,15 @@ export interface HistoryPage {
 	items: ClaimInfo[];
 }
 
+export interface TitleSeason {
+	season_number: number;
+	name: string | null;
+	episode_count: number | null;
+	air_date: string | null;
+	/** False for a season TMDB doesn't list that has a claim or a release. */
+	listed: boolean;
+}
+
 export interface TitleHistory {
 	media_type: 'movie' | 'tv';
 	tmdb_id: number;
@@ -190,7 +201,9 @@ export interface TitleHistory {
 	release_date: string | null;
 	poster_path: string | null;
 	imdb_id: string | null;
-	seasons: number[];
+	/** False once the title left the catalog. */
+	in_catalog: boolean;
+	seasons: TitleSeason[];
 	claims: ClaimDetail[];
 	releases: {
 		id: number;
@@ -310,6 +323,11 @@ export interface Eligibility {
 	blocked: string | null;
 	blocked_message: string | null;
 	needs_confirmation: boolean;
+	/** Seasons: TMDB's season numbers, and whether it lists this one (null for movies). */
+	listed_seasons: number[] | null;
+	season_listed: boolean;
+	/** Set when TMDB doesn't list the season: createClaim then needs confirmUnlisted. */
+	unlisted_message: string | null;
 }
 
 export interface ClaimInfo extends WorkRef {
@@ -568,8 +586,8 @@ export const api = {
 		if (work.season_number !== null) q.set('season_number', String(work.season_number));
 		return request<Eligibility>('GET', `/claims/check?${q}`);
 	},
-	createClaim: (work: WorkRef, confirm = false) =>
-		request<ClaimInfo>('POST', '/claims', { ...work, confirm }),
+	createClaim: (work: WorkRef, confirm = false, confirmUnlisted = false) =>
+		request<ClaimInfo>('POST', '/claims', { ...work, confirm, confirm_unlisted: confirmUnlisted }),
 	cancelClaim: (id: number, reason?: string) =>
 		request<ClaimInfo>('POST', `/claims/${id}/cancel`, { reason: reason || null }),
 	history: (q: URLSearchParams) => request<HistoryPage>('GET', `/claims/history?${q}`),

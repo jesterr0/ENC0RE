@@ -12,6 +12,8 @@
 	let elig = $state<Eligibility | null>(null);
 	let error = $state<string | null>(null);
 	let confirmRelease = $state(false);
+	// A season TMDB doesn't list (decision 0002) needs its own confirmation.
+	let confirmUnlisted = $state(false);
 	let busy = $state(false);
 
 	export async function open(target: WorkRef, season: string | null) {
@@ -20,6 +22,7 @@
 		elig = null;
 		error = null;
 		confirmRelease = false;
+		confirmUnlisted = false;
 		shown = true;
 		try {
 			elig = await api.checkClaim(target);
@@ -34,7 +37,7 @@
 		busy = true;
 		error = null;
 		try {
-			await api.createClaim(work, confirmRelease);
+			await api.createClaim(work, confirmRelease, confirmUnlisted);
 			shown = false;
 			onclaimed();
 		} catch (e) {
@@ -47,7 +50,10 @@
 	}
 
 	const canClaim = $derived(
-		!!elig && !elig.blocked && (!elig.needs_confirmation || confirmRelease)
+		!!elig &&
+			!elig.blocked &&
+			(!elig.needs_confirmation || confirmRelease) &&
+			(elig.season_listed || confirmUnlisted)
 	);
 </script>
 
@@ -64,6 +70,9 @@
 	{/if}
 
 	{#if elig}
+		{#if elig.unlisted_message}
+			<p class="unlisted" id="unlisted-note">{elig.unlisted_message}</p>
+		{/if}
 		{#if elig.claim_limit !== null}
 			<p class="muted">You have {elig.active_claims} of {elig.claim_limit} active claims.</p>
 		{/if}
@@ -86,6 +95,12 @@
 	{#if error && error !== elig?.blocked_message}<p class="error" role="alert">{error}</p>{/if}
 
 	<form onsubmit={submit} class="stack">
+		{#if elig && !elig.season_listed && !elig.blocked}
+			<label class="inline">
+				<input type="checkbox" bind:checked={confirmUnlisted} aria-describedby="unlisted-note" />
+				Claim Season {work?.season_number} anyway
+			</label>
+		{/if}
 		{#if elig?.needs_confirmation && !elig.blocked}
 			<label class="inline">
 				<input type="checkbox" bind:checked={confirmRelease} /> Claim it anyway
@@ -112,6 +127,9 @@
 	.scope dd {
 		margin: 0;
 		font-weight: 600;
+	}
+	.unlisted {
+		margin: 0.75rem 0 0;
 	}
 	.releases ul {
 		margin: 0.25rem 0 0.75rem;

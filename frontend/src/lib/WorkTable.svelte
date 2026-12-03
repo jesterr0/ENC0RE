@@ -12,6 +12,7 @@
 	import WorkCards from './WorkCards.svelte';
 	import { STATE_LABEL, groupWork, itemName, itemYear, summary, yearRange } from './work.ts';
 	import MemberName from './MemberName.svelte';
+	import NotOnTmdb from './NotOnTmdb.svelte';
 
 	let {
 		result,
@@ -131,6 +132,7 @@
 					{#if mediaType === 'tv'}
 						<td data-label="Season">
 							{item.season_name ?? `Season ${item.season_number}`}
+							{#if item.listed === false}<NotOnTmdb />{/if}
 							{#if item.episode_count}<span class="muted"> · {item.episode_count} ep</span>{/if}
 						</td>
 					{/if}

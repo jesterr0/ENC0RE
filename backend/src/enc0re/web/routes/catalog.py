@@ -28,6 +28,8 @@ class BrowseItemOut(BaseModel):
     season_name: str | None
     episode_count: int | None
     air_date: date | None
+    # False for a season TMDB doesn't list that has a claim or a release; None for movies.
+    listed: bool | None = None
     state: Literal["open", "claimed", "released"]
     claimed_by: str | None
 
