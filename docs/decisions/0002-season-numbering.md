@@ -1,59 +1,74 @@
 # 0002: Season numbering that differs from TMDB
 
-Status: **proposed** (2026-12-02), waiting for the owner's choice. Not in PROJECT_PLAN's scope yet; it is listed under Open questions there.
+Status: **proposed** (2026-12-02, revised the same day after measuring), waiting for the owner's go-ahead. Listed under Open questions in PROJECT_PLAN.
 
-## The case
+## Decision (proposed)
 
-Frieren: Beyond Journey's End (TMDB tv 209867). Checked against the TMDB API on 2026-12-02:
+**A season number in Enc0re is the release's numbering**, the number in release names and in a tracker's season field (UNIT3D's `season_number`). TMDB supplies metadata only: which seasons to suggest, their names, episode counts and air dates.
 
-- TMDB's default order: **one season of 38 episodes** (plus 26 specials). TMDB-Service uses this order after re-import.
-- Release groups and trackers call episodes 29–38 **Season 2** (`Frieren.S02.1080p…`).
-- TMDB has the split anyway, as **episode groups** (alternate orderings) on the series: "Seasons" (type 6, production) and "Absolute Order" (type 2) both define *Season 2 = S1E29–S1E38*. Other groups on the same show: "Cours" (3 parts), "Story Arcs" (7).
+1. **Claims stay as they are:** `(media_type, tmdb_id, season_number, variant_key)`. No episode ranges in claims or releases. Matching already compares the release's season number with the claim's, so it doesn't change.
+2. **Members can claim a season TMDB doesn't list** (UNIT3D style): the claim dialog accepts a season number, says "TMDB lists seasons 1–N; claim Season M anyway?", and the claim keeps that number. Browse and the title page then show that season (from claims and releases), so it doesn't disappear.
+3. **TMDB's default seasons are the suggestions**, as today. They are right for about 97% of series (measurements below).
+4. **Episode groups are optional per-series metadata.** TMDB-Service stores them; a manager can pick one group for a series as "how releases number this show" (Frieren: "Seasons", where Season 2 = S1E29–S1E38). Browse and the title page then show that group's parts as the seasons, with their episode counts. Groups are **never applied automatically**: most of them are production or DVD orders that releases don't follow.
+5. **Sightings for a season nobody claimed and TMDB doesn't list** are recorded as releases for that season number and show on the title page, not dropped out of view.
+6. **The release source contract** (`docs/contracts/release-source.md`) says plainly that `season` is the release's own numbering. No version change: that's what adapters already send.
 
-Earlier TMDB itself had a Season 2 (TMDB-Service's copy from about January 2026 still showed S1 with 28 episodes and S2 with 1), then merged it into Season 1. So TMDB numbering can change after claims exist.
+### Why this is the low-regret core choice
 
-## What happens in Enc0re today
+- **No data migration now or later.** Claim identity doesn't change; only where the list of suggested seasons comes from changes.
+- **Same unit as the trackers.** A UNIT3D torrent's `season_number` maps 1:1 onto a claim, so adapters stay simple.
+- **TMDB renumbering can't break claims.** When TMDB merges or splits seasons (Frieren went from S1 + S2 to one S1 in 2026), only the display metadata changes; claims, releases and history keep their numbers.
+- **Episode groups are additive.** They can arrive in TMDB-Service later without touching claims. If episode claims ever come (reserved in PROJECT_PLAN), they use the same numbering: season M, episode E as releases name them.
 
-- Claimable seasons are TMDB's default seasons (`catalog_season`). After the merge, nobody can claim "Season 2"; a claim on Season 1 means all 38 episodes.
-- A claim made on S2 before the merge stays active, and an `S02` pack still completes it, because matching uses the season number in the release name.
-- An `S02` pack with no claim is recorded as a release for S2, a season no page shows. It is silently invisible.
-- TMDB-Service itself is correct when it runs: re-importing a series replaces its seasons, removed ones included. On the VM its schedules (`CRON_CHANGES_SYNC`, `CRON_PRUNE`, `CRON_MISSING_ONLY`, `CRON_FULL_SWEEP`) are all `disable`, so its data had stopped at about January 2026. TMDB-Service stores seasons with episode counts, but no episodes and no episode groups.
+The cost of the alternative (TMDB numbering plus a stored episode range in every claim and release, translated at match time) is a mapping layer that has to be right for every show, edited by people, and re-keyed whenever TMDB changes. It buys exact episode coverage, which nothing in the first release uses.
 
-## How UNIT3D does it
+### The one thing to watch
 
-UNIT3D (master, read 2026-12-02) stores **no seasons at all**. It fetches `/tv/{id}` only (no season or episode-group endpoints), keeps `number_of_seasons` and `number_of_episodes` on one `tmdb_tv` row, and refreshes a show when a torrent of it is uploaded or edited (at most every 8 hours; a manual `fetch:meta` command refreshes all). A torrent's `season_number` and `episode_number` are whatever the uploader types (integers ≥ 0, never checked against TMDB). Specials, anime and split seasons get no special handling.
+Overlapping claims: on a show where releases split TMDB's Season 1, one member could claim "Season 1" (meaning TMDB's 38 episodes) and another "Season 2" (episodes 29–38). Handled by showing what each number means: the claim dialog shows the episode count it's based on (TMDB's, or the chosen group's), and once a manager picks the group, Season 1 shows 28 episodes. Not something the core can prevent without episode ranges, and not worth them.
 
-That works for a tracker because a torrent already exists when it is numbered. Enc0re can't copy it whole: a claim names its unit **before** any release exists, so Enc0re needs a list of claimable seasons up front. What Enc0re can take from UNIT3D: trust the release's own season number when matching, and fetch per-show data on demand.
+## The case: Frieren (TMDB tv 209867), checked against the TMDB API
 
-## What any fix needs (the core mechanism)
+- Default order: one season of 38 episodes plus 26 specials.
+- Releases call episodes 29–38 Season 2.
+- Episode groups on the show: "Seasons" (type 6) and "Absolute Order" (type 2) both define Season 2 = S1E29–S1E38; also "Cours" (3 parts) and "Story Arcs" (7).
+- TMDB used to have a separate Season 2 and merged it in 2026. TMDB-Service handles that correctly when it re-imports (tested: `manage_jobs add_series --id 209867` replaced S1 28 + S2 1 with S1 38).
 
-Whatever the data source, the clean model is the same:
+## How often TMDB's default differs (measured 2026-12-02)
 
-1. **Season layout per series.** The claimable seasons of a series are a list of units, each a TMDB episode range (`Season 2 = S1E29–S1E38`). The default layout is TMDB's own seasons, so nothing changes for ordinary shows.
-2. **Claims and releases keep their range.** Store the TMDB episode range with each claim and release next to its unit number. If TMDB renumbers later, the work is still identified, and a check can flag units whose range no longer fits TMDB's data, instead of orphaning them.
-3. **Matching through the layout.** A release's season number (`S02`) is looked up in the series' layout. An `S02` that the layout doesn't have goes to review with a reason (`unknown_season`), never to an invisible release.
-4. **Changing a layout re-keys like the variant profile does** (milestone 2.2): active claims whose unit changes go to a review list; history keeps what was claimed.
-5. **Who sets it:** managers, per installation (installations can number the same show differently). Members can see the layout on the title page.
+TMDB API, 1,000 series from TMDB-Service: the 500 most popular and 500 random ones with at least 5 votes. "Differs" means the series has a season-style episode group (type 6, or a group named like seasons in any language) whose number of non-special parts differs from TMDB's season count.
 
-## Options for where layouts come from
+| Sample | Has any episode group | Season-style group that differs |
+| --- | --- | --- |
+| Popular, all (500) | 14.4% | 3.0% |
+| Popular, Japanese animation (10) | 40% | 20% |
+| Popular, not animation (468) | 12.6% | 2.6% |
+| Random, all (500) | 8.4% | 2.4% |
+| Random, Japanese animation (59) | 16.9% | 8.5% |
+| Random, not animation (409) | 5.9% | 1.5% |
 
-| | Option | Work | Trade-offs |
-| --- | --- | --- | --- |
-| **A** | **Extend TMDB-Service with episode groups**; Enc0re projects them and offers them as layout presets; managers pick one per series or enter ranges by hand. | TMDB-Service: about a day (`episode_groups` via `append_to_response`, then one call per group, only for series that have groups; tables for groups and their parts). Enc0re: projection about half a day, plus the core mechanism. | Keeps "TMDB-Service owns catalog metadata" (PROJECT_PLAN, data ownership) and one import serves both groups. Needs TMDB-Service's schedules on. Changes the owner's other project. |
-| **B** | **Enc0re fetches TMDB itself, on demand** (UNIT3D style): when a manager opens a series' layout, Enc0re calls `/tv/{id}?append_to_response=episode_groups` and the group details, caches them. | About 1.5 days plus the core mechanism. | Fresh data exactly for the shows that matter. Every installation needs its own TMDB API key, and catalog data then comes from two places. Changes the data-ownership rule in PROJECT_PLAN. |
-| **C** | **Manual layouts only**: managers type the ranges; no new data. | The core mechanism only. | Works with today's data and no TMDB-Service change. More manual work per show, and typing errors are possible (the editor can check ranges against episode counts). A or B can add presets later without changing the model. |
-| **D** | **Follow TMDB strictly**, plus the two safety fixes (unknown season → review; flag claims whose season vanished). | About half a day. | No new concept. Groups that release Frieren as S02 complete those claims by hand. |
+So it's not anime only, but anime is several times more likely. The non-anime cases are mostly production or DVD orders that releases don't use: Grey's Anatomy "Production Order" (17 parts vs 22 seasons), Family Guy "Production" (23 vs 24), Lucifer "Production Order" (4 vs 6), Columbo DVD order (13 vs 10). Releases of those shows follow TMDB's default, which is why groups must be chosen by a person per show, not applied by rule. Group types seen, by count: DVD 33, absolute 31, TV 28, digital 28, production 24, original air date 17, story arc 12. Many groups are incomplete (fan-entered).
 
-The core mechanism (A, B, C) is about 3–4 days: data model and migration, Browse / `check_work` / title page reading seasons through one function, matching, the manager's layout editor with a preview, re-keying review, tests.
+## How UNIT3D does it (master, read 2026-12-02)
 
-## Recommendation
+UNIT3D stores no seasons. It fetches `/tv/{id}` only, keeps `number_of_seasons` and `number_of_episodes` on one `tmdb_tv` row, and refreshes a show when one of its torrents is uploaded or edited (at most every 8 hours; `fetch:meta` refreshes all, run by hand). A torrent's `season_number` and `episode_number` are whatever the uploader types (integers ≥ 0, never checked). That's the model in point 2 above. Enc0re can't do *only* that, because a claim names its unit before a release exists, so it also needs suggested seasons (points 3 and 4).
 
-**C now, A later.** Build the layout mechanism with manual ranges first: it fixes the problem for every source of numbering (TMDB groups, TVDB, a tracker's habit), needs no change outside this repository, and its model doesn't change when presets arrive. Then add episode groups to TMDB-Service (A) so the editor can offer "TMDB: Seasons (production)" as a one-click preset. Do the two safety fixes from D in the same step.
+## Work
 
-Not blocking 0.1.0: adding layouts later is an ordinary migration (every existing claim gets the default layout's range filled in from the catalog).
+| Part | Where | Size |
+| --- | --- | --- |
+| Episode groups: add `episode_groups` to the `/tv/{id}` `append_to_response` (no extra request for the ~90% of series without groups), then one `/tv/episode_group/{id}` request per group; tables for groups and their parts (name, order, episode count, first and last episode, air date); the same in the full sweep's CSV path and the per-series task. Adds roughly a third more requests to a full sweep (groups on ~8–14% of series, often several each). | TMDB-Service | ~1 day |
+| Unlisted seasons: `check_work` accepts a season number TMDB doesn't list with an explicit confirmation flag (error code for the dialog), Browse and title page include seasons that have claims or releases, matching records them visibly. Contract wording. | Enc0re core | ~1 day |
+| Episode groups in Enc0re: project them, a per-series "season numbering" choice for managers (default or one group, with a preview), Browse and title page use it. | Enc0re | ~1.5 days, after TMDB-Service |
 
-## Questions for the owner
+Not blocking 0.1.0: none of it changes claim identity, so it can land before or after the first release.
 
-1. A, B, C or D (or C now and A later, as recommended)?
-2. Should members be able to *suggest* a layout for a series (a manager approves), or is it managers only?
-3. Should a manager's layout apply only to the TMDB default seasons it replaces, or may a layout also split a season into cours (three parts for Frieren)? The model allows both; the editor and matching are simpler with seasons only.
+## Rejected
+
+- **TMDB numbering plus episode ranges in every claim** (the first draft's option C/A): exact but a mapping layer people must maintain and re-key; nothing in the first release needs episode coverage.
+- **Applying episode groups automatically:** wrong for most non-anime shows (production and DVD orders).
+- **Enc0re calling TMDB directly** (UNIT3D style fetching): every installation would need a TMDB key, and catalog data would come from two places; TMDB-Service already has the data path and rate limiting.
+
+## Open details for the owner
+
+1. Can members pick a series' numbering (episode group), or only managers? Proposed: managers, since it changes what every member sees.
+2. Unlisted seasons: any number, or at most TMDB's count + some margin? Proposed: any number 0–9999 (the contract's range), with the confirmation.
