@@ -2,6 +2,7 @@
 name = "enc0re-reference-adapter"
 version = "0.1.0"
 description = "Reference release source and completion consumer for Enc0re (synthetic input)"
+license = "MIT"
 requires-python = ">=3.12"
 # Standard library only: an adapter needs nothing from the core.
 dependencies = []

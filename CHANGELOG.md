@@ -8,6 +8,9 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Added
+- MIT `LICENSE` and `THIRD_PARTY_NOTICES.md` (Python packages in the image, bundled npm packages, uv, the base image, TMDB's logo and data); both are copied into the image under `/app/`. The frontend build writes `third-party-licenses.txt` (full license texts of every bundled npm package), served at `/third-party-licenses.txt`. The core, the reference adapter and the test kit declare `license = "MIT"`.
+
 ## [0.1.0-dev.2] - 2026-12-03
 
 First published image, for trying an installation before 0.1.0. The same code as 0.1.0-dev.1, whose CI run failed before publishing (two CI-only bugs, fixed here).

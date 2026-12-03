@@ -27,6 +27,7 @@ COPY backend/ ./
 RUN uv sync --frozen --no-dev
 
 COPY --from=frontend /src/frontend/build /app/frontend
+COPY LICENSE THIRD_PARTY_NOTICES.md /app/
 COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # /data/ext: a writable place for extensions' own files; mount a volume there
 # (docs/extensions.md).

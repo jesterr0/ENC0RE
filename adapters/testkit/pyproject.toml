@@ -2,6 +2,7 @@
 name = "enc0re-adapter-testkit"
 version = "0.1.0"
 description = "Compatibility checks for Enc0re release sources and completion consumers"
+license = "MIT"
 readme = "README.md"
 requires-python = ">=3.12"
 # Nothing from the core: the kit carries its own copy of the contract rules.

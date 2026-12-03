@@ -57,3 +57,7 @@ docker compose up -d
 - [docs/install.md](docs/install.md): installing with Compose, connecting TMDB-Service (shared, remote or bundled), HTTPS behind a reverse proxy, first-run setup, upgrading.
 - [docs/configuration.md](docs/configuration.md): every environment variable and instance setting.
 - [docs/extensions.md](docs/extensions.md): writing, testing and installing release sources and completion consumers.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party software in the image and the web interface, and TMDB's terms: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
