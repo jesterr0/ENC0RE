@@ -38,7 +38,7 @@ EXTENSION = {
 | `contract` | Version of this registration format, `MAJOR.MINOR`. Required. |
 | `id` | Lowercase letters, digits, `.`, `_`, `-`; starts with a letter; at most 64 characters. The entry point name is the ID; `id` is only a cross-check. Never change it: the core keys delivery state on it. |
 | `name` | Display name. Defaults to the ID. |
-| `capabilities` | At least one of `release_source` and `completion_consumer`. Each has `contract`, the version of that capability's contract the extension was written against. A `completion_consumer` also names its `deliver` function as `module:function`. A release source runs as its own process and talks to the core over HTTP, so it names nothing to load. |
+| `capabilities` | At least one of `release_source` and `completion_consumer`. Each has `contract`, the version of that capability's contract the extension was written against. A `completion_consumer` also names its `deliver` function as `module:function` and, from contract 1.1, may list the `events` it receives (default `claim.completed`; see [completion-event.md](completion-event.md#choosing-events-11)). A release source runs as its own process and talks to the core over HTTP, so it names nothing to load. |
 | `config` | The environment variables the extension reads: `name` (upper case), `type` (`string`, `int`, `bool`, `path`, `url`), `secret`, `required`, `description`. |
 
 The extension's version is its distribution's version.
@@ -54,7 +54,7 @@ ENC0RE_EXTENSIONS=my-tracker,reference
 Installed but unlisted extensions are never loaded by the web server or the worker. A completion consumer's name (on **Releases → Deliveries**) is its extension ID.
 
 - `enc0re extensions` lists every installed extension: version, enabled or not, capabilities with their contract versions, each setting as set or not set (values are never printed), problems and warnings. It imports each registration module to read it.
-- `enc0re check` checks the enabled ones and exits non-zero if one is not installed, installed twice, has an invalid registration, needs a contract version this core does not support, cannot find its `deliver` module, or has a required setting unset or a setting of the wrong type. `enc0re web` and `enc0re worker` run the same check before migrating, so an incompatible upgrade stops before touching the database.
+- `enc0re check` checks the enabled ones and exits non-zero if one is not installed, installed twice, has an invalid registration, needs a contract version this core does not support, cannot find its `deliver` module, names an event type it can't receive, or has a required setting unset or a setting of the wrong type. `enc0re web` and `enc0re worker` run the same check before migrating, so an incompatible upgrade stops before touching the database.
 - `GET /api/version` lists the contract versions a running core supports.
 
 ## Compatibility

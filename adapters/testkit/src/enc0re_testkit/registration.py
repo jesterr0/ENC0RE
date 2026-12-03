@@ -16,7 +16,15 @@ from typing import Any
 
 ENTRY_POINT_GROUP = "enc0re.extensions"
 REGISTRATION_CONTRACTS = ("1.0",)
-CAPABILITY_CONTRACTS = {"release_source": ("1.0",), "completion_consumer": ("1.0",)}
+CAPABILITY_CONTRACTS = {"release_source": ("1.0",), "completion_consumer": ("1.0", "1.1")}
+# Event type -> (payload version, consumer contract that introduced it).
+EVENT_TYPES = {
+    "claim.completed": (1, "1.0"),
+    "claim.created": (1, "1.1"),
+    "claim.canceled": (1, "1.1"),
+    "claim.expired": (1, "1.1"),
+    "claim.renewed": (1, "1.1"),
+}
 FIELD_TYPES = ("string", "int", "bool", "path", "url")
 ID_RE = re.compile(r"^[a-z][a-z0-9._-]{0,63}$")
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
@@ -55,6 +63,34 @@ def _field_problems(raw: Any) -> list[str]:
     for flag in ("secret", "required"):
         if not isinstance(raw.get(flag, False), bool):
             problems.append(f"config field {name!r}: {flag!r} must be true or false")
+    return problems
+
+
+def _version(value: str) -> tuple[int, int] | None:
+    m = VERSION_RE.match(value)
+    return (int(m[1]), int(m[2])) if m else None
+
+
+def _events_problems(cap: dict, version: str | None) -> list[str]:
+    """Problems with a completion consumer's optional `events` list."""
+    raw = cap.get("events")
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or not raw or not all(isinstance(e, str) for e in raw):
+        return ["completion_consumer 'events' must be a non-empty list of strings"]
+    problems = []
+    if len(set(raw)) != len(raw):
+        problems.append("completion_consumer 'events' lists a type twice")
+    for event_type in raw:
+        if event_type not in EVENT_TYPES:
+            problems.append(f"unknown event type {event_type!r}")
+            continue
+        since = EVENT_TYPES[event_type][1]
+        have = _version(version) if version else None
+        if have is not None and have < _version(since):
+            problems.append(
+                f"event type {event_type!r} needs completion_consumer contract {since} or later"
+            )
     return problems
 
 
@@ -97,7 +133,10 @@ def check_registration(ext_id: str, raw: Any) -> list[str]:
                 f"(knows {', '.join(CAPABILITY_CONTRACTS[name])})"
             )
         target = cap.get("deliver")
+        if name != "completion_consumer" and "events" in cap:
+            problems.append(f"{name} takes no 'events'")
         if name == "completion_consumer":
+            problems += _events_problems(cap, version)
             if not isinstance(target, str) or not TARGET_RE.match(target):
                 problems.append("completion_consumer needs 'deliver': 'module:function'")
             elif find_spec(target.split(":")[0]) is None:

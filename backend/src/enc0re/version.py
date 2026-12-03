@@ -6,14 +6,14 @@ contract versions, not the core version (docs/contracts/).
 """
 
 from enc0re import __version__
+from enc0re.event_types import EVENT_TYPES
 from enc0re.ingest import SUPPORTED_CONTRACTS
-from enc0re.matching.complete import EVENT_TYPE, EVENT_VERSION
 
 # Contract name -> supported versions, oldest first.
 CONTRACTS: dict[str, list[str]] = {
     "extension": ["1.0"],  # the registration format (enc0re.extensions)
     "release_source": list(SUPPORTED_CONTRACTS),
-    "completion_consumer": ["1.0"],
+    "completion_consumer": ["1.0", "1.1"],
 }
 
 # Contract name -> {version: note}: still supported, to be dropped in a later
@@ -21,7 +21,7 @@ CONTRACTS: dict[str, list[str]] = {
 DEPRECATED_CONTRACTS: dict[str, dict[str, str]] = {}
 
 # Event type -> payload versions the core emits.
-EVENTS: dict[str, list[int]] = {EVENT_TYPE: [EVENT_VERSION]}
+EVENTS: dict[str, list[int]] = {t: [v] for t, (v, _) in EVENT_TYPES.items()}
 
 
 def version_info() -> dict:

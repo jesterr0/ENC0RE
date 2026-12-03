@@ -65,7 +65,7 @@ class TestMyConsumer(ConsumerChecks):
         return my_consumer.deliver
 ```
 
-It sends `claim.completed` version 1 events: an automatic and a manual completion, the same event twice (delivery is at least once), and an event with fields from a later minor version. `deliver` must not raise for any of them. Add your own assertions after the `yield` if you use one, as `adapters/reference/tests/test_contract.py` does.
+It sends `claim.completed` version 1 events: an automatic and a manual completion, the same event twice (delivery is at least once), and an event with fields from a later minor version. If your registration names `events` (contract 1.1), add an `events` fixture returning the same list; the checks then send a sample of each type, with both the member's and a manager's version of `claim.canceled` and `claim.renewed`. `sample_event(event_type=...)` builds any of them for your own tests. `deliver` must not raise for any of them. Add your own assertions after the `yield` if you use one, as `adapters/reference/tests/test_contract.py` does.
 
 ## Other helpers
 

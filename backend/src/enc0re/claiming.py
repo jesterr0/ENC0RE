@@ -23,7 +23,9 @@ from sqlalchemy import func, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from enc0re.event_types import CLAIM_CANCELED, CLAIM_CREATED, CLAIM_EXPIRED, CLAIM_RENEWED
 from enc0re.models import CatalogSeason, CatalogTitle, Claim, ClaimEvent, Release, User
+from enc0re.outbox import publish, username
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
 from enc0re.variants import PROFILE_LOCK_ID, current_profile
 
@@ -342,6 +344,10 @@ def _new_expiry(db: Session):
 def _event(
     db: Session, claim: Claim, kind: str, actor_id: int | None, reason: str | None = None
 ) -> None:
+    """Record a claim transition in its history and, for consumers, in the outbox.
+
+    `completed` is published by enc0re.matching.complete, which adds the release.
+    """
     db.add(
         ClaimEvent(
             claim_id=claim.id,
@@ -352,6 +358,18 @@ def _event(
         )
     )
     db.flush()
+    actor = username(db, actor_id)
+    if kind == "created":
+        publish(db, claim, CLAIM_CREATED)
+    elif kind == "canceled":
+        publish(db, claim, CLAIM_CANCELED, cancellation={"actor": actor, "reason": reason})
+    elif kind in ("renewed", "extended"):
+        publish(
+            db,
+            claim,
+            CLAIM_RENEWED,
+            renewal={"mode": kind, "actor": actor, "reason": reason},
+        )
 
 
 def renew_claim(db: Session, claim_id: int, actor: User) -> Claim:
@@ -415,4 +433,12 @@ def expire_due_claims(db: Session) -> list[int]:
                 select(Claim.id, text("'expired'"), Claim.expires_at).where(Claim.id.in_(ids)),
             )
         )
+        expired = db.scalars(
+            select(Claim)
+            .where(Claim.id.in_(ids))
+            .order_by(Claim.id)
+            .execution_options(populate_existing=True)
+        )
+        for claim in expired:
+            publish(db, claim, CLAIM_EXPIRED)
     return ids

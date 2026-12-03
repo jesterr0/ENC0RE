@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from enc0re import extensions, ingest
+from enc0re.event_types import EVENT_TYPES
 from enc0re.version import CONTRACTS
 
 KIT = Path(__file__).resolve().parents[2] / "adapters" / "testkit" / "src"
@@ -163,6 +164,7 @@ def test_limits_and_versions_agree():
     for cap, versions in kit_reg.CAPABILITY_CONTRACTS.items():
         assert list(versions) == CONTRACTS[extensions.CAPABILITIES[cap]]
     assert kit_reg.FIELD_TYPES == extensions.FIELD_TYPES
+    assert kit_reg.EVENT_TYPES == EVENT_TYPES
     for name in ("ID_RE", "ENV_RE", "VERSION_RE", "TARGET_RE"):
         assert getattr(kit_reg, name).pattern == getattr(extensions, name).pattern
 
@@ -192,6 +194,63 @@ REGISTRATIONS = [
     ("x", reg(config=[{"name": "A_B", "type": "float"}])),
     ("x", reg(config=[{"name": "A"}, {"name": "A"}])),
     ("x", ["not", "a", "dict"]),
+    (
+        "x",
+        reg(
+            capabilities={
+                "completion_consumer": {
+                    "contract": "1.1",
+                    "deliver": "json:dumps",
+                    "events": ["claim.created"],
+                }
+            }
+        ),
+    ),
+    (
+        "x",
+        reg(
+            capabilities={
+                "completion_consumer": {
+                    "contract": "1.0",
+                    "deliver": "json:dumps",
+                    "events": ["claim.created"],
+                }
+            }
+        ),
+    ),
+    (
+        "x",
+        reg(
+            capabilities={
+                "completion_consumer": {
+                    "contract": "1.0",
+                    "deliver": "json:dumps",
+                    "events": ["claim.completed"],
+                }
+            }
+        ),
+    ),
+    (
+        "x",
+        reg(
+            capabilities={
+                "completion_consumer": {
+                    "contract": "1.1",
+                    "deliver": "json:dumps",
+                    "events": ["nope"],
+                }
+            }
+        ),
+    ),
+    (
+        "x",
+        reg(
+            capabilities={
+                "completion_consumer": {"contract": "1.1", "deliver": "json:dumps", "events": []}
+            }
+        ),
+    ),
+    ("x", reg(capabilities={"release_source": {"contract": "1.0", "events": ["claim.created"]}})),
 ]
 
 

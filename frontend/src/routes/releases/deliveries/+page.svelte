@@ -99,7 +99,7 @@
 									<button class="secondary small" onclick={() => retry(d)}>Retry now</button>
 								</div>
 								<p class="muted small">
-									Event {d.event_id} · completed {ago(d.created_at)}
+									<code>{d.event_type}</code> {d.event_id} · {ago(d.created_at)}
 									{#if d.status === 'pending'}· next attempt {ago(d.next_attempt_at)}{/if}
 								</p>
 								{#if d.last_error}<p class="error small">{d.last_error}</p>{/if}

@@ -14,7 +14,7 @@ A source is trusted (its sightings can complete claims) or untrusted (every sigh
 | --- | --- | --- | --- | --- |
 | `trusted` | yes | yes | yes | only for unresolved matches |
 | `review` (today's untrusted) | after a manager confirms | after confirmation | after confirmation | every sighting |
-| `observe` (new) | yes | yes (owner to confirm) | never | none: unresolved sightings are kept as `ignored` with their reason, visible on the source's page |
+| `observe` (new) | yes | yes (owner, 2026-12-03) | never | none: unresolved sightings are kept as `ignored` with their reason, visible on the source's page |
 
 - An observe sighting that would have completed a claim is recorded as the release only (`observed_only`, a new reason code). If a trusted source later sees the same release, that sighting completes the claim as usual.
 - The checks still run (group tag, identity, scope, variant), so other groups' releases and junk stay out of the list.
@@ -25,9 +25,9 @@ A source is trusted (its sightings can complete claims) or untrusted (every sigh
 - Search by title or name; filter by media type, variant, **seen on** source, and **not seen on** source (the "on X but not on Y yet" view).
 - Read API counterpart in G5 (`GET /api/v1/releases` with the same filters).
 
-## Open
+## Decided
 
-Should `observe` sightings count as an existing release on Browse, Suggestions and the claim form? Proposed yes: they pass the same group and identity checks, and the work exists. Today's untrusted sightings don't count, because nobody checked them.
+Observe sightings count as an existing release on Browse, Suggestions and the claim form (owner, 2026-12-03): they pass the same group and identity checks, and the work exists. Review-mode sightings still count only after a manager confirms them.
 
 ## Tests
 

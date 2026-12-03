@@ -8,6 +8,10 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Added
+- Claim lifecycle events for consumers (completion consumer contract 1.1): `claim.created`, `claim.canceled`, `claim.expired` and `claim.renewed`, written in the same transaction as the change. A consumer receives them only if its registration lists them under `events`; 1.0 consumers keep receiving `claim.completed` only. Every event's `claim` gains `expires_at`. `GET /api/version` lists contract 1.1 and the new event types. **Releases → Deliveries** shows each delivery's event type. The adapter test kit validates `events`, builds samples of each type (`sample_event(event_type=...)`) and checks a consumer against the types it names.
+- Migration `0003` adds `consumer_subscription`; existing consumers keep their `claim.completed` stream from when they were first seen.
+
 ## [0.1.0] - 2026-12-03
 
 First release. Everything in 0.1.0-dev.1, 0.1.0-dev.2 and the 0.1.0 baseline below, plus:

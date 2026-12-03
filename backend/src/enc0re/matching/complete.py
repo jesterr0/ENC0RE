@@ -9,26 +9,17 @@ caller's transaction, so they commit (or roll back) together.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from enc0re.claiming import _event
-from enc0re.models import Claim, OutboxEvent, Release, ReleaseSource, Sighting, User
-
-EVENT_TYPE = "claim.completed"
-EVENT_VERSION = 1
-
-
-def _iso(value: datetime | None) -> str | None:
-    # Events are always in UTC, whatever the database session's time zone.
-    return value.astimezone(UTC).isoformat() if value else None
+from enc0re.event_types import CLAIM_COMPLETED
+from enc0re.models import Claim, Release, ReleaseSource, Sighting, User
+from enc0re.outbox import iso, publish
 
 
-def _payload(
+def _sections(
     db: Session,
-    claim: Claim,
     *,
     mode: str,
     reason: str | None,
@@ -36,22 +27,8 @@ def _payload(
     release: Release | None,
     sighting: Sighting | None,
 ) -> dict:
-    member = db.scalar(select(User.username).where(User.id == claim.member_id))
     source = db.get(ReleaseSource, sighting.source_id) if sighting else None
     return {
-        "type": EVENT_TYPE,
-        "version": EVENT_VERSION,
-        "occurred_at": _iso(claim.closed_at),
-        "claim": {
-            "id": claim.id,
-            "member": member,
-            "media_type": claim.media_type,
-            "tmdb_id": claim.tmdb_id,
-            "season_number": claim.season_number,
-            "variant_key": claim.variant_key,
-            "title": claim.title_snapshot,
-            "created_at": _iso(claim.created_at),
-        },
         "completion": {
             "mode": mode,
             "reason": reason,
@@ -63,7 +40,7 @@ def _payload(
                 "id": sighting.id,
                 "source": source.name if source else None,
                 "source_item_id": sighting.source_item_id,
-                "published_at": _iso(sighting.published_at),
+                "published_at": iso(sighting.published_at),
                 "url": sighting.url,
             }
             if sighting
@@ -102,13 +79,10 @@ def complete_claim(
     db.refresh(claim)
     _event(db, claim, "completed", actor.id if actor else None, reason)
 
-    payload = _payload(
-        db, claim, mode=mode, reason=reason, actor=actor, release=release, sighting=sighting
+    publish(
+        db,
+        claim,
+        CLAIM_COMPLETED,
+        **_sections(db, mode=mode, reason=reason, actor=actor, release=release, sighting=sighting),
     )
-    event = OutboxEvent(type=EVENT_TYPE, version=EVENT_VERSION, claim_id=claim.id, payload=payload)
-    db.add(event)
-    db.flush()
-    # The payload carries its own id so consumers see one self-contained document.
-    event.payload = {"event_id": str(event.id), **payload}
-    db.flush()
     return claim

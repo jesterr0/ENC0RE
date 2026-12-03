@@ -26,9 +26,15 @@ def test_version_endpoint_is_public(client):
         "contracts": {
             "extension": ["1.0"],
             "release_source": ["1.0"],
-            "completion_consumer": ["1.0"],
+            "completion_consumer": ["1.0", "1.1"],
         },
-        "events": {"claim.completed": [1]},
+        "events": {
+            "claim.completed": [1],
+            "claim.created": [1],
+            "claim.canceled": [1],
+            "claim.expired": [1],
+            "claim.renewed": [1],
+        },
     }
 
 

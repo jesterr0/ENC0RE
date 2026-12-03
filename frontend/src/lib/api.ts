@@ -470,6 +470,8 @@ export interface Delivery {
 	next_attempt_at: string;
 	last_error: string | null;
 	delivered_at: string | null;
+	/** claim.completed, claim.created, claim.canceled, claim.expired or claim.renewed. */
+	event_type: string;
 	claim_id: number | null;
 	title: string | null;
 	created_at: string;

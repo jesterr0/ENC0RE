@@ -135,7 +135,10 @@ def test_incompatible_contract_and_config_problems(monkeypatch):
 
 def test_deprecated_contract_warns(monkeypatch):
     monkeypatch.setitem(
-        extensions.DEPRECATED_CONTRACTS, "completion_consumer", {"1.0": "dropped in 3.0"}
+        # The newest 1.x serves a 1.0 consumer, so that is the version deprecated.
+        extensions.DEPRECATED_CONTRACTS,
+        "completion_consumer",
+        {"1.1": "dropped in 3.0"},
     )
     monkeypatch.setenv("TEST_EXT_TOKEN", "t")
     status = extensions.check_extension(extensions.parse_registration("x", reg(), None))

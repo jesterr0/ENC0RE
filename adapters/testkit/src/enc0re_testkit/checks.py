@@ -174,11 +174,13 @@ class AdapterChecks:
         assert "release_source" in reg["capabilities"], "declare the release_source capability"
 
 
-def sample_event(*, manual: bool = False, event_id: str | None = None) -> dict:
-    """A `claim.completed` version 1 event, as docs/contracts/completion-event.md shows."""
+def sample_event(
+    *, manual: bool = False, event_id: str | None = None, event_type: str = "claim.completed"
+) -> dict:
+    """A version 1 event of `event_type`, as docs/contracts/completion-event.md shows."""
     event = {
         "event_id": event_id or str(uuid.uuid4()),
-        "type": "claim.completed",
+        "type": event_type,
         "version": 1,
         "occurred_at": "2026-12-01T20:15:00+00:00",
         "claim": {
@@ -190,29 +192,56 @@ def sample_event(*, manual: bool = False, event_id: str | None = None) -> dict:
             "variant_key": "res=2160p",
             "title": "Game of Thrones",
             "created_at": "2026-11-20T10:00:00+00:00",
+            "expires_at": None,
         },
-        "completion": {
+    }
+    if event_type == "claim.completed":
+        event["completion"] = {
             "mode": "automatic",
             "reason": "Matched Show.S01.2160p.WEB-DL.DV-GRP from Tracker.",
             "actor": None,
-        },
-        "release": {"id": 7, "name": "Show.S01.2160p.WEB-DL.DV-GRP"},
-        "sighting": {
+        }
+        event["release"] = {"id": 7, "name": "Show.S01.2160p.WEB-DL.DV-GRP"}
+        event["sighting"] = {
             "id": 19,
             "source": "reference",
             "source_item_id": "abc-123",
             "published_at": "2026-12-01T20:00:00+00:00",
             "url": "https://tracker.example/t/abc-123",
-        },
-    }
-    if manual:
-        event["completion"] = {"mode": "manual", "reason": "Seen on the tracker", "actor": "bob"}
-        event["release"] = event["sighting"] = None
+        }
+        if manual:
+            event["completion"] = {
+                "mode": "manual",
+                "reason": "Seen on the tracker",
+                "actor": "bob",
+            }
+            event["release"] = event["sighting"] = None
+    elif event_type == "claim.canceled":
+        event["cancellation"] = (
+            {"actor": "bob", "reason": "Duplicate of another claim."}
+            if manual
+            else {"actor": "alice", "reason": None}
+        )
+    elif event_type == "claim.renewed":
+        event["claim"]["expires_at"] = "2026-12-31T20:15:00+00:00"
+        event["renewal"] = (
+            {"mode": "extended", "actor": "bob", "reason": "Waiting for the disc."}
+            if manual
+            else {"mode": "renewed", "actor": "alice", "reason": None}
+        )
+    elif event_type == "claim.expired":
+        event["claim"]["expires_at"] = "2026-12-01T20:15:00+00:00"
+    elif event_type != "claim.created":
+        raise ValueError(f"unknown event type {event_type!r}")
     return event
 
 
 class ConsumerChecks:
-    """Completion consumer conformance (docs/contracts/completion-event.md)."""
+    """Consumer conformance (docs/contracts/completion-event.md).
+
+    Define `deliver`; if the registration names `events`, define an `events`
+    fixture returning the same list.
+    """
 
     @pytest.fixture
     def deliver(self) -> Callable[[dict], None]:
@@ -229,6 +258,17 @@ class ConsumerChecks:
         event = sample_event()
         deliver(event)
         deliver(dict(event))
+
+    @pytest.fixture
+    def events(self) -> list[str]:
+        """The event types the consumer's registration names (override to match it)."""
+        return ["claim.completed"]
+
+    def test_accepts_each_event_type_it_subscribes_to(self, deliver, events):
+        for event_type in events:
+            deliver(sample_event(event_type=event_type))
+            if event_type in ("claim.canceled", "claim.renewed"):
+                deliver(sample_event(event_type=event_type, manual=True))
 
     def test_ignores_unknown_fields(self, deliver):
         event = sample_event()

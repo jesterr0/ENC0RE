@@ -3,14 +3,14 @@
 An extension connects Enc0re to the outside world. It is a Python distribution of its own, versioned on its own, that does one or both of:
 
 - **Release source:** reads a tracker and tells Enc0re which releases it saw, over HTTP. Enc0re decides what each sighting means; a matching season pack completes the claim.
-- **Completion consumer:** reacts when a claim completes (post to a tracker, update a credit sheet). The worker calls it with an event.
+- **Completion consumer:** reacts when a claim completes (post to a tracker, update a credit sheet) and, if it asks, when one is created, canceled, expired or renewed. The worker calls it with an event.
 
 The reference adapter in [`adapters/reference/`](../adapters/reference/) does both, with the standard library only, and is the worked example throughout. The rules are in the contracts; this page is how to apply them:
 
 | Contract | Version |
 | --- | --- |
 | [Release source](contracts/release-source.md) | 1.0 |
-| [Completion consumer](contracts/completion-event.md) | 1.0 |
+| [Completion consumer](contracts/completion-event.md) | 1.1 |
 | [Extension registration](contracts/extensions.md) (also the compatibility and deprecation policy) | 1.0 |
 
 An extension never imports Enc0re, reads its tables, or shares its database. Enc0re's tables change between versions without notice; the contracts don't.
@@ -67,13 +67,16 @@ The reference source is [`adapters/reference/src/enc0re_reference_adapter/source
 
 ## A completion consumer
 
-A consumer runs inside the worker. The worker calls `deliver(event)` for each completion:
+A consumer runs inside the worker. The worker calls `deliver(event)` for each completion. To hear about other claim changes too, register with contract 1.1 and list them, e.g. `"events": ["claim.completed", "claim.created", "claim.canceled"]` (marking a tracker request as being worked on when a member claims it, and clearing the mark when they cancel); the [contract](contracts/completion-event.md#choosing-events-11) has every type and its fields. Switch on `event["type"]`:
 
 ```python
 def deliver(event: dict) -> None:
     if already_done(event["event_id"]):
         return
-    post_to_tracker(event["claim"], event["release"], timeout=10)
+    if event["type"] == "claim.completed":
+        post_to_tracker(event["claim"], event["release"], timeout=10)
+    elif event["type"] == "claim.created":
+        mark_request_in_progress(event["claim"], timeout=10)
     remember(event["event_id"])
 ```
 

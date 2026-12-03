@@ -23,6 +23,7 @@ from importlib.util import find_spec
 from typing import Any
 
 from enc0re.config import get_config
+from enc0re.event_types import DEFAULT_EVENTS, EVENT_TYPES
 from enc0re.version import CONTRACTS, DEPRECATED_CONTRACTS
 
 ENTRY_POINT_GROUP = "enc0re.extensions"
@@ -58,6 +59,8 @@ class Capability:
     name: str
     contract: str  # the contract version the extension was written against
     target: str | None = None  # "module:attr" for loaded capabilities
+    # Event types a completion consumer receives (contract 1.1; 1.0 gets claim.completed).
+    events: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -139,6 +142,28 @@ def _field(raw: Any) -> ConfigField:
     )
 
 
+def _events(cap: dict, version: str) -> tuple[str, ...]:
+    """A consumer's event types: its `events` list, or claim.completed."""
+    raw = cap.get("events")
+    if raw is None:
+        return DEFAULT_EVENTS
+    if not isinstance(raw, list) or not raw or not all(isinstance(e, str) for e in raw):
+        raise RegistrationError("completion_consumer 'events' must be a non-empty list of strings")
+    if len(set(raw)) != len(raw):
+        raise RegistrationError("completion_consumer 'events' lists a type twice")
+    for event_type in raw:
+        if event_type not in EVENT_TYPES:
+            raise RegistrationError(
+                f"unknown event type {event_type!r} (this core sends {', '.join(EVENT_TYPES)})"
+            )
+        since = EVENT_TYPES[event_type][1]
+        if _parse_version(version) < _parse_version(since):
+            raise RegistrationError(
+                f"event type {event_type!r} needs completion_consumer contract {since} or later"
+            )
+    return tuple(raw)
+
+
 def parse_registration(ext_id: str, raw: Any, dist_version: str | None) -> Extension:
     """Validate a registration. The format is in docs/contracts/extensions.md."""
     if callable(raw):
@@ -176,7 +201,12 @@ def parse_registration(ext_id: str, raw: Any, dist_version: str | None) -> Exten
             not isinstance(target, str) or not TARGET_RE.match(target)
         ):
             raise RegistrationError("completion_consumer needs 'deliver': 'module:function'")
-        capabilities[name] = Capability(name=name, contract=version, target=target)
+        events: tuple[str, ...] = ()
+        if name == "completion_consumer":
+            events = _events(cap, version)
+        elif "events" in cap:
+            raise RegistrationError(f"{name} takes no 'events'")
+        capabilities[name] = Capability(name=name, contract=version, target=target, events=events)
 
     fields_raw = raw.get("config", [])
     if not isinstance(fields_raw, list):

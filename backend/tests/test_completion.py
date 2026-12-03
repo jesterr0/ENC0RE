@@ -127,6 +127,7 @@ def test_season_pack_completes_the_claim(db, claim_id):
         "variant_key": "res=2160p",
         "title": "Show",
         "created_at": T0.isoformat(),
+        "expires_at": None,
     }
     assert p["completion"]["mode"] == "automatic" and p["completion"]["actor"] is None
     assert p["release"] == {"id": release.id, "name": PACK}

@@ -1,9 +1,9 @@
-"""Transactional outbox for completion events (docs/contracts/completion-event.md).
+"""Transactional outbox for consumer events (docs/contracts/completion-event.md).
 
 An event row is inserted in the same transaction as the claim transition, so
 a committed completion always has its event and a rolled-back one never does.
-The worker delivers each event to every enabled consumer, one
-`outbox_delivery` row per (event, consumer), retrying with backoff.
+The worker delivers each event to every enabled consumer subscribed to its
+type, one `outbox_delivery` row per (event, consumer), retrying with backoff.
 """
 
 import uuid
@@ -60,6 +60,24 @@ class Consumer(Base):
     last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(Text)
+
+
+class ConsumerSubscription(Base):
+    """An event type a consumer receives, and since when (its stream for that type starts here).
+
+    The worker adds a row when a consumer's registration starts naming a type
+    and deletes it when it stops, so subscribing again starts a fresh stream.
+    """
+
+    __tablename__ = "consumer_subscription"
+
+    consumer: Mapped[str] = mapped_column(
+        ForeignKey("consumer.name", ondelete="CASCADE"), primary_key=True
+    )
+    event_type: Mapped[str] = mapped_column(String(64), primary_key=True)
+    first_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class OutboxDelivery(Base):

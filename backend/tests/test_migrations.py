@@ -7,9 +7,12 @@ from sqlalchemy import create_engine
 
 import enc0re.models  # noqa: F401
 from enc0re.db import Base, get_engine
-from enc0re.migrate import downgrade, upgrade
+from enc0re.migrate import MIGRATIONS_DIR, downgrade, upgrade
 from enc0re.variants import DEFAULT_PROFILE, ProfileDef
 from tests.conftest import ADMIN_URL, db_url, recreate_database
+
+# The newest revision: migration files are numbered 0001, 0002, ...
+HEAD = max(p.name[:4] for p in (MIGRATIONS_DIR / "versions").glob("0*.py"))
 
 
 def test_models_match_migrations():
@@ -61,7 +64,7 @@ def test_database_at_the_old_development_head_is_restamped():
         upgrade(url)  # would fail with "Can't locate revision 0012" without the restamp
         with engine.connect() as conn:
             head = conn.exec_driver_sql("SELECT version_num FROM alembic_version").scalar()
-            assert head == "0002"  # restamped to 0001, then upgraded
+            assert head == HEAD  # restamped to 0001, then upgraded
         engine.dispose()
     finally:
         with psycopg.connect(ADMIN_URL, autocommit=True) as admin:

@@ -1,6 +1,6 @@
 # Scope: claim lifecycle events for extensions
 
-Status: **draft for owner review**, 2026-12-03. Owner, 2026-12-03: add them.
+Status: **built** 2026-12-03 (completion consumer contract 1.1; `docs/contracts/completion-event.md` is the reference). As built: `claim.canceled` carries `cancellation {actor, reason}`, `claim.renewed` carries `renewal {mode: renewed|extended, actor, reason}`, every event's `claim` gained `expires_at`, and a consumer's stream of each type starts when the worker first sees it named (`consumer_subscription`).
 
 ## Problem
 

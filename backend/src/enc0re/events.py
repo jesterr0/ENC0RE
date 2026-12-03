@@ -1,12 +1,13 @@
-"""Completion event delivery (docs/contracts/completion-event.md).
+"""Consumer event delivery (docs/contracts/completion-event.md).
 
 A consumer is an extension (enc0re.extensions, docs/contracts/extensions.md)
 with the `completion_consumer` capability, enabled by its ID in
 ENC0RE_EXTENSIONS. Its consumer name is the extension ID. The worker:
 
-1. records each enabled consumer in `consumer` (first_seen_at is where its
-   event stream starts),
-2. creates one `outbox_delivery` row per (event, consumer), and
+1. records each enabled consumer in `consumer`, and the event types it names
+   in `consumer_subscription` (first_seen_at is where its stream of that type
+   starts; contract 1.0 consumers get `claim.completed` only),
+2. creates one `outbox_delivery` row per (event, subscribed consumer), and
 3. calls the consumer for due deliveries, each in its own transaction with
    the delivery row locked FOR UPDATE SKIP LOCKED, so parallel workers never
    deliver the same row at the same time.
@@ -22,13 +23,14 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 
-from sqlalchemy import func, select, text, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from enc0re import extensions
 from enc0re.db import session_scope
-from enc0re.models import Consumer, OutboxDelivery, OutboxEvent
+from enc0re.event_types import DEFAULT_EVENTS
+from enc0re.models import Consumer, ConsumerSubscription, OutboxDelivery, OutboxEvent
 
 log = logging.getLogger("enc0re.events")
 
@@ -41,11 +43,13 @@ Deliver = Callable[[dict], None]
 
 # In-process registrations (tests, or a deployment wiring a consumer in code).
 # These are enabled without being listed in ENC0RE_EXTENSIONS.
-_registered: dict[str, Deliver] = {}
+_registered: dict[str, tuple[Deliver, tuple[str, ...]]] = {}
 
 
-def register_consumer(name: str, deliver: Deliver) -> None:
-    _registered[name] = deliver
+def register_consumer(
+    name: str, deliver: Deliver, events: tuple[str, ...] | list[str] = DEFAULT_EVENTS
+) -> None:
+    _registered[name] = (deliver, tuple(events))
 
 
 def unregister_consumer(name: str) -> None:
@@ -68,7 +72,7 @@ def enabled_names(statuses: list[extensions.Status] | None = None) -> list[str]:
 
 def load_consumers() -> tuple[dict[str, Deliver], dict[str, str]]:
     """(loaded consumers, {name: problem}) for every enabled consumer."""
-    loaded: dict[str, Deliver] = dict(_registered)
+    loaded: dict[str, Deliver] = {name: deliver for name, (deliver, _) in _registered.items()}
     problems: dict[str, str] = {}
     for status in _consumer_statuses():
         if status.id in loaded:
@@ -84,6 +88,17 @@ def load_consumers() -> tuple[dict[str, Deliver], dict[str, str]]:
     return loaded, problems
 
 
+def subscriptions() -> dict[str, tuple[str, ...]]:
+    """Event types each enabled consumer names (whether or not it loads)."""
+    subs = {
+        s.id: s.extension.capabilities["completion_consumer"].events
+        for s in _consumer_statuses()
+        if s.extension is not None and "completion_consumer" in s.extension.capabilities
+    }
+    subs.update({name: events for name, (_, events) in _registered.items()})
+    return subs
+
+
 def retry_delay(attempts: int) -> timedelta:
     return min(BASE_DELAY * (2 ** max(attempts - 1, 0)), MAX_DELAY)
 
@@ -94,9 +109,11 @@ def _fan_out(db: Session, names: list[str]) -> None:
             text(
                 """
                 INSERT INTO outbox_delivery (event_id, consumer)
-                SELECT e.id, c.name
-                FROM outbox_event e JOIN consumer c ON e.created_at >= c.first_seen_at
-                WHERE c.name = ANY(:names)
+                SELECT e.id, s.consumer
+                FROM outbox_event e
+                JOIN consumer_subscription s
+                  ON s.event_type = e.type AND e.created_at >= s.first_seen_at
+                WHERE s.consumer = ANY(:names)
                 ON CONFLICT (event_id, consumer) DO NOTHING
                 """
             ),
@@ -114,17 +131,35 @@ def _note_problems(db: Session, problems: dict[str, str]) -> None:
         )
 
 
+def _sync_subscriptions(db: Session, name: str, events: tuple[str, ...]) -> None:
+    """Start a stream for each newly named type; drop types no longer named."""
+    for event_type in events:
+        db.execute(
+            insert(ConsumerSubscription)
+            .values(consumer=name, event_type=event_type)
+            .on_conflict_do_nothing()
+        )
+    db.execute(
+        delete(ConsumerSubscription).where(
+            ConsumerSubscription.consumer == name,
+            ConsumerSubscription.event_type.not_in(events),
+        )
+    )
+
+
 def ensure_consumers() -> dict[str, Deliver]:
-    """Record every enabled consumer (its stream starts now) and note load problems.
+    """Record every enabled consumer and its event types (streams start now); note problems.
 
     The worker calls this at the start of each iteration, before matching, so
     a consumer enabled before a completion receives that completion's event.
     """
     consumers, problems = load_consumers()
+    subs = subscriptions()
     with session_scope() as db:
         _note_problems(db, problems)
         for name in consumers:
             db.execute(insert(Consumer).values(name=name).on_conflict_do_nothing())
+            _sync_subscriptions(db, name, subs.get(name, DEFAULT_EVENTS))
     return consumers
 
 

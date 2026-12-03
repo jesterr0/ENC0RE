@@ -341,6 +341,7 @@ class DeliveryOut(BaseModel):
     next_attempt_at: datetime
     last_error: str | None
     delivered_at: datetime | None
+    event_type: str
     claim_id: int | None
     title: str | None
     created_at: datetime
@@ -358,7 +359,13 @@ def list_deliveries(
 ) -> list[DeliveryOut]:
     claim = aliased(Claim)
     stmt = (
-        select(OutboxDelivery, OutboxEvent.claim_id, OutboxEvent.created_at, claim.title_snapshot)
+        select(
+            OutboxDelivery,
+            OutboxEvent.type,
+            OutboxEvent.claim_id,
+            OutboxEvent.created_at,
+            claim.title_snapshot,
+        )
         .join(OutboxEvent, OutboxEvent.id == OutboxDelivery.event_id)
         .outerjoin(claim, claim.id == OutboxEvent.claim_id)
         .order_by(OutboxEvent.created_at.desc(), OutboxDelivery.id.desc())
@@ -376,11 +383,12 @@ def list_deliveries(
             next_attempt_at=d.next_attempt_at,
             last_error=d.last_error,
             delivered_at=d.delivered_at,
+            event_type=event_type,
             claim_id=claim_id,
             title=title,
             created_at=created_at,
         )
-        for d, claim_id, created_at, title in db.execute(stmt)
+        for d, event_type, claim_id, created_at, title in db.execute(stmt)
     ]
 
 

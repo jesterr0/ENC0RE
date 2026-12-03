@@ -9,7 +9,13 @@ from enc0re.models.catalog import (
     CatalogTitle,
     CatalogTitleGenre,
 )
-from enc0re.models.events import DELIVERY_STATUSES, Consumer, OutboxDelivery, OutboxEvent
+from enc0re.models.events import (
+    DELIVERY_STATUSES,
+    Consumer,
+    ConsumerSubscription,
+    OutboxDelivery,
+    OutboxEvent,
+)
 from enc0re.models.links import LINK_KINDS, AccessLink
 from enc0re.models.settings import InstanceSetting, VariantProfile
 from enc0re.models.sources import MATCH_STATUSES, ReleaseSource, Sighting
@@ -28,6 +34,7 @@ __all__ = [
     "LINK_KINDS",
     "DELIVERY_STATUSES",
     "Consumer",
+    "ConsumerSubscription",
     "OutboxDelivery",
     "OutboxEvent",
     "MATCH_STATUSES",
