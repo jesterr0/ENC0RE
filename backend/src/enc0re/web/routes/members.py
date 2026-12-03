@@ -23,12 +23,21 @@ from enc0re.avatars import (
     remove_avatar,
     store_avatar,
 )
+from enc0re.labels import assignments
 from enc0re.models import AccessLink, ApiToken, Claim, User
 from enc0re.web.deps import CurrentUser, Db, Manager
 
 router = APIRouter(tags=["members"])
 
 Role = Literal["manager", "member"]
+
+
+class AssignmentOut(BaseModel):
+    """One of a member's labels, with who added it and when (managers)."""
+
+    label_id: int
+    assigned_by: str | None
+    assigned_at: datetime
 
 
 class MemberOut(BaseModel):
@@ -42,6 +51,8 @@ class MemberOut(BaseModel):
     avatar_url: str | None
     # Personal API tokens (Members -> a member's tokens lists them).
     api_tokens: int = 0
+    # Member labels in display order (docs/scope/member-labels.md).
+    labels: list[AssignmentOut] = []
 
 
 class MemberPatch(BaseModel):
@@ -95,6 +106,7 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
     rows = db.execute(
         select(User, active_claims, api_tokens).order_by(func.lower(User.username))
     ).all()
+    labels = assignments(db)
     return [
         MemberOut(
             id=u.id,
@@ -106,6 +118,7 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
             active_claims=n,
             avatar_url=avatar_url(u),
             api_tokens=t,
+            labels=[AssignmentOut(**vars(a)) for a in labels.get(u.id, [])],
         )
         for u, n, t in rows
     ]

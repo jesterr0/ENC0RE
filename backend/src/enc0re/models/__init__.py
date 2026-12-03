@@ -22,6 +22,7 @@ from enc0re.models.events import (
     OutboxDelivery,
     OutboxEvent,
 )
+from enc0re.models.labels import MemberLabel, MemberLabelAssignment
 from enc0re.models.links import LINK_KINDS, AccessLink
 from enc0re.models.settings import InstanceSetting, VariantProfile
 from enc0re.models.sources import MATCH_STATUSES, SOURCE_MODES, ReleaseSource, Sighting
@@ -42,6 +43,8 @@ __all__ = [
     "ContributionEntry",
     "ContributionStanding",
     "LINK_KINDS",
+    "MemberLabel",
+    "MemberLabelAssignment",
     "DELIVERY_STATUSES",
     "Consumer",
     "ConsumerSubscription",

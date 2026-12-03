@@ -71,7 +71,7 @@ def _clear_caches() -> None:
 
 
 APP_TABLES = (
-    "api_token, outbox_delivery, outbox_event, consumer_subscription, consumer, sighting, release_source, hidden_suggestion, claim_event, access_link, user_session, instance_setting, claim, release, app_user, theme, "
+    "member_label_assignment, member_label, api_token, outbox_delivery, outbox_event, consumer_subscription, consumer, sighting, release_source, hidden_suggestion, claim_event, access_link, user_session, instance_setting, claim, release, app_user, theme, "
     "catalog_title, catalog_genre, catalog_title_genre, catalog_season, catalog_episode_group_part"
 )
 SOURCE_TABLES = (

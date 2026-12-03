@@ -113,6 +113,9 @@ body[data-page='browse'] main {
 | `.field` | A label with its input and hint |
 | `.muted`, `.subtle`, `.error`, `.ok` | Secondary text, hint text, error text, success text |
 | `.member-name`, `.avatar` | A username with its avatar in front (claim owners, history); the avatar or initial circle itself |
+| `.member-name[data-labels]`, `.member-name-text`, `.member-name-icon[data-label]` | A username's member labels: `data-labels` holds the slugs of the labels the viewer can see (`[data-labels~="encoder"]` selects one), `.member-name-text` is the name (coloured by a label that colours names), `.member-name-icon` each label's icon after it |
+| `.member-label[data-label]` | A label shown as a chip (Members, Account, Contribution, Settings). The slug follows the label's name: renaming a label changes it |
+| `.member-labels-menu` | The Members page's menu for picking a member's labels (in the portal) |
 | `.feedback` | Where the result of a save appears, beside the button that was pressed |
 | `button`, `button.secondary` | Filled (`--button`) and outlined buttons |
 | `.app-select`, `.app-select-menu` | A drop-down list's button, and the list it opens |

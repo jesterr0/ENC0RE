@@ -1,6 +1,18 @@
 <script lang="ts">
-	import { api, type ApiToken, type Invite, type IssuedLink, type Member, type Role } from '#lib/api.ts';
+	import {
+		api,
+		type ApiToken,
+		type Invite,
+		type IssuedLink,
+		type Member,
+		type MemberLabel,
+		type Role
+	} from '#lib/api.ts';
 	import Avatar from '#lib/Avatar.svelte';
+	import LabelChip from '#lib/LabelChip.svelte';
+	import { reloadLabels } from '#lib/labels.svelte.ts';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import Tags from '@lucide/svelte/icons/tags';
 	import IssuedLinkNotice from '#lib/IssuedLinkNotice.svelte';
 	import Modal from '#lib/components/Modal.svelte';
 	import { session } from '#lib/session.svelte.ts';
@@ -12,6 +24,10 @@
 	];
 
 	let members = $state<Member[]>([]);
+	// Every label, hidden ones included (managers), in display order.
+	let labels = $state<MemberLabel[]>([]);
+	let maxPerMember = $state(8);
+	const labelById = $derived(new Map(labels.map((l) => [l.id, l])));
 	let invites = $state<Invite[]>([]);
 	let error = $state<string | null>(null);
 	let issued = $state<{ link: IssuedLink; label: string } | null>(null);
@@ -28,7 +44,10 @@
 
 	async function reload() {
 		try {
-			[members, invites] = await Promise.all([api.members(), api.invites()]);
+			let info;
+			[members, invites, info] = await Promise.all([api.members(), api.invites(), api.labels()]);
+			labels = info.labels;
+			maxPerMember = info.max_per_member;
 		} catch (e) {
 			error = (e as Error).message;
 		}
@@ -77,6 +96,15 @@
 
 	function setActive(member: Member, is_active: boolean) {
 		act(() => api.updateMember(member.id, { is_active }));
+	}
+
+	function toggleLabel(member: Member, labelId: number, on: boolean) {
+		const ids = member.labels.map((a) => a.label_id).filter((id) => id !== labelId);
+		if (on) ids.push(labelId);
+		act(async () => {
+			await api.setMemberLabels(member.id, ids);
+			await reloadLabels();
+		});
 	}
 
 	function removeAvatar(member: Member) {
@@ -187,6 +215,7 @@
 					<tr>
 						<th scope="col">Username</th>
 						<th scope="col">Role</th>
+						<th scope="col">Labels</th>
 						<th scope="col">Active claims</th>
 						<th scope="col">Last sign-in</th>
 						<th scope="col">Status</th>
@@ -208,6 +237,34 @@
 									<Select aria-label={`Role for ${m.username}`} value={m.role} options={ROLES}
 										onchange={(role) => setRole(m, role)} />
 								{/key}
+							</td>
+							<td data-label="Labels">
+								<div class="labels">
+									{#each m.labels as a (a.label_id)}
+										{@const label = labelById.get(a.label_id)}
+										{#if label}
+											<span title={`Added by ${a.assigned_by ?? 'a former member'} on ${when(a.assigned_at)}`}
+												><LabelChip {label} /></span>
+										{/if}
+									{/each}
+									{#if labels.length}
+										<DropdownMenu.Root>
+											<DropdownMenu.Trigger class="label-edit" aria-label={`Labels for ${m.username}`}
+												title="Edit labels"><Tags class="size-4" aria-hidden="true" /></DropdownMenu.Trigger>
+											<DropdownMenu.Content align="start" class="member-labels-menu min-w-48">
+												<DropdownMenu.Label class="text-(--muted)">Labels for {m.username}</DropdownMenu.Label>
+												{#each labels as label (label.id)}
+													{@const has = m.labels.some((a) => a.label_id === label.id)}
+													<DropdownMenu.CheckboxItem checked={has}
+														disabled={!has && m.labels.length >= maxPerMember}
+														onCheckedChange={(on) => toggleLabel(m, label.id, on)}>
+														<LabelChip {label} />
+													</DropdownMenu.CheckboxItem>
+												{/each}
+											</DropdownMenu.Content>
+										</DropdownMenu.Root>
+									{/if}
+								</div>
 							</td>
 							<td data-label="Active claims">{m.active_claims}</td>
 							<td data-label="Last sign-in">{when(m.last_login_at)}</td>
@@ -354,6 +411,26 @@
 		gap: 0.4rem;
 		justify-content: end;
 		flex-wrap: wrap;
+	}
+	.labels {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		align-items: center;
+	}
+	.labels :global(.label-edit) {
+		display: inline-grid;
+		place-items: center;
+		padding: 0.2rem;
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		background: none;
+		color: var(--muted);
+		cursor: pointer;
+	}
+	.labels :global(.label-edit:hover),
+	.labels :global(.label-edit[data-state='open']) {
+		color: var(--text);
 	}
 	tr.inactive th,
 	tr.inactive td[data-label] {

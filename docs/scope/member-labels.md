@@ -1,6 +1,6 @@
 # Scope: member labels
 
-Status: **proposed** 2026-12-03, waiting for the owner's OK. Part 2 finishes what decision 0004 (contribution) left for labels.
+Status: **approved** 2026-12-03 (owner took all four recommendations: opt-in name colour, fixed Lucide list, managers-only labels included, part 2 now). Part 2 finishes what decision 0004 (contribution) left for labels.
 
 ## Problem
 
@@ -50,12 +50,12 @@ Each label gets an optional contribution setting, editable in Settings → Membe
 
 `summaries()` and `status_of()` in `enc0re/contribution.py` take each member's minimum instead of one site-wide value. A change to a member's labels, or to a label's minimum, takes effect at the next `refresh_standings` (each worker loop). A changed status resets `notice_dismissed`, as now. The members table shows each member's own minimum.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-03)
 
-1. **Coloured usernames:** opt-in per label ("colours the name", recommended), or never (chips and icons only)?
-2. **Icons:** a fixed Lucide list (recommended: no uploads, works with every theme), or uploaded images like avatars?
-3. **Managers-only labels:** include ("Visible to members" off), or every label public?
-4. **Part 2 now,** in the same build (recommended: the contribution module already waits on it), or later?
+1. **Coloured usernames:** opt-in per label ("colours the name").
+2. **Icons:** a fixed Lucide list, no uploads.
+3. **Managers-only labels:** included ("Visible to members" off).
+4. **Part 2:** now, in the same build.
 
 ## Out of scope
 

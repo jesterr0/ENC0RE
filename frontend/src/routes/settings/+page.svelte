@@ -13,6 +13,7 @@
 	import BrandingSettings from '#lib/BrandingSettings.svelte';
 	import ThemeSettings from '#lib/ThemeSettings.svelte';
 	import ContributionSettings from '#lib/ContributionSettings.svelte';
+	import LabelSettings from '#lib/LabelSettings.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { Feedback } from '#lib/feedback.svelte.ts';
@@ -374,6 +375,8 @@
 		</form>
 
 		<ContributionSettings />
+
+		<LabelSettings />
 
 		{#if brand.info}<BrandingSettings />
 			<ThemeSettings />{/if}

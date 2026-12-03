@@ -1,0 +1,175 @@
+"""Member labels: definitions (managers), assignment (managers), and the
+username map every member's browser loads once (docs/scope/member-labels.md)."""
+
+from fastapi import APIRouter, HTTPException, status
+from pydantic import BaseModel, Field
+
+from enc0re.labels import (
+    ICONS,
+    MAX_LABELS,
+    MAX_PER_MEMBER,
+    LabelError,
+    assignments,
+    create_label,
+    labels,
+    member_counts,
+    reorder,
+    set_member_labels,
+    update_label,
+    username_map,
+)
+from enc0re.models import MemberLabel, User
+from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.routes.members import AssignmentOut
+
+router = APIRouter(tags=["labels"])
+
+
+class LabelOut(BaseModel):
+    id: int
+    slug: str
+    name: str
+    color: str
+    icon: str | None
+    colors_name: bool
+    visible: bool
+    position: int
+    # Contribution (part 2): a minimum override, or exempt.
+    min_points: float | None
+    exempt: bool
+    # Managers only; 0 for members.
+    member_count: int = 0
+
+
+class LabelsOut(BaseModel):
+    labels: list[LabelOut]
+    # Username → label IDs in display order.
+    members: dict[str, list[int]]
+    icons: list[str]
+    max_labels: int
+    max_per_member: int
+
+
+class LabelIn(BaseModel):
+    name: str = Field(max_length=200)
+    color: str = Field(max_length=20)
+    icon: str | None = None
+    colors_name: bool = False
+    visible: bool = True
+    min_points: float | None = None
+    exempt: bool = False
+
+
+class LabelPatch(BaseModel):
+    name: str | None = Field(default=None, max_length=200)
+    color: str | None = Field(default=None, max_length=20)
+    icon: str | None = None
+    colors_name: bool | None = None
+    visible: bool | None = None
+    min_points: float | None = None
+    exempt: bool | None = None
+
+
+class OrderIn(BaseModel):
+    ids: list[int] = Field(max_length=MAX_LABELS)
+
+
+class MemberLabelsIn(BaseModel):
+    label_ids: list[int] = Field(max_length=64)
+
+
+def _fail(exc: LabelError) -> HTTPException:
+    return HTTPException(exc.status, exc.message)
+
+
+def label_out(label: MemberLabel, count: int = 0) -> LabelOut:
+    return LabelOut(
+        id=label.id,
+        slug=label.slug,
+        name=label.name,
+        color=label.color,
+        icon=label.icon,
+        colors_name=label.colors_name,
+        visible=label.visible,
+        position=label.position,
+        min_points=float(label.min_points) if label.min_points is not None else None,
+        exempt=label.exempt,
+        member_count=count,
+    )
+
+
+@router.get("/labels", response_model=LabelsOut)
+def get_labels(db: Db, user: CurrentUser) -> LabelsOut:
+    """Definitions plus username → label IDs, filtered to what the caller may see.
+    Lists carry bare usernames, so the browser fetches this once, like avatars."""
+    manager = user.is_manager
+    counts = member_counts(db) if manager else {}
+    return LabelsOut(
+        labels=[label_out(x, counts.get(x.id, 0)) for x in labels(db, include_hidden=manager)],
+        members=username_map(db, include_hidden=manager),
+        icons=list(ICONS),
+        max_labels=MAX_LABELS,
+        max_per_member=MAX_PER_MEMBER,
+    )
+
+
+def _get(db: Db, label_id: int) -> MemberLabel:
+    label = db.get(MemberLabel, label_id)
+    if label is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such label.")
+    return label
+
+
+@router.post("/labels", response_model=LabelOut, status_code=status.HTTP_201_CREATED)
+def add_label(body: LabelIn, db: Db, _manager: Manager) -> LabelOut:
+    try:
+        label = create_label(db, **body.model_dump())
+    except LabelError as exc:
+        raise _fail(exc) from None
+    db.commit()
+    return label_out(label)
+
+
+@router.patch("/labels/{label_id}", response_model=LabelOut)
+def edit_label(label_id: int, body: LabelPatch, db: Db, _manager: Manager) -> LabelOut:
+    label = _get(db, label_id)
+    fields = body.model_dump(exclude_unset=True)
+    # null clears only the nullable fields.
+    fields = {k: v for k, v in fields.items() if v is not None or k in ("icon", "min_points")}
+    try:
+        update_label(db, label, **fields)
+    except LabelError as exc:
+        raise _fail(exc) from None
+    db.commit()
+    return label_out(label, member_counts(db).get(label.id, 0))
+
+
+@router.delete("/labels/{label_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_label(label_id: int, db: Db, _manager: Manager) -> None:
+    """Removes the label from every member who has it."""
+    db.delete(_get(db, label_id))
+    db.commit()
+
+
+@router.put("/labels/order", status_code=status.HTTP_204_NO_CONTENT)
+def order_labels(body: OrderIn, db: Db, _manager: Manager) -> None:
+    try:
+        reorder(db, body.ids)
+    except LabelError as exc:
+        raise _fail(exc) from None
+    db.commit()
+
+
+@router.put("/members/{user_id}/labels", response_model=list[AssignmentOut])
+def put_member_labels(
+    user_id: int, body: MemberLabelsIn, db: Db, manager: Manager
+) -> list[AssignmentOut]:
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
+    try:
+        set_member_labels(db, user, body.label_ids, manager)
+    except LabelError as exc:
+        raise _fail(exc) from None
+    db.commit()
+    return [AssignmentOut(**vars(a)) for a in assignments(db).get(user.id, [])]

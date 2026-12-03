@@ -7,6 +7,8 @@
 	import { brand } from '#lib/branding.svelte.ts';
 	import { BUILTIN_THEME, previewLayer } from '#lib/sheets.ts';
 	import Avatar from '#lib/Avatar.svelte';
+	import LabelChip from '#lib/LabelChip.svelte';
+	import { labelsFor } from '#lib/labels.svelte.ts';
 	import Select from '#lib/components/Select.svelte';
 	import { session, setAppearance, setAvatar } from '#lib/session.svelte.ts';
 	import { Feedback } from '#lib/feedback.svelte.ts';
@@ -154,6 +156,11 @@
 <main {@attach feedback.track}>
 	<h1>Account</h1>
 	<p class="muted">Signed in as {session.info?.user?.username}. These choices are saved to your account.</p>
+	{#if session.info?.user && labelsFor(session.info.user.username).length}
+		<p class="my-labels" aria-label="Your labels">
+			{#each labelsFor(session.info.user.username) as label (label.id)}<LabelChip {label} />{/each}
+		</p>
+	{/if}
 	<FeedbackLine {feedback} at="top" />
 
 	{#if !settings || !brand.info}
@@ -365,5 +372,11 @@
 		min-block-size: 6lh;
 		max-block-size: 24lh;
 		tab-size: 2;
+	}
+	.my-labels {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		margin: 0;
 	}
 </style>

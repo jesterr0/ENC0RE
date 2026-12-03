@@ -241,7 +241,15 @@ def test_me(client, anon, db):
     r = anon.get("/api/v1/me", headers=bearer(token))
     assert r.status_code == 200, r.text
     body = r.json()
-    assert set(body) == {"id", "username", "role", "member_since", "group", "contribution"}
+    assert set(body) == {
+        "id",
+        "username",
+        "role",
+        "member_since",
+        "group",
+        "contribution",
+        "labels",
+    }
     assert body["contribution"] is None  # the module is off
     assert body["username"] == "boss" and body["role"] == "manager"
     assert body["group"] == {"name": "My Group"}

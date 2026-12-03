@@ -12,6 +12,8 @@
 	import ContributionDetail from '#lib/ContributionDetail.svelte';
 	import StatusBadge from '#lib/ContributionStatus.svelte';
 	import MemberName from '#lib/MemberName.svelte';
+	import LabelChip from '#lib/LabelChip.svelte';
+	import { labelsFor } from '#lib/labels.svelte.ts';
 	import Select from '#lib/components/Select.svelte';
 	import { session } from '#lib/session.svelte.ts';
 
@@ -132,7 +134,10 @@
 		{#if selected}
 			<section class="card stack detail" aria-labelledby="member-heading" bind:this={detail}>
 				<div class="head">
-					<h2 id="member-heading">{selected.summary.username}</h2>
+					<div class="who">
+						<h2 id="member-heading">{selected.summary.username}</h2>
+						{#each labelsFor(selected.summary.username) as label (label.id)}<LabelChip {label} />{/each}
+					</div>
 					<button type="button" class="secondary" onclick={() => setParam('member', null)}>Close</button>
 				</div>
 				{#key selected.summary.member_id}
@@ -153,6 +158,12 @@
 	h2 {
 		margin: 0;
 		font-size: var(--text-lg);
+	}
+	.who {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		align-items: center;
 	}
 	.head {
 		display: flex;

@@ -163,7 +163,53 @@ export interface Member {
 	active_claims: number;
 	avatar_url: string | null;
 	api_tokens: number;
+	/** Member labels in display order, with who added each (managers). */
+	labels: LabelAssignment[];
 }
+
+// ---------------------------------------------------------------- member labels
+
+/** A manager-defined label shown next to usernames (docs/scope/member-labels.md). */
+export interface MemberLabel {
+	id: number;
+	/** For custom CSS: data-labels / data-label. Follows the name. */
+	slug: string;
+	name: string;
+	/** #rrggbb */
+	color: string;
+	/** A Lucide icon name from LABEL_ICONS, or null. */
+	icon: string | null;
+	colors_name: boolean;
+	/** false: only managers see it. */
+	visible: boolean;
+	position: number;
+	/** Contribution: the minimum for members with this label (lowest wins), or null. */
+	min_points: number | null;
+	/** Contribution: always on track. */
+	exempt: boolean;
+	/** Managers only; 0 for members. */
+	member_count: number;
+}
+
+export interface LabelsInfo {
+	labels: MemberLabel[];
+	/** Username → label IDs in display order. */
+	members: Record<string, number[]>;
+	icons: string[];
+	max_labels: number;
+	max_per_member: number;
+}
+
+export interface LabelAssignment {
+	label_id: number;
+	assigned_by: string | null;
+	assigned_at: string;
+}
+
+export type LabelFields = Pick<
+	MemberLabel,
+	'name' | 'color' | 'icon' | 'colors_name' | 'visible' | 'min_points' | 'exempt'
+>;
 
 /** A personal API token for the read API (/api/v1). The token itself is shown once. */
 export interface ApiToken {
@@ -738,6 +784,14 @@ export const api = {
 	avatars: () => request<Record<string, string>>('GET', '/avatars'),
 	updateMember: (id: number, patch: { role?: Role; is_active?: boolean }) =>
 		request<Member>('PATCH', `/members/${id}`, patch),
+	setMemberLabels: (id: number, labelIds: number[]) =>
+		request<LabelAssignment[]>('PUT', `/members/${id}/labels`, { label_ids: labelIds }),
+	labels: () => request<LabelsInfo>('GET', '/labels'),
+	createLabel: (body: LabelFields) => request<MemberLabel>('POST', '/labels', body),
+	updateLabel: (id: number, patch: Partial<LabelFields>) =>
+		request<MemberLabel>('PATCH', `/labels/${id}`, patch),
+	deleteLabel: (id: number) => request<void>('DELETE', `/labels/${id}`),
+	orderLabels: (ids: number[]) => request<void>('PUT', '/labels/order', { ids }),
 	issuePasswordReset: (id: number, hours = 24) =>
 		request<IssuedLink>('POST', `/members/${id}/password-reset`, { hours }),
 	invites: () => request<Invite[]>('GET', '/invites'),

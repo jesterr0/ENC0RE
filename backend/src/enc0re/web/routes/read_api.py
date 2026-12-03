@@ -18,6 +18,7 @@ from sqlalchemy import func, select
 from enc0re.auth.tokens import find_token
 from enc0re.contribution import enabled as contribution_enabled
 from enc0re.contribution import summaries
+from enc0re.labels import member_labels
 from enc0re.models import Claim, User
 from enc0re.releases import ReleaseFilter, list_releases
 from enc0re.settings import get_setting
@@ -25,7 +26,7 @@ from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.3"
+VERSION = "1.4"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -90,6 +91,12 @@ class ContributionOut(BaseModel):
     status: Literal["on_track", "at_risk", "below", "new"]
 
 
+class LabelOut(BaseModel):
+    name: str
+    color: str
+    icon: str | None
+
+
 class MeOut(BaseModel):
     id: int
     username: str
@@ -98,6 +105,8 @@ class MeOut(BaseModel):
     group: GroupOut
     # 1.3: null while the group doesn't track contribution.
     contribution: ContributionOut | None = None
+    # 1.4: the member's labels that members can see, in display order.
+    labels: list[LabelOut] = []
 
 
 @router.get("/me", response_model=MeOut)
@@ -110,6 +119,11 @@ def me(db: Db, user: TokenUser) -> MeOut:
         member_since=user.created_at,
         group=GroupOut(name=get_setting(db, "group.name")),
         contribution=_contribution(db, user.id),
+        # Visible labels only, even for managers: a token is for the member's own tools.
+        labels=[
+            LabelOut(name=x.name, color=x.color, icon=x.icon)
+            for x in member_labels(db, user.id, include_hidden=False)
+        ],
     )
 
 
