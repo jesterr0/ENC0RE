@@ -133,7 +133,7 @@ The owner answers these. Until then, build with the stated default.
 
 | Question | Default until decided | Needed by |
 | --- | --- | --- |
-| How much of the code is renamed to Enc0re. | Rename pending. | Before the contracts are marked stable (milestone 4). |
+| Seasons numbered differently from TMDB (Frieren: TMDB has one 38-episode season, groups release S02). Options and recommendation in `docs/decisions/0002-season-numbering.md`. | Follow TMDB's default seasons. | Before a group relies on season claims for such shows; not blocking 0.1.0. |
 
 ### Decided (owner, 2026-12-02)
 
