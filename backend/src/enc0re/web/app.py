@@ -18,10 +18,12 @@ from enc0re.web.routes import (
     group,
     ingest,
     members,
+    read_api,
     review,
     sources,
     suggestions,
     theming,
+    tokens,
 )
 from enc0re.web.routes import claims as claim_routes
 from enc0re.web.security import (
@@ -63,7 +65,10 @@ def create_app() -> FastAPI:
     api.include_router(sources.router)
     api.include_router(review.router)
     api.include_router(theming.router)
+    api.include_router(tokens.router)
     app.include_router(api)
+    # Read API v1 for members' tools: personal API tokens only, no cookie, no CSRF.
+    app.include_router(read_api.router)
     # Bearer-token API for release sources: no cookie, so no CSRF check.
     app.include_router(ingest.router)
 

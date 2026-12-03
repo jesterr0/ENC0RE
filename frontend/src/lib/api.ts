@@ -83,6 +83,19 @@ export interface Member {
 	last_login_at: string | null;
 	active_claims: number;
 	avatar_url: string | null;
+	api_tokens: number;
+}
+
+/** A personal API token for the read API (/api/v1). The token itself is shown once. */
+export interface ApiToken {
+	id: number;
+	name: string;
+	created_at: string;
+	last_used_at: string | null;
+}
+
+export interface CreatedApiToken extends ApiToken {
+	token: string;
 }
 
 export interface Invite {
@@ -582,6 +595,12 @@ export const api = {
 	createInvite: (role: Role, days: number, note: string) =>
 		request<IssuedLink>('POST', '/invites', { role, days, note: note || null }),
 	revokeInvite: (id: number) => request<void>('POST', `/invites/${id}/revoke`),
+	apiTokens: () => request<ApiToken[]>('GET', '/account/tokens'),
+	createApiToken: (name: string) => request<CreatedApiToken>('POST', '/account/tokens', { name }),
+	revokeApiToken: (id: number) => request<void>('DELETE', `/account/tokens/${id}`),
+	memberApiTokens: (userId: number) => request<ApiToken[]>('GET', `/members/${userId}/tokens`),
+	revokeMemberApiToken: (userId: number, id: number) =>
+		request<void>('DELETE', `/members/${userId}/tokens/${id}`),
 
 	group: () => request<Group>('GET', '/group'),
 	updateGroup: (patch: {

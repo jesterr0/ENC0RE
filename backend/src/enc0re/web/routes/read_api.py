@@ -1,0 +1,268 @@
+"""Read API v1 (docs/contracts/read-api.md): members' own tools, with a personal API token.
+
+Only `Authorization: Bearer pt_…` is accepted here, never the session cookie,
+and these tokens are accepted nowhere else. Every route is read-only, so there
+is no CSRF check. Response models are the contract: they are declared here,
+separately from the browser API's, so the browser API can change freely.
+"""
+
+import math
+from datetime import date, datetime
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel
+from sqlalchemy import func, select
+
+from enc0re.auth.tokens import find_token
+from enc0re.models import Claim, User
+from enc0re.settings import get_setting
+from enc0re.variants import current_profile
+from enc0re.web.deps import Db
+from enc0re.web.routes.claims import claims_out, title_history
+
+VERSION = "1.0"
+MAX_PAGE_SIZE = 100
+
+MediaType = Literal["movie", "tv"]
+State = Literal["active", "completed", "canceled", "expired"]
+
+
+def _error(code: int, error: str, message: str, headers: dict | None = None) -> HTTPException:
+    return HTTPException(code, {"code": error, "message": message}, headers=headers)
+
+
+def token_user(request: Request, db: Db) -> User:
+    """The member whose personal API token the request carries."""
+    scheme, _, value = request.headers.get("authorization", "").partition(" ")
+    value = value.strip()
+    if scheme.lower() != "bearer" or not value:
+        raise _error(
+            status.HTTP_401_UNAUTHORIZED,
+            "token_required",
+            "Send a personal API token: Authorization: Bearer pt_…",
+            {"WWW-Authenticate": "Bearer"},
+        )
+    # Wrong tokens count toward the same per-address limit as failed logins
+    # (web/security.py). A valid token doesn't clear the count: that would let
+    # one member's token reset the limit for password guessing.
+    limiter = request.app.state.login_limiter
+    address = request.client.host if request.client else "unknown"
+    if (wait := limiter.retry_after(address)) is not None:
+        minutes = math.ceil(wait / 60)
+        raise _error(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "rate_limited",
+            f"Too many failed attempts. Try again in {minutes} minute{'s' if minutes != 1 else ''}.",
+            {"Retry-After": str(wait)},
+        )
+    row = find_token(db, value)
+    if row is None:
+        limiter.fail(address)
+        raise _error(
+            status.HTTP_401_UNAUTHORIZED,
+            "invalid_token",
+            "This API token is invalid or revoked, or its member is deactivated.",
+            {"WWW-Authenticate": 'Bearer error="invalid_token"'},
+        )
+    return row.user
+
+
+TokenUser = Annotated[User, Depends(token_user)]
+
+router = APIRouter(prefix="/api/v1", tags=["read api v1"])
+
+
+# ---------------------------------------------------------------- /me
+
+
+class GroupOut(BaseModel):
+    name: str
+
+
+class MeOut(BaseModel):
+    id: int
+    username: str
+    role: Literal["manager", "member"]
+    member_since: datetime
+    group: GroupOut
+
+
+@router.get("/me", response_model=MeOut)
+def me(db: Db, user: TokenUser) -> MeOut:
+    """The token's member. 200 means an active member; 401 means not (any more)."""
+    return MeOut(
+        id=user.id,
+        username=user.username,
+        role=user.role,
+        member_since=user.created_at,
+        group=GroupOut(name=get_setting(db, "group.name")),
+    )
+
+
+# ---------------------------------------------------------------- /claims
+
+
+class CompletionOut(BaseModel):
+    mode: str
+    release_name: str | None
+    source: str | None
+    published_at: datetime | None
+    url: str | None
+
+
+class ClaimOut(BaseModel):
+    id: int
+    media_type: MediaType
+    tmdb_id: int
+    season_number: int | None
+    variant_key: str
+    variant_label: str
+    title: str
+    state: State
+    created_at: datetime
+    renewed_at: datetime | None
+    expires_at: datetime | None
+    closed_at: datetime | None
+    close_reason: str | None
+    completion: CompletionOut | None
+
+
+class ClaimPageOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[ClaimOut]
+
+
+@router.get("/claims", response_model=ClaimPageOut)
+def my_claims(
+    db: Db,
+    user: TokenUser,
+    state: State | None = None,
+    page: int = Query(default=1, ge=1, le=100_000),
+    page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
+) -> ClaimPageOut:
+    """The token owner's claims in every state (or one), newest first."""
+    conds = [Claim.member_id == user.id]
+    if state:
+        conds.append(Claim.state == state)
+    total = db.scalar(select(func.count()).select_from(Claim).where(*conds))
+    rows = db.scalars(
+        select(Claim)
+        .where(*conds)
+        .order_by(Claim.created_at.desc(), Claim.id.desc())
+        .limit(page_size)
+        .offset((page - 1) * page_size)
+    ).all()
+    items = [ClaimOut.model_validate(c.model_dump()) for c in claims_out(db, list(rows))]
+    return ClaimPageOut(total=total, page=page, page_size=page_size, items=items)
+
+
+# ---------------------------------------------------------------- /titles
+
+
+class SeasonOut(BaseModel):
+    season_number: int
+    name: str | None
+    episode_count: int | None
+    air_date: date | None
+    listed: bool
+
+
+class VariantOut(BaseModel):
+    key: str
+    label: str
+
+
+class ActiveClaimOut(BaseModel):
+    id: int
+    member: str
+    created_at: datetime
+    expires_at: datetime | None
+
+
+class WorkOut(BaseModel):
+    """One claimable unit: a movie or a season, in one variant."""
+
+    season_number: int | None
+    variant_key: str
+    # Like Browse: released wins over claimed.
+    state: Literal["open", "claimed", "released"]
+    released: bool
+    claim: ActiveClaimOut | None
+
+
+class TitleReleaseOut(BaseModel):
+    id: int
+    season_number: int | None
+    variant_key: str
+    name: str | None
+    first_seen_at: datetime
+
+
+class TitleOut(BaseModel):
+    media_type: MediaType
+    tmdb_id: int
+    title: str | None
+    original_title: str | None
+    release_date: date | None
+    poster_path: str | None
+    imdb_id: str | None
+    in_catalog: bool
+    seasons: list[SeasonOut]
+    variants: list[VariantOut]
+    works: list[WorkOut]
+    releases: list[TitleReleaseOut]
+
+
+@router.get("/titles/{media_type}/{tmdb_id}", response_model=TitleOut)
+def title(media_type: MediaType, tmdb_id: int, db: Db, user: TokenUser) -> TitleOut:
+    """What the title page shows: seasons, and each variant's state with its active claim."""
+    try:
+        page = title_history(media_type, tmdb_id, db, user)
+    except HTTPException as exc:
+        if exc.status_code == status.HTTP_404_NOT_FOUND:
+            raise _error(exc.status_code, "not_found", "Unknown title.") from None
+        raise
+    variants = [VariantOut(key=v.key, label=v.label) for v in current_profile(db).variants]
+    released = {(r["season_number"], r["variant_key"]) for r in page.releases}
+    claims = {
+        (c.season_number, c.variant_key): ActiveClaimOut(
+            id=c.id, member=c.member, created_at=c.created_at, expires_at=c.expires_at
+        )
+        for c in page.claims
+        if c.state == "active"
+    }
+    seasons: list[int | None] = (
+        [s.season_number for s in page.seasons] if media_type == "tv" else [None]
+    )
+    works = []
+    for season in seasons:
+        for v in variants:
+            key = (season, v.key)
+            claim = claims.get(key)
+            is_released = key in released
+            works.append(
+                WorkOut(
+                    season_number=season,
+                    variant_key=v.key,
+                    state="released" if is_released else "claimed" if claim else "open",
+                    released=is_released,
+                    claim=claim,
+                )
+            )
+    return TitleOut(
+        media_type=page.media_type,
+        tmdb_id=page.tmdb_id,
+        title=page.title,
+        original_title=page.original_title,
+        release_date=page.release_date,
+        poster_path=page.poster_path,
+        imdb_id=page.imdb_id,
+        in_catalog=page.in_catalog,
+        seasons=[SeasonOut.model_validate(s.model_dump()) for s in page.seasons],
+        variants=variants,
+        works=works,
+        releases=[TitleReleaseOut.model_validate(r) for r in page.releases],
+    )

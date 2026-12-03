@@ -1,8 +1,9 @@
 <script lang="ts">
 	// A member's own appearance: theme, colour scheme, and personal CSS. All of it
-	// is stored on the account, so it follows them to other devices.
+	// is stored on the account, so it follows them to other devices. Also their
+	// personal API tokens for the read API (/api/v1).
 	import { onMount } from 'svelte';
-	import { api, type AppearanceSettings } from '#lib/api.ts';
+	import { api, type ApiToken, type AppearanceSettings, type CreatedApiToken } from '#lib/api.ts';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { BUILTIN_THEME, previewLayer } from '#lib/sheets.ts';
 	import Avatar from '#lib/Avatar.svelte';
@@ -15,6 +16,12 @@
 	let css = $state('');
 	let cssShown = $state(false);
 	let cssProblem = $state<string | null>(null);
+	let tokens = $state<ApiToken[] | null>(null);
+	let tokenName = $state('');
+	// The new token, shown once: the server keeps only its hash.
+	let created = $state<CreatedApiToken | null>(null);
+	let copied = $state(false);
+	const MAX_TOKENS = 5;
 	// Messages appear beside the control used (see feedback.svelte.ts).
 	const feedback = new Feedback();
 
@@ -35,6 +42,7 @@
 				css = a.custom_css;
 			})
 			.catch((e) => feedback.show('error', (e as Error).message, 'top'));
+		loadTokens();
 		return () => previewLayer('user', null);
 	});
 
@@ -95,6 +103,42 @@
 			await api.removeAvatar();
 			setAvatar(null);
 		}, 'Avatar removed.');
+	}
+
+	async function loadTokens() {
+		try {
+			tokens = await api.apiTokens();
+		} catch (e) {
+			feedback.show('error', (e as Error).message, 'tokens');
+		}
+	}
+
+	async function createToken(event: SubmitEvent) {
+		event.preventDefault();
+		await feedback.run(async () => {
+			created = await api.createApiToken(tokenName.trim());
+			copied = false;
+			tokenName = '';
+		});
+		await loadTokens();
+	}
+
+	async function revokeToken(token: ApiToken) {
+		await feedback.run(async () => {
+			await api.revokeApiToken(token.id);
+			if (created?.id === token.id) created = null;
+		}, `Token "${token.name}" revoked.`);
+		await loadTokens();
+	}
+
+	async function copyToken() {
+		if (!created) return;
+		await navigator.clipboard.writeText(created.token);
+		copied = true;
+	}
+
+	function when(value: string | null) {
+		return value ? new Date(value).toLocaleString() : 'Never';
 	}
 
 	function discardCss() {
@@ -187,6 +231,50 @@
 			{/if}
 			<FeedbackLine {feedback} at="css" />
 		</section>
+
+		<section class="card stack" aria-labelledby="tokens-heading" data-feedback="tokens">
+			<h2 id="tokens-heading">API tokens</h2>
+			<p class="muted">For your own tools, such as an uploader plugin or a script. A token can read but never
+				change anything: it shows that you are a member and reads your claims and the titles. Tools send it as
+				<code>Authorization: Bearer …</code> to <code>/api/v1/</code>. Up to {MAX_TOKENS}; revoke one you no longer
+				use.</p>
+			{#if created}
+				<div class="issued" role="status">
+					<p><strong>Token "{created.name}"</strong></p>
+					<p class="muted">Copy it now and keep it private. It is not shown again.</p>
+					<div class="actions">
+						<input class="token" readonly value={created.token} aria-label={`Token ${created.name}`}
+							onfocus={(e) => e.currentTarget.select()} />
+						<button type="button" onclick={copyToken}>{copied ? 'Copied' : 'Copy'}</button>
+						<button type="button" class="secondary" onclick={() => (created = null)}>Done</button>
+					</div>
+				</div>
+			{/if}
+			{#if tokens && tokens.length > 0}
+				<ul class="tokens">
+					{#each tokens as token (token.id)}
+						<li>
+							<span class="name">{token.name}</span>
+							<span class="muted">created {when(token.created_at)} · last used {when(token.last_used_at)}</span>
+							<button type="button" class="secondary small" onclick={() => revokeToken(token)}
+								aria-label={`Revoke token ${token.name}`}>Revoke</button>
+						</li>
+					{/each}
+				</ul>
+			{:else if tokens}
+				<p class="muted">No tokens yet.</p>
+			{/if}
+			{#if tokens && tokens.length < MAX_TOKENS}
+				<form class="actions" onsubmit={createToken}>
+					<div class="field grow">
+						<label for="token-name">Name (what it's for)</label>
+						<input id="token-name" bind:value={tokenName} maxlength="64" autocomplete="off" required />
+					</div>
+					<button type="submit" class="create">Create token</button>
+				</form>
+			{/if}
+			<FeedbackLine {feedback} at="tokens" />
+		</section>
 	{/if}
 </main>
 
@@ -230,6 +318,42 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
+	}
+	.issued {
+		border-left: 4px solid var(--accent);
+		padding-inline-start: var(--space-3);
+	}
+	.issued p {
+		margin-block-end: var(--space-2);
+	}
+	input.token {
+		flex: 1 1 20rem;
+		font-family: var(--font-mono);
+	}
+	.tokens {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: var(--space-2);
+	}
+	.tokens li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+	}
+	.tokens .name {
+		font-weight: 600;
+	}
+	.tokens button {
+		margin-inline-start: auto;
+	}
+	.grow {
+		flex: 1 1 16rem;
+	}
+	form.actions {
+		align-items: end;
 	}
 	textarea.code {
 		font-family: var(--font-mono);

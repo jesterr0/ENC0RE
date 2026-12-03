@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { api, type Invite, type IssuedLink, type Member, type Role } from '#lib/api.ts';
+	import { api, type ApiToken, type Invite, type IssuedLink, type Member, type Role } from '#lib/api.ts';
 	import Avatar from '#lib/Avatar.svelte';
 	import IssuedLinkNotice from '#lib/IssuedLinkNotice.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import { session } from '#lib/session.svelte.ts';
 	import Select from '#lib/components/Select.svelte';
 
@@ -15,6 +16,11 @@
 	let error = $state<string | null>(null);
 	let issued = $state<{ link: IssuedLink; label: string } | null>(null);
 	let showClosedInvites = $state(false);
+	// A member's personal API tokens (names and dates only), in a dialog.
+	let tokensOf = $state<Member | null>(null);
+	let tokens = $state<ApiToken[]>([]);
+	let tokensOpen = $state(false);
+	let tokensError = $state<string | null>(null);
 
 	const visibleInvites = $derived(
 		showClosedInvites ? invites : invites.filter((i) => i.status === 'pending')
@@ -75,6 +81,34 @@
 
 	function removeAvatar(member: Member) {
 		act(() => api.removeMemberAvatar(member.id));
+	}
+
+	async function showTokens(member: Member) {
+		tokensOf = member;
+		tokensError = null;
+		tokens = [];
+		tokensOpen = true;
+		try {
+			tokens = await api.memberApiTokens(member.id);
+		} catch (e) {
+			tokensError = (e as Error).message;
+		}
+	}
+
+	async function revokeToken(token: ApiToken) {
+		if (!tokensOf) return;
+		tokensError = null;
+		try {
+			await api.revokeMemberApiToken(tokensOf.id, token.id);
+		} catch (e) {
+			tokensError = (e as Error).message;
+		}
+		try {
+			tokens = await api.memberApiTokens(tokensOf.id);
+		} catch {
+			// The error above, if any, is already shown.
+		}
+		await reload();
 	}
 
 	function when(value: string | null) {
@@ -177,6 +211,12 @@
 							</td>
 							<td data-label="Active claims">{m.active_claims}</td>
 							<td data-label="Last sign-in">{when(m.last_login_at)}</td>
+							<td data-label="API tokens">
+								{#if m.api_tokens > 0}
+									<button class="link" onclick={() => showTokens(m)}
+										aria-label={`${m.username}'s API tokens (${m.api_tokens})`}>{m.api_tokens}</button>
+								{:else}0{/if}
+							</td>
 							<td data-label="Status">{m.is_active ? 'Active' : 'Deactivated'}</td>
 							<td class="actions-cell"><div class="actions">
 								{#if m.is_active}
@@ -197,6 +237,27 @@
 		</div>
 	</section>
 </main>
+
+<Modal bind:open={tokensOpen} title={`API tokens of ${tokensOf?.username ?? ''}`}
+	onclosed={() => { tokensOf = null; tokens = []; }}>
+	<p class="muted">Read-only tokens for the member's own tools. Revoking one stops it on the next request.
+		Deactivating the member revokes them all.</p>
+	{#if tokensError}<p class="error" role="alert">{tokensError}</p>{/if}
+	{#if tokens.length === 0 && !tokensError}
+		<p class="muted">No tokens.</p>
+	{:else}
+		<ul class="tokens">
+			{#each tokens as token (token.id)}
+				<li>
+					<strong>{token.name}</strong>
+					<span class="muted">created {when(token.created_at)} · last used {token.last_used_at ? when(token.last_used_at) : 'never'}</span>
+					<button class="secondary small" onclick={() => revokeToken(token)}
+						aria-label={`Revoke token ${token.name}`}>Revoke</button>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</Modal>
 
 <style>
 	.who {
@@ -252,6 +313,31 @@
 		gap: 0.75rem;
 		align-items: center;
 		flex-wrap: wrap;
+	}
+	.tokens {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	.tokens li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		align-items: center;
+	}
+	.tokens button {
+		margin-inline-start: auto;
+	}
+	button.link {
+		background: none;
+		border: 0;
+		padding: 0;
+		color: var(--accent);
+		text-decoration: underline;
+		cursor: pointer;
+		font: inherit;
 	}
 	.badge {
 		font-size: var(--text-xs);

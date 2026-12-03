@@ -13,7 +13,7 @@ Status: milestones 0–3 done (catalog, member workflow, release automation); mi
 | `adapters/reference/` | Reference release source and completion consumer, a separate package built only against the contracts. |
 | `adapters/testkit/` | Adapter test kit: a fake core and pytest checks for extensions. |
 | `scripts/upgrade_check.py` | Upgrade check: an older core and this one from wheels, with the reference adapter, on one database (CI job `upgrade`). |
-| `docs/contracts/` | Extension contracts: registration and compatibility policy, release sources, completion consumers. |
+| `docs/contracts/` | Extension contracts: registration and compatibility policy, release sources, completion consumers; the read API for members' tools. |
 | `docs/decisions/` | Architecture decision records. |
 | `spike/` | Throwaway milestone 0 benchmark. |
 | `compose.yaml`, `Dockerfile` | Deployment. |

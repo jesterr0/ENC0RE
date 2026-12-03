@@ -15,6 +15,7 @@ from enc0re.auth.links import (
     issue_password_reset,
 )
 from enc0re.auth.sessions import end_all_sessions
+from enc0re.auth.tokens import revoke_all_tokens
 from enc0re.avatars import (
     MAX_AVATAR_BYTES,
     AvatarRejected,
@@ -22,7 +23,7 @@ from enc0re.avatars import (
     remove_avatar,
     store_avatar,
 )
-from enc0re.models import AccessLink, Claim, User
+from enc0re.models import AccessLink, ApiToken, Claim, User
 from enc0re.web.deps import CurrentUser, Db, Manager
 
 router = APIRouter(tags=["members"])
@@ -39,6 +40,8 @@ class MemberOut(BaseModel):
     last_login_at: datetime | None
     active_claims: int
     avatar_url: str | None
+    # Personal API tokens (Members -> a member's tokens lists them).
+    api_tokens: int = 0
 
 
 class MemberPatch(BaseModel):
@@ -86,7 +89,12 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
         .correlate(User)
         .scalar_subquery()
     )
-    rows = db.execute(select(User, active_claims).order_by(func.lower(User.username))).all()
+    api_tokens = (
+        select(func.count()).where(ApiToken.user_id == User.id).correlate(User).scalar_subquery()
+    )
+    rows = db.execute(
+        select(User, active_claims, api_tokens).order_by(func.lower(User.username))
+    ).all()
     return [
         MemberOut(
             id=u.id,
@@ -97,8 +105,9 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
             last_login_at=u.last_login_at,
             active_claims=n,
             avatar_url=avatar_url(u),
+            api_tokens=t,
         )
-        for u, n in rows
+        for u, n, t in rows
     ]
 
 
@@ -134,6 +143,7 @@ def update_member(user_id: int, body: MemberPatch, db: Db, _manager: Manager) ->
         user.is_active = body.is_active
         if not body.is_active:
             end_all_sessions(db, user.id)
+            revoke_all_tokens(db, user.id)
     db.commit()
     return next(m for m in list_members(db, _manager) if m.id == user.id)
 

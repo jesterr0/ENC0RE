@@ -27,6 +27,7 @@ def test_version_endpoint_is_public(client):
             "extension": ["1.0"],
             "release_source": ["1.0"],
             "completion_consumer": ["1.0", "1.1"],
+            "read_api": ["1.0"],
         },
         "events": {
             "claim.completed": [1],

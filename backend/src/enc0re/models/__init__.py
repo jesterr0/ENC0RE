@@ -20,7 +20,7 @@ from enc0re.models.links import LINK_KINDS, AccessLink
 from enc0re.models.settings import InstanceSetting, VariantProfile
 from enc0re.models.sources import MATCH_STATUSES, ReleaseSource, Sighting
 from enc0re.models.theming import Theme
-from enc0re.models.users import ROLES, User, UserSession
+from enc0re.models.users import ROLES, ApiToken, User, UserSession
 from enc0re.models.work import (
     CLAIM_EVENT_KINDS,
     CLAIM_STATES,
@@ -39,6 +39,7 @@ __all__ = [
     "OutboxEvent",
     "MATCH_STATUSES",
     "AccessLink",
+    "ApiToken",
     "CLAIM_EVENT_KINDS",
     "CLAIM_STATES",
     "MEDIA_TYPES",

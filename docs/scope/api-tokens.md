@@ -1,6 +1,14 @@
 # Scope: personal API tokens and read API v1
 
-Status: **draft for owner review**, 2026-12-03.
+Status: **built** 2026-12-03 (approved in outline by the owner). Contract: `docs/contracts/read-api.md`.
+
+**What differed from the proposal below:**
+- `GET /api/v1/releases` is **not** in 1.0: the members' releases list it returns arrives with G2 (observe-only sources), and the endpoint is added then as read API 1.1. Likewise labels (G10) and contribution standing are not on `/me` yet; each module adds its field as a minor version.
+- `/me` returns `id`, `username`, `role`, `member_since` and `group.name`.
+- `/titles/...` returns `works`: one entry per season and variant with `state` (`open` / `claimed` / `released`, released winning as on Browse), `released`, and the active `claim`; plus `seasons`, `variants`, `releases`. Claim history and events stay on the browser's title page.
+- Revoking deletes the token's row, so reactivating a deactivated member does not bring tokens back. `last_used_at` is written at most once a minute.
+- A valid token does not reset the per-address failure count (it is shared with logins, so one member's token must not reset the limit for password guessing).
+- Errors carry `{"code", "message"}`: `token_required`, `invalid_token`, `rate_limited`, `not_found`.
 
 ## Problem
 
