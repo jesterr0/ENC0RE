@@ -6,11 +6,11 @@ Enc0re itself is MIT-licensed ([LICENSE](LICENSE)). The Docker image `ghcr.io/je
 
 Bundling drops the packages' license files, so the build writes them out again: `third-party-licenses.txt` holds the full license text of every package in the bundle. It is generated on every build by `frontend/third-party-licenses.ts`, ships in the image under `/app/frontend/`, and is served at `/third-party-licenses.txt`.
 
-As of 0.1.0-dev.2: `@floating-ui/core`, `@floating-ui/dom`, `@floating-ui/utils`, `@sveltejs/kit`, `bits-ui`, `clsx`, `devalue`, `inline-style-parser`, `runed`, `style-to-object`, `svelte`, `svelte-toolbelt`, `tabbable`, `tailwind-merge`, `tailwind-variants`, `tailwindcss` and `tw-animate-css` (MIT), and `@lucide/svelte` (ISC).
+As of 0.1.0: `@floating-ui/core`, `@floating-ui/dom`, `@floating-ui/utils`, `@sveltejs/kit`, `bits-ui`, `clsx`, `devalue`, `inline-style-parser`, `runed`, `style-to-object`, `svelte`, `svelte-toolbelt`, `tabbable`, `tailwind-merge`, `tailwind-variants`, `tailwindcss` and `tw-animate-css` (MIT), and `@lucide/svelte` (ISC).
 
 ## Python packages (in `/opt/venv`)
 
-Each package's own license files are installed with it, under `/opt/venv/lib/python3.13/site-packages/<package>-<version>.dist-info/`. Generated from the 0.1.0-dev.2 image with `scripts/third_party_notices.py`; rerun it when dependencies change.
+Each package's own license files are installed with it, under `/opt/venv/lib/python3.13/site-packages/<package>-<version>.dist-info/`. Generated from the 0.1.0-dev.2 image (the same packages as 0.1.0) with `scripts/third_party_notices.py`; rerun it when dependencies change.
 
 | Package | Version | License |
 | --- | --- | --- |

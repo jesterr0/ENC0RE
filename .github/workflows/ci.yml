@@ -70,7 +70,7 @@ jobs:
     env:
       ENC0RE_TEST_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
       # The previous release tag: each release must upgrade from the one before.
-      UPGRADE_FROM: v0.1.0-dev.1
+      UPGRADE_FROM: v0.1.0-dev.2
     steps:
       - uses: actions/checkout@v5
         with:
