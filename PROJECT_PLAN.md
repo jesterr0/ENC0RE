@@ -131,15 +131,14 @@ A fresh operator can follow published instructions to install the platform, conf
 
 The owner answers these. Until then, build with the stated default.
 
-| Question | Default until decided | Needed by |
-| --- | --- | --- |
-| Seasons numbered differently from TMDB (Frieren: TMDB has one 38-episode season, groups release S02). Options and recommendation in `docs/decisions/0002-season-numbering.md`. | Follow TMDB's default seasons. | Before a group relies on season claims for such shows; not blocking 0.1.0. |
+None open (2026-12-02).
 
 ### Decided (owner, 2026-12-02)
 
 | Question | Decision |
 | --- | --- |
 | Application name. | **Enc0re** (owner, 2026-12-02). Renamed throughout in milestone 4.1: CLI `enc0re`, Python package `enc0re`, environment prefix `ENC0RE_`, entry-point group `enc0re.extensions` (4.3). "Claim" stays the domain word. |
+| Season numbering that differs from TMDB. | A season number is the release's numbering (as in release names and UNIT3D's `season_number`); members may claim a season TMDB doesn't list; TMDB's seasons, plus season-style episode groups stored by TMDB-Service, are only suggestions. No per-series configuration. See `docs/decisions/0002-season-numbering.md`. |
 | Repository license. | MIT. The upstream repository will live under github.com/jesterr0 and stays private for now; named after the application (Enc0re). |
 | Default claim lifetime and reminder lead time. | No expiry by default. Managers can set a lifetime (and the reminder, 3 days by default) in Settings. |
 | Default active claim limit per member. | No limit by default. Managers can set one in Settings. |

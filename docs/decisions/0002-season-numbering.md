@@ -1,8 +1,10 @@
 # 0002: Season numbering that differs from TMDB
 
-Status: **proposed** (2026-12-02, revised the same day after measuring), waiting for the owner's go-ahead. Listed under Open questions in PROJECT_PLAN.
+Status: **accepted** (owner, 2026-12-02), with the simplification below: no per-series configuration.
 
-## Decision (proposed)
+> **Owner's simplification:** Enc0re is not a media database to curate. A member picks the show and a season number and claims the pack; a release named `… S01 …` with the claimed attributes completes it. Nobody edits a show's numbering. So point 4 is reduced to: TMDB-Service stores episode groups, and Enc0re only uses their season-style parts to **suggest** extra season numbers (Frieren: Season 2 appears as an option). No picker, no manager setting.
+
+## Decision
 
 **A season number in Enc0re is the release's numbering**, the number in release names and in a tracker's season field (UNIT3D's `season_number`). TMDB supplies metadata only: which seasons to suggest, their names, episode counts and air dates.
 
@@ -58,7 +60,7 @@ UNIT3D stores no seasons. It fetches `/tv/{id}` only, keeps `number_of_seasons` 
 | --- | --- | --- |
 | Episode groups: add `episode_groups` to the `/tv/{id}` `append_to_response` (no extra request for the ~90% of series without groups), then one `/tv/episode_group/{id}` request per group; tables for groups and their parts (name, order, episode count, first and last episode, air date); the same in the full sweep's CSV path and the per-series task. Adds roughly a third more requests to a full sweep (groups on ~8–14% of series, often several each). | TMDB-Service | ~1 day |
 | Unlisted seasons: `check_work` accepts a season number TMDB doesn't list with an explicit confirmation flag (error code for the dialog), Browse and title page include seasons that have claims or releases, matching records them visibly. Contract wording. | Enc0re core | ~1 day |
-| Episode groups in Enc0re: project them, a per-series "season numbering" choice for managers (default or one group, with a preview), Browse and title page use it. | Enc0re | ~1.5 days, after TMDB-Service |
+| Episode groups in Enc0re: project the season-style parts of each series' groups and add their season numbers (with that part's episode count and group name) to the claim dialog's and title page's suggestions. No per-series setting. | Enc0re | ~half a day, after TMDB-Service |
 
 Not blocking 0.1.0: none of it changes claim identity, so it can land before or after the first release.
 
@@ -68,7 +70,7 @@ Not blocking 0.1.0: none of it changes claim identity, so it can land before or 
 - **Applying episode groups automatically:** wrong for most non-anime shows (production and DVD orders).
 - **Enc0re calling TMDB directly** (UNIT3D style fetching): every installation would need a TMDB key, and catalog data would come from two places; TMDB-Service already has the data path and rate limiting.
 
-## Open details for the owner
+## Settled details
 
-1. Can members pick a series' numbering (episode group), or only managers? Proposed: managers, since it changes what every member sees.
-2. Unlisted seasons: any number, or at most TMDB's count + some margin? Proposed: any number 0–9999 (the contract's range), with the confirmation.
+1. No per-series numbering choice at all (owner: keep it simple). Episode groups only add suggestions.
+2. Unlisted seasons: any number 0–9999 (the contract's range), with the confirmation.
