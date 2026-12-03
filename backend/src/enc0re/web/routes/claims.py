@@ -18,6 +18,7 @@ from enc0re.claiming import (
     renew_claim,
 )
 from enc0re.models import (
+    CatalogEpisodeGroupPart,
     CatalogTitle,
     Claim,
     ClaimEvent,
@@ -375,6 +376,29 @@ class SeasonOut(BaseModel):
     listed: bool
 
 
+class GroupPartOut(BaseModel):
+    name: str | None
+    part_order: int | None
+    episode_count: int | None
+    # In TMDB's default numbering.
+    first_season_number: int | None
+    first_episode_number: int | None
+    last_season_number: int | None
+    last_episode_number: int | None
+    air_date: date | None
+
+
+class EpisodeGroupOut(BaseModel):
+    """Another way TMDB splits the series (decision 0002). Display only."""
+
+    id: str
+    name: str | None
+    # TMDB's group type: 1 original air date, 2 absolute, 3 DVD, 4 digital,
+    # 5 story arc, 6 production, 7 TV.
+    type: int | None
+    parts: list[GroupPartOut]
+
+
 class TitleHistoryOut(BaseModel):
     media_type: MediaType
     tmdb_id: int
@@ -388,6 +412,8 @@ class TitleHistoryOut(BaseModel):
     in_catalog: bool = True
     # Series only: TMDB's seasons plus unlisted ones with a claim or a release.
     seasons: list[SeasonOut]
+    # Series only: TMDB's episode groups, for members to pick a season number from.
+    episode_groups: list[EpisodeGroupOut] = []
     claims: list[ClaimDetailOut]
     releases: list[dict]
 
@@ -418,6 +444,23 @@ def title_history(
     seasons = (
         [SeasonOut(**vars(r)) for r in series_seasons(db, tmdb_id)] if media_type == "tv" else []
     )
+    groups: dict[str, EpisodeGroupOut] = {}
+    if media_type == "tv":
+        for p in db.scalars(
+            select(CatalogEpisodeGroupPart)
+            .where(CatalogEpisodeGroupPart.series_id == tmdb_id)
+            .order_by(
+                CatalogEpisodeGroupPart.group_type.nulls_last(),
+                CatalogEpisodeGroupPart.group_name,
+                CatalogEpisodeGroupPart.group_id,
+                CatalogEpisodeGroupPart.part_order.nulls_last(),
+            )
+        ):
+            group = groups.setdefault(
+                p.group_id,
+                EpisodeGroupOut(id=p.group_id, name=p.group_name, type=p.group_type, parts=[]),
+            )
+            group.parts.append(GroupPartOut.model_validate(p, from_attributes=True))
     labels = {v.key: v.label for v in current_profile(db).variants}
     releases = [
         {
@@ -445,6 +488,7 @@ def title_history(
         imdb_id=entry.imdb_id if entry else None,
         in_catalog=entry is not None,
         seasons=seasons,
+        episode_groups=list(groups.values()),
         claims=_details(db, claims),
         releases=releases,
     )

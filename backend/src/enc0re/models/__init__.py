@@ -2,6 +2,7 @@
 
 from enc0re.models.catalog import (
     MEDIA_TYPES,
+    CatalogEpisodeGroupPart,
     CatalogGenre,
     CatalogSeason,
     CatalogSyncState,
@@ -35,6 +36,7 @@ __all__ = [
     "CLAIM_STATES",
     "MEDIA_TYPES",
     "ROLES",
+    "CatalogEpisodeGroupPart",
     "CatalogGenre",
     "CatalogSeason",
     "CatalogSyncState",

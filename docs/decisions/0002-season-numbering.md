@@ -2,7 +2,7 @@
 
 Status: **accepted** (owner, 2026-12-02), with the simplification below: no per-series configuration.
 
-> **Owner's simplification:** Enc0re is not a media database to curate. A member picks the show and a season number and claims the pack; a release named `… S01 …` with the claimed attributes completes it. Nobody edits a show's numbering. So point 4 is reduced to: TMDB-Service stores episode groups, and Enc0re only uses their season-style parts to **suggest** extra season numbers (Frieren: Season 2 appears as an option). No picker, no manager setting.
+> **Owner's simplification:** Enc0re is not a media database to curate. A member picks the show and a season number and claims the pack; a release named `… S01 …` with the claimed attributes completes it. Nobody edits a show's numbering. So point 4 is reduced to: TMDB-Service stores episode groups, and Enc0re shows them on the title page for members to pick a season number from (Frieren: "Seasons" → Season 2, S1E29–S1E38). No manager setting, and no rule deciding which groups are "season-style" (owner, 2026-12-02: show them all, the member picks).
 
 ## Decision
 
@@ -60,7 +60,7 @@ UNIT3D stores no seasons. It fetches `/tv/{id}` only, keeps `number_of_seasons` 
 | --- | --- | --- |
 | Episode groups: add `episode_groups` to the `/tv/{id}` `append_to_response` (no extra request for the ~90% of series without groups), then one `/tv/episode_group/{id}` request per group; tables for groups and their parts (name, order, episode count, first and last episode, air date); the same in the full sweep's CSV path and the per-series task. Adds roughly a third more requests to a full sweep (groups on ~8–14% of series, often several each). | TMDB-Service | ~1 day |
 | Unlisted seasons: `check_work` accepts a season number TMDB doesn't list with an explicit confirmation flag (error code for the dialog), Browse and title page include seasons that have claims or releases, matching records them visibly. Contract wording. | Enc0re core | ~1 day |
-| Episode groups in Enc0re: project the season-style parts of each series' groups and add their season numbers (with that part's episode count and group name) to the claim dialog's and title page's suggestions. No per-series setting. | Enc0re | ~half a day, after TMDB-Service |
+| Episode groups in Enc0re: project every group part (`catalog_episode_group_part`); the title page lists the groups under "Other season orders on TMDB", and picking a part fills its position as the season number in "Claim another season". No per-series setting, no season-style rule. **Done 2026-12-02.** | Enc0re | ~half a day, after TMDB-Service |
 
 Not blocking 0.1.0: none of it changes claim identity, so it can land before or after the first release.
 
@@ -73,4 +73,8 @@ Not blocking 0.1.0: none of it changes claim identity, so it can land before or 
 ## Settled details
 
 1. No per-series numbering choice at all (owner: keep it simple). Episode groups only add suggestions.
+   - Which groups: all of them, shown as TMDB has them (name, type, parts with episode ranges). Guessing "season-style" groups failed on real data: Frieren has three season splits (one named in Chinese), and type 6 also covers production orders.
+   - A season picked from a group is an ordinary claim: if TMDB doesn't list that number, the dialog still asks for the "not on TMDB" confirmation, and names the group and part.
+   - Title page only. Browse and Suggestions keep TMDB's seasons plus seasons with claims or releases.
+   - Source: TMDB-Service's episode-groups tables (branch `episode-groups`). Without them the projection is empty and the section is hidden. IMDb's datasets were considered as another source and rejected: their license allows individual personal use only, not a database other people use, and their numbering is a third scheme anyway.
 2. Unlisted seasons: any number 0–9999 (the contract's range), with the confirmation.

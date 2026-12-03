@@ -193,6 +193,27 @@ export interface TitleSeason {
 	listed: boolean;
 }
 
+/** One part of a TMDB episode group; episodes are in TMDB's default numbering. */
+export interface GroupPart {
+	name: string | null;
+	part_order: number | null;
+	episode_count: number | null;
+	first_season_number: number | null;
+	first_episode_number: number | null;
+	last_season_number: number | null;
+	last_episode_number: number | null;
+	air_date: string | null;
+}
+
+/** Another way TMDB splits a series into seasons (decision 0002). Display only. */
+export interface EpisodeGroup {
+	id: string;
+	name: string | null;
+	/** 1 original air date, 2 absolute, 3 DVD, 4 digital, 5 story arc, 6 production, 7 TV. */
+	type: number | null;
+	parts: GroupPart[];
+}
+
 export interface TitleHistory {
 	media_type: 'movie' | 'tv';
 	tmdb_id: number;
@@ -204,6 +225,7 @@ export interface TitleHistory {
 	/** False once the title left the catalog. */
 	in_catalog: boolean;
 	seasons: TitleSeason[];
+	episode_groups: EpisodeGroup[];
 	claims: ClaimDetail[];
 	releases: {
 		id: number;

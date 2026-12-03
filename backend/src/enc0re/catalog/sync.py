@@ -40,6 +40,9 @@ class ProjectionTable:
     # Must match enc0re.models.catalog; tests/test_catalog_sync.py checks it.
     primary_key: tuple[str, str]
     indexes: tuple[tuple[str, str], ...] = ()
+    # Source tables an older TMDB-Service may not have. When one is missing the
+    # projection is left empty instead of failing the refresh.
+    optional_sources: tuple[str, ...] = ()
 
 
 PROJECTION_TABLES: tuple[ProjectionTable, ...] = (
@@ -94,6 +97,23 @@ PROJECTION_TABLES: tuple[ProjectionTable, ...] = (
             WHERE series_id IS NOT NULL AND season_number IS NOT NULL
             ORDER BY series_id, season_number, id""",
         primary_key=("pk_catalog_season", "(series_id, season_number)"),
+    ),
+    ProjectionTable(
+        name="catalog_episode_group_part",
+        columns="part_id, series_id, group_id, group_name, group_type, part_order, name, "
+        "episode_count, first_season_number, first_episode_number, last_season_number, "
+        "last_episode_number, air_date",
+        source_sql="""
+            SELECT p.id, g.series_id, g.id, g.name, g.type, p.part_order, p.name,
+                   p.episode_count, p.first_season_number, p.first_episode_number,
+                   p.last_season_number, p.last_episode_number, p.air_date::date
+            FROM series_episode_group_parts p
+            JOIN series_episode_groups g ON g.id = p.group_id
+            WHERE g.series_id IS NOT NULL""",
+        primary_key=("pk_catalog_episode_group_part", "(part_id)"),
+        indexes=(("ix_catalog_episode_group_part_series_id", "(series_id)"),),
+        # Added in TMDB-Service's episode-groups change (decision 0002).
+        optional_sources=("series_episode_groups", "series_episode_group_parts"),
     ),
 )
 
@@ -184,6 +204,15 @@ def _refresh(dst: psycopg.Connection, catalog_url: str) -> dict:
         for t in PROJECTION_TABLES:
             # UNLOGGED while loading (fast), switched to LOGGED before the swap.
             dst.execute(f"CREATE UNLOGGED TABLE {t.name}_new (LIKE {t.name} INCLUDING DEFAULTS)")
+            missing = [
+                s
+                for s in t.optional_sources
+                if src.execute("SELECT to_regclass(%s)", (s,)).fetchone()[0] is None
+            ]
+            if missing:
+                log.info("catalog source lacks %s; %s stays empty", ", ".join(missing), t.name)
+                dst.commit()
+                continue
             with (
                 src.cursor().copy(f"COPY ({t.source_sql}) TO STDOUT") as reader,
                 dst.cursor().copy(f"COPY {t.name}_new ({t.columns}) FROM STDIN") as writer,

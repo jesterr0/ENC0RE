@@ -1,7 +1,7 @@
 <script lang="ts">
 	// One title: a season × variant grid with state and Claim buttons, then the
 	// full claim history with each claim's events.
-	import { api, type TitleHistory, type Variant } from './api.ts';
+	import { api, type EpisodeGroup, type GroupPart, type TitleHistory, type Variant } from './api.ts';
 	import ClaimDialog from './ClaimDialog.svelte';
 	import CompletionNote from './CompletionNote.svelte';
 	import Poster from './Poster.svelte';
@@ -69,13 +69,42 @@
 	// dialog shows what TMDB lists and asks for a confirmation.
 	let otherSeason = $state<number | null>(null);
 	let otherVariant = $state('');
+	// Set when a part of a TMDB episode group filled in the number; cleared on edit.
+	let otherFrom = $state<string | null>(null);
+	let seasonInput = $state<HTMLInputElement>();
 	function claimOther(event: SubmitEvent) {
 		event.preventDefault();
 		if (otherSeason === null || !otherVariant) return;
 		claimDialog.open(
 			{ media_type: 'tv', tmdb_id: tmdbId, season_number: otherSeason, variant_key: otherVariant },
-			scope(otherSeason)
+			otherFrom ? `${scope(otherSeason)} (${otherFrom})` : scope(otherSeason)
 		);
+	}
+
+	// TMDB's other season orders (episode groups). A member picks a part; its
+	// position in the group becomes the season number, which they can still edit.
+	const GROUP_TYPES: Record<number, string> = {
+		1: 'original air date',
+		2: 'absolute',
+		3: 'DVD',
+		4: 'digital',
+		5: 'story arc',
+		6: 'production',
+		7: 'TV'
+	};
+	function episodeRange(p: GroupPart) {
+		if (p.first_episode_number === null || p.last_episode_number === null) return 'no episodes';
+		const ep = (s: number | null, e: number) => `S${s ?? '?'}E${e}`;
+		const first = ep(p.first_season_number, p.first_episode_number);
+		const last = ep(p.last_season_number, p.last_episode_number);
+		return first === last ? first : `${first}–${last}`;
+	}
+	function usePart(group: EpisodeGroup, part: GroupPart) {
+		if (part.part_order === null) return;
+		otherSeason = part.part_order;
+		otherFrom = `TMDB “${group.name ?? 'episode group'}”: ${part.name ?? ''} ${episodeRange(part)}`.trim();
+		seasonInput?.focus();
+		seasonInput?.scrollIntoView({ block: 'center' });
 	}
 
 	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '');
@@ -171,7 +200,8 @@
 					<div class="field">
 						<label for="other-season">Season</label>
 						<input id="other-season" type="number" inputmode="numeric" min="0" max="9999" required
-							bind:value={otherSeason} aria-describedby="other-hint" />
+							bind:value={otherSeason} bind:this={seasonInput} oninput={() => (otherFrom = null)}
+							aria-describedby="other-hint" />
 					</div>
 					<div class="field">
 						<label for="other-variant">Variant</label>
@@ -180,10 +210,35 @@
 					</div>
 					<button type="submit" class="secondary">Claim…</button>
 					<p id="other-hint" class="subtle">
-						For a season TMDB doesn't list, numbered the way releases number it (S02 of a show TMDB has
-						as one long season). You confirm it in the next step.
+						{#if otherFrom}From {otherFrom}.{:else}For a season TMDB doesn't list, numbered the way releases
+							number it (S02 of a show TMDB has as one long season). You confirm it in the next step.{/if}
 					</p>
 				</form>
+			{/if}
+			{#if mediaType === 'tv' && data.episode_groups.length}
+				<details class="season-orders">
+					<summary>Other season orders on TMDB ({data.episode_groups.length})</summary>
+					<p class="subtle">
+						TMDB's episode groups split this series in other ways. Releases often follow one of them.
+						{#if claimable && data.in_catalog}Pick a part to fill in the season number above.{/if}
+					</p>
+					{#each data.episode_groups as g (g.id)}
+						<h3>{g.name ?? 'Unnamed group'}{#if g.type && GROUP_TYPES[g.type]}<span class="muted"> · {GROUP_TYPES[g.type]}</span>{/if}</h3>
+						<ul>
+							{#each g.parts as p, i (i)}
+								<li>
+									<span>{p.name ?? `Part ${p.part_order ?? i + 1}`}</span>
+									<span class="muted">· {episodeRange(p)}{#if p.episode_count} · {p.episode_count} ep{/if}{#if p.air_date} · {p.air_date.slice(0, 4)}{/if}</span>
+									{#if claimable && data.in_catalog && variants.length && p.part_order !== null}
+										<button type="button" class="small secondary" onclick={() => usePart(g, p)}
+											aria-label={`Use ${g.name ?? 'group'}, ${p.name ?? 'part'} as season ${p.part_order}`}
+											>Season {p.part_order}</button>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					{/each}
+				</details>
 			{/if}
 		</section>
 
@@ -295,6 +350,34 @@
 	.other-season p {
 		flex-basis: 100%;
 		margin: 0;
+		font-size: var(--text-sm);
+	}
+	.season-orders {
+		margin-block-start: var(--space-4);
+	}
+	.season-orders summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+	.season-orders h3 {
+		margin: var(--space-3) 0 var(--space-1);
+		font-size: var(--text-base);
+	}
+	.season-orders ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.25rem;
+	}
+	.season-orders li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		align-items: center;
+	}
+	.season-orders button.small {
+		padding: 0.1rem 0.5rem;
 		font-size: var(--text-sm);
 	}
 	td button.small {

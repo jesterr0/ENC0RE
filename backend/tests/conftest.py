@@ -72,11 +72,11 @@ def _clear_caches() -> None:
 
 APP_TABLES = (
     "outbox_delivery, outbox_event, consumer, sighting, release_source, hidden_suggestion, claim_event, access_link, user_session, instance_setting, claim, release, app_user, theme, "
-    "catalog_title, catalog_genre, catalog_title_genre, catalog_season"
+    "catalog_title, catalog_genre, catalog_title_genre, catalog_season, catalog_episode_group_part"
 )
 SOURCE_TABLES = (
     "movie_genres_assoc, series_genres_assoc, series_seasons, movie, series, "
-    "movie_genres, series_genres"
+    "movie_genres, series_genres, series_episode_group_parts, series_episode_groups"
 )
 
 

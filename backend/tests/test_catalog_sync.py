@@ -81,6 +81,57 @@ def _index_defs(db) -> dict[str, str]:
     return {r.indexname: r.indexdef for r in rows}
 
 
+def seed_frieren_groups(conn: psycopg.Connection) -> None:
+    """Series 1 gets a "Seasons" group: Season 2 = S1E29-S1E38 (Frieren's shape)."""
+    conn.execute(
+        "INSERT INTO series_episode_groups (id, name, type, series_id)"
+        " VALUES ('g6', 'Seasons', 6, 1), ('g5', 'Story Arcs', 5, 1)"
+    )
+    conn.execute(
+        "INSERT INTO series_episode_group_parts (id, name, part_order, episode_count,"
+        " first_season_number, first_episode_number, last_season_number, last_episode_number,"
+        " air_date, group_id) VALUES"
+        " ('p1', 'Season 1', 1, 28, 1, 1, 1, 28, '2023-09-29 00:00', 'g6'),"
+        " ('p2', 'Season 2', 2, 10, 1, 29, 1, 38, '2026-01-16 00:00', 'g6'),"
+        " ('a1', 'Arc 1', 1, 6, 1, 1, 1, 6, NULL, 'g5')"
+    )
+    conn.commit()
+
+
+def test_refresh_copies_episode_group_parts(source, db):
+    seed_source(source)
+    seed_frieren_groups(source)
+    refresh_catalog()
+    rows = db.execute(
+        text(
+            "SELECT part_id, series_id, group_name, group_type, part_order, name,"
+            " first_episode_number, last_episode_number, air_date::text"
+            " FROM catalog_episode_group_part ORDER BY part_id"
+        )
+    ).all()
+    assert [tuple(r) for r in rows] == [
+        ("a1", 1, "Story Arcs", 5, 1, "Arc 1", 1, 6, None),
+        ("p1", 1, "Seasons", 6, 1, "Season 1", 1, 28, "2023-09-29"),
+        ("p2", 1, "Seasons", 6, 2, "Season 2", 29, 38, "2026-01-16"),
+    ]
+
+
+def test_refresh_without_episode_group_tables(source, db):
+    """An older TMDB-Service has no episode groups: the refresh still works."""
+    seed_source(source)
+    for t in ("series_episode_group_parts", "series_episode_groups"):
+        source.execute(f"ALTER TABLE {t} RENAME TO {t}_hidden")
+    source.commit()
+    try:
+        stats = refresh_catalog()
+        assert stats["titles"] == 10
+        assert db.execute(text("SELECT count(*) FROM catalog_episode_group_part")).scalar() == 0
+    finally:
+        for t in ("series_episode_group_parts", "series_episode_groups"):
+            source.execute(f"ALTER TABLE {t}_hidden RENAME TO {t}")
+        source.commit()
+
+
 def test_refresh_keeps_migration_index_definitions(source, db):
     """The swap must leave exactly the indexes Alembic created (same names and definitions)."""
     before = _index_defs(db)

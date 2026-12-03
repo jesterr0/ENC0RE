@@ -82,6 +82,37 @@ class CatalogSeason(Base):
     episode_count: Mapped[int | None] = mapped_column(Integer)
 
 
+class CatalogEpisodeGroupPart(Base):
+    """One part of a TMDB episode group: another way to split a series into
+    seasons (decision 0002). Display only: members pick a part on the title
+    page to fill in a season number; nothing is applied automatically.
+
+    First and last episode are in TMDB's default numbering (Frieren's "Seasons"
+    group: Season 2 = S1E29-S1E38). Empty when TMDB-Service has no episode
+    groups (before its episode-groups change).
+    """
+
+    __tablename__ = "catalog_episode_group_part"
+
+    part_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    series_id: Mapped[int] = mapped_column(BigInteger)
+    group_id: Mapped[str] = mapped_column(String(64))
+    group_name: Mapped[str | None] = mapped_column(Text)
+    # TMDB's group type: 1 original air date, 2 absolute, 3 DVD, 4 digital,
+    # 5 story arc, 6 production, 7 TV.
+    group_type: Mapped[int | None] = mapped_column(SmallInteger)
+    part_order: Mapped[int | None] = mapped_column(Integer)
+    name: Mapped[str | None] = mapped_column(Text)
+    episode_count: Mapped[int | None] = mapped_column(Integer)
+    first_season_number: Mapped[int | None] = mapped_column(Integer)
+    first_episode_number: Mapped[int | None] = mapped_column(Integer)
+    last_season_number: Mapped[int | None] = mapped_column(Integer)
+    last_episode_number: Mapped[int | None] = mapped_column(Integer)
+    air_date: Mapped[date | None] = mapped_column(Date)
+
+    __table_args__ = (Index("ix_catalog_episode_group_part_series_id", "series_id"),)
+
+
 class CatalogSyncState(Base):
     """Single row (id = 1) describing the projection's freshness. Not swapped."""
 

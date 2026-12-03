@@ -3,7 +3,7 @@
 import pytest
 from sqlalchemy import delete
 
-from enc0re.models import CatalogSeason, CatalogTitle, Release
+from enc0re.models import CatalogEpisodeGroupPart, CatalogSeason, CatalogTitle, Release
 from tests.conftest import login, make_user
 
 V1080, V2160 = "res=1080p", "res=2160p"
@@ -135,6 +135,48 @@ def test_claim_detail_has_events_with_actors(client, db, catalog):
     assert client.get("/api/claims/9999").status_code == 404
 
 
+def test_title_history_lists_episode_groups(client, db, catalog):
+    """Decision 0002: TMDB's other season orders are shown for members to pick from."""
+
+    def part(pid, group, gtype, gname, order, name, first, last):
+        return CatalogEpisodeGroupPart(
+            part_id=pid,
+            series_id=1,
+            group_id=group,
+            group_name=gname,
+            group_type=gtype,
+            part_order=order,
+            name=name,
+            episode_count=last - first + 1,
+            first_season_number=1,
+            first_episode_number=first,
+            last_season_number=1,
+            last_episode_number=last,
+        )
+
+    db.add_all(
+        [
+            part("p2", "g6", 6, "Seasons", 2, "Season 2", 29, 38),
+            part("p1", "g6", 6, "Seasons", 1, "Season 1", 1, 28),
+            part("a1", "g5", 5, "Story Arcs", 1, "Arc 1", 1, 6),
+            # Another series' group stays out.
+            CatalogEpisodeGroupPart(part_id="x", series_id=2, group_id="gx", part_order=1),
+        ]
+    )
+    db.commit()
+    make_user(db, "ann")
+    login(client, "ann")
+    groups = client.get("/api/titles/tv/1/history").json()["episode_groups"]
+    assert [(g["name"], g["type"], [p["name"] for p in g["parts"]]) for g in groups] == [
+        ("Story Arcs", 5, ["Arc 1"]),
+        ("Seasons", 6, ["Season 1", "Season 2"]),
+    ]
+    s2 = groups[1]["parts"][1]
+    assert (s2["part_order"], s2["episode_count"], s2["first_episode_number"]) == (2, 10, 29)
+    # Movies never have groups, even with an overlapping TMDB ID.
+    assert client.get("/api/titles/movie/1/history").json()["episode_groups"] == []
+
+
 def test_title_history_survives_catalog_removal(client, db, catalog):
     make_user(db, "ann")
     login(client, "ann")
@@ -146,6 +188,7 @@ def test_title_history_survives_catalog_removal(client, db, catalog):
 
     h = client.get("/api/titles/tv/1/history").json()
     assert h["title"] == "Show One" and h["in_catalog"] is True
+    assert h["episode_groups"] == []
     assert [(s["season_number"], s["listed"]) for s in h["seasons"]] == [(1, True), (2, True)]
     assert h["poster_path"] == "/one.jpg" and h["imdb_id"] == "tt0000001"
     assert [c["season_number"] for c in h["claims"]] == [1, 2]
