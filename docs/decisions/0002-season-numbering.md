@@ -20,7 +20,7 @@ Status: **accepted** (owner, 2026-12-02), with the simplification below: no per-
 - **No data migration now or later.** Claim identity doesn't change; only where the list of suggested seasons comes from changes.
 - **Same unit as the trackers.** A UNIT3D torrent's `season_number` maps 1:1 onto a claim, so adapters stay simple.
 - **TMDB renumbering can't break claims.** When TMDB merges or splits seasons (Frieren went from S1 + S2 to one S1 in 2026), only the display metadata changes; claims, releases and history keep their numbers.
-- **Episode groups are additive.** They can arrive in TMDB-Service later without touching claims. If episode claims ever come (reserved in PROJECT_PLAN), they use the same numbering: season M, episode E as releases name them.
+- **Episode groups are additive.** They can arrive in TMDB-Service later without touching claims. If episode claims ever come (reserved in PROJECT_PLAN), they use the same numbering: season M, episode E as releases name them. Enc0re never needs TMDB's episode lists or counts for that (owner, 2026-12-02): TMDB-Service supplies the basics (titles, seasons, names, dates, posters, external IDs) and episode counts are display only.
 
 The cost of the alternative (TMDB numbering plus a stored episode range in every claim and release, translated at match time) is a mapping layer that has to be right for every show, edited by people, and re-keyed whenever TMDB changes. It buys exact episode coverage, which nothing in the first release uses.
 
