@@ -18,6 +18,8 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Adapter test kit `enc0re-adapter-testkit` (`adapters/testkit/`): a fake core and pytest checks for release sources (valid batches, checkpoints, replay, recovery after a failed request, refusals, registration) and completion consumers. CI runs it against the reference adapter.
 
 ### Changed
+- `enc0re web` and `enc0re worker` check the enabled extensions and apply migrations before starting, with or without Docker (`--no-migrate` skips both). The Docker entrypoint no longer runs them separately.
+- The development migrations 0001–0012 are squashed into one initial migration. A development database at 0012 is restamped automatically; older development databases must be recreated.
 - Release source contract 1.0 and completion consumer contract 1.0 are stable (no longer drafts). The documents now match the code: `GET /source` fields, every field limit, batch-level errors, check order, matching reason codes, and the automatic `completion.reason` text.
 - Ingest checks types strictly, as the contract always said: `published_at` must be a string (a Unix number was accepted), and TMDb/TVDB IDs, `season` and `episode` must be JSON integers (`"5"`, `5.0` and `true` were accepted).
 - Completion consumers are now extensions: the `enc0re.consumers` entry point group and `ENC0RE_CONSUMERS` are replaced by the registration above; a consumer's name is its extension ID.

@@ -4,8 +4,8 @@ enc0re --version               print the core version
 enc0re check                   refuse to start with a missing or incompatible extension
 enc0re extensions              list installed extensions and their compatibility
 enc0re migrate                 apply database migrations
-enc0re web [--host H --port P] run the web server
-enc0re worker                  run the background worker
+enc0re web [--host H --port P] check extensions, migrate, run the web server
+enc0re worker                  check extensions, migrate, run the background worker
 enc0re create-manager NAME     create a manager account (prompts for password)
 enc0re catalog-refresh         refresh the catalog projection now
 enc0re reparse [--unresolved]  match stored sightings again (after a parser fix)
@@ -46,7 +46,20 @@ def cmd_migrate(_args) -> int:
     return 0
 
 
+def _prepare(args) -> int:
+    """What `web` and `worker` do before starting: the same as `check` then `migrate`.
+
+    Migrations are serialized by an advisory lock, so web and worker can start
+    together. --no-migrate skips both, for operators who run them separately.
+    """
+    if args.no_migrate:
+        return 0
+    return cmd_check(args) or cmd_migrate(args)
+
+
 def cmd_web(args) -> int:
+    if code := _prepare(args):
+        return code
     import uvicorn
 
     uvicorn.run(
@@ -61,7 +74,9 @@ def cmd_web(args) -> int:
     return 0
 
 
-def cmd_worker(_args) -> int:
+def cmd_worker(args) -> int:
+    if code := _prepare(args):
+        return code
     from enc0re.worker.main import run_forever
 
     run_forever()
@@ -169,8 +184,15 @@ def main(argv: list[str] | None = None) -> int:
     web = sub.add_parser("web")
     web.add_argument("--host", default="0.0.0.0")
     web.add_argument("--port", type=int, default=8080)
+    worker = sub.add_parser("worker")
+    for p in (web, worker):
+        p.add_argument(
+            "--no-migrate",
+            action="store_true",
+            help="start without checking extensions or applying migrations",
+        )
     web.set_defaults(func=cmd_web)
-    sub.add_parser("worker").set_defaults(func=cmd_worker)
+    worker.set_defaults(func=cmd_worker)
     cm = sub.add_parser("create-manager")
     cm.add_argument("username")
     cm.set_defaults(func=cmd_create_manager)

@@ -10,9 +10,9 @@ and prior history survive.
 2. The old core migrates an empty database, copies a small catalog, and through
    its HTTP API gets a manager, settings, a source, a logo, a theme, site CSS,
    a canceled claim (history) and an active season claim.
-3. The new core runs `enc0re check` and `enc0re migrate` on the same database
-   and media directory, then serves the same settings, branding, themes and
-   history.
+3. The new core's `enc0re web` starts on the same database and media
+   directory (it checks the extensions and migrates first), then serves the
+   same settings, branding, themes and history.
 4. The adapter (new venv's console script) feeds an episode and a season pack;
    the worker completes the claim once and the reference consumer writes one
    event. Replaying the feed and running the worker again changes nothing.
@@ -424,12 +424,10 @@ def check_upgrade(old_ref: str, admin: str, work: Path) -> int:
     finally:
         old.stop_web()
 
-    step("new core: check and migrate the same database and media")
+    step("new core: start on the same database and media (checks and migrates first)")
     new_version = new.cli("--version").split()[-1]
     print(f"upgrading {old_version} -> {new_version}")
-    new.cli("check")
-    new.cli("migrate")
-    new.start_web()
+    new.start_web()  # checks the extensions and migrates before serving
     try:
         api = Api(new.url)
         api.login("boss")

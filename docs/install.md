@@ -142,7 +142,7 @@ docker compose up -d
 docker compose logs -f web worker
 ```
 
-On every start the image runs `enc0re check` (refuses to start with a missing or incompatible extension), then `enc0re migrate` (creates or upgrades the database; web and worker take turns), then the service. `docker compose ps` should show `db` healthy and `web` and `worker` running.
+On every start, `enc0re web` and `enc0re worker` first do what `enc0re check` does (refuse to start with a missing or incompatible extension), then what `enc0re migrate` does (create or upgrade the database; web and worker take turns), then serve. The same happens outside Docker. `--no-migrate` skips both, for setups that run `enc0re check` and `enc0re migrate` as a separate step. `docker compose ps` should show `db` healthy and `web` and `worker` running.
 
 ## 7. First-run setup
 

@@ -1,8 +1,6 @@
 #!/bin/sh
-# Refuse to start with a missing or incompatible extension, apply migrations
-# (serialized by an advisory lock, so web and worker can start together), then
-# run the requested `enc0re` command.
+# `enc0re web` and `enc0re worker` check the enabled extensions and apply
+# migrations themselves before starting (serialized by an advisory lock, so
+# both can start together). Other commands run as given.
 set -eu
-enc0re check
-enc0re migrate
 exec enc0re "$@"

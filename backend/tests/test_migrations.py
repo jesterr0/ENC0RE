@@ -30,11 +30,39 @@ def test_downgrade_and_upgrade_roundtrip():
         engine = create_engine(url)
         with engine.connect() as conn:
             assert conn.exec_driver_sql("SELECT count(*) FROM catalog_sync_state").scalar() == 1
-            # Migration 0003 seeds exactly the application's default profile.
+            # The initial migration seeds exactly the application's default profile.
             seeded = conn.exec_driver_sql(
                 "SELECT definition FROM variant_profile WHERE version = 1"
             ).scalar()
             assert ProfileDef.model_validate(seeded) == DEFAULT_PROFILE
+        engine.dispose()
+    finally:
+        with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
+            admin.execute(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
+
+
+def test_one_initial_migration():
+    """Squashed before 0.1.0: releases start from a single baseline and only append."""
+    from enc0re.migrate import MIGRATIONS_DIR
+
+    files = sorted(p.name for p in (MIGRATIONS_DIR / "versions").glob("0*.py"))
+    assert files[0] == "0001_initial_schema.py"
+
+
+def test_database_at_the_old_development_head_is_restamped():
+    name = "enc0re_test_squashed"
+    recreate_database(name)
+    url = db_url(name)
+    try:
+        upgrade(url)
+        engine = create_engine(url)
+        with engine.begin() as conn:
+            conn.exec_driver_sql("UPDATE alembic_version SET version_num = '0012'")
+        upgrade(url)  # would fail with "Can't locate revision 0012" without the restamp
+        with engine.connect() as conn:
+            assert (
+                conn.exec_driver_sql("SELECT version_num FROM alembic_version").scalar() == "0001"
+            )
         engine.dispose()
     finally:
         with psycopg.connect(ADMIN_URL, autocommit=True) as admin:

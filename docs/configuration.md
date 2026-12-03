@@ -38,7 +38,7 @@ Read by `web`, `worker` and the `enc0re` command.
 
 ### First-run branding
 
-Applied by `enc0re migrate` (which the image runs on every start) only while a manager has never set the value. Afterwards **Settings → Branding** is the source of truth and these are ignored.
+Applied by `enc0re migrate` (which `enc0re web` and `enc0re worker` also run on every start) only while a manager has never set the value. Afterwards **Settings → Branding** is the source of truth and these are ignored.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |

@@ -31,7 +31,7 @@ uv run pytest                      # creates enc0re_test* databases
 #   ENC0RE_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/enc0re_dev
 #   ENC0RE_CATALOG_DATABASE_URL=postgresql+psycopg://user:pw@host:5432/tmdb   # TMDB-Service DB
 #   ENC0RE_SECURE_COOKIES=false
-uv run enc0re migrate
+uv run enc0re migrate             # optional: web and worker also migrate on start
 uv run enc0re catalog-refresh      # or run `uv run enc0re worker`
 uv run enc0re web --port 8080
 uv run enc0re worker               # matching, event delivery, expiry, catalog refresh

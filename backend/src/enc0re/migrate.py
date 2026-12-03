@@ -18,7 +18,33 @@ def alembic_config(database_url: str | None = None) -> AlembicConfig:
     return cfg
 
 
+# Development builds before 0.1.0 had migrations 0001-0012, squashed into 0001
+# before release. A database at the old head has exactly the squashed schema.
+SQUASHED = {"0012": "0001"}
+
+
+def _restamp_squashed(database_url: str | None) -> None:
+    from sqlalchemy import create_engine, inspect, text
+
+    from enc0re.config import get_config
+
+    engine = create_engine(database_url or get_config().database_url)
+    try:
+        with engine.begin() as conn:
+            if not inspect(conn).has_table("alembic_version"):
+                return
+            current = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
+            if current in SQUASHED:
+                conn.execute(
+                    text("UPDATE alembic_version SET version_num = :new"),
+                    {"new": SQUASHED[current]},
+                )
+    finally:
+        engine.dispose()
+
+
 def upgrade(database_url: str | None = None, revision: str = "head") -> None:
+    _restamp_squashed(database_url)
     command.upgrade(alembic_config(database_url), revision)
 
 

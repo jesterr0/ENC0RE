@@ -54,7 +54,7 @@ ENC0RE_EXTENSIONS=my-tracker,reference
 Installed but unlisted extensions are never loaded by the web server or the worker. A completion consumer's name (on **Releases → Deliveries**) is its extension ID.
 
 - `enc0re extensions` lists every installed extension: version, enabled or not, capabilities with their contract versions, each setting as set or not set (values are never printed), problems and warnings. It imports each registration module to read it.
-- `enc0re check` checks the enabled ones and exits non-zero if one is not installed, installed twice, has an invalid registration, needs a contract version this core does not support, cannot find its `deliver` module, or has a required setting unset or a setting of the wrong type. The Docker image runs it before `enc0re migrate`, so an incompatible upgrade stops before touching the database.
+- `enc0re check` checks the enabled ones and exits non-zero if one is not installed, installed twice, has an invalid registration, needs a contract version this core does not support, cannot find its `deliver` module, or has a required setting unset or a setting of the wrong type. `enc0re web` and `enc0re worker` run the same check before migrating, so an incompatible upgrade stops before touching the database.
 - `GET /api/version` lists the contract versions a running core supports.
 
 ## Compatibility
