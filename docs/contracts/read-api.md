@@ -14,7 +14,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 
 ## Conventions
 
-- Responses are JSON with `Cache-Control: no-store`. Times are ISO 8601 with an offset (UTC). Dates are `YYYY-MM-DD`.
+- Responses are JSON with `Cache-Control: no-store`. Times are ISO 8601 with an offset, which is the server's time zone (e.g. `-05:00`), so compare them as times, not as strings. Dates are `YYYY-MM-DD`.
 - Clients must ignore fields they don't know: a minor version may add some.
 - Errors carry `{"detail": {"code": "...", "message": "..."}}`. `message` is for people and may change; `code` is stable. A query parameter of the wrong type or out of range gets FastAPI's `422` with `detail` as a list instead.
 
