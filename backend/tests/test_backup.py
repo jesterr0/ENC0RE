@@ -62,7 +62,28 @@ def _tool(name: str) -> str | None:
 
 def _major(tool: str) -> int:
     out = subprocess.run([tool, "--version"], capture_output=True, text=True, check=True).stdout
-    return int(re.search(r"(\d+)", out.split(")")[-1]).group(1))
+    return _parse_major(out)
+
+
+def _parse_major(version_output: str) -> int:
+    # "pg_dump (PostgreSQL) 19.0", or with a packager's suffix:
+    # "pg_dump (PostgreSQL) 18.1 (Ubuntu 18.1-1.pgdg26.04+1)".
+    match = re.search(r"\(PostgreSQL\)\s+(\d+)", version_output)
+    if match is None:
+        raise ValueError(f"unexpected --version output: {version_output!r}")
+    return int(match.group(1))
+
+
+@pytest.mark.parametrize(
+    ("output", "major"),
+    [
+        ("pg_dump (PostgreSQL) 19.0\n", 19),
+        ("pg_dump (PostgreSQL) 18.1 (Ubuntu 18.1-1.pgdg26.04+1)\n", 18),
+        ("pg_restore (PostgreSQL) 16.11 (Debian 16.11-1.pgdg130+1)\n", 16),
+    ],
+)
+def test_parse_major(output, major):
+    assert _parse_major(output) == major
 
 
 @pytest.fixture(scope="module")

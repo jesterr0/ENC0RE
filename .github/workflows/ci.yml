@@ -85,7 +85,10 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v5
+      # Reads the version from packageManager; `uses` steps ignore working-directory.
       - uses: pnpm/action-setup@v5
+        with:
+          package_json_file: frontend/package.json
       - uses: actions/setup-node@v5
         with:
           node-version: 26
