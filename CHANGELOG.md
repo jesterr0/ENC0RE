@@ -8,9 +8,13 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+## [0.1.0-dev.2] - 2026-12-03
+
+First published image, for trying an installation before 0.1.0. The same code as 0.1.0-dev.1, whose CI run failed before publishing (two CI-only bugs, fixed here).
+
 ## [0.1.0-dev.1] - 2026-12-03
 
-First pre-release: the first published image, for trying an installation before 0.1.0. Everything under "0.1.0 baseline" below is included.
+First pre-release tag; never published as an image. Everything under "0.1.0 baseline" below is included.
 
 ### Added
 - `web` has a Compose healthcheck (`GET /api/version`), so services in the same project (a release source) can wait for it.
