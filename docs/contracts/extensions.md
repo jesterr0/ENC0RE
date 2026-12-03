@@ -38,7 +38,7 @@ EXTENSION = {
 | `contract` | Version of this registration format, `MAJOR.MINOR`. Required. |
 | `id` | Lowercase letters, digits, `.`, `_`, `-`; starts with a letter; at most 64 characters. The entry point name is the ID; `id` is only a cross-check. Never change it: the core keys delivery state on it. |
 | `name` | Display name. Defaults to the ID. |
-| `capabilities` | At least one of `release_source` and `completion_consumer`. Each has `contract`, the version of that capability's contract the extension was written against. A `completion_consumer` also names its `deliver` function as `module:function` and, from contract 1.1, may list the `events` it receives (default `claim.completed`; see [completion-event.md](completion-event.md#choosing-events-11)). A release source runs as its own process and talks to the core over HTTP, so it names nothing to load. |
+| `capabilities` | At least one of `release_source` and `completion_consumer`. Each has `contract`, the version of that capability's contract the extension was written against. A `completion_consumer` also names its `deliver` function as `module:function` and, from contract 1.1, may list the `events` it receives (default `claim.completed`; `tool.released` from 1.2; see [completion-event.md](completion-event.md#choosing-events-11)). A release source runs as its own process and talks to the core over HTTP, so it names nothing to load. |
 | `config` | The environment variables the extension reads: `name` (upper case), `type` (`string`, `int`, `bool`, `path`, `url`), `secret`, `required`, `description`. |
 
 The extension's version is its distribution's version.

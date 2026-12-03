@@ -15,6 +15,7 @@
 	import ContributionSettings from '#lib/ContributionSettings.svelte';
 	import BlockSettings from '#lib/BlockSettings.svelte';
 	import LabelSettings from '#lib/LabelSettings.svelte';
+	import ToolsSettings from '#lib/ToolsSettings.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { Feedback } from '#lib/feedback.svelte.ts';
@@ -380,6 +381,8 @@
 		<LabelSettings />
 
 		<BlockSettings />
+
+		<ToolsSettings />
 
 		{#if brand.info}<BrandingSettings />
 			<ThemeSettings />{/if}

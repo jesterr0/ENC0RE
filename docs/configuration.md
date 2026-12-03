@@ -106,5 +106,7 @@ Managers change these in the app. A setting that was never saved uses its defaul
 | `contribution.minimum` | `null` | **Settings → Contribution**, "Minimum active points" | `null`: no minimum, everyone is on track. |
 | `contribution.grace_days` | `42` | **Settings → Contribution**, "New members' grace (days)" | Members who joined this recently show as "new" instead of at risk or below. |
 | `contribution.warning_days` | `14` | **Settings → Contribution**, "Warn this many days ahead" | "At risk": on track now, below once the points falling off within this many days are gone. |
+| `tools.enabled` | `false` | **Settings → Tools**, "Tools module" | The Tools module (`docs/scope/tools.md`). Off: its page, navigation and endpoints are hidden and blocked; tools and releases are kept. |
+| `tools.acknowledgments` | `true` | **Settings → Tools**, "Members confirm they're up to date" | Off: no "I'm up to date" ticks, nav count or important-release callout; recorded ticks are kept. |
 
 The variant profile (**Settings → Release variants**), themes, members, sources and claims are stored in their own tables rather than as settings. Members choose their own theme, colour scheme and personal CSS on the Account page.

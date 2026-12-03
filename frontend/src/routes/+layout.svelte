@@ -130,6 +130,20 @@
 				<a href="/releases" aria-current={page.url.pathname.startsWith('/releases') ? 'page' : undefined}
 					>Releases</a
 				>
+				{#if session.info.tools_enabled}
+					{@const outdated = session.info.tools_acknowledgments ? session.info.tools_outdated : 0}
+					{@const important = session.info.tools_acknowledgments ? session.info.tools_important_outdated : 0}
+					<a href="/tools" aria-current={page.url.pathname === '/tools' ? 'page' : undefined}
+						>Tools{#if outdated}<span class="nav-count" class:important={important > 0}
+								title={important
+									? `${important} important update${important === 1 ? '' : 's'} to confirm`
+									: `${outdated} tool${outdated === 1 ? '' : 's'} to confirm`}
+								><span aria-hidden="true">{outdated}</span><span class="visually-hidden"
+									>, {outdated} not confirmed{important ? `, ${important} important` : ''}</span
+								></span
+							>{/if}</a
+					>
+				{/if}
 				{#if session.info.contribution_enabled}
 					<a href="/contribution" aria-current={page.url.pathname === '/contribution' ? 'page' : undefined}
 						>Contribution</a
@@ -245,6 +259,24 @@
 		font-weight: 500;
 		text-decoration: none;
 		white-space: nowrap;
+	}
+	/* Tools: how many tools the member hasn't confirmed (stable hook .nav-count). */
+	.nav-count {
+		display: inline-block;
+		min-inline-size: 1.3em;
+		margin-inline-start: 0.35em;
+		padding: 0 0.35em;
+		border-radius: 999px;
+		background: var(--row);
+		color: var(--text);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		line-height: 1.5;
+		text-align: center;
+	}
+	.nav-count.important {
+		background: var(--danger);
+		color: var(--bg);
 	}
 	nav a:hover {
 		color: var(--text);

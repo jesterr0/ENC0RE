@@ -22,11 +22,14 @@ from enc0re.labels import member_labels
 from enc0re.models import Claim, User
 from enc0re.releases import ReleaseFilter, list_releases
 from enc0re.settings import get_setting
+from enc0re.tools import acknowledgments as tools_acknowledgments
+from enc0re.tools import enabled as tools_enabled
+from enc0re.tools import list_tools
 from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.4"
+VERSION = "1.6"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -384,3 +387,46 @@ def releases(
     )
     items = [ReleaseOut.model_validate(asdict(r)) for r in rows]
     return ReleasePageOut(total=total, page=page, page_size=page_size, items=items)
+
+
+# ---------------------------------------------------------------- /tools (1.6)
+
+
+class ToolReleaseOut(BaseModel):
+    version: str
+    important: bool
+    created_at: datetime
+
+
+class ToolOut(BaseModel):
+    id: int
+    name: str
+    download_url: str | None
+    latest: ToolReleaseOut | None
+    # Whether the token's member confirmed the newest release; null while
+    # acknowledgments are off. True when the tool has no release yet.
+    up_to_date: bool | None
+
+
+@router.get("/tools", response_model=list[ToolOut])
+def tools(db: Db, user: TokenUser) -> list[ToolOut]:
+    """The group's tools in their order, each with its newest release."""
+    if not tools_enabled(db):
+        raise _error(status.HTTP_404_NOT_FOUND, "module_disabled", "The Tools module is off.")
+    acks = tools_acknowledgments(db)
+    return [
+        ToolOut(
+            id=v.tool.id,
+            name=v.tool.name,
+            download_url=v.tool.download_url,
+            latest=ToolReleaseOut(
+                version=v.latest.version,
+                important=v.latest.important,
+                created_at=v.latest.created_at,
+            )
+            if v.latest
+            else None,
+            up_to_date=v.up_to_date if acks else None,
+        )
+        for v in list_tools(db, user.id)
+    ]

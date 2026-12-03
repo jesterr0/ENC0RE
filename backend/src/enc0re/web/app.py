@@ -10,6 +10,7 @@ from enc0re.claiming import ClaimError
 from enc0re.config import get_config
 from enc0re.contribution import ContributionError
 from enc0re.ingest import IngestError
+from enc0re.tools import ToolError
 from enc0re.version import version_info
 from enc0re.web.deps import csrf_protect
 from enc0re.web.routes import (
@@ -29,6 +30,7 @@ from enc0re.web.routes import (
     suggestions,
     theming,
     tokens,
+    tools,
 )
 from enc0re.web.routes import claims as claim_routes
 from enc0re.web.security import (
@@ -75,6 +77,7 @@ def create_app() -> FastAPI:
     api.include_router(contribution.router)
     api.include_router(labels.router)
     api.include_router(blocks.router)
+    api.include_router(tools.router)
     app.include_router(api)
     # Read API v1 for members' tools: personal API tokens only, no cookie, no CSRF.
     app.include_router(read_api.router)
@@ -103,8 +106,9 @@ def create_app() -> FastAPI:
     @app.exception_handler(ClaimError)
     @app.exception_handler(IngestError)
     @app.exception_handler(ContributionError)
+    @app.exception_handler(ToolError)
     def claim_error(
-        _request: Request, exc: ClaimError | IngestError | ContributionError
+        _request: Request, exc: ClaimError | IngestError | ContributionError | ToolError
     ) -> JSONResponse:
         # detail is an object with a stable `code` and a human `message`.
         return JSONResponse({"detail": exc.detail()}, status_code=exc.status)

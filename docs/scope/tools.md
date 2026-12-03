@@ -1,6 +1,13 @@
 # Scope: tools
 
-Status: **draft**, waiting for the owner's answers to the open decisions below.
+Status: **built** 2026-12-03 (approved the same day). The owner took recommendations 1, 3, 4 and 5. For decision 2 they chose a notice inside the Tools area instead of a site-wide banner.
+
+Differences from this note, as built:
+- The Markdown preview is `POST /api/tools/preview` (managers, behind the module switch), not `/api/markdown/preview`.
+- `![alt](url)` renders as "!" and a link to the image, not as an image.
+- Ticking needs acknowledgments on: with them off, the tick routes answer 404 `acknowledgments_disabled`.
+- Read API `/tools` gives `up_to_date: null` while acknowledgments are off.
+- `GET /api/session` also has `tools_acknowledgments`, and every session response (login, setup, invite, reset) now carries the module flags.
 
 Owner's shape (2026-12-03):
 - G7 is a streamlined **Tools** module. It does the same job as the tool directories groups run today, with less to build.
@@ -60,7 +67,7 @@ The newest release is the latest one created. Version strings are never compared
   - the "I'm up to date" tick.
 - A search box filters on name, description, version and changelog.
 - The nav link shows how many tools the member hasn't confirmed.
-- While any unconfirmed newest release is marked important, a banner on every page says so. It links to `/tools` and has an "I'm up to date" button for each tool.
+- While any unconfirmed newest release is marked important, the nav badge is highlighted (decision 2). `/tools` opens with a callout that lists those tools, each with its "I'm up to date" button. There is no site-wide banner.
 
 **Managers' view.** The same page, plus:
 - add and edit controls;
@@ -123,16 +130,14 @@ The newest release is the latest one created. Version strings are never compared
 - Managers:
   - `POST /`, `PATCH /{id}`, `DELETE /{id}`, `PUT /order`;
   - `POST /{id}/releases`, `PATCH /releases/{id}`, `DELETE /releases/{id}`.
-- `GET /api/session` gains `tools_enabled` and the member's two outdated counts, so the nav badge and banner need no extra request.
+- `GET /api/session` gains `tools_enabled` and the member's two outdated counts, so the nav badge needs no extra request.
 
-## Open decisions (recommendation first)
+## Decisions (owner, 2026-12-03)
 
 1. **Acknowledgments setting.** PROJECT_PLAN says acknowledgment tracking is "for groups that enable it."
-   - *Recommended:* a `tools.acknowledgments` setting, on by default. When it's off, the ticks, badge and banner are hidden.
+   - *Recommended:* a `tools.acknowledgments` setting, on by default. When it's off, the ticks, badge and callout are hidden.
    - Alternative: always on with the module.
-2. **Important releases.**
-   - *Recommended:* a banner on every page until the member confirms. Confirming is the only way to dismiss it.
-   - Alternative: a dismissable banner, like the contribution notice.
+2. **Important releases:** a notice inside the Tools area only: a highlighted nav badge and a callout at the top of `/tools`. It goes away once the member confirms. No site-wide banner.
 3. **Announcing.**
    - *Recommended:* an "Announce" checkbox per release, on by default, carried in the event as `announce`. The extension skips releases with `announce: false`, so a manager can publish a typo fix quietly.
    - Alternative: every release is announced.
@@ -183,5 +188,5 @@ The newest release is the latest one created. Version strings are never compared
 About 4 days:
 - backend and tests: 1.5 days;
 - events, contract and test kit: half a day;
-- frontend: 1.5 days (page, editor with preview, banner, nav badge, settings);
+- frontend: 1.5 days (page, editor with preview, callout, nav badge, settings);
 - browser pass: half a day.

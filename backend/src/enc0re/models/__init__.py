@@ -27,6 +27,7 @@ from enc0re.models.links import LINK_KINDS, AccessLink
 from enc0re.models.settings import InstanceSetting, VariantProfile
 from enc0re.models.sources import MATCH_STATUSES, SOURCE_MODES, ReleaseSource, Sighting
 from enc0re.models.theming import Theme
+from enc0re.models.tools import Tool, ToolAck, ToolRelease
 from enc0re.models.users import ROLES, ApiToken, User, UserSession
 from enc0re.models.work import (
     CLAIM_EVENT_KINDS,
@@ -74,6 +75,9 @@ __all__ = [
     "ReleaseSource",
     "Sighting",
     "Theme",
+    "Tool",
+    "ToolAck",
+    "ToolRelease",
     "User",
     "VariantProfile",
     "UserSession",

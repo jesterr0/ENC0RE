@@ -20,6 +20,9 @@ from enc0re.config import get_config
 from enc0re.models import User
 from enc0re.settings import get_setting, set_setting
 from enc0re.theming import appearance
+from enc0re.tools import acknowledgments as tools_acknowledgments
+from enc0re.tools import enabled as tools_enabled
+from enc0re.tools import outdated_counts
 from enc0re.web.deps import CurrentSession, CurrentUser, Db
 
 router = APIRouter(tags=["auth"])
@@ -50,6 +53,12 @@ class MeOut(BaseModel):
     group_name: str
     # Optional modules that are switched on (navigation shows them).
     contribution_enabled: bool = False
+    tools_enabled: bool = False
+    # Tools: whether members tick "I'm up to date", and the member's own counts
+    # for the nav badge (0 when off or logged out).
+    tools_acknowledgments: bool = False
+    tools_outdated: int = 0
+    tools_important_outdated: int = 0
 
 
 class SetupIn(BaseModel):
@@ -93,8 +102,21 @@ def get_session(db: Db, session: CurrentSession) -> MeOut:
         csrf_token=session.csrf_token if session else None,
         needs_setup=_needs_setup(db),
         group_name=get_setting(db, "group.name"),
-        contribution_enabled=bool(get_setting(db, "contribution.enabled")),
+        **_modules(db, session.user.id if session else None),
     )
+
+
+def _modules(db: Db, member_id: int | None) -> dict:
+    """MeOut's optional-module fields: which modules are on, and the member's tools counts."""
+    acks = tools_acknowledgments(db)
+    outdated, important = outdated_counts(db, member_id) if acks and member_id else (0, 0)
+    return {
+        "contribution_enabled": bool(get_setting(db, "contribution.enabled")),
+        "tools_enabled": tools_enabled(db),
+        "tools_acknowledgments": acks,
+        "tools_outdated": outdated,
+        "tools_important_outdated": important,
+    }
 
 
 @router.post("/setup", response_model=MeOut, status_code=status.HTTP_201_CREATED)
@@ -119,6 +141,7 @@ def first_run_setup(body: SetupIn, db: Db, response: Response) -> MeOut:
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=body.group_name.strip(),
+        **_modules(db, user.id),
     )
 
 
@@ -152,6 +175,7 @@ def login(body: LoginIn, request: Request, db: Db, response: Response) -> MeOut:
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=get_setting(db, "group.name"),
+        **_modules(db, user.id),
     )
 
 
@@ -223,6 +247,7 @@ def accept_invite(token: str, body: AcceptInviteIn, db: Db, response: Response) 
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=get_setting(db, "group.name"),
+        **_modules(db, user.id),
     )
 
 
@@ -248,4 +273,5 @@ def reset_password(token: str, body: ResetPasswordIn, db: Db, response: Response
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=get_setting(db, "group.name"),
+        **_modules(db, user.id),
     )

@@ -130,6 +130,11 @@ body[data-page='browse'] main {
 | `.title-head` | The poster header on a title page |
 | `.title-blocks`, `.title-blocked-badge`, `.title-blocked` | A title page's list of blocks on new claims; the "Blocked" badge on Browse, Suggestions and a title page's season; the block reason in the claim dialog |
 | `.block-dialog` | The managers' dialog that blocks a title or edits a block |
+| `.nav-count`, `.nav-count.important` | The count on the Tools link of tools the member hasn't confirmed; `.important` while one of them is an important release |
+| `.markdown` | Text written in Markdown and rendered by the server (tool descriptions, changelogs, the editor's preview) |
+| `.tools-page`, `.tool[data-tool]`, `.tool.outdated` | The Tools page; a tool's card (`data-tool` is its id, and `id="tool-<id>"` is its link target); a tool whose newest release the member hasn't confirmed |
+| `.tools-important`, `.tool-important-badge` | The "Important updates" list at the top of Tools; the "Important" badge on a release |
+| `.tool-dialog`, `.release-dialog` | The managers' dialogs that add or edit a tool and a release |
 
 Anything not listed here may change in any version. That includes the generated `svelte-…` classes, `data-slot` attributes, and utility classes such as `rounded-lg` or `px-2.5` on menus, dialogs and drop-down lists.
 

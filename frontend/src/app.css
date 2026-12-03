@@ -402,6 +402,71 @@
 		gap: 0.9rem;
 	}
 
+	/* Dialog buttons: Cancel, then the action, on the right. */
+	.row-end {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		justify-content: end;
+	}
+
+	/* Rendered Markdown from the server (tool descriptions, changelogs). */
+	.markdown {
+		overflow-wrap: anywhere;
+	}
+	.markdown > :first-child {
+		margin-block-start: 0;
+	}
+	.markdown > :last-child {
+		margin-block-end: 0;
+	}
+	.markdown :is(p, ul, ol, pre, blockquote, table) {
+		margin-block: 0.5rem;
+	}
+	.markdown :is(ul, ol) {
+		padding-inline-start: 1.4rem;
+	}
+	.markdown ul {
+		list-style: disc;
+	}
+	.markdown ol {
+		list-style: decimal;
+	}
+	.markdown :is(h1, h2, h3, h4, h5, h6) {
+		margin-block: 0.75rem 0.35rem;
+		font-size: var(--text-base);
+		font-weight: 650;
+	}
+	.markdown code {
+		padding: 0.05em 0.3em;
+		border-radius: var(--radius-sm);
+		background: var(--row);
+		font-family: ui-monospace, monospace;
+		font-size: 0.9em;
+	}
+	.markdown pre {
+		padding: 0.6rem 0.8rem;
+		overflow-x: auto;
+		border-radius: var(--radius-sm);
+		background: var(--row);
+	}
+	.markdown pre code {
+		padding: 0;
+		background: none;
+	}
+	.markdown blockquote {
+		padding-inline-start: 0.8rem;
+		border-inline-start: 3px solid var(--border);
+		color: var(--muted);
+	}
+	.markdown table {
+		border-collapse: collapse;
+	}
+	.markdown :is(th, td) {
+		padding: 0.25rem 0.6rem;
+		border: 1px solid var(--border);
+	}
+
 	.field {
 		display: grid;
 		gap: 0.25rem;

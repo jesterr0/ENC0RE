@@ -1,4 +1,4 @@
-# Read API 1.5
+# Read API 1.6
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -24,6 +24,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 | 401 | `invalid_token` | An unknown or revoked token, or its member is deactivated. |
 | 429 | `rate_limited` | Too many wrong tokens or failed logins from this address. `Retry-After` gives the seconds to wait. |
 | 404 | `not_found` | The title is not in the catalog and has no claims. |
+| 404 | `module_disabled` | `/tools` while the group's Tools module is off (1.6). |
 
 ## Endpoints
 
@@ -184,6 +185,26 @@ The group's recorded releases, newest first (by the earliest reported publicatio
 - `title` is the catalog's current title, else the name recorded with the release. `published_at` can be `null` for a release recorded without sightings; `first_seen_at` is when the core first recorded it.
 - An unknown source name in `seen_on` matches nothing; in `not_seen_on`, everything.
 
+### `GET /api/v1/tools` (1.6)
+
+The group's tools (Tools module) in the managers' order, each with its newest release. A tool can use it to check that the member runs the newest version. `404 module_disabled` while the module is off.
+
+```json
+[
+  {
+    "id": 3,
+    "name": "Encode helper",
+    "download_url": "https://example.org/encode-helper",
+    "latest": { "version": "2.4.0", "important": true, "created_at": "2026-12-01T20:15:00-05:00" },
+    "up_to_date": false
+  }
+]
+```
+
+- `latest` is the most recently published release (versions are free text and never compared), or `null` when the tool has none.
+- `up_to_date` says whether the token's member ticked "I'm up to date" on the newest release. It is `true` for a tool without releases and `null` while the group has acknowledgments turned off.
+- `download_url` may be `null`. Descriptions and changelogs are on the site's **Tools** page, not here.
+
 ## Versions
 
 | Version | Core | Change |
@@ -194,3 +215,4 @@ The group's recorded releases, newest first (by the earliest reported publicatio
 | 1.3 | next release after 0.1.0 | `/me` adds `contribution` (decision 0004). |
 | 1.4 | next release after 0.1.0 | `/me` adds `labels` (member labels). |
 | 1.5 | next release after 0.1.0 | `/titles` adds `blocks` (blocked titles). |
+| 1.6 | next release after 0.1.0 | `GET /api/v1/tools` (Tools module). |

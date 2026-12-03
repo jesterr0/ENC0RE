@@ -64,6 +64,10 @@ DEFAULTS: dict[str, Any] = {
     "contribution.grace_days": 42,
     # "At risk": on track today, below once the points falling off within this many days go.
     "contribution.warning_days": 14,
+    # Tools module (enc0re.tools, docs/scope/tools.md). Off by default.
+    "tools.enabled": False,
+    # Members tick "I'm up to date" per tool; off hides the ticks and counts.
+    "tools.acknowledgments": True,
 }
 
 

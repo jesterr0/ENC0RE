@@ -1,11 +1,12 @@
-# Completion consumer contract 1.1
+# Completion consumer contract 1.2
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the test kit in `adapters/testkit`.
 
-A completion consumer (an "event consumer" since 1.1) is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet) and, since 1.1, created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). It never changes claims.
+A completion consumer (an "event consumer" since 1.1) is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet) and, since 1.1, created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). Since 1.2 it can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version). It never changes claims.
 
 | Version | Change |
 | --- | --- |
+| 1.2 | Events that aren't about a claim, which carry no `claim` section. New event type `tool.released`. |
 | 1.1 | The registration may name the `events` it receives. New event types `claim.created`, `claim.canceled`, `claim.expired`, `claim.renewed`. `claim.expires_at` added to every event. |
 | 1.0 | `claim.completed`. |
 
@@ -34,13 +35,13 @@ A consumer receives only the event types it names:
 ```
 
 - Without `events`, a consumer receives `claim.completed` only. That is all a 1.0 consumer ever receives, so 1.0 consumers keep working unchanged.
-- Naming a type added in 1.1 needs `"contract": "1.1"`. An unknown type, an empty list, or a type named twice is refused at startup (`enc0re check`).
+- Naming a type needs at least the contract version that added it: `"contract": "1.1"` for the 1.1 types, `"1.2"` for `tool.released`. An unknown type, an empty list, or a type named twice is refused at startup (`enc0re check`).
 - A consumer's stream of each type starts when the worker first sees it named. Removing a type stops new deliveries of it (ones already queued still go out); naming it again later starts a fresh stream, without the events in between.
 
 ## Delivery guarantees
 
 - **At least once.** A consumer may receive the same event more than once (a crash between delivery and recording it). Deduplicate on `event_id`.
-- **Not ordered** across claims. Events of one claim are delivered in creation order (`claim.created` before its `claim.canceled` or `claim.completed`).
+- **Not ordered** across claims. Events are handed out oldest first, so events of one claim are delivered in creation order (`claim.created` before its `claim.canceled` or `claim.completed`).
 - **Starting point.** A consumer receives events of a type created after the worker first saw it enabled with that type. It does not get history from before.
 - **Retries.** Exponential backoff from 30 seconds, doubling, capped at 6 hours, for up to 20 attempts. After that the delivery is `failed` and stays visible to managers, who can retry it.
 - A failed delivery never changes the claim. The claim was completed when the event was written, in the same transaction.
@@ -96,7 +97,7 @@ A consumer receives only the event types it names:
 
 ## Common fields (every event)
 
-`event_id`, `type`, `version`, `occurred_at` (when the change happened) and `claim` (the object above) are in every event. Each type adds the sections below. Nothing else changes between types, so one function can read the `claim` part of any event.
+`event_id`, `type`, `version` and `occurred_at` (when the change happened) are in every event. Every `claim.*` event also has `claim` (the object above); each type adds the sections below. Nothing else changes between claim types, so one function can read the `claim` part of any of them. Events that aren't about a claim (1.2: `tool.*`) have no `claim` section: check `type` before reading it.
 
 ## Event: `claim.created`, version 1 (1.1)
 
@@ -206,3 +207,37 @@ The member renewed the claim (its lifetime restarts), or a manager extended it. 
 ```
 
 - `renewal.mode` is `renewed` (the member; `reason` is `null`) or `extended` (a manager, with their reason).
+
+## Event: `tool.released`, version 1 (1.2)
+
+A manager published a new release of a tool (Tools module, `docs/scope/tools.md`). Sent once per release, in the same transaction. Editing or deleting a release sends nothing. There is no `claim` section.
+
+```json
+{
+  "event_id": "5b6c7d8e-1f2a-4b3c-9d8e-7f6a5b4c3d2e",
+  "type": "tool.released",
+  "version": 1,
+  "occurred_at": "2026-12-01T20:15:00+00:00",
+  "tool": {
+    "id": 3,
+    "name": "Encode helper",
+    "download_url": "https://example.org/encode-helper",
+    "path": "/tools#tool-3"
+  },
+  "release": {
+    "id": 12,
+    "version": "2.4.0",
+    "important": true,
+    "announce": true,
+    "changelog": "- Faster scene detection.",
+    "author": "bob",
+    "created_at": "2026-12-01T20:15:00+00:00"
+  }
+}
+```
+
+- `tool.path` is relative to the site: the core has no public URL setting, so an announcer adds its own base URL.
+- `tool.download_url` may be `null`.
+- `release.announce` is the manager's "Announce" checkbox. An announcer skips releases with `false` (a quiet fix); other consumers may still act on them.
+- `release.changelog` is the Markdown source, as the manager wrote it.
+- `release.author` is the manager's username, or `null` if the account is gone.

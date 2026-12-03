@@ -178,6 +178,29 @@ def sample_event(
     *, manual: bool = False, event_id: str | None = None, event_type: str = "claim.completed"
 ) -> dict:
     """A version 1 event of `event_type`, as docs/contracts/completion-event.md shows."""
+    if event_type == "tool.released":
+        # Not about a claim (contract 1.2): no `claim` section.
+        return {
+            "event_id": event_id or str(uuid.uuid4()),
+            "type": event_type,
+            "version": 1,
+            "occurred_at": "2026-12-01T20:15:00+00:00",
+            "tool": {
+                "id": 3,
+                "name": "Encode helper",
+                "download_url": "https://example.org/encode-helper",
+                "path": "/tools#tool-3",
+            },
+            "release": {
+                "id": 12,
+                "version": "2.4.0",
+                "important": True,
+                "announce": not manual,
+                "changelog": "- Faster scene detection.",
+                "author": "bob",
+                "created_at": "2026-12-01T20:15:00+00:00",
+            },
+        }
     event = {
         "event_id": event_id or str(uuid.uuid4()),
         "type": event_type,
@@ -267,7 +290,8 @@ class ConsumerChecks:
     def test_accepts_each_event_type_it_subscribes_to(self, deliver, events):
         for event_type in events:
             deliver(sample_event(event_type=event_type))
-            if event_type in ("claim.canceled", "claim.renewed"):
+            # manual=True: by a manager; for tool.released, a release not to announce.
+            if event_type in ("claim.canceled", "claim.renewed", "tool.released"):
                 deliver(sample_event(event_type=event_type, manual=True))
 
     def test_ignores_unknown_fields(self, deliver):

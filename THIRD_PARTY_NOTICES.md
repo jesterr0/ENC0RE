@@ -27,7 +27,10 @@ Each package's own license files are installed with it, under `/opt/venv/lib/pyt
 | httptools | 0.9.0 | MIT |
 | idna | 3.20 | BSD-3-Clause |
 | Mako | 1.4.3 | MIT |
+| markdown-it-py | 4.3.0 | MIT |
 | MarkupSafe | 3.0.4 | BSD-3-Clause |
+| mdurl | 0.1.2 | MIT |
+| nh3 | 0.3.8 | MIT |
 | opentelemetry-api | 1.45.3 | Apache-2.0 |
 | psycopg | 3.3.9 | LGPL-3.0-only |
 | psycopg-binary | 3.3.9 | LGPL-3.0-only |

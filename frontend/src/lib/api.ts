@@ -25,6 +25,74 @@ export interface SessionInfo {
 	group_name: string;
 	/** The contribution module is on (decision 0004). */
 	contribution_enabled: boolean;
+	/** The Tools module is on (docs/scope/tools.md). */
+	tools_enabled: boolean;
+	/** Members tick "I'm up to date" per tool. */
+	tools_acknowledgments: boolean;
+	/** Tools whose newest release the member hasn't confirmed, and how many of those are important. */
+	tools_outdated: number;
+	tools_important_outdated: number;
+}
+
+// ---------------------------------------------------------------- tools
+
+export interface ToolsSettings {
+	enabled: boolean;
+	acknowledgments: boolean;
+}
+
+export interface ToolRelease {
+	id: number;
+	version: string;
+	changelog: string;
+	/** Rendered and cleaned by the server. */
+	changelog_html: string;
+	important: boolean;
+	announce: boolean;
+	author: string | null;
+	created_at: string;
+	edited_by: string | null;
+	edited_at: string | null;
+}
+
+export interface ToolInfo {
+	id: number;
+	name: string;
+	description: string;
+	description_html: string;
+	download_url: string | null;
+	position: number;
+	/** Newest first. */
+	releases: ToolRelease[];
+	up_to_date: boolean;
+	/** Managers only: active members who confirmed the newest release. */
+	up_to_date_count: number;
+}
+
+export interface ToolCounts {
+	outdated: number;
+	important_outdated: number;
+}
+
+export interface ToolsPage extends ToolCounts {
+	tools: ToolInfo[];
+	acknowledgments: boolean;
+	/** Managers only: active members. */
+	member_count: number;
+	limits: Record<'tools' | 'name' | 'description' | 'download_url' | 'version' | 'changelog', number>;
+}
+
+export interface ToolFields {
+	name: string;
+	description: string;
+	download_url: string | null;
+}
+
+export interface ReleaseFields {
+	version: string;
+	changelog: string;
+	important: boolean;
+	announce: boolean;
 }
 
 // ---------------------------------------------------------------- contribution
@@ -813,6 +881,25 @@ export const api = {
 		request<ContributionMember>('PUT', `/contribution/entries/${entryId}/points`, { points, reason }),
 	recomputeContribution: (id: number) =>
 		request<{ changed: number }>('POST', `/contribution/members/${id}/recompute`),
+	toolsSettings: () => request<ToolsSettings>('GET', '/tools/settings'),
+	updateToolsSettings: (patch: Partial<ToolsSettings>) =>
+		request<ToolsSettings>('PATCH', '/tools/settings', patch),
+	tools: (q = '') => request<ToolsPage>('GET', `/tools${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+	createTool: (body: ToolFields) => request<ToolInfo>('POST', '/tools', body),
+	updateTool: (id: number, patch: Partial<ToolFields>) =>
+		request<ToolInfo>('PATCH', `/tools/${id}`, patch),
+	deleteTool: (id: number) => request<void>('DELETE', `/tools/${id}`),
+	orderTools: (ids: number[]) => request<void>('PUT', '/tools/order', { ids }),
+	createToolRelease: (toolId: number, body: ReleaseFields) =>
+		request<ToolRelease>('POST', `/tools/${toolId}/releases`, body),
+	updateToolRelease: (id: number, patch: Partial<Omit<ReleaseFields, 'announce'>>) =>
+		request<ToolRelease>('PATCH', `/tools/releases/${id}`, patch),
+	deleteToolRelease: (id: number) => request<void>('DELETE', `/tools/releases/${id}`),
+	ackTool: (toolId: number, releaseId: number | null, acked: boolean) =>
+		request<ToolCounts>('PUT', `/tools/${toolId}/ack`, { release_id: releaseId, acked }),
+	ackAllTools: (releases: Record<number, number>) =>
+		request<ToolCounts>('POST', '/tools/ack-all', { releases }),
+	previewMarkdown: (text: string) => request<{ html: string }>('POST', '/tools/preview', { text }),
 	catalogStatus: () => request<CatalogStatus>('GET', '/catalog/status'),
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
 

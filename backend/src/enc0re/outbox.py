@@ -2,7 +2,7 @@
 
 `publish()` adds an `outbox_event` row in the caller's transaction, so an
 event exists exactly when the claim change it describes commits. The worker
-delivers it (enc0re.events). Every event carries the same `claim` object;
+delivers it (enc0re.events). Every claim event carries the same `claim` object;
 each type adds its own section.
 """
 
@@ -42,15 +42,24 @@ def claim_section(db: Session, claim: Claim) -> dict:
 
 def publish(db: Session, claim: Claim, event_type: str, **sections: object) -> OutboxEvent:
     """Add one event about `claim`. `occurred_at` is the transaction's time."""
+    return publish_event(
+        db, event_type, claim_id=claim.id, claim=claim_section(db, claim), **sections
+    )
+
+
+def publish_event(
+    db: Session, event_type: str, *, claim_id: int | None = None, **sections: object
+) -> OutboxEvent:
+    """Add one event of `event_type` with the given top-level sections. Events
+    that aren't about a claim (contract 1.2, e.g. tool.released) carry no `claim`."""
     version, _contract = EVENT_TYPES[event_type]
     payload = {
         "type": event_type,
         "version": version,
         "occurred_at": iso(db.scalar(select(func.now()))),
-        "claim": claim_section(db, claim),
         **sections,
     }
-    event = OutboxEvent(type=event_type, version=version, claim_id=claim.id, payload=payload)
+    event = OutboxEvent(type=event_type, version=version, claim_id=claim_id, payload=payload)
     db.add(event)
     db.flush()
     # The payload carries its own id so consumers see one self-contained document.

@@ -21,6 +21,10 @@ def test_fresh_install_needs_setup(client):
         "needs_setup": True,
         "group_name": "",
         "contribution_enabled": False,
+        "tools_enabled": False,
+        "tools_acknowledgments": False,
+        "tools_outdated": 0,
+        "tools_important_outdated": 0,
     }
 
 
