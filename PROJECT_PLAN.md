@@ -99,6 +99,8 @@ Groups can enable these independently. Keep membership, permissions, and navigat
 | News | Authorized staff draft, preview, and publish announcements. Display published posts on the site with author and timestamp. | A draft stays private until publication. A group can disable News without affecting claims. |
 | Basic forum | Categories, topics, replies, and moderation permissions. Include locking and pinning topics. | Members can discuss a release and moderators can lock a topic. Permissions apply to both the page and API. |
 
+**Owner, 2026-12-03:** News is folded into the forum (a news category there) rather than a module of its own; Tools comes first (gap G7, `docs/scope/tools.md`).
+
 Use Tools and News to learn which module interfaces actually need to be public. Document stable interfaces before asking third parties to rely on them. An initial tracker extension API does not imply that every internal screen or database table is supported for extension use.
 
 ## Testing expectations
