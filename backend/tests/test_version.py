@@ -2,6 +2,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from packaging.version import Version
 
 from enc0re import __version__
 from enc0re.cli import main
@@ -10,7 +11,10 @@ PYPROJECT = Path(__file__).parents[1] / "pyproject.toml"
 
 
 def test_version_comes_from_pyproject():
-    assert __version__ == tomllib.loads(PYPROJECT.read_text())["project"]["version"]
+    # Python normalizes the version (0.1.0-dev.1 becomes 0.1.0.dev1); the tag
+    # keeps pyproject's spelling (CI's image job compares them as strings).
+    declared = tomllib.loads(PYPROJECT.read_text())["project"]["version"]
+    assert Version(__version__) == Version(declared)
 
 
 def test_version_endpoint_is_public(client):

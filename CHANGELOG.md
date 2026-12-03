@@ -1,6 +1,6 @@
 # Changelog
 
-Enc0re's core follows [Semantic Versioning](https://semver.org/). The version lives in `backend/pyproject.toml`; `enc0re --version` and `GET /api/version` report it, and a `vX.Y.Z` tag publishes the image `ghcr.io/jesterr0/enc0re` as `X.Y.Z`, `X.Y` and `latest`.
+Enc0re's core follows [Semantic Versioning](https://semver.org/). The version lives in `backend/pyproject.toml`; `enc0re --version` and `GET /api/version` report it, and a `vX.Y.Z` tag publishes the image `ghcr.io/jesterr0/enc0re` as `X.Y.Z`, `X.Y` and `latest`. A pre-release tag (`vX.Y.Z-dev.N`) publishes only `X.Y.Z-dev.N`; `enc0re --version` shows it as Python spells it (`X.Y.Z.devN`).
 
 Extensions (release sources, completion consumers) depend on the contract versions, not on the core version. `GET /api/version` lists the contract versions this core supports. The reference adapter in `adapters/reference/` is versioned on its own.
 
@@ -8,7 +8,13 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+## [0.1.0-dev.1] - 2026-12-03
+
+First pre-release: the first published image, for trying an installation before 0.1.0. Everything under "0.1.0 baseline" below is included.
+
 ### Added
+- `web` has a Compose healthcheck (`GET /api/version`), so services in the same project (a release source) can wait for it.
+- The image has a writable `/data/ext` for extensions' own files (mount a volume there; `docs/extensions.md`).
 - TMDB episode groups on the title page (decision 0002): "Other season orders on TMDB" lists each group of the series with its parts and episode ranges; picking a part fills that season number into "Claim another season". The catalog refresh copies them into `catalog_episode_group_part` (migration 0002) from TMDB-Service's `series_episode_groups` and `series_episode_group_parts`, and leaves it empty when TMDB-Service doesn't have those tables. Title history has `episode_groups`.
 - Seasons TMDB doesn't list (decision 0002): members can claim any season number from 0 to 9999 after confirming it (`POST /api/claims` refuses with `season_not_listed` unless `confirm_unlisted` is set; `GET /api/claims/check` reports `season_listed`, `listed_seasons` and `unlisted_message`). Browse, Suggestions and the title page show a season that has a claim (any state) or a release even when TMDB doesn't list it, marked `listed: false`; title history `seasons` are now objects with name, episode count, air date and `listed`, plus `in_catalog`. The series itself must still be in the catalog.
 - `enc0re --version` and a public `GET /api/version` with the core version, supported contract versions and event payload versions.
@@ -27,9 +33,9 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Completion consumers are now extensions: the `enc0re.consumers` entry point group and `ENC0RE_CONSUMERS` are replaced by the registration above; a consumer's name is its extension ID.
 - Renamed to Enc0re: CLI and Python package `enc0re`, environment prefix `ENC0RE_` (the `CLAIMS_` names are gone), entry-point group `enc0re.consumers`, image `ghcr.io/jesterr0/enc0re`, reference adapter `enc0re-reference-adapter`.
 
-## [0.1.0] - not tagged yet
+## 0.1.0 baseline (never tagged)
 
-The baseline that milestone 4's upgrade tests start from (database migration `0012`).
+What existed before milestone 4; the upgrade check started from it (development migration `0012`, commit `58e00da`).
 
 - Catalog: a local copy of TMDB-Service's movies, series and seasons, refreshed on a schedule.
 - Members: invites, roles, password resets, avatars.
