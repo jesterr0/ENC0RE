@@ -9,15 +9,22 @@
 	let {
 		data = $bindable(),
 		manage = false,
-		onshowall
-	}: { data: ContributionMember; manage?: boolean; onshowall?: (all: boolean) => void } = $props();
+		onshowall,
+		onchanged
+	}: {
+		data: ContributionMember;
+		manage?: boolean;
+		onshowall?: (all: boolean) => void;
+		// Called after a manager changed this member's points.
+		onchanged?: () => void;
+	} = $props();
 
 	const feedback = new Feedback();
 	let showAll = $state(false);
 	let adjustPoints = $state<number | null>(null);
 	let adjustReason = $state('');
 	// Entry being given a value by a manager.
-	let valuing = $state<number | null>(null);
+	let valuing = $state<ContributionEntry | null>(null);
 	let valuePoints = $state<number | null>(null);
 	let valueReason = $state('');
 
@@ -38,6 +45,7 @@
 			data = await api.adjustContribution(data.summary.member_id, adjustPoints!, adjustReason.trim());
 			adjustPoints = null;
 			adjustReason = '';
+			onchanged?.();
 		}, 'Adjustment added.');
 	}
 
@@ -45,10 +53,11 @@
 		event.preventDefault();
 		if (valuing === null || valuePoints === null) return;
 		feedback.run(async () => {
-			data = await api.setEntryPoints(valuing!, valuePoints!, valueReason.trim());
+			data = await api.setEntryPoints(valuing!.id, valuePoints!, valueReason.trim());
 			valuing = null;
 			valuePoints = null;
 			valueReason = '';
+			onchanged?.();
 		}, 'Points set.');
 	}
 
@@ -58,6 +67,7 @@
 			const { changed } = await api.recomputeContribution(data.summary.member_id);
 			data = await api.memberContribution(data.summary.member_id, showAll);
 			text = `${changed} entr${changed === 1 ? 'y' : 'ies'} revalued under the current rules.`;
+			if (changed) onchanged?.();
 		}).then((ok) => ok && feedback.show('ok', text));
 	}
 </script>
@@ -66,7 +76,7 @@
 	<dl class="totals">
 		<div>
 			<dt>Active points</dt>
-			<dd>{data.summary.active_points.toLocaleString()}{#if data.minimum !== null}<span class="muted"> / {data.minimum}</span>{/if}</dd>
+			<dd>{data.summary.active_points.toLocaleString()}{#if data.minimum !== null}<span class="muted">{` / ${data.minimum}`}</span>{/if}</dd>
 		</div>
 		<div>
 			<dt>All time</dt>
@@ -109,14 +119,14 @@
 									{:else}
 										Adjustment
 									{/if}
-									{#if e.reason}<span class="muted">· “{e.reason}”{#if e.actor} by {e.actor}{/if}</span>{/if}
+									{#if e.reason}<span class="muted">· “{e.reason}”{e.actor ? ` by ${e.actor}` : ''}</span>{/if}
 								</td>
 								<td>
 									<span class:needs={e.points === null}>{pts(e.points)}</span>
 									{#if e.episodes}<span class="muted">({e.episodes} ep)</span>{/if}
 									{#if manage && e.kind === 'claim'}
 										<button type="button" class="secondary small" onclick={() => {
-											valuing = e.id;
+											valuing = e;
 											valuePoints = e.points;
 										}}>Set</button>
 									{/if}
@@ -131,9 +141,12 @@
 	</section>
 
 	{#if manage && valuing !== null}
+		<p class="muted">Setting the points for {valuing.claim
+			? `${valuing.claim.title} · ${scope(valuing.claim)} · ${valuing.claim.variant_label}`
+			: 'this entry'}, earned {date(valuing.earned_at)}.</p>
 		<form class="row" onsubmit={setValue} aria-label="Set an entry's points">
 			<div class="field">
-				<label for="value-points">Points for entry {valuing}</label>
+				<label for="value-points">Points</label>
 				<input id="value-points" type="number" min="0" max="100000" step="0.25" required bind:value={valuePoints} />
 			</div>
 			<div class="field grow">

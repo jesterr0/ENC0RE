@@ -25,6 +25,12 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Applying a variant profile sends sightings in review and ignored sightings back to matching, as changing the group tags does.
 - The members' release list filter by variant also finds that variant's qualified releases.
 
+### Fixed
+- The worker no longer stalls when TMDB-Service's database is unreachable: the catalog connection gives up after 10 seconds per address, so matching, expiry and event delivery keep running. Before, a refresh could hang the whole worker loop.
+- Contribution page: picking a member scrolls to their details instead of jumping to the top of the page; the members list and your own totals update after a manager sets points, adds an adjustment or revalues; the set-points form names the claim instead of an entry number; missing spaces in "5 / 10" and "“reason” by name".
+- Settings → Contribution: the minimum field lines up with its neighbours, and every point rule's columns line up with the default rule's.
+- My claims: a space before "Find something to claim."
+
 ## [0.1.0] - 2026-12-03
 
 First release. Everything in 0.1.0-dev.1, 0.1.0-dev.2 and the 0.1.0 baseline below, plus:

@@ -2,6 +2,7 @@
 	// The member's own contribution; managers also get every member's standing.
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
+	import { tick } from 'svelte';
 	import {
 		api,
 		type ContributionMember,
@@ -19,15 +20,20 @@
 	let members = $state<ContributionSummary[]>([]);
 	let selected = $state<ContributionMember | null>(null);
 	let error = $state<string | null>(null);
+	let detail = $state<HTMLElement | null>(null);
+	// Bumped after a manager changes someone's points, so the lists reload.
+	let version = $state(0);
 
 	const statusFilter = $derived((page.url.searchParams.get('status') ?? '') as ContributionStatus | '');
 	const memberId = $derived(Number(page.url.searchParams.get('member')) || null);
 
 	$effect(() => {
+		void version;
 		api.myContribution().then((m) => (mine = m), (e) => (error = (e as Error).message));
 	});
 	$effect(() => {
 		if (!manager) return;
+		void version;
 		api.contributionMembers(statusFilter || undefined).then(
 			(m) => (members = m),
 			(e) => (error = (e as Error).message)
@@ -38,14 +44,23 @@
 			selected = null;
 			return;
 		}
-		api.memberContribution(memberId).then((m) => (selected = m), (e) => (error = (e as Error).message));
+		api.memberContribution(memberId).then(
+			async (m) => {
+				const opening = selected?.summary.member_id !== m.summary.member_id;
+				selected = m;
+				if (!opening) return;
+				await tick();
+				detail?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+			},
+			(e) => (error = (e as Error).message)
+		);
 	});
 
 	function setParam(name: string, value: string | null) {
 		const next = new URLSearchParams(page.url.searchParams.toString());
 		if (value) next.set(name, value);
 		else next.delete(name);
-		goto(`?${next}`);
+		goto(`?${next}`, { reset: false });
 	}
 
 	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '—');
@@ -96,7 +111,8 @@
 						{#each members as m (m.member_id)}
 							<tr aria-current={m.member_id === memberId ? 'true' : undefined}>
 								<td>
-									<a href={`?member=${m.member_id}${statusFilter ? `&status=${statusFilter}` : ''}`}>
+									<a href={`?member=${m.member_id}${statusFilter ? `&status=${statusFilter}` : ''}`}
+										data-sveltekit-noscroll>
 										<MemberName name={m.username} /></a>
 									{#if m.needs_value}<span class="needs">· {m.needs_value} need a value</span>{/if}
 								</td>
@@ -114,14 +130,15 @@
 		</section>
 
 		{#if selected}
-			<section class="card stack" aria-labelledby="member-heading">
+			<section class="card stack detail" aria-labelledby="member-heading" bind:this={detail}>
 				<div class="head">
 					<h2 id="member-heading">{selected.summary.username}</h2>
 					<button type="button" class="secondary" onclick={() => setParam('member', null)}>Close</button>
 				</div>
 				{#key selected.summary.member_id}
 					<ContributionDetail bind:data={selected} manage
-						onshowall={async (all) => (selected = await api.memberContribution(memberId!, all))} />
+						onshowall={async (all) => (selected = await api.memberContribution(memberId!, all))}
+						onchanged={() => version++} />
 				{/key}
 			</section>
 		{/if}
@@ -143,6 +160,9 @@
 		gap: 1rem;
 		align-items: end;
 		justify-content: space-between;
+	}
+	.detail {
+		scroll-margin-top: 5rem;
 	}
 	tr[aria-current] {
 		background: var(--surface-raised, transparent);

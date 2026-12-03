@@ -99,8 +99,7 @@
 		<p class="muted">Loading…</p>
 	{:else if claims.length === 0}
 		<p class="muted">
-			No active claims.{#if view === 'mine'}
-				<a href="/browse">Find something to claim.</a>{/if}
+			No active claims.{#if view === 'mine'}{' '}<a href="/browse">Find something to claim.</a>{/if}
 		</p>
 	{:else}
 		<ul class="list">

@@ -184,6 +184,29 @@ def test_unreachable_source_keeps_catalog_and_records_error(source, db):
     assert db.get(CatalogSyncState, 1).last_error is not None
 
 
+def test_silent_source_times_out(source, db, monkeypatch):
+    """A host that accepts the connection but never answers must not block the
+    worker loop: the refresh fails after the connect timeout."""
+    import socket
+    import time
+
+    from enc0re.catalog import sync
+
+    seed_source(source)
+    refresh_catalog()
+    monkeypatch.setattr(sync, "CATALOG_CONNECT_TIMEOUT", 2)  # libpq's minimum
+    with socket.socket() as silent:
+        silent.bind(("127.0.0.1", 0))
+        silent.listen()
+        port = silent.getsockname()[1]
+        started = time.monotonic()
+        with pytest.raises(psycopg.OperationalError):
+            refresh_catalog(catalog_url=f"postgresql://u:p@127.0.0.1:{port}/catalog")
+        assert time.monotonic() - started < 15
+    db.rollback()
+    assert db.execute(text("SELECT count(*) FROM catalog_title")).scalar_one() == 10
+
+
 def test_not_configured(monkeypatch):
     from enc0re.config import get_config
 

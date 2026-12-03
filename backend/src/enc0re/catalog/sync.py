@@ -29,6 +29,10 @@ SYNC_LOCK_ID = 7_340_003
 # Refuse to replace a catalog with one that lost more than half its titles;
 # that is almost always a broken or half-loaded source.
 MIN_KEEP_RATIO = 0.5
+# Seconds per address to wait for TMDB-Service's database. Without it an
+# unreachable host blocks the worker loop (matching, expiry, events) for as
+# long as the OS keeps trying to connect.
+CATALOG_CONNECT_TIMEOUT = 10
 
 
 @dataclass(frozen=True)
@@ -198,7 +202,7 @@ def _refresh(dst: psycopg.Connection, catalog_url: str) -> dict:
     started = time.perf_counter()
     _drop_new_tables(dst)
 
-    with psycopg.connect(catalog_url) as src:
+    with psycopg.connect(catalog_url, connect_timeout=CATALOG_CONNECT_TIMEOUT) as src:
         # A consistent snapshot across all source tables, read-only.
         src.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
         for t in PROJECTION_TABLES:

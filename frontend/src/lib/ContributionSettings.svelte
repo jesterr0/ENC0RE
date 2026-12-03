@@ -99,7 +99,7 @@
 				that have none yet
 			</label>
 		{/if}
-		<div class="row">
+		<div class="row top">
 			<div class="field">
 				<label for="c-window">Points count for (days)</label>
 				<input id="c-window" type="number" min="1" max="3650" required bind:value={windowDays} />
@@ -132,7 +132,7 @@
 			</p>
 			{#each rules as rule, i (i)}
 				{@const isDefault = i === rules.length - 1}
-				<div class="row rule">
+				<div class="rule">
 					<div class="field">
 						<label for={`rule-label-${i}`}>{isDefault ? 'Default rule' : `Rule ${i + 1}`}</label>
 						<input id={`rule-label-${i}`} bind:value={rule.label} required maxlength="60" />
@@ -188,8 +188,22 @@
 		flex: 1;
 		min-width: 10rem;
 	}
-	.rule input[type='number'] {
-		width: 7rem;
+	/* Labels at the top, so a hint under one field doesn't lift its label. */
+	.row.top {
+		align-items: start;
+	}
+	/* A grid, so every rule's columns line up with the default rule's, which has
+	   no Remove button. */
+	.rule {
+		display: grid;
+		grid-template-columns: minmax(8rem, 12rem) minmax(10rem, 1fr) 7rem 7rem 5.5rem;
+		gap: 0.6rem;
+		align-items: end;
+	}
+	@media (max-width: 40rem) {
+		.rule {
+			grid-template-columns: 1fr 1fr;
+		}
 	}
 	.mono {
 		font-family: ui-monospace, monospace;
