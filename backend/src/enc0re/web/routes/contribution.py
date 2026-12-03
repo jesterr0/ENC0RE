@@ -135,6 +135,10 @@ class SummaryOut(BaseModel):
     last_completion: datetime | None
     needs_value: int
     status: Status
+    # The member's own minimum (a member label's override, else the site-wide
+    # one), or null; null too when exempt.
+    minimum: float | None
+    exempt: bool
 
 
 class EntryClaimOut(BaseModel):
@@ -194,6 +198,8 @@ def _summary_out(s: Summary) -> SummaryOut:
         last_completion=s.last_completion,
         needs_value=s.needs_value,
         status=s.status,
+        minimum=s.minimum,
+        exempt=s.exempt,
     )
 
 
@@ -215,7 +221,7 @@ def _member_out(db: Db, view: MemberView, *, with_notice: bool = False) -> Membe
     standing = notice(db, view.summary.member_id) if with_notice else None
     return MemberOut(
         summary=_summary_out(view.summary),
-        minimum=get_setting(db, "contribution.minimum"),
+        minimum=view.summary.minimum,
         window_days=get_setting(db, "contribution.window_days"),
         warning_days=get_setting(db, "contribution.warning_days"),
         entries=[

@@ -11,7 +11,9 @@ completion. A season without a count gets an entry with no points ("needs
 value") for a manager to set.
 
 Active points are the entries earned within the window, summed at read time;
-all-time points never fall off. Status, against one site-wide minimum:
+all-time points never fall off. Status, against the member's minimum (the
+lowest minimum among their member labels, else the site-wide one; a member with
+an exempt label is always on track):
 `on_track`, `at_risk` (on track now, below once what falls off within the
 warning days is gone), `below`, or `new` (would be at risk or below, but joined
 within the grace days). The worker stores each member's status
@@ -32,7 +34,15 @@ from sqlalchemy import Integer, case, func, literal, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from enc0re.models import CatalogSeason, Claim, ContributionEntry, ContributionStanding, User
+from enc0re.models import (
+    CatalogSeason,
+    Claim,
+    ContributionEntry,
+    ContributionStanding,
+    MemberLabel,
+    MemberLabelAssignment,
+    User,
+)
 from enc0re.settings import get_setting
 
 SLUG = r"^[a-z0-9][a-z0-9-]{0,31}$"
@@ -288,18 +298,34 @@ class Summary:
     last_completion: datetime | None
     needs_value: int
     status: str = "on_track"
+    # The member's own minimum (a label's override, else the site-wide one).
+    minimum: float | None = None
+    # An exempt label: always on track.
+    exempt: bool = False
+
+
+def member_minimum(site: float | None, label_min: float | None) -> float | None:
+    """The lowest override among the member's labels wins; with none, the site's."""
+    return label_min if label_min is not None else site
 
 
 def status_of(
-    active: float, falling: float, joined_at: datetime, s: Settings, now: datetime
+    active: float,
+    falling: float,
+    joined_at: datetime,
+    minimum: float | None,
+    grace: timedelta,
+    now: datetime,
+    *,
+    exempt: bool = False,
 ) -> str:
-    if s.minimum is None:
+    if exempt or minimum is None:
         return "on_track"
-    if active >= s.minimum and active - falling >= s.minimum:
+    if active >= minimum and active - falling >= minimum:
         return "on_track"
-    if joined_at > now - s.grace:
+    if joined_at > now - grace:
         return "new"
-    return "below" if active < s.minimum else "at_risk"
+    return "below" if active < minimum else "at_risk"
 
 
 def summaries(
@@ -318,6 +344,17 @@ def summaries(
     e = ContributionEntry
     pts = func.coalesce(e.points, 0)
     active = e.earned_at > cutoff
+    # Each member's label overrides (hidden labels count too: managers set them).
+    lab = (
+        select(
+            MemberLabelAssignment.user_id,
+            func.min(MemberLabel.min_points).label("min_points"),
+            func.bool_or(MemberLabel.exempt).label("exempt"),
+        )
+        .join(MemberLabel, MemberLabel.id == MemberLabelAssignment.label_id)
+        .group_by(MemberLabelAssignment.user_id)
+        .subquery()
+    )
     q = (
         select(
             User.id,
@@ -330,20 +367,36 @@ def summaries(
             ),
             func.max(case((e.kind == "claim", e.earned_at))),
             func.count(e.id).filter(e.kind == "claim", e.points.is_(None)).cast(Integer),
+            lab.c.min_points,
+            func.coalesce(lab.c.exempt, False),
         )
         .outerjoin(e, e.member_id == User.id)
+        .outerjoin(lab, lab.c.user_id == User.id)
         .where(User.is_active.is_(True))
-        .group_by(User.id)
+        .group_by(User.id, lab.c.min_points, lab.c.exempt)
         .order_by(func.lower(User.username))
     )
     if member_id is not None:
         q = q.where(User.id == member_id)
     out = []
-    for mid, name, joined, act, total, falling, last, needs in db.execute(q):
+    for mid, name, joined, act, total, falling, last, needs, label_min, exempt in db.execute(q):
         summary = Summary(
             mid, name, joined, float(act), float(total), float(falling), last, needs or 0
         )
-        summary.status = status_of(summary.active, summary.falling, joined, s, now)
+        summary.exempt = bool(exempt)
+        if not summary.exempt:
+            summary.minimum = member_minimum(
+                s.minimum, float(label_min) if label_min is not None else None
+            )
+        summary.status = status_of(
+            summary.active,
+            summary.falling,
+            joined,
+            summary.minimum,
+            s.grace,
+            now,
+            exempt=summary.exempt,
+        )
         out.append(summary)
     return out
 

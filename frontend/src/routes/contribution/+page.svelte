@@ -106,6 +106,7 @@
 							<th scope="col">Status</th>
 							<th scope="col">Active</th>
 							<th scope="col">All time</th>
+							<th scope="col">Minimum</th>
 							<th scope="col">Last completion</th>
 						</tr>
 					</thead>
@@ -121,10 +122,11 @@
 								<td><StatusBadge status={m.status} /></td>
 								<td>{m.active_points.toLocaleString()}</td>
 								<td>{m.all_time_points.toLocaleString()}</td>
+								<td>{m.exempt ? 'Exempt' : (m.minimum?.toLocaleString() ?? '—')}</td>
 								<td>{date(m.last_completion)}</td>
 							</tr>
 						{:else}
-							<tr><td colspan="5" class="muted">No members{statusFilter ? ' with that status' : ''}.</td></tr>
+							<tr><td colspan="6" class="muted">No members{statusFilter ? ' with that status' : ''}.</td></tr>
 						{/each}
 					</tbody>
 				</table>

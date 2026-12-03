@@ -1,6 +1,6 @@
 # Scope: member labels
 
-Status: **approved** 2026-12-03 (owner took all four recommendations: opt-in name colour, fixed Lucide list, managers-only labels included, part 2 now). Part 2 finishes what decision 0004 (contribution) left for labels.
+Status: **built** 2026-12-03 (owner approved all four recommendations the same day: opt-in name colour, fixed Lucide list, managers-only labels included, part 2 now). Differences from this note: labels are ordered with Up/Down buttons rather than by dragging; the contrast warning checks the built-in palette's page backgrounds; migration `0007` already holds part 2's columns (`min_points`, `exempt`); hidden labels' minimums and exempt apply too; a label's minimum applies even when the site sets none; the Contribution page shows a change at once (status is computed when read), the notice on the worker's next pass. Part 2 finishes what decision 0004 (contribution) left for labels.
 
 ## Problem
 

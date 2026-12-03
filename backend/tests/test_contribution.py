@@ -409,3 +409,82 @@ def test_deactivated_members_are_left_out(db, world):
     db.commit()
     assert summaries(db) == []
     assert db.scalar(select(func.count()).select_from(User)) == 1
+
+
+# ---------------------------------------------------------------- member labels (G10 part 2)
+
+
+def label(db, member, name, *, min_points=None, exempt=False, visible=True):
+    from enc0re.labels import create_label
+    from enc0re.models import MemberLabelAssignment
+
+    made = create_label(
+        db, name=name, color="#336699", min_points=min_points, exempt=exempt, visible=visible
+    )
+    db.add(MemberLabelAssignment(user_id=member.id, label_id=made.id))
+    db.commit()
+    return made
+
+
+def test_lowest_label_minimum_wins(db, world):
+    entry(db, world, 6, days_ago=1)
+    label(db, world, "Trial", min_points=10)
+    label(db, world, "Encoder", min_points=5)
+    label(db, world, "Plain")  # no override: doesn't count
+    s = status(db, minimum=20)
+    assert (s.minimum, s.status) == (5, "on_track")
+
+
+def test_no_override_uses_the_site_minimum(db, world):
+    entry(db, world, 6, days_ago=1)
+    label(db, world, "Plain")
+    s = status(db, minimum=8)
+    assert (s.minimum, s.status) == (8, "below")
+
+
+def test_a_label_minimum_applies_without_a_site_minimum(db, world):
+    entry(db, world, 2, days_ago=1)
+    label(db, world, "Watch", min_points=3, visible=False)  # hidden labels count too
+    s = status(db, minimum=None)
+    assert (s.minimum, s.status) == (3, "below")
+
+
+def test_exempt_beats_every_minimum(db, world):
+    label(db, world, "Trial", min_points=10)
+    label(db, world, "Retired", exempt=True)
+    s = status(db, minimum=5)
+    assert (s.exempt, s.minimum, s.status) == (True, None, "on_track")
+    assert s.active == 0  # still earns and shows points
+
+
+def test_a_label_change_resets_the_notice(db, world):
+    from enc0re.contribution import dismiss_notice
+    from enc0re.labels import update_label
+
+    entry(db, world, 6, days_ago=1)
+    set_setting(db, "contribution.minimum", 5)
+    trial = label(db, world, "Trial")
+    refresh_standings(db, now=NOW)
+    assert notice(db, world.id) is None  # on track at 5
+    update_label(db, trial, min_points=10)
+    db.commit()
+    assert [(c.old, c.new) for c in refresh_standings(db, now=NOW)] == [("on_track", "below")]
+    assert notice(db, world.id).status == "below"
+    dismiss_notice(db, world.id)
+    update_label(db, trial, exempt=True)
+    db.commit()
+    refresh_standings(db, now=NOW)
+    assert notice(db, world.id) is None  # exempt: on track, no notice
+
+
+def test_api_shows_each_members_minimum(client, db, world):
+    make_user(db, "boss", role="manager")
+    set_setting(db, "contribution.minimum", 4)
+    label(db, world, "Trial", min_points=9)
+    db.commit()
+    login(client, "boss")
+    rows = {m["username"]: m for m in client.get("/api/contribution/members").json()}
+    assert (rows["ann"]["minimum"], rows["ann"]["exempt"]) == (9, False)
+    assert rows["boss"]["minimum"] == 4
+    detail = client.get(f"/api/contribution/members/{world.id}").json()
+    assert detail["minimum"] == 9

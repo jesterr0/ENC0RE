@@ -61,6 +61,10 @@ export interface ContributionSummary {
 	last_completion: string | null;
 	needs_value: number;
 	status: ContributionStatus;
+	/** The member's own minimum (a member label's override, else the site's); null when none or exempt. */
+	minimum: number | null;
+	/** A member label makes them exempt: always on track. */
+	exempt: boolean;
 }
 
 export interface ContributionClaim {

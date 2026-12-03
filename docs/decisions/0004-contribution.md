@@ -14,9 +14,12 @@ Status: **accepted** (owner approved the direction 2026-12-03: a core module, of
 8. **Views.** Members: their own totals, status, active entries with the date each falls off (older ones on request), and what their active claims would earn ("pending", not counted). Managers: every member with active and all-time points, status and last completion, sorted below → at risk → new → on track, filterable by status; per member, adjustments (±, with a reason, recorded with the manager), setting an entry's points, and revaluing.
 9. **API.** Read API 1.3: `GET /api/v1/me` adds `contribution` (active, all-time, status).
 
+## Added later
+
+- Per-label minimums and "exempt" (G10 part 2, 2026-12-03, `docs/scope/member-labels.md`): a member's minimum is the lowest among their member labels, else the site-wide one; an exempt label means always on track.
+
 ## Not done
 
-- Per-label minimums and "exempt" (needs member labels, G10).
 - A `contribution.status_changed` event for outbound hooks: the outbox is per claim today (`enc0re.outbox.publish(db, claim, …)`), so a member-level event needs an outbox change first.
 - Leaderboards, rewards, automatic demotion, points for anything but completed claims, email (out of scope).
 - Episode counts on season claims in `claim.completed` (G4) were not added here.

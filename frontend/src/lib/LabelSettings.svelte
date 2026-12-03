@@ -7,6 +7,7 @@
 	import FeedbackLine from './FeedbackLine.svelte';
 	import LabelChip from './LabelChip.svelte';
 	import { reloadLabels } from './labels.svelte.ts';
+	import { session } from './session.svelte.ts';
 	import { contrast, effective, emptyPalette } from './palette.ts';
 	import Modal from './components/Modal.svelte';
 	import Select from './components/Select.svelte';
@@ -21,6 +22,8 @@
 	let fresh = $state<LabelFields>(blank());
 	let deleting = $state<MemberLabel | null>(null);
 	let deleteOpen = $state(false);
+	// Per-label minimums and exempt matter only while contribution is tracked.
+	const contribution = $derived(!!session.info?.contribution_enabled);
 
 	function blank(): LabelFields {
 		return { name: '', color: '#3f7f9f', icon: null, colors_name: false, visible: true, min_points: null, exempt: false };
@@ -50,22 +53,31 @@
 		reload().catch((e) => feedback.show('error', (e as Error).message));
 	});
 
-	/** Schemes where this colour is under 4.5:1 against the page background. */
+	/** Schemes where this colour is under 4.5:1 against the page background, with
+	 * the ratio. No colour reaches 4.5:1 on both the default dark and light
+	 * backgrounds, so this names which one a coloured name is hard to read on. */
 	function lowContrast(color: string): string[] {
 		const palette = brand.info?.palette ?? emptyPalette();
-		return (['dark', 'light'] as const).filter(
-			(scheme) => contrast(color, effective(palette, scheme, 'bg')) < 4.5
-		);
+		return (['dark', 'light'] as const).flatMap((scheme) => {
+			const ratio = contrast(color, effective(palette, scheme, 'bg'));
+			return ratio < 4.5 ? [`${scheme} (${ratio.toFixed(1)}:1)`] : [];
+		});
+	}
+
+	/** An emptied number input binds as null or undefined; send null. */
+	function clean(d: LabelFields): LabelFields {
+		const min = d.min_points;
+		return { ...d, icon: d.icon || null, min_points: typeof min === 'number' && !Number.isNaN(min) ? min : null };
 	}
 
 	function dirty(l: MemberLabel) {
-		return JSON.stringify(drafts[l.id]) !== JSON.stringify(fields(l));
+		return JSON.stringify(clean(drafts[l.id])) !== JSON.stringify(fields(l));
 	}
 
 	function save(l: MemberLabel) {
 		const d = drafts[l.id];
 		feedback.run(async () => {
-			await api.updateLabel(l.id, { ...d, icon: d.icon || null });
+			await api.updateLabel(l.id, clean(d));
 			await reload();
 		}, `Saved ${d.name.trim()}.`, `label-${l.id}`);
 	}
@@ -73,7 +85,7 @@
 	function add(event: SubmitEvent) {
 		event.preventDefault();
 		feedback.run(async () => {
-			await api.createLabel({ ...fresh, icon: fresh.icon || null });
+			await api.createLabel(clean(fresh));
 			fresh = blank();
 			await reload();
 		}, 'Label added.', 'label-new');
@@ -112,6 +124,13 @@
 		grant access; a member's role does. Assign them on the Members page. The first label in this list that
 		colours names colours a member's username; icons show after it.
 	</p>
+	{#if contribution}
+		<p class="muted">
+			Contribution: a member's minimum is the lowest minimum among their labels, or the site's when none sets
+			one. A member with an exempt label is always on track. The Contribution page shows a change at once;
+			the at-risk notice follows on the worker's next pass.
+		</p>
+	{/if}
 
 	{#if loaded}
 		<div class="stack" data-feedback="labels-list">
@@ -141,10 +160,21 @@
 							<label class="inline"><input type="checkbox" bind:checked={d.visible} /> Members see it</label>
 						</div>
 					</div>
+					{#if contribution}
+						<div class="grid contribution">
+							<div class="field">
+								<label for={`label-min-${l.id}`}>Contribution minimum</label>
+								<input id={`label-min-${l.id}`} type="number" min="0" max="100000" step="0.5"
+									bind:value={d.min_points} placeholder="Site's" disabled={d.exempt} />
+							</div>
+							<label class="inline"><input type="checkbox" bind:checked={d.exempt} /> Exempt from the minimum</label>
+						</div>
+					{/if}
 					{#if weak.length}
 						<p class="warning">
-							This colour is under 4.5:1 against the {weak.join(' and ')} page background, so coloured
-							names may be hard to read.
+							Coloured names are under 4.5:1 against the {weak.join(' and the ')} page
+							background{weak.length > 1 ? 's' : ''}: hard to read there. A lighter colour suits the dark
+							scheme, a darker one the light scheme.
 						</p>
 					{/if}
 					<div class="actions">
@@ -182,6 +212,16 @@
 					<label class="inline"><input type="checkbox" bind:checked={fresh.visible} /> Members see it</label>
 				</div>
 			</div>
+			{#if contribution}
+				<div class="grid contribution">
+					<div class="field">
+						<label for="label-min-new">Contribution minimum</label>
+						<input id="label-min-new" type="number" min="0" max="100000" step="0.5"
+							bind:value={fresh.min_points} placeholder="Site's" disabled={fresh.exempt} />
+					</div>
+					<label class="inline"><input type="checkbox" bind:checked={fresh.exempt} /> Exempt from the minimum</label>
+				</div>
+			{/if}
 			<div class="actions">
 				<LabelChip label={{ ...fresh, slug: 'new', name: fresh.name || 'Preview', icon: fresh.icon || null }} />
 				<button type="submit" disabled={labels.length >= maxLabels}>Add label</button>

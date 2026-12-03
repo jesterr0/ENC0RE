@@ -218,6 +218,7 @@
 						<th scope="col">Labels</th>
 						<th scope="col">Active claims</th>
 						<th scope="col">Last sign-in</th>
+						<th scope="col">API tokens</th>
 						<th scope="col">Status</th>
 						<th scope="col"><span class="visually-hidden">Actions</span></th>
 					</tr>

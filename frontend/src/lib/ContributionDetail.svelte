@@ -84,7 +84,7 @@
 		</div>
 		<div>
 			<dt>Status</dt>
-			<dd><StatusBadge status={data.summary.status} /></dd>
+			<dd><StatusBadge status={data.summary.status} />{#if data.summary.exempt}{' '}<span class="muted">Exempt</span>{/if}</dd>
 		</div>
 		<div>
 			<dt>Falling off in {data.warning_days} days</dt>
