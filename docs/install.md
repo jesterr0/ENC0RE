@@ -132,7 +132,11 @@ Then tell Enc0re to trust the proxy's forwarded headers, so its log shows real c
 ENC0RE_FORWARDED_ALLOW_IPS=*
 ```
 
-Otherwise set it to the gateway's address (`docker network inspect <project>_default`, field `Gateway`). The session cookie's `Secure` flag comes from `ENC0RE_SECURE_COOKIES`, not from these headers.
+Otherwise set it to the gateway's address (`docker network inspect <project>_default`, field `Gateway`), or a range such as `172.16.0.0/12`. The session cookie's `Secure` flag comes from `ENC0RE_SECURE_COOKIES`, not from these headers.
+
+Get this right before members log in: Enc0re refuses logins from an address after 10 failed attempts in 15 minutes. If it doesn't trust the proxy, every member appears to come from the proxy's address, so one member's typos lock everyone out for a while. Check that the web log (`docker compose logs web`) shows members' real addresses. After 10 failures it logs `login: 10 failed attempts from <address>`.
+
+Enc0re sends its own security headers: no framing by other sites, `nosniff`, `Referrer-Policy: same-origin`, `no-store` on API responses. The proxy doesn't need to add them. Add `Strict-Transport-Security` at the proxy once HTTPS works.
 
 ## 6. Start
 

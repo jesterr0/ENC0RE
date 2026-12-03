@@ -8,6 +8,10 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Security
+- Failed logins are limited per client address: after 10 in 15 minutes, `POST /api/auth/login` answers 429 with `Retry-After` (before checking the password) until the oldest leaves the window; a successful login clears the count. The web log notes each address that reaches the limit. Behind a reverse proxy, `ENC0RE_FORWARDED_ALLOW_IPS` must trust it (docs/install.md, step 5).
+- Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'` (no framing by other sites), `Referrer-Policy: same-origin` (invite and reset tokens never leave the site in a referrer) and a `Permissions-Policy`; API responses are `Cache-Control: no-store`. Headers a route sets itself (media files) are kept.
+
 ### Changed
 - The bundled TMDB-Service (`bundled-catalog` profile) defaults to 1.5.0 (`TMDB_SERVICE_VERSION`), which stores TMDB's episode groups for the title page's "Other season orders on TMDB". A shared TMDB-Service on 1.4.0 still works; that list stays empty.
 

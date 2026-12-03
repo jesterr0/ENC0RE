@@ -1,6 +1,8 @@
 """First-run setup, login, logout, and the current user."""
 
-from fastapi import APIRouter, HTTPException, Response, status
+import math
+
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
@@ -118,11 +120,24 @@ def first_run_setup(body: SetupIn, db: Db, response: Response) -> MeOut:
 
 
 @router.post("/auth/login", response_model=MeOut)
-def login(body: LoginIn, db: Db, response: Response) -> MeOut:
+def login(body: LoginIn, request: Request, db: Db, response: Response) -> MeOut:
+    # Failed logins are limited per client address (web/security.py); checked
+    # before hashing, so a blocked address costs no Argon2 work either.
+    limiter = request.app.state.login_limiter
+    address = request.client.host if request.client else "unknown"
+    if (wait := limiter.retry_after(address)) is not None:
+        minutes = math.ceil(wait / 60)
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            f"Too many failed logins. Try again in {minutes} minute{'s' if minutes != 1 else ''}.",
+            headers={"Retry-After": str(wait)},
+        )
     user = db.scalar(select(User).where(func.lower(User.username) == body.username.lower()))
     ok = verify_password(user.password_hash if user else None, body.password)
     if not ok or user is None or not user.is_active:
+        limiter.fail(address)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username or password.")
+    limiter.clear(address)
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
     token, session = create_session(db, user, get_config().session_days)

@@ -24,6 +24,12 @@ from enc0re.web.routes import (
     theming,
 )
 from enc0re.web.routes import claims as claim_routes
+from enc0re.web.security import (
+    LOGIN_FAILURES,
+    LOGIN_WINDOW_SECONDS,
+    FailureLimiter,
+    SecurityHeaders,
+)
 
 
 def create_app() -> FastAPI:
@@ -33,6 +39,8 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url="/api/openapi.json",
     )
+    app.add_middleware(SecurityHeaders)
+    app.state.login_limiter = FailureLimiter(LOGIN_FAILURES, LOGIN_WINDOW_SECONDS)
 
     api = APIRouter(prefix="/api", dependencies=[Depends(csrf_protect)])
 
