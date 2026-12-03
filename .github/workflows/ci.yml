@@ -69,9 +69,8 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       ENC0RE_TEST_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
-      # The last commit before 4.7. Replace with the previous release tag
-      # (v0.1.0 first) once one exists.
-      UPGRADE_FROM: 58e00da
+      # The previous release tag: each release must upgrade from the one before.
+      UPGRADE_FROM: v0.1.0-dev.1
     steps:
       - uses: actions/checkout@v5
         with:
