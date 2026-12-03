@@ -1,11 +1,11 @@
 # Scope: forum
 
-Status: **draft** 2026-12-03, waiting on the owner's decisions below.
+Status: **approved** 2026-12-03. The owner took recommendations 1, 3, 5 and 6. For decision 2 they chose the hidden staff room as well. For decision 4: no events in the first version, but built so one can be added (see "Events").
 
-Owner's shape so far (2026-12-03):
+Owner's shape (2026-12-03):
 - A **basic forum** as an optional module, per PROJECT_PLAN's "Optional site modules" table.
 - **News is folded into the forum** as a category, not a module of its own.
-- Announcements go out as **events to extensions** (like `tool.released`), not through a webhook in core.
+- No outbound announcements yet. If they come, they go out as events to extensions (like `tool.released`), not through a webhook in core.
 
 ## Problem
 
@@ -35,7 +35,10 @@ PROJECT_PLAN's table:
 - a position (Up/Down buttons, as with labels and tools);
 - **who can start topics:** members, or moderators only (decision 2);
 - **replies:** on or off (a News category might want comments off);
-- **announce:** whether new topics publish an event (decision 4).
+- **visibility:** everyone, or moderators only (decision 2, the staff room);
+- **News:** whether its topics show above Browse (decision 3).
+
+A moderators-only category answers 404 to members, as if it didn't exist, and its topics stay out of members' search, unread counts, title pages and the News notice. Moving a topic into one hides it the same way.
 
 Deleting a category needs it to be empty: move or delete its topics first. That avoids an accidental cascade over years of threads.
 
@@ -69,34 +72,17 @@ Rules:
 
 **News on the site (decision 3).** A category marked "News" gets its latest 3 published topics shown above Browse, each with title, author, time and the first paragraph; a "Dismiss" per member hides one until the next. Without such a category nothing shows.
 
-**Events (consumer contract 1.3, decision 4).**
-- Publishing a topic in a category with "announce" on writes `forum.topic_published` through the outbox, in the same transaction.
-- Consumers opt in by naming the type in `events`, as with `tool.released`.
-- Payload, version 1:
-
-```json
-{
-  "event_id": "…",
-  "type": "forum.topic_published",
-  "version": 1,
-  "occurred_at": "…",
-  "category": {"id": 2, "name": "News", "slug": "news"},
-  "topic": {"id": 41, "title": "…", "path": "/forum/news/41",
-            "author": "…", "published_at": "…", "body": "<Markdown source>"}
-}
-```
-
-  - `path` is relative, as in `tool.released`.
-  - Replies, edits, moves and deletions publish nothing.
-- The test kit's `sample_event` and rules follow, and `test_testkit.py` checks they agree.
+**Events (decision 4): none in the first version.** Built so one can be added without reshaping anything:
+- Every way a topic becomes visible (created published, or a draft published) goes through one function, `forum.publish_topic()`, inside the caller's transaction. An event would be written there with `outbox.publish_event()`, as `tool.released` is.
+- A later `forum.topic_published` would be consumer contract 1.3, opt-in, with a per-category "announce" setting and a payload of category (id, name, slug) and topic (id, title, relative `path`, author, `published_at`, Markdown body). Nothing of that is built now: no column, no event type, no contract change.
 
 **Storage.** Migration `0010`:
-- `forum_category`: id, name (unique, case-insensitive), slug unique, description, position, topic_policy (`members` | `moderators`), replies_enabled, announce, is_news, created_at.
+- `forum_category`: id, name (unique, case-insensitive), slug unique, description, position, topic_policy (`members` | `moderators`), visibility (`members` | `moderators`), replies_enabled, is_news, created_at.
 - `forum_topic`: id, category_id → `forum_category` (RESTRICT), title, author_id → `app_user` SET NULL, pinned, locked, state (`draft` | `published`), media_type / tmdb_id / season (nullable, checked together), created_at, published_at, last_post_at, last_post_id, reply_count. Index on (category_id, pinned desc, last_post_at desc).
 - `forum_post`: id, topic_id → `forum_topic` CASCADE, author_id SET NULL, body, search vector (generated), created_at, edited_at, edited_by SET NULL, removed_at, removed_by SET NULL. Index on (topic_id, id); GIN on the search vector.
 - `forum_read`: member_id → `app_user` CASCADE, topic_id CASCADE, last_post_id; primary key (member_id, topic_id).
-- `forum_news_dismissal` (if decision 3 takes the site notice): member_id, topic_id.
-- Decision 1 adds `member_label.forum_moderator` (bool, default false).
+- `forum_news_dismissal`: member_id → `app_user` CASCADE, topic_id → `forum_topic` CASCADE; primary key (member_id, topic_id).
+- `member_label.forum_moderator` (bool, default false), for decision 1.
 
 **API (browser), under `/api/forum`.**
 - Settings (managers; work while the module is off): `GET /settings`, `PATCH /settings`.
@@ -116,27 +102,14 @@ Rules:
 - Title page: "Discussion" with topics linked to that title, and "Start a topic" (decision 5).
 - Nav link "Forum" with the unread count.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-03)
 
-1. **Who moderates.** There are two roles, manager and member.
-   - *Recommended:* a "Forum moderator" tick on member labels (G10). Members with such a label moderate every category; managers always do. No new role.
-   - Alternative: managers only.
-   - Alternative: moderators per category (a label per category). More flexible, about half a day more.
-2. **Staff-only categories.**
-   - *Recommended:* per category, "who can start topics" (members or moderators only) and "replies on/off". Everyone sees every category. News is a moderators-only category.
-   - Alternative: also a "visible to moderators only" category, for a staff room. About half a day more.
-3. **News.**
-   - *Recommended:* drafts for any topic (only the author and moderators see them until published), plus a per-category "News" tick that shows its latest 3 topics above Browse, dismissable per member.
-   - Alternative: drafts only, no notice outside the forum; members find News in its category.
-4. **Announcing topics.**
-   - *Recommended:* `forum.topic_published` for categories with "announce" on (consumer contract 1.3), so the group's chat announcer can post News. Replies never announce.
-   - Alternative: no forum events in the first version.
-5. **Linking topics to titles** (PROJECT_PLAN: "members can discuss a release").
-   - *Recommended:* an optional linked title (movie, or series with an optional season) on a topic; the title page lists its topics and has "Start a topic".
-   - Alternative: no link; members paste the title's URL.
-6. **Read API.**
-   - *Recommended:* nothing in the first version.
-   - Alternative: `GET /api/v1/forum/news` for an external tool or bot. Read API 1.7.
+1. **Who moderates:** a "Forum moderator" tick on member labels (G10). Members with such a label moderate every category; managers always do. No new role. (Declined: managers only; per-category moderators.)
+2. **Categories:** per category, "who can start topics" (members or moderators only) and "replies on/off", **and** a "visible to moderators only" option for a staff room.
+3. **News:** drafts for any topic (only the author and moderators see them until published), plus a per-category "News" tick that shows its latest 3 topics above Browse, dismissable per member.
+4. **Events:** none yet ("build it with it in mind, but don't hook things up for posts just yet"). See "Events".
+5. **Linking topics to titles:** an optional linked title (movie, or series with an optional season); the title page lists its topics and has "Start a topic".
+6. **Read API:** nothing in the first version.
 
 ## Out of scope
 
@@ -148,23 +121,23 @@ Rules:
 - Post history (only "edited by … at …").
 - Rate limits and spam filters (members are invited).
 - Importing an old forum (G8's import format could add it later).
+- Events and a read API (decisions 4 and 6).
 
 ## Tests
 
 - **Module:** off answers 404 `module_disabled` on every route except settings and keeps the data; session flags follow.
 - **Permissions, on the API:** a member gets 403 for pin, lock, move, delete, restore, category edits, and starting a topic in a moderators-only category; a reply to a locked topic or to a category with replies off answers 409; editing someone else's post answers 403; anonymous gets 401. Moderator rights come from the label and go when the label is removed.
-- **Drafts:** invisible to other members in lists, topic pages, search, unread counts and events; publishing writes one event in an announcing category and none elsewhere.
+- **Drafts:** invisible to other members in lists, topic pages, search, unread counts, the title page and the News notice; publishing makes them appear; no outbox rows are written.
+- **Staff room:** a moderators-only category answers 404 to members on every route, and its topics stay out of their search, counts, title pages and News; moving a topic there hides it.
 - **Posts:** removed posts show the placeholder and drop out of search; restore brings them back; the first post can't be removed alone.
 - **Unread:** new posts mark the topic; opening a page records the last post; mark-all; a new member starts read; counts on the session.
 - **Validation:** lengths, unique category names, slugs follow renames, a category with topics can't be deleted.
 - **Markdown:** raw HTML and `javascript:` links stripped (shared renderer).
-- **Events:** exact keys; only consumers that name the type get it; the test kit agrees.
 - **Lists:** pinned first, then last activity; pagination; `?post=` lands on the right page.
 
 ## Estimate
 
-About 6 days with the recommendations:
-- backend and tests: 2.5 days;
-- events, contract and test kit: half a day;
+About 6 days with the owner's choices (no events, plus the staff room):
+- backend and tests: 3 days;
 - frontend: 2.5 days (three pages, editor, moderator bar, settings, title-page link, News notice);
 - browser pass: half a day.
