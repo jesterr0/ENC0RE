@@ -24,7 +24,7 @@
 Do not design for these beyond what is noted. Each needs its own scope document before work starts.
 
 - Episode claims. Keep only the reserved path described above.
-- Points, credits, or leaderboards. The completion record is the future source of truth for credit, so nothing else is needed now.
+- Leaderboards, rewards, or credit for anything other than completed claims. The **contribution module** (points from completed claims, an active window and a minimum) is now planned as an optional core module: owner approved 2026-12-03, scope in `docs/scope/contribution.md`.
 - Multiple groups in one installation.
 - The optional site modules (Tools, News, Forum) until milestone 2 passes.
 - Group-specific adapters, data imports, or site migrations. These are out of scope for the project entirely, not deferred. Each group builds its own adapter against the extension interface.
