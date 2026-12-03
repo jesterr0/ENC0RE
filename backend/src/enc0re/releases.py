@@ -28,6 +28,9 @@ class ReleaseFilter:
     variant_key: str | None = None
     seen_on: str | None = None  # source name (slug)
     not_seen_on: str | None = None
+    # Qualifier filters, `key=value` each ("cut=directors"); `key=` means the
+    # release has no value for that qualifier (the plain variant).
+    qualifiers: tuple[str, ...] = ()
 
 
 @dataclass
@@ -88,13 +91,22 @@ def list_releases(
         )
     if f.media_type:
         where.append(Release.media_type == f.media_type)
-    if f.variant_key:
-        # A base variant also finds its qualified releases ("2160p" finds
-        # "2160p · Director's Cut"): every pair of the filter's key is in the release's.
-        pairs = f.variant_key.split("|")
-        where.append(
-            func.string_to_array(Release.variant_key, "|", type_=ARRAY(Text)).contains(pairs)
-        )
+    # A base variant also finds its qualified releases ("2160p" finds
+    # "2160p · Director's Cut"): every pair of the filter's key is in the release's.
+    pairs = f.variant_key.split("|") if f.variant_key else []
+    without: list[str] = []
+    for q in f.qualifiers:
+        key, _, value = q.partition("=")
+        if value:
+            pairs.append(f"{key}={value}")
+        else:
+            without.append(key)
+    release_pairs = func.string_to_array(Release.variant_key, "|", type_=ARRAY(Text))
+    if pairs:
+        where.append(release_pairs.contains(pairs))
+    for key in without:
+        # No pair of the release's key starts with "key=".
+        where.append(~("|" + Release.variant_key).contains(f"|{key}=", autoescape=True))
     if f.seen_on:
         where.append(_seen_on(f.seen_on))
     if f.not_seen_on:

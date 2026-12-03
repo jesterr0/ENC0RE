@@ -11,6 +11,8 @@
 
 	const PAGE_SIZE = 50;
 	const FILTERS = ['q', 'media_type', 'variant_key', 'seen_on', 'not_seen_on'] as const;
+	// Repeated, one `key=value` per qualifier; `key=` means "without one".
+	const QUALIFIER = 'qualifier';
 
 	const params = $derived(page.url.searchParams);
 	const pageNumber = $derived(Math.max(1, Number(params.get('page')) || 1));
@@ -31,6 +33,7 @@
 			const value = params.get(key);
 			if (value) q.set(key, value);
 		}
+		for (const value of params.getAll(QUALIFIER)) q.append(QUALIFIER, value);
 		let cancelled = false;
 		api
 			.releases(q)
@@ -52,7 +55,7 @@
 		event.preventDefault();
 		const form = new FormData(event.currentTarget as HTMLFormElement);
 		const next = new URLSearchParams();
-		for (const [key, value] of form) if (String(value).trim() !== '') next.set(key, String(value).trim());
+		for (const [key, value] of form) if (String(value).trim() !== '') next.append(key, String(value).trim());
 		goto(`?${next}`);
 	}
 
@@ -73,6 +76,9 @@
 		}
 		return [...out.entries()].map(([source, e]) => ({ source, ...e }));
 	}
+
+	/** The URL's choice for one qualifier: '' (any), `key=` (none) or `key=value`. */
+	const chosen = (key: string) => params.getAll(QUALIFIER).find((v) => v.startsWith(`${key}=`)) ?? '';
 
 	const sourceOptions = $derived([
 		{ value: '', label: 'Any' },
@@ -104,6 +110,16 @@
 				...(result?.variants ?? []).map((v) => ({ value: v.key, label: v.label }))
 			]} />
 		</div>
+		{#each result?.qualifiers ?? [] as qual (qual.key)}
+			<div class="field">
+				<label for={`qualifier-${qual.key}`}>{qual.label}</label>
+				<Select id={`qualifier-${qual.key}`} name={QUALIFIER} value={chosen(qual.key)} options={[
+					{ value: '', label: 'Any' },
+					{ value: `${qual.key}=`, label: 'None' },
+					...qual.values.map((v) => ({ value: `${qual.key}=${v.key}`, label: v.label }))
+				]} />
+			</div>
+		{/each}
 		<div class="field">
 			<label for="seen_on">Seen on</label>
 			<Select id="seen_on" name="seen_on" value={params.get('seen_on') ?? ''} options={sourceOptions} />

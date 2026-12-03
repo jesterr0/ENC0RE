@@ -24,6 +24,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - A batch's response from `POST /api/ingest/v1/sightings` carries the batch's own `contract` version, so a 1.0 adapter still gets `"1.0"`.
 - Applying a variant profile sends sightings in review and ignored sightings back to matching, as changing the group tags does.
 - The members' release list filter by variant also finds that variant's qualified releases.
+- **Releases** has a filter per qualifier (Cut, Extra): Any, None (releases without one) or a value. `GET /api/releases` takes repeated `qualifier=key=value` (`key=` for none) and returns the profile's `qualifiers` for the dropdowns.
 
 ### Fixed
 - The worker no longer stalls when TMDB-Service's database is unreachable: the catalog connection gives up after 10 seconds per address, so matching, expiry and event delivery keep running. Before, a refresh could hang the whole worker loop.

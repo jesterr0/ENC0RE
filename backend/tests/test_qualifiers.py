@@ -547,3 +547,42 @@ def test_title_page_release_list_and_read_api(client, db, world):
     assert works["cut=directors|res=1080p"]["state"] == "released"
     assert works["extra=imax|res=2160p"]["state"] == "claimed"
     assert works["res=1080p"]["state"] == "open"
+
+
+def test_release_list_qualifier_filters(client, db, world):
+    for key, name in [
+        ("cut=directors|res=1080p", "Movie.Directors.Cut.1080p-GRP"),
+        ("cut=directors|extra=imax|res=2160p", "Movie.Directors.Cut.IMAX.2160p-GRP"),
+        ("extra=imax|res=2160p", "Movie.IMAX.2160p-GRP"),
+        ("res=2160p", "Movie.2160p-GRP"),
+    ]:
+        db.add(
+            Release(
+                media_type="movie", tmdb_id=603, variant_key=key, title_snapshot="Movie", name=name
+            )
+        )
+    db.commit()
+    login(client, "ann")
+
+    def names(**p) -> set[str]:
+        return {r["name"] for r in client.get("/api/releases", params=p).json()["items"]}
+
+    assert names(qualifier="cut=directors") == {
+        "Movie.Directors.Cut.1080p-GRP",
+        "Movie.Directors.Cut.IMAX.2160p-GRP",
+    }
+    # Combined with a base variant and a second qualifier.
+    assert names(variant_key="res=2160p", qualifier=["cut=directors", "extra=imax"]) == {
+        "Movie.Directors.Cut.IMAX.2160p-GRP"
+    }
+    # `key=` keeps releases without that qualifier.
+    assert names(variant_key="res=2160p", qualifier="cut=") == {
+        "Movie.IMAX.2160p-GRP",
+        "Movie.2160p-GRP",
+    }
+    assert names(qualifier=["cut=", "extra="]) == {"Movie.2160p-GRP"}
+    assert names(qualifier="cut=fan") == set()
+    # The qualifier lists come with the page, for the filter dropdowns.
+    page = client.get("/api/releases").json()
+    assert [q["key"] for q in page["qualifiers"]] == ["cut", "extra"]
+    assert page["qualifiers"][0]["values"][0] == {"key": "directors", "label": "Director's Cut"}

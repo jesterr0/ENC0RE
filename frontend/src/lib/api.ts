@@ -538,6 +538,7 @@ export interface ReleasePage {
 	page_size: number;
 	sources: { name: string; label: string }[];
 	variants: { key: string; label: string }[];
+	qualifiers: Qualifier[];
 }
 
 export type SightingStatus = 'pending' | 'matched' | 'unresolved' | 'ignored' | 'dismissed';
