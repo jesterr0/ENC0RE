@@ -2,7 +2,7 @@
 
 **First release goal.** A group can install the platform, configure the releases its members can claim, connect a tracker adapter it maintains, and upgrade the core while keeping its adapter, settings, and history. The primary member workflow is to find a title, declare work in progress, and have the claim cleared automatically when the matching release appears.
 
-**Status.** Milestones 0–3 and the design pass are done. Milestone 4 is next (approved 2026-12-02). The product is named **Enc0re**. The codebase is fully group-agnostic. It contains no group names, group-specific tracker code, or group-specific imports.
+**Status.** Milestones 0–4 and the design pass are done; `v0.1.0` was released 2026-12-03. Next is the generic core work that lets groups adopt Enc0re (claim events, API tokens, observe-only sources, variant qualifiers, a contribution module, member labels): scope notes in `docs/scope/`. The product is named **Enc0re**. The codebase is fully group-agnostic. It contains no group names, group-specific tracker code, or group-specific imports.
 
 **How to read this plan.** Items in the decision tables are settled unless they appear under [Open questions](#open-questions). Do not build anything listed under [Not in the first release](#not-in-the-first-release). When a requirement is unclear, stop and add it to Open questions instead of choosing silently.
 
