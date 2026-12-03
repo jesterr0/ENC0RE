@@ -1,6 +1,6 @@
 # Scope: blocked titles
 
-Status: **approved** 2026-12-03 (owner took all three recommendations: title or one season, active claims stay, members see the reason).
+Status: **built** 2026-12-03 (owner took all three recommendations: title or one season, active claims stay, members see the reason). Differences from this note: the claim error code is `title_blocked` (the check endpoint already had a `blocked` field for any rule that stops a claim); unblocking on the title page has no confirmation; the title page shows a season's badge only when the whole title isn't blocked (the banner already says so).
 
 ## Problem
 
@@ -17,7 +17,7 @@ Where managers do it:
 - **Settings → Blocked titles:** the list of blocks (title, season, reason, by whom, when) with edit and unblock, newest first, paged.
 
 **Effects.**
-- **Claims:** `check_work()` refuses a blocked unit before any other rule: `ClaimError(409, "blocked", <reason>)`. The claim dialog shows the reason instead of the form. A series block covers every season and every variant; a season block covers that season's variants.
+- **Claims:** `check_work()` refuses a blocked unit before any other rule: `ClaimError(409, "title_blocked", <reason>)`. The claim dialog shows the reason instead of the form. A series block covers every season and every variant; a season block covers that season's variants.
 - **Existing active claims stay** (decision 2). Blocking shows how many active claims the title has, with a link to them; a manager cancels them by hand if they should go. Renew and extend still work on them.
 - **Browse:** blocked units still show (members should see why a title is missing from Suggestions), with a "Blocked" badge and the reason as its tooltip. The "Needs" filter leaves them out, so they never count as open work.
 - **Suggestions:** left out, through the same `browse()` query (a `NOT EXISTS` on the block table, next to `hidden_for`).
@@ -53,7 +53,7 @@ Where managers do it:
 
 ## Tests
 
-- **Claims:** a blocked title refuses a claim with `blocked` and the reason, before `taken` and `limit_reached`; a season block refuses that season only; a series block refuses every season and variant; unblocking allows the claim again; renew still works on a claim made before the block.
+- **Claims:** a blocked title refuses a claim with `title_blocked` and the reason, before `taken` and `limit_reached`; a season block refuses that season only; a series block refuses every season and variant; unblocking allows the claim again; renew still works on a claim made before the block.
 - **Browse and Suggestions:** a blocked unit is out of "needs" and Suggestions and keeps its badge in "all".
 - **Permissions:** members get 403 on `PUT` and `DELETE`; anonymous gets 401; a member sees the reason on the title page.
 - **Validation:** reason required and at most 500 characters; unknown title 404; a season on a movie 422; blocking twice updates the one row.

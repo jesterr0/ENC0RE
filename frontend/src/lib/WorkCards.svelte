@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Poster cards for Browse and Suggestions: one card per movie, or per series with
 	// its seasons on this page listed inside (each with its own Claim button).
+	import BlockedBadge from './BlockedBadge.svelte';
 	import MemberName from './MemberName.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import type { Snippet } from 'svelte';
@@ -65,9 +66,10 @@
 						<p class="status">
 							<span class="state state-{head.state}">{STATE_LABEL[head.state]}</span>
 							{#if head.claimed_by}<span class="muted"> by <MemberName name={head.claimed_by} /></span>{/if}
+							{#if head.blocked_reason}<BlockedBadge reason={head.blocked_reason} />{/if}
 						</p>
 						<footer>
-							{#if head.state !== 'claimed'}
+							{#if head.state !== 'claimed' && !head.blocked_reason}
 								<button type="button" class="small" aria-label={`Claim ${itemName(head)}`}
 									onclick={() => onclaim(head)}>Claim</button>
 							{/if}
@@ -88,6 +90,7 @@
 										<span class="season">
 											{seasonLabel(item)}
 											{#if item.listed === false}<NotOnTmdb />{/if}
+											{#if item.blocked_reason}<BlockedBadge reason={item.blocked_reason} />{/if}
 											{#if !seasonLabel(item).includes(itemYear(item))}<span class="subtle"
 													>{itemYear(item)}</span
 												>{/if}
@@ -97,7 +100,7 @@
 										{:else if item.state === 'released'}
 											<span class="state state-released">Released</span>
 										{/if}
-										{#if item.state !== 'claimed'}
+										{#if item.state !== 'claimed' && !item.blocked_reason}
 											<button type="button" class="small" aria-label={`Claim ${itemName(item)}`}
 												onclick={() => onclaim(item)}>Claim</button>
 										{/if}

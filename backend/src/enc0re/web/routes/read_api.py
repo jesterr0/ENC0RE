@@ -238,6 +238,15 @@ class TitleReleaseOut(BaseModel):
     first_seen_at: datetime
 
 
+class BlockOut(BaseModel):
+    """A manager's block on new claims (read API 1.5). season_number None: the
+    whole title. Who blocked it is left out."""
+
+    season_number: int | None
+    reason: str
+    blocked_at: datetime
+
+
 class TitleOut(BaseModel):
     media_type: MediaType
     tmdb_id: int
@@ -251,6 +260,7 @@ class TitleOut(BaseModel):
     variants: list[VariantOut]
     works: list[WorkOut]
     releases: list[TitleReleaseOut]
+    blocks: list[BlockOut]
 
 
 @router.get("/titles/{media_type}/{tmdb_id}", response_model=TitleOut)
@@ -313,6 +323,10 @@ def title(media_type: MediaType, tmdb_id: int, db: Db, user: TokenUser) -> Title
         variants=variants,
         works=works,
         releases=[TitleReleaseOut.model_validate(r) for r in page.releases],
+        blocks=[
+            BlockOut(season_number=b.season_number, reason=b.reason, blocked_at=b.blocked_at)
+            for b in page.blocks
+        ],
     )
 
 

@@ -117,6 +117,8 @@ export interface BrowseItem {
 	listed: boolean | null;
 	state: 'open' | 'claimed' | 'released';
 	claimed_by: string | null;
+	/** A manager's block on new claims for the title or this season; null when not blocked. */
+	blocked_reason: string | null;
 }
 
 export interface BrowsePage {
@@ -397,6 +399,40 @@ export interface TitleHistory {
 		name: string | null;
 		first_seen_at: string;
 	}[];
+	/** Managers' blocks on new claims, whole-title block first (docs/scope/blocked-titles.md). */
+	blocks: TitleBlock[];
+}
+
+/** A block on new claims. season_number null blocks the whole title. */
+export interface TitleBlock {
+	id: number;
+	season_number: number | null;
+	reason: string;
+	blocked_at: string;
+}
+
+export interface BlockRow extends TitleBlock {
+	media_type: 'movie' | 'tv';
+	tmdb_id: number;
+	updated_at: string;
+	title: string | null;
+	blocked_by: string | null;
+	/** Active claims the block covers; they stay. */
+	active_claims: number;
+}
+
+export interface BlockPage {
+	total: number;
+	page: number;
+	page_size: number;
+	items: BlockRow[];
+}
+
+export interface BlockIn {
+	media_type: 'movie' | 'tv';
+	tmdb_id: number;
+	season_number: number | null;
+	reason: string;
 }
 
 export interface HiddenWork extends WorkRef {
@@ -855,6 +891,11 @@ export const api = {
 	history: (q: URLSearchParams) => request<HistoryPage>('GET', `/claims/history?${q}`),
 	titleHistory: (mediaType: string, tmdbId: number) =>
 		request<TitleHistory>('GET', `/titles/${mediaType}/${tmdbId}/history`),
+	blocks: (page = 1, pageSize = 50) =>
+		request<BlockPage>('GET', `/blocks?page=${page}&page_size=${pageSize}`),
+	setBlock: (body: BlockIn) =>
+		request<{ block: BlockRow; active_claims: number }>('PUT', '/blocks', body),
+	deleteBlock: (id: number) => request<void>('DELETE', `/blocks/${id}`),
 	suggestions: (q: URLSearchParams) => request<BrowsePage>('GET', `/suggestions?${q}`),
 	hideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/hide', work),
 	unhideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/unhide', work),

@@ -93,7 +93,7 @@
 			<dt>Variant</dt>
 			<dd>{elig?.variant_label ?? '…'}</dd>
 		</dl>
-		{#if qualifiers.length}
+		{#if qualifiers.length && elig?.blocked !== 'title_blocked'}
 			<div class="qualifiers">
 				{#each qualifiers as q (q.key)}
 					<div class="field">
@@ -107,7 +107,10 @@
 		{/if}
 	{/if}
 
-	{#if elig}
+	{#if elig?.blocked === 'title_blocked'}
+		<!-- A manager's block (docs/scope/blocked-titles.md): the reason replaces the rest. -->
+		<p class="title-blocked" role="alert"><strong>Claims are blocked here.</strong> {elig.blocked_message}</p>
+	{:else if elig}
 		{#if elig.unlisted_message}
 			<p class="unlisted" id="unlisted-note">{elig.unlisted_message}</p>
 		{/if}
@@ -153,6 +156,12 @@
 </Modal>
 
 <style>
+	.title-blocked {
+		margin: 0;
+		padding: 0.6rem 0.8rem;
+		border-left: 3px solid var(--danger);
+		background: var(--raised);
+	}
 	.scope {
 		display: grid;
 		grid-template-columns: max-content 1fr;

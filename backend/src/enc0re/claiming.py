@@ -23,6 +23,7 @@ from sqlalchemy import func, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from enc0re.blocks import covering
 from enc0re.event_types import CLAIM_CANCELED, CLAIM_CREATED, CLAIM_EXPIRED, CLAIM_RENEWED
 from enc0re.models import CatalogSeason, CatalogTitle, Claim, ClaimEvent, Release, User
 from enc0re.outbox import publish, username
@@ -93,10 +94,14 @@ class Eligibility:
     # Seasons only: the season numbers TMDB lists, and whether it lists this one.
     listed_seasons: list[int] | None = None
     season_listed: bool = True
+    # A manager's block on the title or season (docs/scope/blocked-titles.md).
+    block_reason: str | None = None
 
     @property
     def blocked_reason(self) -> ClaimError | None:
         """The first rule that stops a claim, ignoring the warn-only release rule."""
+        if self.block_reason is not None:
+            return ClaimError(409, "title_blocked", self.block_reason)
         if self.owner is not None:
             return ClaimError(
                 409,
@@ -193,6 +198,8 @@ def check_work(db: Session, member: User, work: Work) -> Eligibility:
     elig = Eligibility(title=title, variant_label=label, listed_seasons=listed)
     if listed is not None:
         elig.season_listed = work.season_number in listed
+    if block := covering(db, work.media_type, work.tmdb_id, work.season_number):
+        elig.block_reason = block.reason
 
     owner = db.execute(
         select(User.username, Claim.created_at)

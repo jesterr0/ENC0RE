@@ -35,6 +35,7 @@ from enc0re.models.work import (
     ClaimEvent,
     HiddenSuggestion,
     Release,
+    TitleBlock,
 )
 
 __all__ = [
@@ -67,6 +68,7 @@ __all__ = [
     "Claim",
     "ClaimEvent",
     "HiddenSuggestion",
+    "TitleBlock",
     "InstanceSetting",
     "Release",
     "ReleaseSource",

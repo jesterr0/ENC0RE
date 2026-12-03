@@ -10,7 +10,9 @@ Units of work:
 A unit "needs" a variant when it has no release and no active claim for that
 variant. Suggestions add two filters: `has_variant` keeps units that already
 have a release of another variant ("has 1080p, needs 2160p"), and `hidden_for`
-drops units a member hid from their Suggestions. Results are ordered by popularity (descending, NULLs last), then
+drops units a member hid from their Suggestions. A unit a manager blocked
+(title_block, docs/scope/blocked-titles.md) never "needs" work; in "all" it
+carries the block's reason. Results are ordered by popularity (descending, NULLs last), then
 tmdb_id, then season_number, which is stable across pages.
 
 `group_series` (TV only) pages by series instead of by season: a page holds
@@ -131,6 +133,8 @@ class BrowseItem:
     listed: bool | None
     state: Literal["open", "claimed", "released"]
     claimed_by: str | None
+    # A manager's block on the title or this season; None when not blocked.
+    blocked_reason: str | None = None
 
 
 @dataclass
@@ -182,6 +186,13 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
             f" AND {alias}.variant_key = {variant}"
         )
 
+    def block_match(alias: str, row: str, season_expr: str) -> str:
+        """A block on the whole title, or on this season."""
+        return (
+            f"{alias}.media_type = {row}.media_type AND {alias}.tmdb_id = {row}.tmdb_id"
+            f" AND ({alias}.season_number IS NULL OR {alias}.season_number = {season_expr})"
+        )
+
     season_expr = "s.season_number" if tv else "-1"
     if q.has_variant is not None:
         where.append(
@@ -205,6 +216,11 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         )
         where.append(
             "NOT EXISTS (SELECT 1 FROM release r WHERE " + work_match("r", "t", season_expr) + ")"
+        )
+        where.append(
+            "NOT EXISTS (SELECT 1 FROM title_block b WHERE "
+            + block_match("b", "t", season_expr)
+            + ")"
         )
 
     where_sql = " AND ".join(where)
@@ -236,7 +252,9 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         SELECT u.*,
                EXISTS (SELECT 1 FROM release r WHERE {work_match("r", "u", u_season)}) AS released,
                (SELECT a.username FROM claim c JOIN app_user a ON a.id = c.member_id
-                 WHERE c.state = 'active' AND {work_match("c", "u", u_season)}) AS claimed_by"""
+                 WHERE c.state = 'active' AND {work_match("c", "u", u_season)}) AS claimed_by,
+               (SELECT b.reason FROM title_block b WHERE {block_match("b", "u", u_season)}
+                 ORDER BY b.season_number NULLS FIRST LIMIT 1) AS blocked_reason"""
     cte = UNLISTED_SEASONS_CTE if tv else ""
 
     if tv and q.group_series:
@@ -293,6 +311,7 @@ def browse(db: Session, q: BrowseQuery) -> BrowsePage:
             listed=r["listed"],
             state="released" if r["released"] else ("claimed" if r["claimed_by"] else "open"),
             claimed_by=r["claimed_by"],
+            blocked_reason=r["blocked_reason"],
         )
         for r in rows
     ]

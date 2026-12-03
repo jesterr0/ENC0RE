@@ -32,6 +32,7 @@ class BrowseItemOut(BaseModel):
     listed: bool | None = None
     state: Literal["open", "claimed", "released"]
     claimed_by: str | None
+    blocked_reason: str | None = None
 
 
 class BrowseOut(BaseModel):

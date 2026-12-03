@@ -128,6 +128,8 @@ body[data-page='browse'] main {
 | `.state`, `.state-open`, `.state-claimed`, `.state-released` | A work's claim state |
 | `.season-unlisted` | The "not on TMDB" marker on a season TMDB doesn't list (it has a claim or a release) |
 | `.title-head` | The poster header on a title page |
+| `.title-blocks`, `.title-blocked-badge`, `.title-blocked` | A title page's list of blocks on new claims; the "Blocked" badge on Browse, Suggestions and a title page's season; the block reason in the claim dialog |
+| `.block-dialog` | The managers' dialog that blocks a title or edits a block |
 
 Anything not listed here may change in any version. That includes the generated `svelte-…` classes, `data-slot` attributes, and utility classes such as `rounded-lg` or `px-2.5` on menus, dialogs and drop-down lists.
 

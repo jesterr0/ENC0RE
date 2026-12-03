@@ -11,6 +11,7 @@
 	import type { BrowseItem, BrowsePage } from './api.ts';
 	import WorkCards from './WorkCards.svelte';
 	import { STATE_LABEL, groupWork, itemName, itemYear, summary, yearRange } from './work.ts';
+	import BlockedBadge from './BlockedBadge.svelte';
 	import MemberName from './MemberName.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 
@@ -140,9 +141,10 @@
 					<td data-label="State">
 						<span class="state state-{item.state}">{STATE_LABEL[item.state]}</span>
 						{#if item.claimed_by}<span class="muted"> by <MemberName name={item.claimed_by} /></span>{/if}
+						{#if item.blocked_reason}<BlockedBadge reason={item.blocked_reason} />{/if}
 					</td>
 					<td class="row-action">
-						{#if item.state !== 'claimed'}
+						{#if item.state !== 'claimed' && !item.blocked_reason}
 							<button type="button" class="small" aria-label={`Claim ${itemName(item)}`}
 								onclick={() => onclaim(item)}>Claim</button>
 						{/if}

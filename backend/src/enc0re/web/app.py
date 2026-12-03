@@ -14,6 +14,7 @@ from enc0re.version import version_info
 from enc0re.web.deps import csrf_protect
 from enc0re.web.routes import (
     auth,
+    blocks,
     branding,
     catalog,
     contribution,
@@ -73,6 +74,7 @@ def create_app() -> FastAPI:
     api.include_router(tokens.router)
     api.include_router(contribution.router)
     api.include_router(labels.router)
+    api.include_router(blocks.router)
     app.include_router(api)
     # Read API v1 for members' tools: personal API tokens only, no cookie, no CSRF.
     app.include_router(read_api.router)

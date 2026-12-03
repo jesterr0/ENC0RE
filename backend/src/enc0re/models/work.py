@@ -183,3 +183,32 @@ class HiddenSuggestion(Base):
             unique=True,
         ),
     )
+
+
+class TitleBlock(Base):
+    """A manager's block on new claims for a title, or one season of a series
+    (docs/scope/blocked-titles.md). season_number NULL blocks the whole title.
+    No foreign key to the catalog: a refresh swaps its tables."""
+
+    __tablename__ = "title_block"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    media_type: Mapped[str] = mapped_column(String(8))
+    tmdb_id: Mapped[int] = mapped_column(BigInteger)
+    season_number: Mapped[int | None] = mapped_column(Integer)
+    reason: Mapped[str] = mapped_column(Text)
+    blocked_by: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
+    blocked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint("media_type IN ('movie', 'tv')", name="media_type"),
+        CheckConstraint("season_number IS NULL OR media_type = 'tv'", name="season_only_for_tv"),
+        Index(
+            "uq_title_block_work",
+            "media_type",
+            "tmdb_id",
+            text("coalesce(season_number, -1)"),
+            unique=True,
+        ),
+    )

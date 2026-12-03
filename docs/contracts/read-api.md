@@ -1,4 +1,4 @@
-# Read API 1.4
+# Read API 1.5
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -123,6 +123,9 @@ What the title page shows: the title, its seasons, and each variant's state. `me
   ],
   "releases": [
     { "id": 7, "season_number": 1, "variant_key": "res=2160p", "name": "The.Show.S01.2160p-GRP", "first_seen_at": "2026-10-01T08:00:00Z" }
+  ],
+  "blocks": [
+    { "season_number": 2, "reason": "No usable source yet.", "blocked_at": "2026-12-03T21:00:00Z" }
   ]
 }
 ```
@@ -132,6 +135,7 @@ What the title page shows: the title, its seasons, and each variant's state. `me
 - `variants` are the group's claimable variants in the manager's order. Since 1.2 they are followed by the qualified variants (a cut or an extra added to a variant, e.g. `{"key": "cut=directors|res=1080p", "label": "1080p · Director's Cut"}`) that have an active claim or a release on this title, and only those.
 - `works` has one entry per season (or one for a movie, with `season_number: null`) per variant. `state` is `released` when a release of that work exists, else `claimed` when it has an active claim, else `open`, as on Browse. A work can be both released and claimed (when the group only warns about existing releases): `released` and `claim` give both. A qualified variant (1.2) has entries only for the seasons where it has a claim or a release.
 - `releases` lists every release recorded for the title, oldest first per season. `name` can be `null` for a release recorded without one.
+- `blocks` (1.5) are managers' blocks on new claims: `season_number: null` blocks the whole title, a number blocks that season. A blocked work can't be claimed; its active claims stay and its `state` is unchanged. Who blocked it is not given. Empty when there are none.
 
 ### `GET /api/v1/releases` (1.1)
 
@@ -189,3 +193,4 @@ The group's recorded releases, newest first (by the earliest reported publicatio
 | 1.2 | next release after 0.1.0 | Qualified variants (cuts, extras; decision 0003): `/titles` lists those with a claim or a release after the base variants, and the `variant_key` filter of `/releases` also finds a variant's qualified releases. Variant keys and labels may carry a qualifier anywhere (`/claims`, `/releases`). |
 | 1.3 | next release after 0.1.0 | `/me` adds `contribution` (decision 0004). |
 | 1.4 | next release after 0.1.0 | `/me` adds `labels` (member labels). |
+| 1.5 | next release after 0.1.0 | `/titles` adds `blocks` (blocked titles). |

@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
+from enc0re.blocks import for_title
 from enc0re.catalog.browse import series_seasons
 from enc0re.claiming import (
     MAX_SEASON,
@@ -416,6 +417,14 @@ class EpisodeGroupOut(BaseModel):
     parts: list[GroupPartOut]
 
 
+class TitleBlockOut(BaseModel):
+    id: int
+    # None: the whole title is blocked.
+    season_number: int | None
+    reason: str
+    blocked_at: datetime
+
+
 class TitleHistoryOut(BaseModel):
     media_type: MediaType
     tmdb_id: int
@@ -433,6 +442,8 @@ class TitleHistoryOut(BaseModel):
     episode_groups: list[EpisodeGroupOut] = []
     claims: list[ClaimDetailOut]
     releases: list[dict]
+    # Managers' blocks on new claims (docs/scope/blocked-titles.md).
+    blocks: list[TitleBlockOut] = []
 
 
 @router.get("/titles/{media_type}/{tmdb_id}/history", response_model=TitleHistoryOut)
@@ -508,4 +519,8 @@ def title_history(
         episode_groups=list(groups.values()),
         claims=_details(db, claims),
         releases=releases,
+        blocks=[
+            TitleBlockOut.model_validate(b, from_attributes=True)
+            for b in for_title(db, media_type, tmdb_id)
+        ],
     )

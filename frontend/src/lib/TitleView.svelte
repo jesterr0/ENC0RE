@@ -9,6 +9,8 @@
 		type TitleHistory,
 		type Variant
 	} from './api.ts';
+	import BlockDialog from './BlockDialog.svelte';
+	import BlockedBadge from './BlockedBadge.svelte';
 	import ClaimDialog from './ClaimDialog.svelte';
 	import CompletionNote from './CompletionNote.svelte';
 	import Poster from './Poster.svelte';
@@ -16,6 +18,7 @@
 	import MemberName from './MemberName.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import Select from './components/Select.svelte';
+	import { session } from './session.svelte.ts';
 
 	let { mediaType, tmdbId }: { mediaType: 'movie' | 'tv'; tmdbId: number } = $props();
 
@@ -26,6 +29,8 @@
 	// The group may claim only movies or only seasons; hide Claim where disabled.
 	let claimable = $state(true);
 	let claimDialog: ClaimDialog;
+	let blockDialog: BlockDialog;
+	const isManager = $derived(session.info?.user?.role === 'manager');
 
 	async function reload() {
 		try {
@@ -145,6 +150,49 @@
 		seasonInput?.scrollIntoView({ block: 'center' });
 	}
 
+	// Managers' blocks on new claims (docs/scope/blocked-titles.md). A whole-title
+	// block covers every season; the title page lists it first.
+	const wholeBlock = $derived(data?.blocks.find((b) => b.season_number === null) ?? null);
+	const blockOf = (season: number | null) =>
+		wholeBlock ?? data?.blocks.find((b) => b.season_number === season) ?? null;
+	let blockNotice = $state<string | null>(null);
+	let blockError = $state<string | null>(null);
+
+	function openBlock(season: number | null = null, reason = '', editing = false) {
+		if (!data) return;
+		blockNotice = blockError = null;
+		blockDialog.open({
+			media_type: mediaType,
+			tmdb_id: tmdbId,
+			title: data.title ?? `TMDB ${tmdbId}`,
+			// Editing keeps the block's own scope; a new block offers every season.
+			seasons: editing || mediaType === 'movie' ? [] : [...(specials ? [0] : []), ...seasonNumbers.filter((n) => n > 0)],
+			season_number: season,
+			reason,
+			editing
+		});
+	}
+	function claimsStay(n: number) {
+		if (!n) return 'Saved.';
+		return n === 1
+			? 'Saved. 1 active claim stays; release it on Claims if it should go.'
+			: `Saved. ${n} active claims stay; release them on Claims if they should go.`;
+	}
+	async function blockSaved(activeClaims: number) {
+		blockNotice = claimsStay(activeClaims);
+		await reload();
+	}
+	async function unblock(id: number) {
+		blockNotice = blockError = null;
+		try {
+			await api.deleteBlock(id);
+			blockNotice = 'Unblocked.';
+			await reload();
+		} catch (e) {
+			blockError = (e as Error).message;
+		}
+	}
+
 	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '');
 	const scope = (season: number | null) =>
 		season === null ? 'Movie' : season === 0 ? 'Specials' : `Season ${season}`;
@@ -182,9 +230,40 @@
 					{#if data.imdb_id}
 						<a href={imdbPage(data.imdb_id)} rel="noopener noreferrer" target="_blank">IMDb</a>
 					{/if}
+					{#if isManager && data.in_catalog}
+						<button type="button" class="small secondary" onclick={() => openBlock()}>Block claims…</button>
+					{/if}
 				</p>
 			</div>
 		</header>
+
+		{#if data.blocks.length}
+		<section class="title-blocks" aria-label="Blocked">
+			<ul>
+				{#each data.blocks as b (b.id)}
+					<li>
+						<strong>{b.season_number === null
+							? 'Claims are blocked on this title.'
+							: `${scope(b.season_number)} is blocked.`}</strong>
+						{b.reason}
+						{#if isManager}
+							<span class="block-actions">
+								<button type="button" class="small secondary"
+									aria-label={`Edit the block on ${b.season_number === null ? 'this title' : scope(b.season_number)}`}
+									onclick={() => openBlock(b.season_number, b.reason, true)}>Edit</button>
+								<button type="button" class="small secondary"
+									aria-label={`Unblock ${b.season_number === null ? 'this title' : scope(b.season_number)}`}
+									onclick={() => unblock(b.id)}>Unblock</button>
+							</span>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</section>
+		{/if}
+		<div aria-live="polite">
+			{#if blockError}<p class="error">{blockError}</p>{:else if blockNotice}<p class="ok">{blockNotice}</p>{/if}
+		</div>
 
 		{#if !claimable}
 			<p class="muted">This group does not claim {mediaType === 'movie' ? 'movies' : 'seasons'}.</p>
@@ -206,8 +285,9 @@
 					</thead>
 					<tbody>
 						{#each visibleRows as season (season)}
+							{@const blocked = blockOf(season)}
 							<tr>
-								<th scope="row">{scope(season)}{#if season !== null && unlisted.has(season)}<NotOnTmdb />{/if}</th>
+								<th scope="row">{scope(season)}{#if season !== null && unlisted.has(season)}<NotOnTmdb />{/if}{#if blocked && !wholeBlock}<BlockedBadge reason={blocked.reason} />{/if}</th>
 								{#each variants as v (v.key)}
 									{@const c = cell(season, v.key)}
 									<td data-label={v.label}>
@@ -215,7 +295,7 @@
 											<span class="muted">Claimed by <MemberName name={c.by ?? ''} /></span>
 										{:else}
 											<span class="state-{c.state}">{c.state === 'released' ? 'Released' : 'Needs work'}</span>
-											{#if claimable}<button type="button" class="small"
+											{#if claimable && !blocked}<button type="button" class="small"
 												aria-label={`Claim ${data.title}, ${scope(season)}, ${v.label}`}
 												onclick={() =>
 													claimDialog.open(
@@ -239,7 +319,7 @@
 					</tbody>
 				</table>
 			</div>
-			{#if mediaType === 'tv' && claimable && data.in_catalog && variants.length}
+			{#if mediaType === 'tv' && claimable && data.in_catalog && variants.length && !wholeBlock}
 				<form class="other-season" onsubmit={claimOther} aria-labelledby="other-heading">
 					<h3 id="other-heading">Claim another season</h3>
 					<div class="field">
@@ -332,6 +412,7 @@
 		{/if}
 	{/if}
 	<ClaimDialog bind:this={claimDialog} onclaimed={reload} />
+	<BlockDialog bind:this={blockDialog} onsaved={blockSaved} />
 </main>
 
 <style>
@@ -429,6 +510,29 @@
 		padding: 0.15rem 0.6rem;
 		font-size: var(--text-sm);
 		margin-inline-start: 0.5rem;
+	}
+	.title-blocks {
+		padding: var(--space-3) var(--space-4);
+		border-left: 3px solid var(--danger);
+		background: var(--surface);
+	}
+	.title-blocks ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: var(--space-2);
+	}
+	.block-actions {
+		display: inline-flex;
+		gap: var(--space-2);
+		margin-inline-start: var(--space-2);
+	}
+	.links button.small,
+	.block-actions button.small {
+		padding: 0.1rem 0.5rem;
+		font-size: var(--text-sm);
+		font-weight: normal;
 	}
 	.qualified {
 		font-size: var(--text-sm);

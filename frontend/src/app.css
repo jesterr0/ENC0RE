@@ -384,6 +384,19 @@
 		white-space: nowrap;
 	}
 
+	/* A unit a manager blocked new claims on (BlockedBadge.svelte). */
+	.title-blocked-badge {
+		display: inline-block;
+		margin-inline-start: 0.35em;
+		padding: 0 0.45em;
+		border: 1px solid var(--danger);
+		border-radius: 999px;
+		color: var(--danger);
+		font-size: var(--text-xs);
+		font-weight: normal;
+		white-space: nowrap;
+	}
+
 	.stack {
 		display: grid;
 		gap: 0.9rem;
