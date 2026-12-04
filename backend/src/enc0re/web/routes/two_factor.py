@@ -1,0 +1,174 @@
+"""Two-factor login on the Account page, and a manager's reset (docs/scope/two-factor.md).
+
+Every route under /api/account/two-factor stays reachable while the group
+requires two-factor of a member who hasn't set it up (web/deps.py)."""
+
+from datetime import datetime
+
+from fastapi import APIRouter, HTTPException, Request, status
+from pydantic import BaseModel, Field
+
+from enc0re import activity
+from enc0re.auth import totp
+from enc0re.auth.passwords import verify_password
+from enc0re.auth.sessions import end_all_sessions, end_other_sessions
+from enc0re.models import User
+from enc0re.settings import get_setting
+from enc0re.web.deps import CurrentSession, CurrentUser, Db, Manager
+
+router = APIRouter(tags=["two-factor"])
+
+
+class TwoFactorOut(BaseModel):
+    enabled: bool
+    enabled_at: datetime | None
+    recovery_codes_left: int
+    # The account page warns below this many.
+    recovery_codes_low: int = totp.RECOVERY_LOW
+    # The group requires it of this member (so it can't be turned off).
+    required: bool
+
+
+class PasswordIn(BaseModel):
+    password: str = Field(max_length=1024)
+
+
+class ConfirmIn(BaseModel):
+    code: str = Field(max_length=32)
+
+
+class PasswordCodeIn(BaseModel):
+    password: str = Field(max_length=1024)
+    # An authenticator code, or (to turn it off) a recovery code.
+    code: str = Field(max_length=32)
+
+
+class EnrolmentOut(BaseModel):
+    """Shown while setting up: the key as a QR code and as text."""
+
+    secret: str
+    uri: str
+    qr_svg: str
+
+
+class RecoveryCodesOut(BaseModel):
+    """Shown once."""
+
+    recovery_codes: list[str]
+    status: TwoFactorOut
+
+
+def _status(db: Db, user: User) -> TwoFactorOut:
+    return TwoFactorOut(
+        enabled=user.two_factor_enabled,
+        enabled_at=user.totp_enabled_at,
+        recovery_codes_left=totp.recovery_codes_left(db, user.id),
+        required=totp.required_for(user, totp.required_level(db)),
+    )
+
+
+def _check_password(request: Request, user: User, password: str) -> None:
+    """Confirm the member's password; failures count on the login limit."""
+    limiter = request.app.state.login_limiter
+    address = request.client.host if request.client else "unknown"
+    if limiter.retry_after(address) is not None:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many failed attempts.")
+    if not verify_password(user.password_hash, password):
+        limiter.fail(address)
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "That password isn't right.")
+
+
+def _check_factor(db: Db, user: User, code: str, *, recovery: bool) -> None:
+    ok = (
+        totp.check_second_factor(db, user, code)
+        if recovery
+        else totp.is_code(code) and totp.check_code(db, user, code)
+    )
+    if not ok:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "That code isn't right.")
+
+
+@router.get("/account/two-factor", response_model=TwoFactorOut)
+def get_two_factor(db: Db, user: CurrentUser) -> TwoFactorOut:
+    return _status(db, user)
+
+
+@router.post("/account/two-factor", response_model=EnrolmentOut)
+def start_two_factor(body: PasswordIn, request: Request, db: Db, user: CurrentUser) -> EnrolmentOut:
+    """Step 1: a new key, kept as pending until a code from it is confirmed."""
+    if user.two_factor_enabled:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is already on.")
+    _check_password(request, user, body.password)
+    user.totp_pending_secret = totp.new_secret()
+    issuer = get_setting(db, "branding.site_name") or get_setting(db, "group.name") or "Enc0re"
+    uri = totp.otpauth_uri(user.totp_pending_secret, user.username, issuer)
+    db.commit()
+    return EnrolmentOut(secret=user.totp_pending_secret, uri=uri, qr_svg=totp.qr_svg(uri))
+
+
+@router.post("/account/two-factor/confirm", response_model=RecoveryCodesOut)
+def confirm_two_factor(
+    body: ConfirmIn, db: Db, user: CurrentUser, session: CurrentSession
+) -> RecoveryCodesOut:
+    """Step 2: a code from the pending key turns two-factor on. Other sessions end."""
+    if user.two_factor_enabled:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is already on.")
+    if user.totp_pending_secret is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Start the setup again.")
+    step = totp.matching_step(user.totp_pending_secret, body.code, None)
+    if step is None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "That code doesn't match. Check the time on your device and try the newest code.",
+        )
+    codes = totp.turn_on(db, user, step)
+    end_other_sessions(db, user.id, session.id)
+    db.commit()
+    return RecoveryCodesOut(recovery_codes=codes, status=_status(db, user))
+
+
+@router.post("/account/two-factor/recovery-codes", response_model=RecoveryCodesOut)
+def renew_recovery_codes(
+    body: PasswordCodeIn, request: Request, db: Db, user: CurrentUser
+) -> RecoveryCodesOut:
+    """New recovery codes; the old ones stop working."""
+    if not user.two_factor_enabled:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is off.")
+    _check_password(request, user, body.password)
+    _check_factor(db, user, body.code, recovery=False)
+    codes = totp.new_recovery_codes(db, user)
+    db.commit()
+    return RecoveryCodesOut(recovery_codes=codes, status=_status(db, user))
+
+
+@router.delete("/account/two-factor", response_model=TwoFactorOut)
+def turn_off_two_factor(
+    body: PasswordCodeIn, request: Request, db: Db, user: CurrentUser
+) -> TwoFactorOut:
+    if not user.two_factor_enabled:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is off.")
+    if totp.required_for(user, totp.required_level(db)):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "The group requires two-factor login for your account."
+        )
+    _check_password(request, user, body.password)
+    _check_factor(db, user, body.code, recovery=True)
+    totp.turn_off(db, user)
+    db.commit()
+    return _status(db, user)
+
+
+@router.post("/members/{user_id}/two-factor/reset", status_code=status.HTTP_204_NO_CONTENT)
+def reset_member_two_factor(user_id: int, db: Db, manager: Manager) -> None:
+    """A lost device: turn the member's two-factor off and sign them out everywhere.
+
+    They set it up again at their next login if the group requires it."""
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
+    if not user.two_factor_enabled:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is off for this member.")
+    totp.turn_off(db, user)
+    end_all_sessions(db, user.id)
+    activity.record(db, manager, "member.two_factor_reset", activity.member_target(user))
+    db.commit()

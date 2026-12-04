@@ -1,6 +1,7 @@
 """First-run setup, login, logout, and the current user."""
 
 import math
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
@@ -16,6 +17,7 @@ from enc0re.auth.passwords import (
     verify_password,
 )
 from enc0re.auth.sessions import create_session, end_all_sessions, end_session
+from enc0re.auth.totp import check_second_factor, create_challenge, find_challenge, setup_required
 from enc0re.avatars import avatar_url
 from enc0re.config import get_config
 from enc0re.models import User
@@ -64,6 +66,23 @@ class MeOut(BaseModel):
     forum_enabled: bool = False
     forum_moderator: bool = False
     forum_unread: int = 0
+    # Two-factor login (docs/scope/two-factor.md): on for this member, and whether
+    # the group requires it of them while it's off (every other page is then closed).
+    two_factor_enabled: bool = False
+    two_factor_setup_required: bool = False
+
+
+class ChallengeOut(BaseModel):
+    """The password was right and the member has two-factor on: send a code with
+    this challenge to POST /api/auth/login/two-factor. No session yet."""
+
+    two_factor: Literal[True] = True
+    challenge: str
+
+
+class TwoFactorLoginIn(BaseModel):
+    challenge: str = Field(max_length=128)
+    code: str = Field(max_length=32)
 
 
 class SetupIn(BaseModel):
@@ -127,7 +146,38 @@ def _modules(db: Db, user: User | None) -> dict:
         "forum_enabled": forum_on,
         "forum_moderator": bool(reader and reader.moderator),
         "forum_unread": forum.unread_count(db, reader) if reader else 0,
+        "two_factor_enabled": bool(user and user.two_factor_enabled),
+        "two_factor_setup_required": bool(user and setup_required(db, user)),
     }
+
+
+def _signed_in(db: Db, user: User, response: Response) -> MeOut:
+    """Start a session for `user`, commit, set the cookie and answer as /session does."""
+    token, session = create_session(db, user, get_config().session_days)
+    db.commit()
+    _set_cookie(response, token)
+    return MeOut(
+        user=_user_out(user),
+        appearance=Appearance(**appearance(db, user)),
+        csrf_token=session.csrf_token,
+        needs_setup=False,
+        group_name=get_setting(db, "group.name"),
+        **_modules(db, user),
+    )
+
+
+def _client(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+def _check_limit(limiter, key: str) -> None:
+    if (wait := limiter.retry_after(key)) is not None:
+        minutes = math.ceil(wait / 60)
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            f"Too many failed logins. Try again in {minutes} minute{'s' if minutes != 1 else ''}.",
+            headers={"Retry-After": str(wait)},
+        )
 
 
 @router.post("/setup", response_model=MeOut, status_code=status.HTTP_201_CREATED)
@@ -156,38 +206,57 @@ def first_run_setup(body: SetupIn, db: Db, response: Response) -> MeOut:
     )
 
 
-@router.post("/auth/login", response_model=MeOut)
-def login(body: LoginIn, request: Request, db: Db, response: Response) -> MeOut:
+@router.post("/auth/login", response_model=MeOut | ChallengeOut)
+def login(body: LoginIn, request: Request, db: Db, response: Response) -> MeOut | ChallengeOut:
     # Failed logins are limited per client address (web/security.py); checked
     # before hashing, so a blocked address costs no Argon2 work either.
     limiter = request.app.state.login_limiter
-    address = request.client.host if request.client else "unknown"
-    if (wait := limiter.retry_after(address)) is not None:
-        minutes = math.ceil(wait / 60)
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS,
-            f"Too many failed logins. Try again in {minutes} minute{'s' if minutes != 1 else ''}.",
-            headers={"Retry-After": str(wait)},
-        )
+    address = _client(request)
+    _check_limit(limiter, address)
     user = db.scalar(select(User).where(func.lower(User.username) == body.username.lower()))
     ok = verify_password(user.password_hash if user else None, body.password)
     if not ok or user is None or not user.is_active:
         limiter.fail(address)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username or password.")
-    limiter.clear(address)
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
-    token, session = create_session(db, user, get_config().session_days)
-    db.commit()
-    _set_cookie(response, token)
-    return MeOut(
-        user=_user_out(user),
-        appearance=Appearance(**appearance(db, user)),
-        csrf_token=session.csrf_token,
-        needs_setup=False,
-        group_name=get_setting(db, "group.name"),
-        **_modules(db, user),
-    )
+    if user.two_factor_enabled:
+        # The address's failures are cleared only once the code is right too, so a
+        # known password can't be used to reset the count between code guesses.
+        challenge = create_challenge(db, user)
+        db.commit()
+        return ChallengeOut(challenge=challenge)
+    limiter.clear(address)
+    return _signed_in(db, user, response)
+
+
+@router.post("/auth/login/two-factor", response_model=MeOut)
+def login_two_factor(body: TwoFactorLoginIn, request: Request, db: Db, response: Response) -> MeOut:
+    """The second step of a login: an authenticator code or a recovery code.
+
+    A wrong code counts as a failed login for the address and for the account."""
+    limiter = request.app.state.login_limiter
+    address = _client(request)
+    _check_limit(limiter, address)
+    challenge = find_challenge(db, body.challenge)
+    if challenge is None:
+        db.commit()  # keep the deletion of a spent or expired challenge
+        raise HTTPException(
+            status.HTTP_410_GONE, "This sign-in has expired. Enter your password again."
+        )
+    user = challenge.user
+    account = f"user:{user.id}"
+    _check_limit(limiter, account)
+    if not check_second_factor(db, user, body.code):
+        challenge.attempts += 1
+        limiter.fail(address)
+        limiter.fail(account)
+        db.commit()  # the attempt counts even though the request fails
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "That code isn't right.")
+    db.delete(challenge)
+    limiter.clear(address)
+    limiter.clear(account)
+    return _signed_in(db, user, response)
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -262,8 +331,10 @@ def accept_invite(token: str, body: AcceptInviteIn, db: Db, response: Response) 
     )
 
 
-@router.post("/password-reset/{token}", response_model=MeOut)
-def reset_password(token: str, body: ResetPasswordIn, db: Db, response: Response) -> MeOut:
+@router.post("/password-reset/{token}", response_model=MeOut | ChallengeOut)
+def reset_password(
+    token: str, body: ResetPasswordIn, db: Db, response: Response
+) -> MeOut | ChallengeOut:
     if problem := password_problem(body.password):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
     link = consume_link(db, token, "password_reset")
@@ -275,14 +346,9 @@ def reset_password(token: str, body: ResetPasswordIn, db: Db, response: Response
     user.password_hash = hash_password(body.password)
     link.used_by_id = user.id
     end_all_sessions(db, user.id)  # sign out everywhere else
-    token_value, session = create_session(db, user, get_config().session_days)
-    db.commit()
-    _set_cookie(response, token_value)
-    return MeOut(
-        user=_user_out(user),
-        appearance=Appearance(**appearance(db, user)),
-        csrf_token=session.csrf_token,
-        needs_setup=False,
-        group_name=get_setting(db, "group.name"),
-        **_modules(db, user),
-    )
+    if user.two_factor_enabled:
+        # A reset link sets the password; it never stands in for the second factor.
+        challenge = create_challenge(db, user)
+        db.commit()
+        return ChallengeOut(challenge=challenge)
+    return _signed_in(db, user, response)

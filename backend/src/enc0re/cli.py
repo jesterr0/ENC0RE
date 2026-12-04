@@ -106,6 +106,29 @@ def cmd_create_manager(args) -> int:
     return 0
 
 
+def cmd_reset_two_factor(args) -> int:
+    """For a manager who lost their device with nobody else to reset it."""
+    from sqlalchemy import func, select
+
+    from enc0re.auth.sessions import end_all_sessions
+    from enc0re.auth.totp import turn_off
+    from enc0re.db import session_scope
+    from enc0re.models import User
+
+    with session_scope() as db:
+        user = db.scalar(select(User).where(func.lower(User.username) == args.username.lower()))
+        if user is None:
+            print(f"no user {args.username!r}", file=sys.stderr)
+            return 1
+        if not user.two_factor_enabled:
+            print(f"two-factor login is already off for {user.username!r}")
+            return 0
+        turn_off(db, user)
+        end_all_sessions(db, user.id)
+    print(f"two-factor login turned off for {args.username!r}; they are signed out everywhere")
+    return 0
+
+
 def cmd_catalog_refresh(_args) -> int:
     from enc0re.catalog.sync import refresh_catalog
 
@@ -196,6 +219,9 @@ def main(argv: list[str] | None = None) -> int:
     cm = sub.add_parser("create-manager")
     cm.add_argument("username")
     cm.set_defaults(func=cmd_create_manager)
+    r2 = sub.add_parser("reset-two-factor", help="turn off a member's two-factor login")
+    r2.add_argument("username")
+    r2.set_defaults(func=cmd_reset_two_factor)
     sub.add_parser("catalog-refresh").set_defaults(func=cmd_catalog_refresh)
     rp = sub.add_parser("reparse")
     rp.add_argument("--unresolved", action="store_true", help="only sightings in review")

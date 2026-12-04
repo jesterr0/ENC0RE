@@ -109,5 +109,6 @@ Managers change these in the app. A setting that was never saved uses its defaul
 | `tools.enabled` | `false` | **Settings → Tools**, "Tools module" | The Tools module (`docs/scope/tools.md`). Off: its page, navigation and endpoints are hidden and blocked; tools and releases are kept. |
 | `tools.acknowledgments` | `true` | **Settings → Tools**, "Members confirm they're up to date" | Off: no "I'm up to date" ticks, nav count or important-release callout; recorded ticks are kept. |
 | `forum.enabled` | `false` | **Settings → Forum**, "Forum module" | The forum (`docs/scope/forum.md`). Off: its pages, navigation, News notice and endpoints are hidden and blocked; categories, topics and posts are kept. |
+| `auth.require_two_factor` | `"off"` | **Settings → Sign-in**, "Require two-factor login" | `"off"`, `"managers"` or `"everyone"` (`docs/scope/two-factor.md`). Someone it applies to who hasn't turned two-factor on can only set it up (and sign out) until they do. A manager can't pick a level their own account doesn't meet yet. |
 
 The variant profile (**Settings → Release variants**), themes, members, sources and claims are stored in their own tables rather than as settings. Members choose their own theme, colour scheme and personal CSS on the Account page.

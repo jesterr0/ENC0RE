@@ -28,6 +28,8 @@ def test_fresh_install_needs_setup(client):
         "forum_enabled": False,
         "forum_moderator": False,
         "forum_unread": 0,
+        "two_factor_enabled": False,
+        "two_factor_setup_required": False,
     }
 
 

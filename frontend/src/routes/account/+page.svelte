@@ -10,7 +10,8 @@
 	import LabelChip from '#lib/LabelChip.svelte';
 	import { labelsFor } from '#lib/labels.svelte.ts';
 	import Select from '#lib/components/Select.svelte';
-	import { session, setAppearance, setAvatar } from '#lib/session.svelte.ts';
+	import { loadSession, session, setAppearance, setAvatar } from '#lib/session.svelte.ts';
+	import TwoFactorSettings from '#lib/TwoFactorSettings.svelte';
 	import { Feedback } from '#lib/feedback.svelte.ts';
 	import FeedbackLine from '#lib/FeedbackLine.svelte';
 
@@ -237,6 +238,11 @@
 				</form>
 			{/if}
 			<FeedbackLine {feedback} at="css" />
+		</section>
+
+		<section class="card stack" aria-labelledby="two-factor-heading">
+			<h2 id="two-factor-heading">Two-factor login</h2>
+			<TwoFactorSettings ondone={() => loadSession().catch(() => {})} />
 		</section>
 
 		<section class="card stack" aria-labelledby="tokens-heading" data-feedback="tokens">

@@ -34,6 +34,7 @@ from enc0re.web.routes import (
     theming,
     tokens,
     tools,
+    two_factor,
 )
 from enc0re.web.routes import claims as claim_routes
 from enc0re.web.security import (
@@ -83,6 +84,7 @@ def create_app() -> FastAPI:
     api.include_router(tools.router)
     api.include_router(forum.router)
     api.include_router(activity.router)
+    api.include_router(two_factor.router)
     app.include_router(api)
     # Read API v1 for members' tools: personal API tokens only, no cookie, no CSRF.
     app.include_router(read_api.router)

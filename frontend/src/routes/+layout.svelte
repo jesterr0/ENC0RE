@@ -13,6 +13,7 @@
 	import { applyAccountScheme, initScheme, rendered, toggleScheme } from '#lib/scheme.svelte.ts';
 	import { applySheets, sheetsFor } from '#lib/sheets.ts';
 	import { applySession, loadSession, session, setAppearance } from '#lib/session.svelte.ts';
+	import TwoFactorSettings from '#lib/TwoFactorSettings.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -107,6 +108,20 @@
 	</main>
 {:else if !session.loaded}
 	<main class="center"><p class="muted">Loading…</p></main>
+{:else if session.info?.user && session.info.two_factor_setup_required}
+	<!-- The group requires two-factor of this member: nothing else is open until it's on. -->
+	<main class="two-factor-gate stack">
+		<h1>Set up two-factor login</h1>
+		<p>
+			{brand.info?.site_name ?? (session.info.group_name || 'This group')} requires two-factor login for
+			your account. Set it up to continue; it takes about a minute with an authenticator app on your phone.
+		</p>
+		<section class="card stack" aria-label="Two-factor login">
+			<TwoFactorSettings ondone={() => loadSession().catch((e) => (loadError = e.message))} />
+		</section>
+		<p class="muted">Signed in as {session.info.user.username}. <button type="button" class="secondary"
+			onclick={logout}>Sign out</button></p>
+	</main>
 {:else}
 	{#if session.info?.user}
 		<header class="site-header">
@@ -216,6 +231,15 @@
 </footer>
 
 <style>
+	.two-factor-gate {
+		max-width: 32rem;
+		margin: 3rem auto;
+		padding: 0 1rem;
+	}
+	.two-factor-gate h1,
+	.two-factor-gate > p {
+		margin: 0;
+	}
 	.contribution-notice {
 		display: flex;
 		flex-wrap: wrap;

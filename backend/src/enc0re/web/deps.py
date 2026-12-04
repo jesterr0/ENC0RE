@@ -8,6 +8,7 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from enc0re.auth.sessions import find_session
+from enc0re.auth.totp import setup_required
 from enc0re.config import get_config
 from enc0re.db import get_sessionmaker
 from enc0re.models import User, UserSession
@@ -62,10 +63,28 @@ def csrf_protect(request: Request, session: CurrentSession) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Invalid CSRF token.")
 
 
-def require_user(session: CurrentSession) -> User:
+# Reachable while the group requires two-factor of a member who hasn't set it up
+# (/api/session takes no CurrentUser, so it stays open too).
+TWO_FACTOR_SETUP_PATHS = ("/api/auth/logout", "/api/account/two-factor")
+
+
+def require_user(request: Request, db: Db, session: CurrentSession) -> User:
     if session is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
-    return session.user
+    user = session.user
+    if (
+        not user.two_factor_enabled
+        and not request.url.path.startswith(TWO_FACTOR_SETUP_PATHS)
+        and setup_required(db, user)
+    ):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            {
+                "code": "two_factor_setup_required",
+                "message": "The group requires two-factor login: set it up on your Account page.",
+            },
+        )
+    return user
 
 
 CurrentUser = Annotated[User, Depends(require_user)]

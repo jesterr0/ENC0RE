@@ -167,6 +167,13 @@ The worker copies the catalog in its first round after start (about 20 seconds f
 3. **Settings → Release matching**: your group's release tags. Until they are set, every sighting waits in review.
 4. **Members**: invite members.
 5. **Releases → Sources**: add a source per tracker and run its adapter with the token shown (see [extensions.md](extensions.md)).
+6. **Account → Two-factor login** for each manager, then **Settings → Sign-in** → "Require two-factor login: Managers" (or Everyone).
+
+**A lost authenticator device.** The member signs in with one of their recovery codes, or a manager uses **Reset 2FA…** on their row in **Members** (it turns two-factor off and signs them out). If the only manager is locked out:
+
+```sh
+docker compose exec web enc0re reset-two-factor <name>
+```
 
 ## Upgrading
 

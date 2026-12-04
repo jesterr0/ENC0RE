@@ -8,7 +8,8 @@
 		type ProfileDef,
 		type QualifierDef,
 		type ReviewItem,
-		type Scope
+		type Scope,
+		type TwoFactorLevel
 	} from '#lib/api.ts';
 	import BrandingSettings from '#lib/BrandingSettings.svelte';
 	import ThemeSettings from '#lib/ThemeSettings.svelte';
@@ -48,6 +49,7 @@
 
 	// Catalog copy from TMDB-Service
 	let refreshHours = $state<number | null | undefined>(6);
+	let requireTwoFactor = $state<TwoFactorLevel>('off');
 	let catalog = $state<CatalogStatus | null>(null);
 
 	// Profile editor (a working copy of the current definition)
@@ -107,6 +109,7 @@
 		groupTags = g.group_tags.join(', ');
 		tolerance = g.tolerance_hours;
 		refreshHours = g.catalog_refresh_hours;
+		requireTwoFactor = g.require_two_factor;
 		attributes = structuredClone(g.profile.definition.attributes);
 		enabled = new Set(g.profile.variants.map((v) => v.key));
 		qualifiers = structuredClone(g.profile.definition.qualifiers ?? []);
@@ -170,6 +173,11 @@
 		event.preventDefault();
 		const hours = typeof refreshHours === 'number' && refreshHours >= 1 ? Math.round(refreshHours) : 6;
 		run(async () => load(await api.updateGroup({ catalog_refresh_hours: hours })), 'Saved.');
+	}
+
+	function saveSignIn(event: SubmitEvent) {
+		event.preventDefault();
+		run(async () => load(await api.updateGroup({ require_two_factor: requireTwoFactor })), 'Saved.');
 	}
 
 	function copyNow() {
@@ -375,6 +383,27 @@
 					disabled={!catalog?.configured || !!catalog?.requested_at}>Copy now</button>
 			</div>
 			<FeedbackLine {feedback} at="catalog" />
+		</form>
+
+		<form class="card stack" onsubmit={saveSignIn} aria-labelledby="sign-in-heading" data-feedback="sign-in">
+			<h2 id="sign-in-heading">Sign-in</h2>
+			<p class="muted">
+				Two-factor login asks for a code from an authenticator app after the password. Members turn it on
+				from their Account page. Someone who must have it but doesn't can only set it up until they do.
+			</p>
+			<div class="field">
+				<label for="require-two-factor">Require two-factor login</label>
+				<Select id="require-two-factor" bind:value={requireTwoFactor} options={[
+					{ value: 'off', label: 'Off (members choose)' },
+					{ value: 'managers', label: 'Managers' },
+					{ value: 'everyone', label: 'Everyone' }
+				]} />
+			</div>
+			{#if requireTwoFactor !== 'off' && !session.info?.two_factor_enabled}
+				<p class="muted">Turn it on for your own account first (<a href="/account">Account</a>).</p>
+			{/if}
+			<div><button type="submit">Save</button></div>
+			<FeedbackLine {feedback} at="sign-in" />
 		</form>
 
 		<ContributionSettings />

@@ -40,6 +40,13 @@ class User(Base):
     avatar: Mapped[str | None] = mapped_column(String(64))
     # Personal CSS, shown only to this member; checked by enc0re.css.check_css.
     custom_css: Mapped[str] = mapped_column(Text, server_default="")
+    # Two-factor login (enc0re.auth.totp, docs/scope/two-factor.md). totp_secret is
+    # the base32 key while two-factor is on; pending holds a key until confirmed.
+    totp_secret: Mapped[str | None] = mapped_column(String(64))
+    totp_pending_secret: Mapped[str | None] = mapped_column(String(64))
+    totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The last 30-second step a code was accepted for; older or equal steps are refused.
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
 
     sessions: Mapped[list["UserSession"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
@@ -58,6 +65,10 @@ class User(Base):
     @property
     def is_manager(self) -> bool:
         return self.role == "manager"
+
+    @property
+    def two_factor_enabled(self) -> bool:
+        return self.totp_secret is not None
 
 
 class UserSession(Base):
@@ -94,3 +105,32 @@ class ApiToken(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     user: Mapped[User] = relationship(back_populates="api_tokens")
+
+
+class RecoveryCode(Base):
+    """A single-use two-factor recovery code. Only its SHA-256 is stored."""
+
+    __tablename__ = "recovery_code"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class LoginChallenge(Base):
+    """The step between a right password and a right two-factor code.
+
+    The client holds a random token; only its hash is stored. It lasts a few
+    minutes and allows a few code attempts (enc0re.auth.totp).
+    """
+
+    __tablename__ = "login_challenge"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(default=0, server_default="0")
+
+    user: Mapped[User] = relationship()

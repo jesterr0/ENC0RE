@@ -2,11 +2,12 @@
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from enc0re import activity
+from enc0re.auth import totp
 from enc0re.matching.queue import requeue
 from enc0re.models import Claim, User
 from enc0re.settings import enabled_scopes, get_setting, set_setting
@@ -41,6 +42,7 @@ class ProfileOut(BaseModel):
 
 
 ReleaseRule = Literal["warn", "block"]
+TwoFactorLevel = Literal["off", "managers", "everyone"]
 
 
 class GroupOut(BaseModel):
@@ -53,6 +55,8 @@ class GroupOut(BaseModel):
     group_tags: list[str]
     tolerance_hours: float
     catalog_refresh_hours: int
+    # Who must use two-factor login (docs/scope/two-factor.md).
+    require_two_factor: TwoFactorLevel
     profile: ProfileOut
 
 
@@ -72,6 +76,7 @@ class GroupPatch(BaseModel):
     )
     tolerance_hours: float | None = Field(default=None, ge=0, le=168)
     catalog_refresh_hours: int | None = Field(default=None, ge=1, le=168)
+    require_two_factor: TwoFactorLevel | None = None
 
 
 class ReviewItemOut(BaseModel):
@@ -114,6 +119,7 @@ def _group_out(db: Db) -> GroupOut:
         group_tags=get_setting(db, "matching.group_tags"),
         tolerance_hours=get_setting(db, "matching.tolerance_hours"),
         catalog_refresh_hours=get_setting(db, "catalog.refresh_interval_hours"),
+        require_two_factor=totp.required_level(db),
         profile=_profile_out(db),
     )
 
@@ -180,6 +186,7 @@ GROUP_SETTING_KEYS = (
     "matching.group_tags",
     "matching.tolerance_hours",
     "catalog.refresh_interval_hours",
+    "auth.require_two_factor",
 )
 
 
@@ -212,6 +219,13 @@ def _apply_group(body: GroupPatch, db: Db, manager: Manager) -> None:
         set_setting(
             db, "catalog.refresh_interval_hours", body.catalog_refresh_hours, actor_id=manager.id
         )
+    if body.require_two_factor is not None:
+        # A manager can't lock themselves out of every page but Account.
+        if totp.required_for(manager, body.require_two_factor) and not manager.two_factor_enabled:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, "Turn on two-factor login for your own account first."
+            )
+        set_setting(db, "auth.require_two_factor", body.require_two_factor, actor_id=manager.id)
 
 
 @router.post("/variant-profile/preview", response_model=ProfileChangeOut)

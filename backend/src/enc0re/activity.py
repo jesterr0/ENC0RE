@@ -82,6 +82,7 @@ ACTIONS: dict[str, Action] = {
     "member.avatar_removed": Action("members", "removed the avatar of {target}"),
     "member.labels_set": Action("members", "changed the labels of {target}"),
     "member.token_revoked": Action("members", "revoked an API token of {target}"),
+    "member.two_factor_reset": Action("members", "reset the two-factor login of {target}"),
     # Labels
     "label.created": Action("labels", "added label {target}"),
     "label.edited": Action("labels", "edited label {target}"),

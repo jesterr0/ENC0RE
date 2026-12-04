@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import aliased
 
 from enc0re import activity
+from enc0re.auth import totp
 from enc0re.auth.links import (
     INVITE_MAX_DAYS,
     RESET_MAX_HOURS,
@@ -54,6 +55,9 @@ class MemberOut(BaseModel):
     api_tokens: int = 0
     # Member labels in display order (docs/scope/member-labels.md).
     labels: list[AssignmentOut] = []
+    # Two-factor login: on, and whether the group requires it of this member.
+    two_factor_enabled: bool = False
+    two_factor_required: bool = False
 
 
 class MemberPatch(BaseModel):
@@ -108,6 +112,7 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
         select(User, active_claims, api_tokens).order_by(func.lower(User.username))
     ).all()
     labels = assignments(db)
+    level = totp.required_level(db)
     return [
         MemberOut(
             id=u.id,
@@ -120,6 +125,8 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
             avatar_url=avatar_url(u),
             api_tokens=t,
             labels=[AssignmentOut(**vars(a)) for a in labels.get(u.id, [])],
+            two_factor_enabled=u.two_factor_enabled,
+            two_factor_required=totp.required_for(u, level),
         )
         for u, n, t in rows
     ]

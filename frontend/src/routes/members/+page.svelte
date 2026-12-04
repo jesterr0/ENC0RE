@@ -90,6 +90,14 @@
 		});
 	}
 
+	// Two-factor reset asks once more inline (ThemeSettings' delete does the same).
+	let confirmingReset = $state<number | null>(null);
+
+	function resetTwoFactor(member: Member) {
+		confirmingReset = null;
+		act(() => api.resetMemberTwoFactor(member.id));
+	}
+
 	function setRole(member: Member, role: Role) {
 		act(() => api.updateMember(member.id, { role }));
 	}
@@ -219,6 +227,7 @@
 						<th scope="col">Active claims</th>
 						<th scope="col">Last sign-in</th>
 						<th scope="col">API tokens</th>
+						<th scope="col"><abbr title="Two-factor login">2FA</abbr></th>
 						<th scope="col">Status</th>
 						<th scope="col"><span class="visually-hidden">Actions</span></th>
 					</tr>
@@ -275,6 +284,9 @@
 										aria-label={`${m.username}'s API tokens (${m.api_tokens})`}>{m.api_tokens}</button>
 								{:else}0{/if}
 							</td>
+							<td data-label="2FA">
+								{#if m.two_factor_enabled}On{:else if m.two_factor_required}<span class="error">Required, off</span>{:else}<span class="muted">Off</span>{/if}
+							</td>
 							<td data-label="Status">{m.is_active ? 'Active' : 'Deactivated'}</td>
 							<td class="actions-cell"><div class="actions">
 								<a class="small" href={`/activity?target=member:${m.id}`}
@@ -284,6 +296,16 @@
 									<button class="secondary small" onclick={() => setActive(m, false)}>Deactivate</button>
 								{:else}
 									<button class="secondary small" onclick={() => setActive(m, true)}>Reactivate</button>
+								{/if}
+								{#if m.two_factor_enabled}
+									{#if confirmingReset === m.id}
+										<button class="small" onclick={() => resetTwoFactor(m)}
+											aria-label={`Confirm: reset ${m.username}'s two-factor login and sign them out`}>Reset 2FA and sign out</button>
+										<button class="secondary small" onclick={() => (confirmingReset = null)}>Keep</button>
+									{:else}
+										<button class="secondary small" onclick={() => (confirmingReset = m.id)}
+											aria-label={`Reset ${m.username}'s two-factor login`}>Reset 2FA…</button>
+									{/if}
 								{/if}
 								{#if m.avatar_url}
 									<button class="secondary small" onclick={() => removeAvatar(m)}

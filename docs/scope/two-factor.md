@@ -1,6 +1,6 @@
 # Scope: two-factor login
 
-Status: **proposed** 2026-12-04, waiting for the owner's decisions below.
+Status: **built** 2026-12-04 (owner took all five recommendations). Differences from this note: the setting has its own **Settings → Sign-in** card rather than sitting in Settings → Group (it is still saved through `PATCH /api/group` and logged as `settings.group`); wrong codes count on the failed-login limit per account (`user:<id>`) as well as per address; a wrong password in the Account two-factor forms counts on the per-address limit; turning two-factor off is refused (409) while the group requires it of the member; **New recovery codes** takes an authenticator code, not a recovery code; the manager reset answers 409 when two-factor is already off; expired challenges are deleted whenever a new one is made (the worker has no housekeeping job); the authenticator entry is named after the site name, else the group name.
 
 ## Problem
 

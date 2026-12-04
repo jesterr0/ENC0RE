@@ -1,12 +1,20 @@
 <script lang="ts">
 	import { brand } from '#lib/branding.svelte.ts';
 	import { goto } from '$app/navigation';
-	import { api } from '#lib/api.ts';
+	import { api, isChallenge, type SessionInfo } from '#lib/api.ts';
 	import { applySession, session } from '#lib/session.svelte.ts';
+	import TwoFactorCodeForm from '#lib/TwoFactorCodeForm.svelte';
 
 	let error = $state<string | null>(null);
 	let busy = $state(false);
 	let showPassword = $state(false);
+	// Set when the password was right and the account has two-factor on.
+	let challenge = $state<string | null>(null);
+
+	function signedIn(info: SessionInfo) {
+		applySession(info);
+		goto('/browse', { replace: true });
+	}
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -14,10 +22,9 @@
 		busy = true;
 		error = null;
 		try {
-			applySession(
-				await api.login(String(form.get('username')), String(form.get('current-password')))
-			);
-			goto('/browse', { replace: true });
+			const result = await api.login(String(form.get('username')), String(form.get('current-password')));
+			if (isChallenge(result)) challenge = result.challenge;
+			else signedIn(result);
 		} catch (e) {
 			error = (e as Error).message;
 		} finally {
@@ -29,6 +36,9 @@
 <main class="narrow">
 	{#if brand.info?.logo_url}<img class="logo" src={brand.info.logo_url} alt="" />{/if}
 	<h1>Sign in{brand.info?.site_name ? ` to ${brand.info.site_name}` : ''}</h1>
+	{#if challenge}
+		<TwoFactorCodeForm {challenge} onsuccess={signedIn} onrestart={() => (challenge = null)} />
+	{:else}
 	<form class="card stack" onsubmit={submit}>
 		<div class="field">
 			<label for="username">Username</label>
@@ -61,6 +71,7 @@
 		<button type="submit" disabled={busy}>Sign in</button>
 		<p class="muted small">Forgot your password? Ask a manager to reset it.</p>
 	</form>
+	{/if}
 </main>
 
 <style>

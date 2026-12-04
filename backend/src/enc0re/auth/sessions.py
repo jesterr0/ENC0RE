@@ -63,3 +63,8 @@ def end_session(db: Session, session: UserSession) -> None:
 
 def end_all_sessions(db: Session, user_id: int) -> None:
     db.execute(delete(UserSession).where(UserSession.user_id == user_id))
+
+
+def end_other_sessions(db: Session, user_id: int, keep_id: int) -> None:
+    """Sign the member out everywhere except the session `keep_id`."""
+    db.execute(delete(UserSession).where(UserSession.user_id == user_id, UserSession.id != keep_id))

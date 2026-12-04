@@ -1,8 +1,9 @@
 <script lang="ts">
 	// Shared page for /join/<token> (invite) and /reset/<token> (password reset).
 	import { goto } from '$app/navigation';
-	import { api, type LinkInfo } from './api.ts';
+	import { api, isChallenge, type LinkInfo, type SessionInfo } from './api.ts';
 	import { applySession, session } from './session.svelte.ts';
+	import TwoFactorCodeForm from './TwoFactorCodeForm.svelte';
 
 	let { token, expect }: { token: string; expect: LinkInfo['kind'] } = $props();
 
@@ -14,6 +15,13 @@
 	let gone = $state<string | null>(null);
 	let error = $state<string | null>(null);
 	let busy = $state(false);
+	// A reset for an account with two-factor on: the new password is set, the code is still asked.
+	let challenge = $state<string | null>(null);
+
+	function signedIn(result: SessionInfo) {
+		applySession(result);
+		goto('/browse', { replace: true });
+	}
 
 	$effect(() => {
 		api
@@ -36,8 +44,8 @@
 				expect === 'invite'
 					? await api.acceptInvite(token, String(form.get('username')), password)
 					: await api.resetPassword(token, password);
-			applySession(result);
-			goto('/browse', { replace: true });
+			if (isChallenge(result)) challenge = result.challenge;
+			else signedIn(result);
 		} catch (e) {
 			error = (e as Error).message;
 		} finally {
@@ -53,6 +61,10 @@
 		<p><a href="/login">Go to sign in</a></p>
 	{:else if !info}
 		<p class="muted">Checking link…</p>
+	{:else if challenge}
+		<h1>Password changed</h1>
+		<p class="muted">Your account has two-factor login on, so sign in with a code to finish.</p>
+		<TwoFactorCodeForm {challenge} onsuccess={signedIn} onrestart={() => goto('/login', { replace: true })} />
 	{:else}
 		<h1>
 			{#if expect === 'invite'}

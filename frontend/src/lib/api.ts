@@ -38,7 +38,46 @@ export interface SessionInfo {
 	forum_moderator: boolean;
 	/** Topics with posts the member hasn't seen. */
 	forum_unread: number;
+	/** Two-factor login is on for this member (docs/scope/two-factor.md). */
+	two_factor_enabled: boolean;
+	/** The group requires two-factor of this member and it's off: only setup is open. */
+	two_factor_setup_required: boolean;
 }
+
+/** The password was right; the member has two-factor on and must send a code. */
+export interface TwoFactorChallenge {
+	two_factor: true;
+	challenge: string;
+}
+
+export type LoginResult = SessionInfo | TwoFactorChallenge;
+
+export function isChallenge(result: LoginResult): result is TwoFactorChallenge {
+	return 'two_factor' in result && result.two_factor === true;
+}
+
+export interface TwoFactorStatus {
+	enabled: boolean;
+	enabled_at: string | null;
+	recovery_codes_left: number;
+	/** Warn below this many unused recovery codes. */
+	recovery_codes_low: number;
+	/** The group requires it of this member, so it can't be turned off. */
+	required: boolean;
+}
+
+export interface TwoFactorEnrolment {
+	secret: string;
+	uri: string;
+	qr_svg: string;
+}
+
+export interface RecoveryCodes {
+	recovery_codes: string[];
+	status: TwoFactorStatus;
+}
+
+export type TwoFactorLevel = 'off' | 'managers' | 'everyone';
 
 // ---------------------------------------------------------------- forum
 
@@ -416,6 +455,9 @@ export interface Member {
 	api_tokens: number;
 	/** Member labels in display order, with who added each (managers). */
 	labels: LabelAssignment[];
+	two_factor_enabled: boolean;
+	/** The group requires two-factor of this member. */
+	two_factor_required: boolean;
 }
 
 // ---------------------------------------------------------------- member labels
@@ -549,6 +591,7 @@ export interface Group {
 	group_tags: string[];
 	tolerance_hours: number;
 	catalog_refresh_hours: number;
+	require_two_factor: TwoFactorLevel;
 	profile: {
 		version: number;
 		definition: ProfileDef;
@@ -1064,7 +1107,19 @@ export const api = {
 	setup: (group_name: string, username: string, password: string) =>
 		request<SessionInfo>('POST', '/setup', { group_name, username, password }),
 	login: (username: string, password: string) =>
-		request<SessionInfo>('POST', '/auth/login', { username, password }),
+		request<LoginResult>('POST', '/auth/login', { username, password }),
+	loginTwoFactor: (challenge: string, code: string) =>
+		request<SessionInfo>('POST', '/auth/login/two-factor', { challenge, code }),
+	twoFactor: () => request<TwoFactorStatus>('GET', '/account/two-factor'),
+	startTwoFactor: (password: string) =>
+		request<TwoFactorEnrolment>('POST', '/account/two-factor', { password }),
+	confirmTwoFactor: (code: string) =>
+		request<RecoveryCodes>('POST', '/account/two-factor/confirm', { code }),
+	newRecoveryCodes: (password: string, code: string) =>
+		request<RecoveryCodes>('POST', '/account/two-factor/recovery-codes', { password, code }),
+	turnOffTwoFactor: (password: string, code: string) =>
+		request<TwoFactorStatus>('DELETE', '/account/two-factor', { password, code }),
+	resetMemberTwoFactor: (id: number) => request<void>('POST', `/members/${id}/two-factor/reset`),
 	logout: () => request<void>('POST', '/auth/logout'),
 	browse: (params: URLSearchParams) => request<BrowsePage>('GET', `/browse?${params}`),
 	genres: (mediaType: string) =>
@@ -1192,6 +1247,7 @@ export const api = {
 		group_tags?: string[];
 		tolerance_hours?: number;
 		catalog_refresh_hours?: number;
+		require_two_factor?: TwoFactorLevel;
 	}) =>
 		request<Group>('PATCH', '/group', patch),
 	previewProfile: (def: ProfileDef) =>
@@ -1298,5 +1354,5 @@ export const api = {
 			password
 		}),
 	resetPassword: (token: string, password: string) =>
-		request<SessionInfo>('POST', `/password-reset/${encodeURIComponent(token)}`, { password })
+		request<LoginResult>('POST', `/password-reset/${encodeURIComponent(token)}`, { password })
 };
