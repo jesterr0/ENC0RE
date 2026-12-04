@@ -223,6 +223,7 @@ def sample_event(
             "mode": "automatic",
             "reason": "Matched Show.S01.2160p.WEB-DL.DV-GRP from Tracker.",
             "actor": None,
+            "episode_count": 10,
         }
         event["release"] = {"id": 7, "name": "Show.S01.2160p.WEB-DL.DV-GRP"}
         event["sighting"] = {
@@ -237,6 +238,7 @@ def sample_event(
                 "mode": "manual",
                 "reason": "Seen on the tracker",
                 "actor": "bob",
+                "episode_count": None,
             }
             event["release"] = event["sighting"] = None
     elif event_type == "claim.canceled":

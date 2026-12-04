@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from enc0re.claiming import _event
-from enc0re.contribution import award
+from enc0re.contribution import award, episode_count
 from enc0re.event_types import CLAIM_COMPLETED
 from enc0re.models import Claim, Release, ReleaseSource, Sighting, User
 from enc0re.outbox import iso, publish
@@ -21,6 +21,7 @@ from enc0re.outbox import iso, publish
 
 def _sections(
     db: Session,
+    claim: Claim,
     *,
     mode: str,
     reason: str | None,
@@ -34,6 +35,13 @@ def _sections(
             "mode": mode,
             "reason": reason,
             "actor": actor.username if actor else None,
+            # Contract 1.3: the catalog's count for the season at completion
+            # (decision 0002: display only); null for a movie or an unknown count.
+            "episode_count": (
+                episode_count(db, claim.tmdb_id, claim.season_number)
+                if claim.season_number is not None
+                else None
+            ),
         },
         "release": {"id": release.id, "name": release.name} if release else None,
         "sighting": (
@@ -86,6 +94,8 @@ def complete_claim(
         db,
         claim,
         CLAIM_COMPLETED,
-        **_sections(db, mode=mode, reason=reason, actor=actor, release=release, sighting=sighting),
+        **_sections(
+            db, claim, mode=mode, reason=reason, actor=actor, release=release, sighting=sighting
+        ),
     )
     return claim

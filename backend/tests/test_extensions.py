@@ -11,6 +11,7 @@ import pytest
 from enc0re import events, extensions
 from enc0re.cli import main
 from enc0re.config import get_config
+from enc0re.version import CONTRACTS
 
 ADAPTER = Path(__file__).resolve().parents[2] / "adapters" / "reference" / "src"
 sys.path.insert(0, str(ADAPTER))
@@ -138,7 +139,7 @@ def test_deprecated_contract_warns(monkeypatch):
         # The newest 1.x serves a 1.0 consumer, so that is the version deprecated.
         extensions.DEPRECATED_CONTRACTS,
         "completion_consumer",
-        {"1.2": "dropped in 3.0"},
+        {CONTRACTS["completion_consumer"][-1]: "dropped in 3.0"},
     )
     monkeypatch.setenv("TEST_EXT_TOKEN", "t")
     status = extensions.check_extension(extensions.parse_registration("x", reg(), None))

@@ -86,6 +86,20 @@ def test_create_writes_claim_created(group, db):
     assert set(p) == {"event_id", "type", "version", "occurred_at", "claim"}
 
 
+def test_movie_completion_has_no_episode_count(group, db):
+    cid = claim(group)
+    as_manager(group)
+    r = group.post(f"/api/claims/{cid}/complete", json={"reason": "Seen on the tracker"})
+    assert r.status_code == 200, r.text
+    (done,) = [e.payload for e in outbox(db) if e.type == "claim.completed"]
+    assert done["completion"] == {
+        "mode": "manual",
+        "reason": "Seen on the tracker",
+        "actor": "boss",
+        "episode_count": None,
+    }
+
+
 def test_own_cancel_and_manager_release(group, db):
     first = claim(group)
     group.post(f"/api/claims/{first}/cancel", json={})

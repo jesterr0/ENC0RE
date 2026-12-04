@@ -26,7 +26,7 @@ def test_version_endpoint_is_public(client):
         "contracts": {
             "extension": ["1.0"],
             "release_source": ["1.0", "1.1", "1.2"],
-            "completion_consumer": ["1.0", "1.1", "1.2"],
+            "completion_consumer": ["1.0", "1.1", "1.2", "1.3"],
             "read_api": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"],
         },
         "events": {

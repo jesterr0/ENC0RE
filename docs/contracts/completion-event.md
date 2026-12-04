@@ -1,4 +1,4 @@
-# Completion consumer contract 1.2
+# Completion consumer contract 1.3
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the test kit in `adapters/testkit`.
 
@@ -6,6 +6,7 @@ A completion consumer (an "event consumer" since 1.1) is trusted server software
 
 | Version | Change |
 | --- | --- |
+| 1.3 | `completion.episode_count` on `claim.completed`. |
 | 1.2 | Events that aren't about a claim, which carry no `claim` section. New event type `tool.released`. |
 | 1.1 | The registration may name the `events` it receives. New event types `claim.created`, `claim.canceled`, `claim.expired`, `claim.renewed`. `claim.expires_at` added to every event. |
 | 1.0 | `claim.completed`. |
@@ -68,7 +69,8 @@ A consumer receives only the event types it names:
   "completion": {
     "mode": "automatic",
     "reason": "Matched Show.S01.2160p.WEB-DL.DV-GRP from Tracker.",
-    "actor": null
+    "actor": null,
+    "episode_count": 10
   },
   "release": {
     "id": 7,
@@ -90,6 +92,7 @@ A consumer receives only the event types it names:
 - `completion.mode` is `automatic` or `manual`.
   - `automatic`: `actor` is `null`, and `reason` is a sentence for people, `Matched <release name> from <source label>.`, ending `, confirmed by <manager>.` when a manager confirmed a sighting from an untrusted source. Don't parse it; use `release` and `sighting`.
   - `manual`: `actor` is the manager's username and `reason` is their text. `sighting` is the sighting they completed it from, or `null`; `release` is that sighting's release, or `null`.
+- `completion.episode_count` (1.3) is the season's episode count in the catalog (TMDB) when the claim completed, for credit sheets and announcements. It is `null` for a movie and for a season the catalog doesn't list or lists without a count. It is metadata, not a statement about the release: a season number is the release's own numbering (decision 0002), so a release may hold a different number of episodes.
 - `sighting.source` is the source's name (its short ID, as on **Releases → Sources**). `sighting.url` may be `null`.
 - `claim.expires_at` is when the claim expires unless renewed, or `null` when it doesn't expire (the group sets no lifetime).
 - Within version 1, later core releases may add fields. Ignore fields you don't know.

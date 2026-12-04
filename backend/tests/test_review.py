@@ -296,6 +296,7 @@ def test_manual_completion_from_a_review_item(client, db, setup, consumer):
         "mode": "manual",
         "reason": "Checked the upload log",
         "actor": "boss",
+        "episode_count": None,
     }
     # Once only.
     r = client.post(f"/api/claims/{setup['claim']}/complete", json={"reason": "again"})

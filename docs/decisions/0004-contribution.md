@@ -17,9 +17,9 @@ Status: **accepted** (owner approved the direction 2026-12-03: a core module, of
 ## Added later
 
 - Per-label minimums and "exempt" (G10 part 2, 2026-12-03, `docs/scope/member-labels.md`): a member's minimum is the lowest among their member labels, else the site-wide one; an exempt label means always on track.
+- Episode counts in `claim.completed` (G4, 2026-12-03): `completion.episode_count`, consumer contract 1.3, the same catalog count the contribution entry uses.
 
 ## Not done
 
 - A `contribution.status_changed` event for outbound hooks: the outbox is per claim today (`enc0re.outbox.publish(db, claim, …)`), so a member-level event needs an outbox change first.
 - Leaderboards, rewards, automatic demotion, points for anything but completed claims, email (out of scope).
-- Episode counts on season claims in `claim.completed` (G4) were not added here.

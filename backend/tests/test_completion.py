@@ -36,7 +36,7 @@ def claim_id(db):
     db.add_all(
         [
             CatalogTitle(media_type="tv", tmdb_id=1399, title="Show"),
-            CatalogSeason(series_id=1399, season_number=1),
+            CatalogSeason(series_id=1399, season_number=1, episode_count=10),
         ]
     )
     ann = make_user(db, "ann")
@@ -129,7 +129,12 @@ def test_season_pack_completes_the_claim(db, claim_id):
         "created_at": T0.isoformat(),
         "expires_at": None,
     }
-    assert p["completion"]["mode"] == "automatic" and p["completion"]["actor"] is None
+    assert p["completion"] == {
+        "mode": "automatic",
+        "reason": f"Matched {PACK} from Tracker.",
+        "actor": None,
+        "episode_count": 10,
+    }
     assert p["release"] == {"id": release.id, "name": PACK}
     assert p["sighting"]["source"] == "tracker" and p["sighting"]["source_item_id"] == "1"
 
@@ -155,6 +160,9 @@ def test_pack_for_a_season_tmdb_does_not_list(db, client, claim_id):
     db.expire_all()
     assert db.get(Claim, s2.id).state == "completed"
     assert db.get(Claim, claim_id).state == "active"
+    # The catalog has no count for an unlisted season.
+    (event,) = db.scalars(select(OutboxEvent))
+    assert event.payload["completion"]["episode_count"] is None
 
     # Nobody claimed S3: its pack is still recorded, and shows on the title page.
     sid = sighting(db, src, name="Show.S03.2160p.WEB-DL.DV-GRP", item="2")
