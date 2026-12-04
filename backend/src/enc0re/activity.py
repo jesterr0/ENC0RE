@@ -304,6 +304,14 @@ def list_entries(
     return list(rows), total
 
 
+def target_label(db: Session, target_type: str, target_id: int | None) -> str | None:
+    """The newest name recorded for a target, for the filter's heading."""
+    stmt = select(ActivityEntry.target_label).where(ActivityEntry.target_type == target_type)
+    if target_id is not None:
+        stmt = stmt.where(ActivityEntry.target_id == target_id)
+    return db.scalar(stmt.order_by(ActivityEntry.at.desc(), ActivityEntry.id.desc()).limit(1))
+
+
 def actors(db: Session) -> list[tuple[int, str]]:
     """Accounts that have entries, for the filter: (id, current username).
     A deleted account's entries keep its name but can't be filtered by it."""

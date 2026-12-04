@@ -348,6 +348,11 @@ def test_list_filters_and_paging(boss, db):
     assert boss.get("/api/activity", params={"actor": ann}).json()["total"] == 1
     r = boss.get("/api/activity", params={"target": f"member:{ann}"}).json()
     assert [i["action"] for i in r["items"]] == ["member.role_changed"]
+    assert r["target_label"] == "ann"
+    # The name shows even when other filters leave no entries.
+    r = boss.get("/api/activity", params={"target": f"member:{ann}", "area": "tools"}).json()
+    assert r["total"] == 0 and r["target_label"] == "ann"
+    assert page["target_label"] is None
     today = datetime.now(UTC).date()
     assert boss.get("/api/activity", params={"from": str(today)}).json()["total"] == 3
     tomorrow = today + timedelta(days=1)

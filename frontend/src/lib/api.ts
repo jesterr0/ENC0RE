@@ -889,6 +889,8 @@ export interface ActivityPage {
 	items: ActivityEntry[];
 	areas: { key: string; name: string }[];
 	actors: { id: number; username: string }[];
+	/** The filtered target's newest recorded name; null without a target filter. */
+	target_label: string | null;
 }
 
 export interface ReleasePage {

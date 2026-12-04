@@ -48,6 +48,8 @@ class ActivityPageOut(BaseModel):
     items: list[EntryOut]
     areas: list[AreaOut]
     actors: list[ActorOut]
+    # The filtered target's newest recorded name (null without a target filter).
+    target_label: str | None
 
 
 def _target(value: str | None) -> tuple[str | None, int | None]:
@@ -120,4 +122,5 @@ def get_activity(
         ],
         areas=[AreaOut(key=a, name=activity.AREA_NAMES[a]) for a in activity.AREAS],
         actors=[ActorOut(id=i, username=n) for i, n in activity.actors(db)],
+        target_label=activity.target_label(db, target_type, target_id) if target_type else None,
     )

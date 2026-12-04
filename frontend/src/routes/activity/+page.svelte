@@ -62,7 +62,7 @@
 			else next.set(key, value);
 		}
 		const text = next.toString();
-		return text ? `?${text}` : '?';
+		return text ? `?${text}` : page.url.pathname;
 	}
 
 	function pageHref(n: number): string {
@@ -115,12 +115,7 @@
 	}
 
 	const targetFilter = $derived(params.get('target'));
-	const targetName = $derived.by(() => {
-		if (!targetFilter || !result) return targetFilter;
-		const [type, id] = targetFilter.split(':');
-		const hit = result.items.find((e) => e.target_type === type && String(e.target_id) === id);
-		return hit ? hit.target_label : targetFilter;
-	});
+	const targetName = $derived(result?.target_label || targetFilter);
 </script>
 
 <main>
