@@ -118,7 +118,8 @@
 			.split('\n')
 			.map((line) => `> ${line}`)
 			.join('\n');
-		const block = `> @${post.author ?? 'someone'} wrote:\n${quoted}\n\n`;
+		// The empty ">" line keeps the header its own paragraph inside the quote.
+		const block = `> @${post.author ?? 'someone'} wrote:\n>\n${quoted}\n\n`;
 		replyText = replyText.trim() ? `${replyText.trimEnd()}\n\n${block}` : block;
 		await tick();
 		const box = document.getElementById('forum-reply') as HTMLTextAreaElement | null;
@@ -353,7 +354,8 @@
 		{#if rights.reply}
 			<form class="card stack reply" onsubmit={sendReply} aria-labelledby="reply-heading">
 				<h2 id="reply-heading">Reply</h2>
-				{#if topic.locked}<p class="subtle">Locked: only moderators can reply.</p>{/if}
+				{#if topic.locked}<p class="subtle">Locked: only moderators can reply.</p>
+				{:else if !data.category.replies_enabled}<p class="subtle">Replies are off in this category: only moderators can reply.</p>{/if}
 				<MarkdownField id="forum-reply" label="Your reply" bind:value={replyText} maxlength={limit} required
 					rows={5} preview={api.previewForumMarkdown} />
 				<div class="row-end"><button type="submit" disabled={busy || !replyText.trim()}>Post reply</button></div>

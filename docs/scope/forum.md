@@ -1,6 +1,13 @@
 # Scope: forum
 
-Status: **approved** 2026-12-03. The owner took recommendations 1, 3, 5 and 6. For decision 2 they chose the hidden staff room as well. For decision 4: no events in the first version, but built so one can be added (see "Events").
+Status: **built** 2026-12-03 (approved the same day). The owner took recommendations 1, 3, 5 and 6. For decision 2 they chose the hidden staff room as well. For decision 4: no events in the first version, but built so one can be added (see "Events").
+
+Differences from this note, as built:
+- "Mark all read" for the whole forum is a per-member time mark (`forum_read_mark`), not a row per topic; "Mark all read" for one category writes `forum_read` rows.
+- Moderators may reply in locked topics and in categories with replies off.
+- Category slugs `new` and `search` are reserved (they are pages: `/forum/new`, `/forum/search`).
+- New topics start at `/forum/new` (`?category=`, and `?media_type=&tmdb_id=&season=&title=` from a title page). A link can be removed when editing a topic, but only set when starting one.
+- Search snippets show the Markdown source with the matches marked (`ts_headline` drops tags).
 
 Owner's shape (2026-12-03):
 - A **basic forum** as an optional module, per PROJECT_PLAN's "Optional site modules" table.
