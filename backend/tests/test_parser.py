@@ -3,6 +3,7 @@
 import pytest
 
 from enc0re.matching.parser import Evidence, evidence_for, parse
+from enc0re.variants import QualifierDef, QualifierValueDef
 
 # (raw name, group, scope, season, episode, attributes)
 # fmt: off
@@ -59,6 +60,23 @@ CASES = [
      {"res": ["2160p"], "dr": ["hlg"], "cut": ["unrated"], "source": ["webdl"]}),
     ("Movie.Title.2010.Dolby.Vision.2160p.WEB-DL-GRP", "GRP", None, None, None,
      {"res": ["2160p"], "dr": ["dv"], "source": ["webdl"]}),
+    # Rating words give way to a named cut (parser 2)
+    ("Movie.Title.2004.Unrated.Directors.Cut.1080p.BluRay-GRP", "GRP", None, None, None,
+     {"res": ["1080p"], "cut": ["directors"], "source": ["bluray"]}),
+    ("Movie Title 2012 Unrated Extended 1080p BluRay-GRP", "GRP", None, None, None,
+     {"res": ["1080p"], "cut": ["extended"], "source": ["bluray"]}),
+    ("Movie.Title.2004.Unrated.Uncut.1080p-GRP", "GRP", None, None, None,
+     {"res": ["1080p"], "cut": ["unrated", "uncut"]}),
+    # A pixel height beats 4K/UHD; "4K Remastered" is never a resolution (parser 2)
+    ("Movie Title 1968 4K Remastered 1080p BluRay DD+ 5.1 x264-GRP", "GRP", None, None, None,
+     {"res": ["1080p"], "source": ["bluray"]}),
+    ("Movie.Title.1992.4K.Restoration.BluRay-GRP", "GRP", None, None, None,
+     {"source": ["bluray"]}),
+    ("Movie.Title.2019.1080p.UHD.BluRay.x264-GRP", "GRP", None, None, None,
+     {"res": ["1080p"], "source": ["bluray"]}),
+    # "Season" before a year is a title, not a season (parser 2)
+    ("Hunting Season 2025 1080p BluRay DD+ 5.1 x264-GRP", "GRP", None, None, None,
+     {"res": ["1080p"], "source": ["bluray"]}),
     ("Movie.Title.1984.576p.DVDRip.x264-GRP", "GRP", None, None, None,
      {"res": ["576p"], "source": ["dvd"]}),
     # Groups
@@ -160,3 +178,63 @@ def test_reparse_requeues_all_but_completed_and_dismissed(db):
         "d": "matched",
         "e": "dismissed",
     }
+
+
+def _cut(*values: tuple[str, str]) -> QualifierDef:
+    return QualifierDef(
+        key="cut",
+        label="Cut",
+        values=[QualifierValueDef(key=k, label=label) for k, label in values],
+    )
+
+
+CUTS = _cut(("directors", "Director's Cut"), ("extended", "Extended"), ("unrated", "Unrated"))
+
+
+@pytest.mark.parametrize(
+    ("name", "cut"),
+    [
+        ("Movie 2004 Unrated Director's Cut 1080p-GRP", ["directors"]),
+        ("Movie 2004 Unrated 1080p-GRP", ["unrated"]),
+        ("Movie Unrated 2025 1080p-GRP", ["unrated"]),  # a cut before the year still counts
+        ("Movie 2004 Extended Director's Cut 1080p-GRP", ["directors", "extended"]),
+    ],
+)
+def test_rating_words_give_way_in_a_qualifier(name, cut):
+    assert parse(name, [CUTS]).attributes["cut"] == cut
+
+
+def test_whole_phrase_value_wins_over_rating_rule():
+    cuts = _cut(*[(v.key, v.label) for v in CUTS.values], ("unrated-dc", "Unrated Director's Cut"))
+    e = parse("Movie 2004 Unrated Director's Cut 1080p-GRP", [cuts])
+    assert e.attributes["cut"] == ["unrated-dc"]
+
+
+@pytest.mark.parametrize(
+    ("name", "titles", "cut", "scope", "season"),
+    [
+        # The catalog title is not read for tags
+        (
+            "South.Park.Bigger.Longer.and.Uncut.1999.2160p-GRP",
+            ["South Park: Bigger, Longer & Uncut"],
+            None,
+            None,
+            None,
+        ),
+        ("Uncut Gems 2019 1080p-GRP", ["Uncut Gems"], None, None, None),
+        ("Uncut Gems 2019 1080p-GRP", [], ["uncut"], None, None),
+        ("Hunting.Season.S01.1080p-GRP", ["Hunting Season"], None, "season", 1),
+        ("Movie.Season.2.1080p-GRP", ["Movie Season 2"], None, None, None),
+        # Tags after the title still count; the longest title wins
+        ("Uncut Gems 2019 Unrated 1080p-GRP", ["Uncut", "Uncut Gems"], ["unrated"], None, None),
+        # A name that doesn't start with the title is read whole
+        ("The Uncut Gems 2019 1080p-GRP", ["Uncut Gems"], ["uncut"], None, None),
+        # A title that is the whole name skips nothing
+        ("Uncut-GRP", ["Uncut-GRP"], ["uncut"], None, None),
+    ],
+)
+def test_title_is_not_read_for_tags(name, titles, cut, scope, season):
+    e = parse(name, titles=titles)
+    assert e.attributes.get("cut") == cut
+    assert (e.scope, e.season) == (scope, season)
+    assert e.group == "GRP" or name == "Uncut-GRP"

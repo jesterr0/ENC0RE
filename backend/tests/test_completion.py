@@ -436,3 +436,67 @@ def test_claim_detail_shows_what_completed_it(db, client, claim_id):
         "url": "https://tracker.example/t/1",
     }
     assert [e["kind"] for e in body["events"]] == ["completed"]
+
+
+S02 = "Show.S02.2160p.WEB-DL-GRP"
+
+
+def _misfile(db, release_id: int) -> None:
+    """What an older parser might have done: the release on other work."""
+    db.execute(
+        text("UPDATE release SET variant_key = 'res=1080p' WHERE id = :id"), {"id": release_id}
+    )
+    db.commit()
+
+
+def test_rematch_moves_a_release_nothing_holds(db, claim_id):
+    from enc0re.matching.queue import requeue
+
+    src = source(db)
+    sid = sighting(db, src, name=S02)
+    first = process_sighting(db, sid)
+    db.commit()
+    release_id = db.get(Sighting, sid).release_id
+    _misfile(db, release_id)
+
+    assert requeue(db) == 1
+    db.commit()
+    d = process_sighting(db, sid)
+    db.commit()
+    assert (first.reason, d.reason) == ("no_active_claim", "no_active_claim")
+    db.expire_all()
+    release = db.get(Release, release_id)
+    assert (release.season_number, release.variant_key) == (2, "res=2160p")
+    assert db.get(Sighting, sid).release_id == release_id
+    assert count(db, Release) == 1
+
+
+def test_matched_sighting_holds_its_release(db, claim_id):
+    a = sighting(db, source(db, "a"), name=S02)
+    process_sighting(db, a)
+    db.commit()
+    release_id = db.get(Sighting, a).release_id
+    _misfile(db, release_id)
+
+    b = sighting(db, source(db, "b"), name=S02)
+    d = process_sighting(db, b)
+    db.commit()
+    assert d.reason == "release_conflict"
+    db.expire_all()
+    assert db.get(Release, release_id).variant_key == "res=1080p"
+
+
+def test_completed_claim_holds_its_release(db, claim_id):
+    sid = sighting(db, source(db))
+    process_sighting(db, sid)
+    db.commit()
+    release_id = db.get(Claim, claim_id).completed_release_id
+    _misfile(db, release_id)
+    # Even with every sighting queued again, the completion pins the release.
+    db.execute(text("UPDATE sighting SET match_status = 'pending', match_reason = NULL"))
+    db.commit()
+    d = process_sighting(db, sid)
+    db.commit()
+    assert d.reason == "release_conflict"
+    db.expire_all()
+    assert db.get(Release, release_id).variant_key == "res=1080p"

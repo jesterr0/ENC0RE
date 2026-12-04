@@ -24,7 +24,7 @@ from typing import Any
 
 from enc0re.variants import QualifierDef, alias_words
 
-PARSER_VERSION = 1
+PARSER_VERSION = 2
 
 # Profile attribute keys the parser fills (docs/contracts/release-source.md).
 RES, DR, CUT, EXTRA, SOURCE = "res", "dr", "cut", "extra", "source"
@@ -53,14 +53,26 @@ _EXTENSION = re.compile(r"\.(mkv|mp4|avi|m2ts|ts|iso|nzb|torrent)$", re.I)
 _TRAILING_TAG = re.compile(r"\s*[\[(][^\])]*[\])]\s*$")
 _SEPARATORS = re.compile(r"[\s._]+")
 
+# Pixel heights name the encode. Loose markers (4K, 8K, UHD) count only when
+# no pixel height is given: "1080p UHD BluRay" and "4K Remastered 1080p" are
+# 1080p encodes.
 _RESOLUTION = [
-    (re.compile(r"(?<![a-z0-9])(4320p|8k)(?![a-z0-9])", re.I), "4320p"),
-    (re.compile(r"(?<![a-z0-9])(2160p|4k|uhd)(?![a-z0-9])", re.I), "2160p"),
+    (re.compile(r"(?<![a-z0-9])4320p(?![a-z0-9])", re.I), "4320p"),
+    (re.compile(r"(?<![a-z0-9])2160p(?![a-z0-9])", re.I), "2160p"),
     (re.compile(r"(?<![a-z0-9])1080p(?![a-z0-9])", re.I), "1080p"),
     (re.compile(r"(?<![a-z0-9])720p(?![a-z0-9])", re.I), "720p"),
     (re.compile(r"(?<![a-z0-9])576p(?![a-z0-9])", re.I), "576p"),
     (re.compile(r"(?<![a-z0-9])480p(?![a-z0-9])", re.I), "480p"),
 ]
+_LOOSE_RESOLUTION = [
+    (re.compile(r"(?<![a-z0-9])8k(?![a-z0-9])", re.I), "4320p"),
+    (re.compile(r"(?<![a-z0-9])(4k|uhd)(?![a-z0-9])", re.I), "2160p"),
+]
+# "4K Remastered", "4K Restoration", "8K Scan": how the film was mastered, not
+# the encode's resolution.
+_MASTERING = re.compile(
+    r"(?<![a-z0-9])[48]k\s+(remaster(ed)?|restor(ed|ation)|scan)(?![a-z0-9])", re.I
+)
 _DYNAMIC_RANGE = [
     (re.compile(r"(?<![a-z0-9])(dv|dovi|dolby[ .]?vision)(?![a-z0-9])", re.I), "dv"),
     (re.compile(r"(?<![a-z0-9])hdr10(\+|plus|p)(?![a-z0-9])", re.I), "hdr10plus"),
@@ -91,9 +103,18 @@ _MULTI_SEASON = re.compile(
 )
 _EPISODE = re.compile(r"(?<![a-z0-9])s(\d{1,4})\s*e(\d{1,4})", re.I)
 _CROSS_EPISODE = re.compile(r"(?<![a-z0-9x])(\d{1,2})x(\d{2,3})(?![a-z0-9])", re.I)
-_SEASON = re.compile(r"(?<![a-z0-9])(?:s(\d{1,4})|season\s*(\d{1,4}))(?![a-z0-9])", re.I)
+# "Season" followed by a year is a title ("Hunting Season 2025"), not a season.
+_SEASON = re.compile(
+    r"(?<![a-z0-9])(?:s(\d{1,4})|season\s*(?!(?:19|20)\d{2}(?!\d))(\d{1,4}))(?![a-z0-9])", re.I
+)
 # Daily shows: a full date in the name marks one episode.
 _DATE = re.compile(r"(?<![0-9])(19|20)\d{2}[ .-](0[1-9]|1[0-2])[ .-](0[1-9]|[12]\d|3[01])(?![0-9])")
+
+# Words that rate a cut rather than name one. Next to another value of the
+# same qualifier they describe it: "Unrated Director's Cut" is the Director's
+# Cut. Alone they are the value. A profile value spelled with the whole
+# phrase ("Unrated Director's Cut") still wins, as the longest spelling.
+RATING_WORDS = frozenset({"unrated", "uncut", "uncensored"})
 
 # Tokens that can sit before the group tag in the last dotted segment
 # ("WEB-DL-GRP", "x264-GRP"), so "DL" in "WEB-DL" is not taken for a group.
@@ -118,6 +139,44 @@ def _group(name: str) -> str | None:
         rest = rest[1:]
     group = "-".join(rest).strip()
     return group or None
+
+
+def _words(text: str) -> list[str]:
+    return alias_words(text.replace("&", " and ")).split()
+
+
+def _after_title(text: str, titles: Sequence[str]) -> str:
+    """The name without a leading title (the longest of `titles` it starts with).
+
+    The title is not read for tags: "South Park: Bigger, Longer & Uncut" names
+    no cut and "Hunting Season" no season. Titles come from the catalog once
+    the matcher knows the release's title; a name that doesn't start with one
+    is read whole.
+    """
+    tokens = text.split(" ")
+    skip = 0
+    for title in titles:
+        want = _words(title or "")
+        have: list[str] = []
+        i = 0
+        while want and i < len(tokens) and len(have) < len(want):
+            have += _words(tokens[i])
+            i += 1
+        if want and have == want and i < len(tokens):
+            skip = max(skip, i)
+    return " ".join(tokens[skip:])
+
+
+def _resolutions(text: str) -> list[str]:
+    if found := _all(_RESOLUTION, text):
+        return found
+    return _all(_LOOSE_RESOLUTION, _MASTERING.sub(" ", text))
+
+
+def _drop_ratings(found: dict[str, set[str]]) -> list[str]:
+    """Values in the order given, without rating words when another value is named."""
+    named = [v for v, spellings in found.items() if not spellings <= RATING_WORDS]
+    return named if named and len(named) < len(found) else list(found)
 
 
 def _all(patterns, text: str) -> list[str]:
@@ -147,36 +206,42 @@ def _scope(text: str) -> tuple[str | None, int | None, int | None]:
 
 def _qualifier_values(qualifier: QualifierDef, words: str) -> list[str]:
     """Values whose label or alias appears as whole words, longest spelling
-    first; a matched stretch can't also match a shorter spelling inside it."""
+    first; a matched stretch can't also match a shorter spelling inside it.
+    Rating words give way to a named value (`RATING_WORDS`)."""
     spellings = sorted(
         ((alias_words(s), v.key) for v in qualifier.values for s in [v.label, *v.aliases]),
         key=lambda pair: -len(pair[0]),
     )
     text = f" {words} "
-    found: list[str] = []
+    found: dict[str, set[str]] = {}
     for spelling, value in spellings:
         needle = f" {spelling} "
         if spelling and needle in text:
             text = text.replace(needle, " | ")
-            found.append(value)
+            found.setdefault(value, set()).add(spelling)
     # In the profile's order, like the built-in lists.
-    return [v.key for v in qualifier.values if v.key in found]
+    return _drop_ratings({v.key: found[v.key] for v in qualifier.values if v.key in found})
 
 
-def parse(raw_name: str, qualifiers: Sequence[QualifierDef] = ()) -> Evidence:
-    """Evidence from a release name; `qualifiers` from the current profile."""
+def parse(
+    raw_name: str, qualifiers: Sequence[QualifierDef] = (), titles: Sequence[str] = ()
+) -> Evidence:
+    """Evidence from a release name; `qualifiers` from the current profile,
+    `titles` the catalog's names for the release's title, when known."""
     name = _clean(raw_name)
     # Matching runs on a space-separated copy; "HDR10+" keeps its plus.
-    text = _SEPARATORS.sub(" ", name)
+    text = _after_title(_SEPARATORS.sub(" ", name), titles)
     scope, season, episode = _scope(text)
     attributes: dict[str, list[str]] = {}
     own = {q.key for q in qualifiers}
-    for key, patterns in ((RES, _RESOLUTION), (DR, _DYNAMIC_RANGE), (CUT, _CUT)):
-        if key in own:
-            continue
-        if values := _all(patterns, text):
+    for key, values in (
+        (RES, _resolutions(text)),
+        (DR, _all(_DYNAMIC_RANGE, text)),
+        (CUT, _drop_ratings({v: {v} for v in _all(_CUT, text)})),
+    ):
+        if key not in own and values:
             attributes[key] = values
-    words = alias_words(name)
+    words = alias_words(text)
     for qualifier in qualifiers:
         if values := _qualifier_values(qualifier, words):
             attributes[qualifier.key] = values
@@ -225,6 +290,9 @@ def merge(parsed: Evidence, adapter: dict[str, Any] | None) -> Evidence:
 
 
 def evidence_for(
-    raw_name: str, adapter: dict[str, Any] | None, qualifiers: Sequence[QualifierDef] = ()
+    raw_name: str,
+    adapter: dict[str, Any] | None,
+    qualifiers: Sequence[QualifierDef] = (),
+    titles: Sequence[str] = (),
 ) -> Evidence:
-    return merge(parse(raw_name, qualifiers), adapter)
+    return merge(parse(raw_name, qualifiers, titles), adapter)

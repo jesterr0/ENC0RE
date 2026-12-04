@@ -32,11 +32,11 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from enc0re.matching.parser import Evidence, evidence_for
-from enc0re.models import CatalogTitle, Claim, Release
+from enc0re.models import CatalogTitle, Claim, Release, Sighting
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
 from enc0re.variants import Profile, current_profile, parse_key, variant_key
 
@@ -107,6 +107,9 @@ class Decision:
     title: str | None = None
     name_key: str | None = None
     release_id: int | None = None  # existing release with this name
+    # The existing release was matched to other work and nothing holds it
+    # there: recording moves it to `unit` (a re-match after a parser fix).
+    move_release: bool = False
     claim_id: int | None = None  # the claim to complete
 
     @property
@@ -212,6 +215,32 @@ def _title(db: Session, media_type: str, tmdb_id: int) -> str | None:
     )
 
 
+def _titles(db: Session, media_type: str, tmdb_id: int) -> list[str]:
+    row = db.execute(
+        select(CatalogTitle.title, CatalogTitle.original_title).where(
+            CatalogTitle.media_type == media_type, CatalogTitle.tmdb_id == tmdb_id
+        )
+    ).first()
+    return [t for t in (row or ()) if t]
+
+
+def _release_settled(db: Session, release_id: int) -> bool:
+    """Whether a release must stay on its work: a claim was completed with it,
+    or a sighting that isn't waiting for matching holds it. Releases come only
+    from sightings, so one whose sightings are all queued again (`enc0re
+    reparse` after a parser fix), or that none holds any more, can move."""
+    return bool(
+        db.scalar(select(exists().where(Claim.completed_release_id == release_id)))
+        or db.scalar(
+            select(
+                exists().where(
+                    Sighting.release_id == release_id, Sighting.match_status != "pending"
+                )
+            )
+        )
+    )
+
+
 # ---------------------------------------------------------------- decide
 
 
@@ -244,6 +273,13 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     problem, media_type, tmdb_id = _identity(db, facts.external_ids)
     if problem:
         return out("unresolved", problem)
+
+    # Read the name again without its title, now that the catalog knows it:
+    # words in a title ("Uncut", "Season") are not tags.
+    if titles := _titles(db, media_type, tmdb_id):
+        evidence = evidence_for(
+            facts.raw_name, facts.evidence, profile.definition.qualifiers, titles
+        )
 
     # 3. scope
     if media_type == "movie":
@@ -294,8 +330,11 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
             Release.variant_key,
         ).where(Release.name_key == key)
     ).first()
+    move = False
     if existing and Unit(*existing[1:]) != unit:
-        return out("unresolved", "release_conflict", unit=unit, name_key=key)
+        if _release_settled(db, existing[0]):
+            return out("unresolved", "release_conflict", unit=unit, name_key=key)
+        move = True
 
     claim = db.execute(
         select(Claim.id, Claim.created_at, Claim.title_snapshot).where(
@@ -314,6 +353,7 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
         "title": title,
         "name_key": key,
         "release_id": existing[0] if existing else None,
+        "move_release": move,
     }
 
     # 6. trust

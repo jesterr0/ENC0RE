@@ -92,6 +92,15 @@ A variant profile that wants automatic matching should use these attribute keys.
 
 Qualifiers (decision 0003) work differently: a qualifier the evidence doesn't mention means "none", so the release is the plain variant. Qualifiers must match a claim exactly (a Director's Cut release never completes a plain claim, nor the reverse). Two values of one qualifier go to review (`ambiguous_variant`); a value the profile doesn't list fits nothing (`variant_not_claimable`).
 
+How the default parser reads a name (parser version 2):
+
+- **Title first.** Once the matcher knows the title, the catalog's title and original title are skipped at the start of the name, so a title's words are never tags: "South Park: Bigger, Longer & Uncut" names no cut, and "Hunting Season" no season. A name that doesn't start with the title is read whole. A cut or extra before the year still counts ("Movie Unrated 2025").
+- **Rating words.** `Unrated`, `Uncut` and `Uncensored` give way to another value of the same qualifier or built-in cut: "Unrated Director's Cut" is `directors`, "Unrated Extended" is `extended`. Alone they are the value. A profile value spelled with the whole phrase wins, as the longest spelling. Two named cuts ("Extended Director's Cut") still go to review.
+- **Resolution.** A pixel height (`1080p`) beats the loose markers `4K`, `8K` and `UHD` ("1080p UHD BluRay" is `1080p`). `4K`/`8K` followed by `Remaster(ed)`, `Restored`, `Restoration` or `Scan` is never a resolution.
+- **Season.** "Season" followed by a year (`19xx`, `20xx`) is not a season marker; `S2023` still is.
+
+An adapter's own evidence still wins field by field. After a parser change, `enc0re reparse` matches stored sightings again.
+
 ## Response
 
 `200`:
@@ -157,7 +166,7 @@ The adapter's job ends at `200`. Afterwards the worker matches each new or chang
 2. **Media identity:** TMDb ID, else IMDb ID through the catalog. No usable ID → review (`no_external_ids`); an IMDb ID the catalog doesn't know → review (`unknown_title`); both present and disagreeing → review (`conflicting_ids`).
 3. **Scope:** movie → movie claim; season pack → season claim. An episode never completes a season (ignored, `episode`). A multi-season pack → review (`multi_season`). A series without a season number, or a scope that contradicts the media type → review (`unknown_scope`, `scope_conflict`). A scope the group doesn't claim → ignored (`scope_disabled`).
 4. **Variant:** evidence projected onto the current profile. A profile attribute the evidence doesn't mention and that has no default → review (`missing_evidence`). No fitting variant → ignored (`variant_not_claimable`). Several → review (`ambiguous_variant`).
-5. **Release identity:** the normalized name (separators, extension and trailing `[tags]` ignored, case-insensitive) identifies the release across sources. A name already matched to different work → review (`release_conflict`).
+5. **Release identity:** the normalized name (separators, extension and trailing `[tags]` ignored, case-insensitive) identifies the release across sources. A name already matched to different work → review (`release_conflict`). Exception: when nothing holds that release (no claim was completed with it, and every sighting on it is waiting for matching, as after `enc0re reparse`), the release moves to the new work instead, so a parser fix corrects releases it recorded wrongly.
 6. **Trust:** each source has a mode, set by a manager.
    - `trusted`: on to step 7.
    - `review`: every sighting goes to review (`untrusted_source`). It records nothing until a manager confirms it; a confirmed sighting is then matched as if its source were trusted. Moving a source out of `review` re-matches its waiting sightings under the new mode.

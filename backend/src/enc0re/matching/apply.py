@@ -8,7 +8,7 @@ replay meanwhile) is skipped.
 
 from __future__ import annotations
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select, text, update
 from sqlalchemy.orm import Session
 
 from enc0re.matching.complete import complete_claim
@@ -31,6 +31,18 @@ UPSERT_RELEASE = text(
 def _record_release(db: Session, decision: Decision, sighting: Sighting) -> int | None:
     """Create or join the release. None when the name belongs to other work."""
     unit = decision.unit
+    if decision.move_release and decision.release_id is not None:
+        db.execute(
+            update(Release)
+            .where(Release.id == decision.release_id)
+            .values(
+                media_type=unit.media_type,
+                tmdb_id=unit.tmdb_id,
+                season_number=unit.season_number,
+                variant_key=unit.variant_key,
+                title_snapshot=decision.title or sighting.raw_name,
+            )
+        )
     row = db.execute(
         UPSERT_RELEASE,
         {

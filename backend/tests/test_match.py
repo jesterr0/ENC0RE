@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from enc0re.matching.match import REASONS, Facts, decide, name_key
-from enc0re.models import CatalogSeason, CatalogTitle, Claim, Release
+from enc0re.models import CatalogSeason, CatalogTitle, Claim, Release, ReleaseSource, Sighting
 from enc0re.settings import set_setting
 from enc0re.variants import AttributeDef, ProfileDef, ValueDef, apply_profile
 from tests.conftest import make_user
@@ -161,20 +161,43 @@ def test_disabled_scope_is_ignored(db, world):
     assert (d.status, d.reason) == ("ignored", "scope_disabled")
 
 
-def test_release_name_bound_to_other_work(db, world):
+def _bind_elsewhere(db, status: str) -> None:
+    """PACK's name on season 2, held by a sighting in `status`."""
+    release = Release(
+        media_type="tv",
+        tmdb_id=1399,
+        season_number=2,
+        variant_key="res=2160p",
+        title_snapshot="Show",
+        name="x",
+        name_key=name_key(PACK),
+    )
+    src = ReleaseSource(name="s", label="S", token_hash="h")
+    db.add_all([release, src])
+    db.flush()
     db.add(
-        Release(
-            media_type="tv",
-            tmdb_id=1399,
-            season_number=2,
-            variant_key="res=2160p",
-            title_snapshot="Show",
-            name="x",
-            name_key=name_key(PACK),
+        Sighting(
+            source_id=src.id,
+            source_item_id="1",
+            raw_name=PACK,
+            published_at=T0,
+            match_status=status,
+            release_id=release.id,
         )
     )
     db.commit()
-    assert decide(db, facts(PACK)).reason == "release_conflict"
+
+
+def test_release_name_bound_to_other_work(db, world):
+    _bind_elsewhere(db, "matched")
+    d = decide(db, facts(PACK))
+    assert d.reason == "release_conflict" and not d.move_release
+
+
+def test_release_waiting_for_rematch_can_move(db, world):
+    _bind_elsewhere(db, "pending")
+    d = decide(db, facts(PACK))
+    assert d.reason == "completed" and d.move_release
 
 
 def test_same_release_name_joins_it(db, world):
@@ -280,3 +303,18 @@ def test_attribute_without_default_is_missing_evidence(db, world):
 )
 def test_name_key(a, b):
     assert name_key(a) == name_key(b)
+
+
+@pytest.mark.parametrize(
+    ("title", "name", "variant"),
+    [
+        ("Hunting Season", "Hunting.Season.2025.1080p.BluRay-GRP", "res=1080p"),
+        ("Season 2", "Season.2.2019.1080p.BluRay-GRP", "res=1080p"),
+    ],
+)
+def test_catalog_title_is_not_read_for_tags(db, world, title, name, variant):
+    db.add(CatalogTitle(media_type="movie", tmdb_id=77, title=title))
+    db.commit()
+    d = decide(db, facts(name, {"tmdb": {"media_type": "movie", "id": 77}}))
+    assert d.reason == "no_active_claim", d.message
+    assert d.unit.variant_key == variant
