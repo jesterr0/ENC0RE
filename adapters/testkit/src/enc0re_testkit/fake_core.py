@@ -172,12 +172,14 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _send(self, status: int, answer: Any, body: Any = None) -> None:
         data = json.dumps(answer).encode()
+        # Record before answering: once the adapter has its answer, a check may
+        # read `requests` at once, before this thread would get to it.
+        self.fake.requests.append(Request(self.command, self.path, status, body, answer))
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
-        self.fake.requests.append(Request(self.command, self.path, status, body, answer))
 
     def _error(self, exc: ContractError, body: Any = None) -> None:
         self._send(exc.status, {"detail": exc.detail()}, body)
