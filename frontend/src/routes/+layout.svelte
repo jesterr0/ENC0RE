@@ -145,6 +145,9 @@
 				<a href="/releases" aria-current={page.url.pathname.startsWith('/releases') ? 'page' : undefined}
 					>Releases</a
 				>
+				<a href="/stats" aria-current={page.url.pathname === '/stats' ? 'page' : undefined}
+					>Stats</a
+				>
 				{#if session.info.tools_enabled}
 					{@const outdated = session.info.tools_acknowledgments ? session.info.tools_outdated : 0}
 					{@const important = session.info.tools_acknowledgments ? session.info.tools_important_outdated : 0}

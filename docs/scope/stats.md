@@ -1,6 +1,6 @@
 # Scope: stats page
 
-Status: **proposed** 2026-12-04, waiting for the owner's decisions.
+Status: **built** 2026-12-04 (owner took all five recommendations). Differences from this note: the per-member table lists every active member, zeros included, plus deactivated members with completions in the range; `points` and `points_all_time` are null (not absent) for everyone else, and the response has a top-level `points` flag; the per-month table sits under a **Table** disclosure below the chart; no index or migration was needed.
 
 ## Problem
 

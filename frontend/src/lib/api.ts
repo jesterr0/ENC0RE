@@ -936,6 +936,48 @@ export interface ActivityPage {
 	target_label: string | null;
 }
 
+/** Group stats (docs/scope/stats.md). Months are YYYY-MM, in UTC. */
+export interface StatsMonth {
+	month: string;
+	releases: number;
+	movies: number;
+	seasons: number;
+	episodes: number;
+}
+
+export interface StatsMember {
+	id: number;
+	username: string;
+	active: boolean;
+	movies: number;
+	seasons: number;
+	episodes: number;
+	last_completed_at: string | null;
+	/** Only for managers with the contribution module on; otherwise null. */
+	points: number | null;
+	points_all_time: number | null;
+}
+
+export interface Stats {
+	start: string;
+	end: string;
+	totals: {
+		releases: number;
+		movies: number;
+		seasons: number;
+		episodes: number;
+		members_completed: number;
+		active_claims: number;
+		active_members: number;
+	};
+	months: StatsMonth[];
+	members: StatsMember[];
+	/** Years with a completion or a release, newest first. */
+	years: number[];
+	/** True when members carry points. */
+	points: boolean;
+}
+
 export interface ReleasePage {
 	items: ReleaseItem[];
 	total: number;
@@ -1333,6 +1375,7 @@ export const api = {
 	sightings: (q: URLSearchParams) => request<SightingPage>('GET', `/sightings?${q}`),
 	releases: (q: URLSearchParams) => request<ReleasePage>('GET', `/releases?${q}`),
 	activity: (q: URLSearchParams) => request<ActivityPage>('GET', `/activity?${q}`),
+	stats: (q: URLSearchParams) => request<Stats>('GET', `/stats?${q}`),
 	dismissSighting: (id: number, reason: string) =>
 		request<Sighting>('POST', `/sightings/${id}/dismiss`, { reason: reason || null }),
 	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),
