@@ -24,9 +24,11 @@
 	let deleteOpen = $state(false);
 	// Per-label minimums and exempt matter only while contribution is tracked.
 	const contribution = $derived(!!session.info?.contribution_enabled);
+	// A label can make its members forum moderators (docs/scope/forum.md, decision 1).
+	const forum = $derived(!!session.info?.forum_enabled);
 
 	function blank(): LabelFields {
-		return { name: '', color: '#3f7f9f', icon: null, colors_name: false, visible: true, min_points: null, exempt: false };
+		return { name: '', color: '#3f7f9f', icon: null, colors_name: false, visible: true, min_points: null, exempt: false, forum_moderator: false };
 	}
 
 	const iconOptions = $derived([
@@ -35,8 +37,8 @@
 	]);
 
 	function fields(l: MemberLabel): LabelFields {
-		const { name, color, icon, colors_name, visible, min_points, exempt } = l;
-		return { name, color, icon, colors_name, visible, min_points, exempt };
+		const { name, color, icon, colors_name, visible, min_points, exempt, forum_moderator } = l;
+		return { name, color, icon, colors_name, visible, min_points, exempt, forum_moderator };
 	}
 
 	async function reload() {
@@ -121,7 +123,7 @@
 	<h2 id="labels-heading">Member labels</h2>
 	<p class="muted">
 		Labels show next to usernames, like a tracker's user classes: "Encoder", "Trial", "Staff". They never
-		grant access; a member's role does. Assign them on the Members page. The first label in this list that
+		grant access; a member's role does. The one exception: a label can make its members forum moderators. Assign them on the Members page. The first label in this list that
 		colours names colours a member's username; icons show after it.
 	</p>
 	{#if contribution}
@@ -158,6 +160,9 @@
 						<div class="checks">
 							<label class="inline"><input type="checkbox" bind:checked={d.colors_name} /> Colours the name</label>
 							<label class="inline"><input type="checkbox" bind:checked={d.visible} /> Members see it</label>
+							{#if forum || d.forum_moderator}
+								<label class="inline"><input type="checkbox" bind:checked={d.forum_moderator} /> Forum moderator</label>
+							{/if}
 						</div>
 					</div>
 					{#if contribution}
@@ -210,6 +215,9 @@
 				<div class="checks">
 					<label class="inline"><input type="checkbox" bind:checked={fresh.colors_name} /> Colours the name</label>
 					<label class="inline"><input type="checkbox" bind:checked={fresh.visible} /> Members see it</label>
+					{#if forum}
+						<label class="inline"><input type="checkbox" bind:checked={fresh.forum_moderator} /> Forum moderator</label>
+					{/if}
 				</div>
 			</div>
 			{#if contribution}

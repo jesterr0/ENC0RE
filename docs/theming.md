@@ -130,11 +130,20 @@ body[data-page='browse'] main {
 | `.title-head` | The poster header on a title page |
 | `.title-blocks`, `.title-blocked-badge`, `.title-blocked` | A title page's list of blocks on new claims; the "Blocked" badge on Browse, Suggestions and a title page's season; the block reason in the claim dialog |
 | `.block-dialog` | The managers' dialog that blocks a title or edits a block |
-| `.nav-count`, `.nav-count.important` | The count on the Tools link of tools the member hasn't confirmed; `.important` while one of them is an important release |
-| `.markdown` | Text written in Markdown and rendered by the server (tool descriptions, changelogs, the editor's preview) |
+| `.nav-count`, `.nav-count.important` | The count on a nav link: Tools the member hasn't confirmed (`.important` while one of them is an important release), Forum topics with new posts |
+| `.markdown` | Text written in Markdown and rendered by the server (tool descriptions, changelogs, forum posts, the editor's preview) |
 | `.tools-page`, `.tool[data-tool]`, `.tool.outdated` | The Tools page; a tool's card (`data-tool` is its id, and `id="tool-<id>"` is its link target); a tool whose newest release the member hasn't confirmed |
 | `.tools-important`, `.tool-important-badge` | The "Important updates" list at the top of Tools; the "Important" badge on a release |
 | `.tool-dialog`, `.release-dialog` | The managers' dialogs that add or edit a tool and a release |
+| `.button-link` | A link styled as the primary button ("New topic") |
+| `.forum-page`, `.forum-category[data-category]`, `.forum-category.unread` | The forum's front page; a category's card (`data-category` is its slug); one with topics that have new posts |
+| `.forum-category-page`, `.forum-topics`, `.forum-topic-row[data-topic]`, `.forum-topic-row.unread` | A category's page; its topic table; a topic's row (`data-topic` is its id); a row with new posts |
+| `.forum-topic-page`, `.forum-post[data-post]`, `.forum-post.new-post`, `.forum-post.removed` | A topic's page; a post (`data-post` is its id, `id="post-<id>"` its link target); posts the member hadn't seen; a removed post's placeholder |
+| `.forum-tag[data-tag]` | A forum tag: `pinned`, `locked`, `draft`, `new`, `staff` (moderators only), `news` |
+| `.forum-new-page`, `.forum-search-page`, `.forum-search-hit` | Starting a topic; forum search and one result (matches are in `<mark>`) |
+| `.forum-news`, `.forum-news-item` | The News topics above Browse |
+| `.title-discussion` | A title page's forum topics |
+| `.pager` | Page links under a paged list (`aria-current="page"` on the current one) |
 
 Anything not listed here may change in any version. That includes the generated `svelte-…` classes, `data-slot` attributes, and utility classes such as `rounded-lg` or `px-2.5` on menus, dialogs and drop-down lists.
 

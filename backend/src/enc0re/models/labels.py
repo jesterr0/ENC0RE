@@ -41,6 +41,8 @@ class MemberLabel(Base):
     # members with this label (the lowest of a member's overrides wins), or exempt.
     min_points: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     exempt: Mapped[bool] = mapped_column(default=False, server_default="false")
+    # Forum (docs/scope/forum.md, decision 1): members with this label moderate it.
+    forum_moderator: Mapped[bool] = mapped_column(default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (

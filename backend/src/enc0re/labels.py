@@ -223,6 +223,7 @@ def create_label(
     visible: bool = True,
     min_points: Decimal | float | None = None,
     exempt: bool = False,
+    forum_moderator: bool = False,
 ) -> MemberLabel:
     # Serialise creates so two at once can't both pass the limit.
     db.execute(select(func.pg_advisory_xact_lock(0x6C61_6265)))
@@ -239,6 +240,7 @@ def create_label(
         position=(db.scalar(select(func.max(MemberLabel.position))) or 0) + 1,
         min_points=_min_points(min_points),
         exempt=exempt,
+        forum_moderator=forum_moderator,
     )
     db.add(label)
     db.flush()
@@ -254,7 +256,7 @@ def update_label(db: Session, label: MemberLabel, **fields) -> MemberLabel:
         label.color = _color(fields["color"])
     if "icon" in fields:
         label.icon = _icon(fields["icon"])
-    for flag in ("colors_name", "visible", "exempt"):
+    for flag in ("colors_name", "visible", "exempt", "forum_moderator"):
         if flag in fields:
             setattr(label, flag, bool(fields[flag]))
     if "min_points" in fields:

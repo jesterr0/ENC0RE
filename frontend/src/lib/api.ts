@@ -32,6 +32,181 @@ export interface SessionInfo {
 	/** Tools whose newest release the member hasn't confirmed, and how many of those are important. */
 	tools_outdated: number;
 	tools_important_outdated: number;
+	/** The forum is on (docs/scope/forum.md). */
+	forum_enabled: boolean;
+	/** The member moderates the forum (a manager, or a label with "Forum moderator"). */
+	forum_moderator: boolean;
+	/** Topics with posts the member hasn't seen. */
+	forum_unread: number;
+}
+
+// ---------------------------------------------------------------- forum
+
+export type ForumAudience = 'members' | 'moderators';
+
+export interface ForumCategoryBrief {
+	id: number;
+	name: string;
+	slug: string;
+	description: string;
+	/** Who may start topics. */
+	topic_policy: ForumAudience;
+	/** "moderators": a staff room, hidden from members. */
+	visibility: ForumAudience;
+	replies_enabled: boolean;
+	/** Its newest topics show above Browse. */
+	is_news: boolean;
+	/** The caller may start a topic here. */
+	can_start: boolean;
+}
+
+export interface ForumCategory extends ForumCategoryBrief {
+	position: number;
+	topic_count: number;
+	post_count: number;
+	unread: number;
+	last: { topic_id: number; topic_title: string; author: string | null; at: string } | null;
+}
+
+export type ForumCategoryFields = Pick<
+	ForumCategoryBrief,
+	'name' | 'description' | 'topic_policy' | 'visibility' | 'replies_enabled' | 'is_news'
+>;
+
+export interface ForumLimits {
+	categories: number;
+	category_name: number;
+	category_description: number;
+	title: number;
+	body: number;
+	topics_per_page: number;
+	posts_per_page: number;
+}
+
+export interface ForumCategories {
+	categories: ForumCategory[];
+	moderator: boolean;
+	unread: number;
+	limits: ForumLimits;
+}
+
+export interface ForumLinkFields {
+	media_type: 'movie' | 'tv';
+	tmdb_id: number;
+	season: number | null;
+}
+
+export interface ForumLink extends ForumLinkFields {
+	title: string | null;
+	year: number | null;
+}
+
+export interface ForumTopicRow {
+	id: number;
+	title: string;
+	category: { id: number; name: string; slug: string };
+	author: string | null;
+	state: 'draft' | 'published';
+	pinned: boolean;
+	locked: boolean;
+	created_at: string;
+	published_at: string | null;
+	reply_count: number;
+	last_post_id: number | null;
+	last_post_at: string;
+	last_author: string | null;
+	unread: boolean;
+	link: ForumLink | null;
+}
+
+export interface ForumTopics {
+	category: ForumCategoryBrief;
+	topics: ForumTopicRow[];
+	page: number;
+	pages: number;
+	total: number;
+	moderator: boolean;
+}
+
+export interface ForumPost {
+	id: number;
+	author: string | null;
+	/** Markdown source; empty for a removed post unless the caller moderates. */
+	body: string;
+	body_html: string;
+	created_at: string;
+	edited_at: string | null;
+	edited_by: string | null;
+	removed: boolean;
+	removed_at: string | null;
+	removed_by: string | null;
+	/** The topic's first post. */
+	first: boolean;
+	can_edit: boolean;
+	can_remove: boolean;
+	can_restore: boolean;
+}
+
+export interface ForumTopicPage {
+	topic: ForumTopicRow;
+	category: ForumCategoryBrief;
+	posts: ForumPost[];
+	page: number;
+	pages: number;
+	total: number;
+	first_unread_post_id: number | null;
+	rights: { reply: boolean; edit: boolean; moderate: boolean; delete: boolean; publish: boolean };
+}
+
+export interface ForumTopicFields {
+	title: string;
+	body: string;
+	draft?: boolean;
+	link?: ForumLinkFields | null;
+}
+
+export interface ForumTopicPatch {
+	title?: string;
+	link?: ForumLinkFields | null;
+	pinned?: boolean;
+	locked?: boolean;
+	category_id?: number;
+}
+
+export interface ForumPostSaved {
+	id: number;
+	topic_id: number;
+	/** The page the post is on. */
+	page: number;
+}
+
+export interface ForumSearchHit {
+	post_id: number;
+	topic_id: number;
+	topic_title: string;
+	category_name: string;
+	category_slug: string;
+	author: string | null;
+	created_at: string;
+	/** Escaped text with <mark> around the matches. */
+	snippet_html: string;
+}
+
+export interface ForumSearch {
+	results: ForumSearchHit[];
+	page: number;
+	pages: number;
+	total: number;
+}
+
+export interface ForumNewsItem {
+	topic_id: number;
+	title: string;
+	category: { id: number; name: string; slug: string };
+	author: string | null;
+	published_at: string | null;
+	/** The first paragraph, rendered. */
+	excerpt_html: string;
 }
 
 // ---------------------------------------------------------------- tools
@@ -261,6 +436,8 @@ export interface MemberLabel {
 	min_points: number | null;
 	/** Contribution: always on track. */
 	exempt: boolean;
+	/** Forum: members with this label moderate it. */
+	forum_moderator: boolean;
 	/** Managers only; 0 for members. */
 	member_count: number;
 }
@@ -282,7 +459,7 @@ export interface LabelAssignment {
 
 export type LabelFields = Pick<
 	MemberLabel,
-	'name' | 'color' | 'icon' | 'colors_name' | 'visible' | 'min_points' | 'exempt'
+	'name' | 'color' | 'icon' | 'colors_name' | 'visible' | 'min_points' | 'exempt' | 'forum_moderator'
 >;
 
 /** A personal API token for the read API (/api/v1). The token itself is shown once. */
@@ -900,6 +1077,47 @@ export const api = {
 	ackAllTools: (releases: Record<number, number>) =>
 		request<ToolCounts>('POST', '/tools/ack-all', { releases }),
 	previewMarkdown: (text: string) => request<{ html: string }>('POST', '/tools/preview', { text }),
+	forumSettings: () => request<{ enabled: boolean }>('GET', '/forum/settings'),
+	updateForumSettings: (patch: { enabled?: boolean }) =>
+		request<{ enabled: boolean }>('PATCH', '/forum/settings', patch),
+	forumCategories: () => request<ForumCategories>('GET', '/forum/categories'),
+	createForumCategory: (body: ForumCategoryFields) =>
+		request<ForumCategoryBrief>('POST', '/forum/categories', body),
+	updateForumCategory: (id: number, patch: Partial<ForumCategoryFields>) =>
+		request<ForumCategoryBrief>('PATCH', `/forum/categories/${id}`, patch),
+	deleteForumCategory: (id: number) => request<void>('DELETE', `/forum/categories/${id}`),
+	orderForumCategories: (ids: number[]) => request<void>('PUT', '/forum/categories/order', { ids }),
+	forumTopics: (slug: string, page = 1) =>
+		request<ForumTopics>('GET', `/forum/categories/${encodeURIComponent(slug)}/topics?page=${page}`),
+	createForumTopic: (slug: string, body: ForumTopicFields) =>
+		request<{ id: number; post_id: number; category_slug: string; state: 'draft' | 'published' }>(
+			'POST',
+			`/forum/categories/${encodeURIComponent(slug)}/topics`,
+			body
+		),
+	forumTopic: (id: number, params: URLSearchParams) =>
+		request<ForumTopicPage>('GET', `/forum/topics/${id}?${params}`),
+	updateForumTopic: (id: number, patch: ForumTopicPatch) =>
+		request<ForumTopicRow>('PATCH', `/forum/topics/${id}`, patch),
+	publishForumTopic: (id: number) => request<ForumTopicRow>('POST', `/forum/topics/${id}/publish`),
+	deleteForumTopic: (id: number) => request<void>('DELETE', `/forum/topics/${id}`),
+	replyForumTopic: (id: number, body: string) =>
+		request<ForumPostSaved>('POST', `/forum/topics/${id}/posts`, { body }),
+	editForumPost: (id: number, body: string) =>
+		request<ForumPostSaved>('PATCH', `/forum/posts/${id}`, { body }),
+	removeForumPost: (id: number) => request<ForumPostSaved>('POST', `/forum/posts/${id}/remove`),
+	restoreForumPost: (id: number) => request<ForumPostSaved>('POST', `/forum/posts/${id}/restore`),
+	markForumRead: (topicId: number, postId: number) =>
+		request<{ unread: number }>('POST', `/forum/topics/${topicId}/read`, { post_id: postId }),
+	markForumAllRead: (categoryId: number | null = null) =>
+		request<{ unread: number }>('POST', '/forum/read-all', { category_id: categoryId }),
+	forumSearch: (q: string, page = 1) =>
+		request<ForumSearch>('GET', `/forum/search?q=${encodeURIComponent(q)}&page=${page}`),
+	forumNews: () => request<{ items: ForumNewsItem[] }>('GET', '/forum/news'),
+	dismissForumNews: (topicId: number) => request<void>('POST', `/forum/news/${topicId}/dismiss`),
+	forumTitleTopics: (mediaType: string, tmdbId: number) =>
+		request<{ topics: ForumTopicRow[] }>('GET', `/forum/titles/${mediaType}/${tmdbId}`),
+	previewForumMarkdown: (text: string) => request<{ html: string }>('POST', '/forum/preview', { text }),
 	catalogStatus: () => request<CatalogStatus>('GET', '/catalog/status'),
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
 

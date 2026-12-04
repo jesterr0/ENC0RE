@@ -16,6 +16,7 @@
 	import Poster from './Poster.svelte';
 	import { imdbPage, tmdbPage } from './tmdb.ts';
 	import MemberName from './MemberName.svelte';
+	import TitleDiscussion from './TitleDiscussion.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import Select from './components/Select.svelte';
 	import { session } from './session.svelte.ts';
@@ -398,6 +399,10 @@
 				</ul>
 			{/if}
 		</section>
+
+		{#if session.info?.forum_enabled}
+			<TitleDiscussion {mediaType} {tmdbId} title={data.title ?? ''} />
+		{/if}
 
 		{#if data.releases.length}
 			<section aria-labelledby="releases-heading">

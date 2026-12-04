@@ -68,6 +68,8 @@ DEFAULTS: dict[str, Any] = {
     "tools.enabled": False,
     # Members tick "I'm up to date" per tool; off hides the ticks and counts.
     "tools.acknowledgments": True,
+    # Forum module (enc0re.forum, docs/scope/forum.md). Off by default.
+    "forum.enabled": False,
 }
 
 

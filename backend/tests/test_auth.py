@@ -25,6 +25,9 @@ def test_fresh_install_needs_setup(client):
         "tools_acknowledgments": False,
         "tools_outdated": 0,
         "tools_important_outdated": 0,
+        "forum_enabled": False,
+        "forum_moderator": False,
+        "forum_unread": 0,
     }
 
 

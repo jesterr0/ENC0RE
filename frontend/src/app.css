@@ -385,6 +385,35 @@
 	}
 
 	/* A unit a manager blocked new claims on (BlockedBadge.svelte). */
+	/* A link that looks like the primary button ("New topic"). */
+	.button-link {
+		display: inline-block;
+		padding: 0.4rem 0.9rem;
+		border-radius: var(--radius-lg);
+		background: var(--button);
+		color: var(--button-text);
+		font-weight: 500;
+		text-decoration: none;
+	}
+	/* Forum topic and category tags: Pinned, Locked, Draft, Moderators only (docs/scope/forum.md). */
+	.forum-tag {
+		display: inline-block;
+		padding: 0 0.45em;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--muted);
+		font-size: var(--text-xs);
+		font-weight: 500;
+		white-space: nowrap;
+		vertical-align: middle;
+	}
+	.forum-tag[data-tag='new'] {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.forum-tag[data-tag='draft'] {
+		border-style: dashed;
+	}
 	.title-blocked-badge {
 		display: inline-block;
 		margin-inline-start: 0.35em;

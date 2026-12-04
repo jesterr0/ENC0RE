@@ -22,6 +22,16 @@ from enc0re.models.events import (
     OutboxDelivery,
     OutboxEvent,
 )
+from enc0re.models.forum import (
+    FORUM_AUDIENCES,
+    TOPIC_STATES,
+    ForumCategory,
+    ForumNewsDismissal,
+    ForumPost,
+    ForumRead,
+    ForumReadMark,
+    ForumTopic,
+)
 from enc0re.models.labels import MemberLabel, MemberLabelAssignment
 from enc0re.models.links import LINK_KINDS, AccessLink
 from enc0re.models.settings import InstanceSetting, VariantProfile
@@ -70,6 +80,14 @@ __all__ = [
     "ClaimEvent",
     "HiddenSuggestion",
     "TitleBlock",
+    "FORUM_AUDIENCES",
+    "TOPIC_STATES",
+    "ForumCategory",
+    "ForumNewsDismissal",
+    "ForumPost",
+    "ForumRead",
+    "ForumReadMark",
+    "ForumTopic",
     "InstanceSetting",
     "Release",
     "ReleaseSource",

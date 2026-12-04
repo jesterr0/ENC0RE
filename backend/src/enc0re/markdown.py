@@ -1,4 +1,4 @@
-"""Markdown for manager-written text (tools, changelogs).
+"""Markdown for written text: tools, changelogs and forum posts (members write those).
 
 CommonMark plus tables and strikethrough, raw HTML off, then cleaned with nh3
 to a fixed list of tags. No images (docs/scope/tools.md, decision 5): a

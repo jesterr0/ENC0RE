@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 
+from enc0re import forum
 from enc0re.auth.links import consume_link, find_usable_link
 from enc0re.auth.passwords import (
     hash_password,
@@ -59,6 +60,10 @@ class MeOut(BaseModel):
     tools_acknowledgments: bool = False
     tools_outdated: int = 0
     tools_important_outdated: int = 0
+    # Forum: on, whether the member moderates it, topics with posts they haven't seen.
+    forum_enabled: bool = False
+    forum_moderator: bool = False
+    forum_unread: int = 0
 
 
 class SetupIn(BaseModel):
@@ -102,20 +107,26 @@ def get_session(db: Db, session: CurrentSession) -> MeOut:
         csrf_token=session.csrf_token if session else None,
         needs_setup=_needs_setup(db),
         group_name=get_setting(db, "group.name"),
-        **_modules(db, session.user.id if session else None),
+        **_modules(db, session.user if session else None),
     )
 
 
-def _modules(db: Db, member_id: int | None) -> dict:
-    """MeOut's optional-module fields: which modules are on, and the member's tools counts."""
+def _modules(db: Db, user: User | None) -> dict:
+    """MeOut's optional-module fields: which modules are on, and the member's
+    counts for the nav badges."""
     acks = tools_acknowledgments(db)
-    outdated, important = outdated_counts(db, member_id) if acks and member_id else (0, 0)
+    outdated, important = outdated_counts(db, user.id) if acks and user else (0, 0)
+    forum_on = forum.enabled(db)
+    reader = forum.viewer(db, user) if forum_on and user else None
     return {
         "contribution_enabled": bool(get_setting(db, "contribution.enabled")),
         "tools_enabled": tools_enabled(db),
         "tools_acknowledgments": acks,
         "tools_outdated": outdated,
         "tools_important_outdated": important,
+        "forum_enabled": forum_on,
+        "forum_moderator": bool(reader and reader.moderator),
+        "forum_unread": forum.unread_count(db, reader) if reader else 0,
     }
 
 
@@ -141,7 +152,7 @@ def first_run_setup(body: SetupIn, db: Db, response: Response) -> MeOut:
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=body.group_name.strip(),
-        **_modules(db, user.id),
+        **_modules(db, user),
     )
 
 
@@ -175,7 +186,7 @@ def login(body: LoginIn, request: Request, db: Db, response: Response) -> MeOut:
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=get_setting(db, "group.name"),
-        **_modules(db, user.id),
+        **_modules(db, user),
     )
 
 
@@ -247,7 +258,7 @@ def accept_invite(token: str, body: AcceptInviteIn, db: Db, response: Response) 
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=get_setting(db, "group.name"),
-        **_modules(db, user.id),
+        **_modules(db, user),
     )
 
 
@@ -273,5 +284,5 @@ def reset_password(token: str, body: ResetPasswordIn, db: Db, response: Response
         csrf_token=session.csrf_token,
         needs_setup=False,
         group_name=get_setting(db, "group.name"),
-        **_modules(db, user.id),
+        **_modules(db, user),
     )

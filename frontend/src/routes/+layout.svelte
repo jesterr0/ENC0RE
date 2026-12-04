@@ -144,6 +144,16 @@
 							>{/if}</a
 					>
 				{/if}
+				{#if session.info.forum_enabled}
+					{@const unread = session.info.forum_unread}
+					<a href="/forum" aria-current={page.url.pathname.startsWith('/forum') ? 'page' : undefined}
+						>Forum{#if unread}<span class="nav-count" title={`${unread} topic${unread === 1 ? '' : 's'} with new posts`}
+								><span aria-hidden="true">{unread}</span><span class="visually-hidden"
+									>, {unread} with new posts</span
+								></span
+							>{/if}</a
+					>
+				{/if}
 				{#if session.info.contribution_enabled}
 					<a href="/contribution" aria-current={page.url.pathname === '/contribution' ? 'page' : undefined}
 						>Contribution</a

@@ -37,6 +37,8 @@ class LabelOut(BaseModel):
     # Contribution (part 2): a minimum override, or exempt.
     min_points: float | None
     exempt: bool
+    # Forum: members with this label moderate it (docs/scope/forum.md).
+    forum_moderator: bool
     # Managers only; 0 for members.
     member_count: int = 0
 
@@ -58,6 +60,7 @@ class LabelIn(BaseModel):
     visible: bool = True
     min_points: float | None = None
     exempt: bool = False
+    forum_moderator: bool = False
 
 
 class LabelPatch(BaseModel):
@@ -68,6 +71,7 @@ class LabelPatch(BaseModel):
     visible: bool | None = None
     min_points: float | None = None
     exempt: bool | None = None
+    forum_moderator: bool | None = None
 
 
 class OrderIn(BaseModel):
@@ -94,6 +98,7 @@ def label_out(label: MemberLabel, count: int = 0) -> LabelOut:
         position=label.position,
         min_points=float(label.min_points) if label.min_points is not None else None,
         exempt=label.exempt,
+        forum_moderator=label.forum_moderator,
         member_count=count,
     )
 

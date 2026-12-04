@@ -10,7 +10,9 @@
 		value = $bindable(''),
 		maxlength,
 		rows = 6,
-		required = false
+		required = false,
+		// The managers' Tools preview by default; the forum passes its own (any member).
+		preview = api.previewMarkdown
 	}: {
 		id: string;
 		label: string;
@@ -18,6 +20,7 @@
 		maxlength: number;
 		rows?: number;
 		required?: boolean;
+		preview?: (text: string) => Promise<{ html: string }>;
 	} = $props();
 
 	let previewing = $state(false);
@@ -29,7 +32,7 @@
 		error = null;
 		html = '';
 		try {
-			html = (await api.previewMarkdown(value)).html;
+			html = (await preview(value)).html;
 		} catch (e) {
 			error = (e as Error).message;
 		}
@@ -83,6 +86,10 @@
 		width: 100%;
 		resize: vertical;
 		font-family: ui-monospace, monospace;
+		/* Grows with the text where supported; elsewhere `rows` and the resize handle. */
+		field-sizing: content;
+		min-block-size: 6lh;
+		max-block-size: 30lh;
 	}
 	.md-preview {
 		min-block-size: 6rem;
