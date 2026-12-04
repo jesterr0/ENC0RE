@@ -38,6 +38,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - **Releases** has a filter per qualifier (Cut, Extra): Any, None (releases without one) or a value. `GET /api/releases` takes repeated `qualifier=key=value` (`key=` for none) and returns the profile's `qualifiers` for the dropdowns.
 
 ### Fixed
+- The upgrade check (`scripts/upgrade_check.py`, CI job `upgrade`) failed any upgrade that added a field to a checked API response, such as the group settings added since 0.1.0; it now checks that everything the old core served is still there and unchanged. The adapter test kit's own tests expected only release source contract 1.0.
 - Adapter test kit: the fake core recorded a request only after answering it, so a check could miss an adapter's last batch now and then (seen as a flaky `test_replay_from_scratch_changes_nothing`). It now records first.
 - Members: the table's headers sat one column off after the API tokens column was added; it now has its own "API tokens" header.
 - The worker no longer stalls when TMDB-Service's database is unreachable: the catalog connection gives up after 10 seconds per address, so matching, expiry and event delivery keep running. Before, a refresh could hang the whole worker loop.

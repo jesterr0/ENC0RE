@@ -330,6 +330,22 @@ def views(api: Api, dropped: int) -> dict:
     }
 
 
+def kept(before, after) -> bool:
+    """`after` still has everything `before` had, unchanged. A newer core may add
+    fields (a minor version only adds), so extra keys in `after` are fine."""
+    if isinstance(before, dict):
+        return isinstance(after, dict) and all(
+            k in after and kept(v, after[k]) for k, v in before.items()
+        )
+    if isinstance(before, list):
+        return (
+            isinstance(after, list)
+            and len(after) == len(before)
+            and all(kept(b, a) for b, a in zip(before, after, strict=True))
+        )
+    return before == after
+
+
 def lines(path: Path) -> list[dict]:
     if not path.exists():
         return []
@@ -434,7 +450,7 @@ def check_upgrade(old_ref: str, admin: str, work: Path) -> int:
         check(api.get("/api/version")["version"] == new_version, "the new core is serving")
         after = views(api, made["dropped"])
         for key in before:
-            check(after[key] == before[key], f"{key} changed during the upgrade")
+            check(kept(before[key], after[key]), f"{key} changed during the upgrade")
 
         step("the adapter feeds an episode and a season pack; the worker completes the claim")
         time.sleep(1)  # published after the claim was made
@@ -470,7 +486,7 @@ def check_upgrade(old_ref: str, admin: str, work: Path) -> int:
         check(claim["completion"] is not None, "the claim links its release")
         for key in before:
             check(
-                views(api, made["dropped"])[key] == before[key],
+                kept(before[key], views(api, made["dropped"])[key]),
                 f"{key} changed after completion",
             )
     finally:
