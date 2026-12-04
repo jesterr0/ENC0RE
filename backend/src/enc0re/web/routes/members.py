@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import aliased
 
+from enc0re import activity
 from enc0re.auth.links import (
     INVITE_MAX_DAYS,
     RESET_MAX_HOURS,
@@ -133,7 +134,7 @@ def _other_active_managers(db: Db, user_id: int) -> int:
 
 
 @router.patch("/members/{user_id}", response_model=MemberOut)
-def update_member(user_id: int, body: MemberPatch, db: Db, _manager: Manager) -> MemberOut:
+def update_member(user_id: int, body: MemberPatch, db: Db, manager: Manager) -> MemberOut:
     # Lock managers so two concurrent demotions cannot both pass the last-manager check.
     db.execute(select(User.id).where(User.role == "manager").with_for_update())
     user = db.get(User, user_id)
@@ -150,15 +151,22 @@ def update_member(user_id: int, body: MemberPatch, db: Db, _manager: Manager) ->
             status.HTTP_409_CONFLICT, "The group must keep at least one active manager."
         )
 
-    if body.role is not None:
+    target = activity.member_target(user)
+    if body.role is not None and body.role != user.role:
+        activity.record(
+            db, manager, "member.role_changed", target, changes={"role": [user.role, body.role]}
+        )
         user.role = body.role
+    if body.is_active is not None and body.is_active != user.is_active:
+        action = "member.reactivated" if body.is_active else "member.deactivated"
+        activity.record(db, manager, action, target)
     if body.is_active is not None:
         user.is_active = body.is_active
         if not body.is_active:
             end_all_sessions(db, user.id)
             revoke_all_tokens(db, user.id)
     db.commit()
-    return next(m for m in list_members(db, _manager) if m.id == user.id)
+    return next(m for m in list_members(db, manager) if m.id == user.id)
 
 
 @router.delete("/members/{user_id}/avatar", response_model=MemberOut)
@@ -168,6 +176,7 @@ def delete_member_avatar(user_id: int, db: Db, manager: Manager) -> MemberOut:
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
     remove_avatar(db, user)
+    activity.record(db, manager, "member.avatar_removed", activity.member_target(user))
     db.commit()
     return next(m for m in list_members(db, manager) if m.id == user.id)
 
@@ -233,6 +242,9 @@ def create_password_reset(user_id: int, body: ResetIn, db: Db, manager: Manager)
     if not user.is_active:
         raise HTTPException(status.HTTP_409_CONFLICT, "Reactivate the member first.")
     issued = issue_password_reset(db, user=user, hours=body.hours, created_by=manager)
+    activity.record(
+        db, manager, "member.reset_link", activity.member_target(user), hours=body.hours
+    )
     db.commit()
     return IssuedLinkOut(
         id=issued.link.id, path=f"/reset/{issued.token}", expires_at=issued.link.expires_at
@@ -273,6 +285,15 @@ def list_invites(db: Db, _manager: Manager) -> list[InviteOut]:
 def create_invite(body: InviteIn, db: Db, manager: Manager) -> IssuedLinkOut:
     note = body.note.strip() if body.note else None
     issued = issue_invite(db, role=body.role, days=body.days, created_by=manager, note=note or None)
+    db.flush()
+    activity.record(
+        db,
+        manager,
+        "member.invited",
+        ("invite", issued.link.id, note or f"#{issued.link.id}"),
+        role=body.role,
+        days=body.days,
+    )
     db.commit()
     return IssuedLinkOut(
         id=issued.link.id, path=f"/join/{issued.token}", expires_at=issued.link.expires_at
@@ -280,10 +301,13 @@ def create_invite(body: InviteIn, db: Db, manager: Manager) -> IssuedLinkOut:
 
 
 @router.post("/invites/{invite_id}/revoke", status_code=status.HTTP_204_NO_CONTENT)
-def revoke_invite(invite_id: int, db: Db, _manager: Manager) -> None:
+def revoke_invite(invite_id: int, db: Db, manager: Manager) -> None:
     link = db.get(AccessLink, invite_id)
     if link is None or link.kind != "invite":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Invite not found.")
     if link.used_at is None and link.revoked_at is None:
         link.revoked_at = datetime.now(UTC)
+        activity.record(
+            db, manager, "member.invite_revoked", ("invite", link.id, link.note or f"#{link.id}")
+        )
         db.commit()

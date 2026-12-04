@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from enc0re import activity
 from enc0re.matching.queue import requeue
 from enc0re.models import Claim, User
 from enc0re.settings import enabled_scopes, get_setting, set_setting
@@ -163,6 +164,26 @@ def get_group(db: Db, _user: CurrentUser) -> GroupOut:
 
 @router.patch("/group", response_model=GroupOut)
 def update_group(body: GroupPatch, db: Db, manager: Manager) -> GroupOut:
+    with activity.watch_settings(db, manager, "settings.group", GROUP_SETTING_KEYS):
+        _apply_group(body, db, manager)
+    db.commit()
+    return _group_out(db)
+
+
+GROUP_SETTING_KEYS = (
+    "group.name",
+    "claims.scopes",
+    "claims.active_limit",
+    "claims.existing_release_rule",
+    "claims.lifetime_days",
+    "claims.reminder_days",
+    "matching.group_tags",
+    "matching.tolerance_hours",
+    "catalog.refresh_interval_hours",
+)
+
+
+def _apply_group(body: GroupPatch, db: Db, manager: Manager) -> None:
     if body.name is not None:
         set_setting(db, "group.name", body.name.strip(), actor_id=manager.id)
     if body.scopes is not None:
@@ -191,8 +212,6 @@ def update_group(body: GroupPatch, db: Db, manager: Manager) -> GroupOut:
         set_setting(
             db, "catalog.refresh_interval_hours", body.catalog_refresh_hours, actor_id=manager.id
         )
-    db.commit()
-    return _group_out(db)
 
 
 @router.post("/variant-profile/preview", response_model=ProfileChangeOut)
@@ -207,6 +226,14 @@ def preview_profile(body: ProfileDef, db: Db, manager: Manager) -> ProfileChange
 @router.put("/variant-profile", response_model=ProfileChangeOut)
 def replace_profile(body: ProfileDef, db: Db, manager: Manager) -> ProfileChangeOut:
     change = apply_profile(db, body, manager.id)
+    activity.record(
+        db,
+        manager,
+        "settings.variant_profile",
+        ("site", None, f"version {change.version}"),
+        rekeyed_claims=change.rekeyed_claims or None,
+        rekeyed_releases=change.rekeyed_releases or None,
+    )
     # Attributes and qualifiers decide what a release name means: match again
     # what waits for review or was ignored (completed claims never reopen).
     requeue(db, statuses=("unresolved", "ignored"))

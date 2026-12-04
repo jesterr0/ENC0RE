@@ -163,6 +163,9 @@
 					<a href="/members" aria-current={page.url.pathname === '/members' ? 'page' : undefined}
 						>Members</a
 					>
+					<a href="/activity" aria-current={page.url.pathname === '/activity' ? 'page' : undefined}
+						>Activity</a
+					>
 					<a href="/settings" aria-current={page.url.pathname === '/settings' ? 'page' : undefined}
 						>Settings</a
 					>

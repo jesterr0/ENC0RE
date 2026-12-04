@@ -9,6 +9,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, Field
 
+from enc0re import activity
 from enc0re.markdown import render
 from enc0re.models import Tool, ToolRelease
 from enc0re.settings import get_setting, set_setting
@@ -82,10 +83,12 @@ def get_settings(db: Db, _manager: Manager) -> SettingsOut:
 
 @router.patch("/settings", response_model=SettingsOut)
 def patch_settings(body: SettingsPatch, db: Db, manager: Manager) -> SettingsOut:
-    for name in ("enabled", "acknowledgments"):
-        value = getattr(body, name)
-        if value is not None:
-            set_setting(db, f"tools.{name}", value, actor_id=manager.id)
+    keys = ("tools.enabled", "tools.acknowledgments")
+    with activity.watch_settings(db, manager, "settings.tools", keys):
+        for name in ("enabled", "acknowledgments"):
+            value = getattr(body, name)
+            if value is not None:
+                set_setting(db, f"tools.{name}", value, actor_id=manager.id)
     return _settings(db)
 
 
@@ -278,26 +281,48 @@ def saved(tool: Tool) -> ToolSavedOut:
 @router.post(
     "", response_model=ToolSavedOut, status_code=status.HTTP_201_CREATED, dependencies=Enabled
 )
-def post_tool(body: ToolIn, db: Db, _manager: Manager) -> ToolSavedOut:
-    return saved(create_tool(db, body.name, body.description, body.download_url))
+def post_tool(body: ToolIn, db: Db, manager: Manager) -> ToolSavedOut:
+    tool = create_tool(db, body.name, body.description, body.download_url)
+    db.flush()
+    activity.record(db, manager, "tool.created", ("tool", tool.id, tool.name))
+    return saved(tool)
+
+
+TOOL_FIELDS = ("name", "description", "download_url")
+
+
+def _release_target(db: Db, release: ToolRelease) -> tuple[str, int, str]:
+    tool = db.get(Tool, release.tool_id)
+    return ("tool_release", release.id, f"{tool.name if tool else 'tool'} {release.version}")
 
 
 @router.patch("/{tool_id}", response_model=ToolSavedOut, dependencies=Enabled)
-def patch_tool(tool_id: int, body: ToolPatch, db: Db, _manager: Manager) -> ToolSavedOut:
+def patch_tool(tool_id: int, body: ToolPatch, db: Db, manager: Manager) -> ToolSavedOut:
     fields = body.model_dump(exclude_unset=True)
     # null only clears the link; a null name or description means "unchanged".
     fields = {k: v for k, v in fields.items() if v is not None or k == "download_url"}
-    return saved(update_tool(db, _tool(db, tool_id), **fields))
+    tool = _tool(db, tool_id)
+    before = {f: getattr(tool, f) for f in TOOL_FIELDS}
+    update_tool(db, tool, **fields)
+    diff = activity.changes(
+        before, {f: getattr(tool, f) for f in TOOL_FIELDS}, long=("description",)
+    )
+    if diff:
+        activity.record(db, manager, "tool.edited", ("tool", tool.id, tool.name), changes=diff)
+    return saved(tool)
 
 
 @router.delete("/{tool_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=Enabled)
-def delete_tool(tool_id: int, db: Db, _manager: Manager) -> None:
-    db.delete(_tool(db, tool_id))
+def delete_tool(tool_id: int, db: Db, manager: Manager) -> None:
+    tool = _tool(db, tool_id)
+    activity.record(db, manager, "tool.deleted", ("tool", tool.id, tool.name))
+    db.delete(tool)
 
 
 @router.put("/order", status_code=status.HTTP_204_NO_CONTENT, dependencies=Enabled)
-def put_order(body: OrderIn, db: Db, _manager: Manager) -> None:
+def put_order(body: OrderIn, db: Db, manager: Manager) -> None:
     reorder(db, body.ids)
+    activity.record(db, manager, "tool.reordered")
 
 
 # ---------------------------------------------------------------- managers: releases
@@ -344,21 +369,39 @@ def post_release(tool_id: int, body: ReleaseIn, db: Db, manager: Manager) -> Rel
         important=body.important,
         announce=body.announce,
     )
+    db.flush()
+    activity.record(
+        db,
+        manager,
+        "tool.release_published",
+        _release_target(db, release),
+        important=release.important or None,
+    )
     return ReleaseSavedOut.model_validate(release, from_attributes=True)
 
 
 @router.patch("/releases/{release_id}", response_model=ReleaseSavedOut, dependencies=Enabled)
 def patch_release(release_id: int, body: ReleasePatch, db: Db, manager: Manager) -> ReleaseSavedOut:
     fields = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
-    release = edit_release(db, manager, _release(db, release_id), **fields)
+    release = _release(db, release_id)
+    keys = ("version", "changelog", "important")
+    before = {k: getattr(release, k) for k in keys}
+    edit_release(db, manager, release, **fields)
+    diff = activity.changes(before, {k: getattr(release, k) for k in keys}, long=("changelog",))
+    if diff:
+        activity.record(
+            db, manager, "tool.release_edited", _release_target(db, release), changes=diff
+        )
     return ReleaseSavedOut.model_validate(release, from_attributes=True)
 
 
 @router.delete(
     "/releases/{release_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=Enabled
 )
-def delete_release(release_id: int, db: Db, _manager: Manager) -> None:
-    db.delete(_release(db, release_id))
+def delete_release(release_id: int, db: Db, manager: Manager) -> None:
+    release = _release(db, release_id)
+    activity.record(db, manager, "tool.release_deleted", _release_target(db, release))
+    db.delete(release)
 
 
 # ---------------------------------------------------------------- Markdown preview

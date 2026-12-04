@@ -277,6 +277,8 @@
 							</td>
 							<td data-label="Status">{m.is_active ? 'Active' : 'Deactivated'}</td>
 							<td class="actions-cell"><div class="actions">
+								<a class="small" href={`/activity?target=member:${m.id}`}
+									aria-label={`Activity about ${m.username}`}>Activity</a>
 								{#if m.is_active}
 									<button class="secondary small" onclick={() => resetPassword(m)}>Reset password</button>
 									<button class="secondary small" onclick={() => setActive(m, false)}>Deactivate</button>

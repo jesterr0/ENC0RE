@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import func, select
 
+from enc0re import activity
 from enc0re.contribution import (
     STATUS_ORDER,
     ContributionError,
@@ -103,6 +104,29 @@ def get_settings(db: Db, _manager: Manager) -> SettingsOut:
 
 @router.patch("/settings", response_model=SettingsOut)
 def update_settings(body: SettingsPatch, db: Db, manager: Manager) -> SettingsOut:
+    keys = [f"contribution.{n}" for n in CONTRIBUTION_SETTINGS]
+    with activity.watch_settings(
+        db, manager, "settings.contribution", keys, long=("contribution.rules",)
+    ):
+        _apply_settings(body, db, manager)
+    backfilled = backfill(db) if body.backfill else None
+    refresh_standings(db)
+    db.commit()
+    return _settings_out(db, backfilled)
+
+
+CONTRIBUTION_SETTINGS = (
+    "enabled",
+    "rules",
+    "window_days",
+    "round_up_seasons",
+    "grace_days",
+    "warning_days",
+    "minimum",
+)
+
+
+def _apply_settings(body: SettingsPatch, db: Db, manager: Manager) -> None:
     if body.rules is not None:
         try:
             Rules(rules=body.rules)
@@ -116,10 +140,6 @@ def update_settings(body: SettingsPatch, db: Db, manager: Manager) -> SettingsOu
             set_setting(db, f"contribution.{name}", value, actor_id=manager.id)
     if "minimum" in body.model_fields_set:
         set_setting(db, "contribution.minimum", body.minimum, actor_id=manager.id)
-    backfilled = backfill(db) if body.backfill else None
-    refresh_standings(db)
-    db.commit()
-    return _settings_out(db, backfilled)
 
 
 # ---------------------------------------------------------------- views
@@ -304,13 +324,34 @@ def add_adjustment(member_id: int, body: AdjustIn, db: Db, manager: Manager) -> 
         raise ContributionError(422, "zero_points", "An adjustment needs points.")
     _view(db, member_id)  # an active member
     adjust(db, member_id, body.points, body.reason.strip(), manager)
+    member = db.get(User, member_id)
+    activity.record(
+        db,
+        manager,
+        "contribution.adjusted",
+        activity.member_target(member),
+        points=body.points,
+        reason=body.reason.strip(),
+    )
     db.commit()
     return _member_out(db, _view(db, member_id))
 
 
 @router.put("/entries/{entry_id}/points", response_model=MemberOut, dependencies=Enabled)
 def set_points(entry_id: int, body: PointsIn, db: Db, manager: Manager) -> MemberOut:
+    old = db.get(ContributionEntry, entry_id)
+    before = old.points if old is not None else None
     entry = set_value(db, entry_id, body.points, body.reason.strip(), manager)
+    claim = db.get(Claim, entry.claim_id) if entry.claim_id else None
+    activity.record(
+        db,
+        manager,
+        "contribution.value_set",
+        activity.member_target(db.get(User, entry.member_id)),
+        claim=activity.claim_target(claim)[2] if claim else None,
+        changes={"points": [before, entry.points]},
+        reason=body.reason.strip(),
+    )
     db.commit()
     return _member_out(db, _view(db, entry.member_id))
 
@@ -320,8 +361,15 @@ class RecomputeOut(BaseModel):
 
 
 @router.post("/members/{member_id}/recompute", response_model=RecomputeOut, dependencies=Enabled)
-def recompute(member_id: int, db: Db, _manager: Manager) -> RecomputeOut:
+def recompute(member_id: int, db: Db, manager: Manager) -> RecomputeOut:
     _view(db, member_id)
     changed = recompute_member(db, member_id)
+    activity.record(
+        db,
+        manager,
+        "contribution.recomputed",
+        activity.member_target(db.get(User, member_id)),
+        changed=changed,
+    )
     db.commit()
     return RecomputeOut(changed=changed)

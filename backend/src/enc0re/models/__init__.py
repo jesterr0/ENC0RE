@@ -1,5 +1,6 @@
 """All ORM models. Import from here so Alembic sees the full metadata."""
 
+from enc0re.models.activity import ActivityEntry
 from enc0re.models.catalog import (
     MEDIA_TYPES,
     CatalogEpisodeGroupPart,
@@ -50,6 +51,7 @@ from enc0re.models.work import (
 )
 
 __all__ = [
+    "ActivityEntry",
     "ENTRY_KINDS",
     "STANDINGS",
     "ContributionEntry",

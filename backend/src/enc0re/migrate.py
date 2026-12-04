@@ -20,6 +20,7 @@ def alembic_config(database_url: str | None = None) -> AlembicConfig:
 
 # Development builds before 0.1.0 had migrations 0001-0012, squashed into 0001
 # before release. A database at the old head has exactly the squashed schema.
+# So no later migration may use the ID "0012": the numbering goes 0011, 0013.
 SQUASHED = {"0012": "0001"}
 
 

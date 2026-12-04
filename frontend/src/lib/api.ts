@@ -864,6 +864,33 @@ export interface ReleaseItem {
 	seen_on: { source: string; source_label: string; url: string | null; published_at: string }[];
 }
 
+/** One manager action in the activity log (docs/scope/activity-log.md). */
+export interface ActivityEntry {
+	id: number;
+	at: string;
+	/** null when the account was deleted; actor_name keeps its name. */
+	actor_id: number | null;
+	actor_name: string;
+	action: string;
+	area: string;
+	/** Follows the actor's name; "{target}" marks where the target goes. */
+	sentence: string;
+	target_type: string;
+	target_id: number | null;
+	target_label: string;
+	/** `changes` maps a field to [before, after], or null for long text that changed. */
+	details: Record<string, unknown> & { changes?: Record<string, [unknown, unknown] | null> };
+}
+
+export interface ActivityPage {
+	total: number;
+	page: number;
+	page_size: number;
+	items: ActivityEntry[];
+	areas: { key: string; name: string }[];
+	actors: { id: number; username: string }[];
+}
+
 export interface ReleasePage {
 	items: ReleaseItem[];
 	total: number;
@@ -1247,6 +1274,7 @@ export const api = {
 		request<ReleaseSourceCreated>('POST', `/sources/${id}/rotate-token`),
 	sightings: (q: URLSearchParams) => request<SightingPage>('GET', `/sightings?${q}`),
 	releases: (q: URLSearchParams) => request<ReleasePage>('GET', `/releases?${q}`),
+	activity: (q: URLSearchParams) => request<ActivityPage>('GET', `/activity?${q}`),
 	dismissSighting: (id: number, reason: string) =>
 		request<Sighting>('POST', `/sightings/${id}/dismiss`, { reason: reason || null }),
 	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),

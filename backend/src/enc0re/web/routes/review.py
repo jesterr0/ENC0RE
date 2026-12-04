@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import aliased
 
+from enc0re import activity
 from enc0re.claiming import ClaimError
 from enc0re.events import enabled_names, retry_delivery
 from enc0re.matching.apply import process_sighting
@@ -207,12 +208,15 @@ def dismiss(sighting_id: int, body: DismissIn, db: Db, manager: Manager) -> Sigh
     s.match_status = "dismissed"
     note = (body.reason or "").strip()
     s.match_detail = f"Dismissed by {manager.username}" + (f": {note}" if note else ".")
+    activity.record(
+        db, manager, "sighting.dismissed", ("sighting", s.id, s.raw_name), reason=note or None
+    )
     db.commit()
     return _sighting(db, sighting_id)
 
 
 @router.post("/sightings/{sighting_id}/rematch", response_model=SightingOut)
-def rematch(sighting_id: int, db: Db, _manager: Manager) -> SightingOut:
+def rematch(sighting_id: int, db: Db, manager: Manager) -> SightingOut:
     """Queue the sighting for matching again (the worker picks it up)."""
     s = _locked_sighting(db, sighting_id)
     if s.match_reason == "completed":
@@ -221,6 +225,7 @@ def rematch(sighting_id: int, db: Db, _manager: Manager) -> SightingOut:
     s.match_reason = s.match_detail = s.last_error = None
     s.attempts = 0
     s.next_attempt_at = None
+    activity.record(db, manager, "sighting.rematched", ("sighting", s.id, s.raw_name))
     db.commit()
     return _sighting(db, sighting_id)
 
@@ -244,6 +249,7 @@ def confirm(sighting_id: int, db: Db, manager: Manager) -> SightingOut:
     s.next_attempt_at = None
     db.flush()
     process_sighting(db, s.id)
+    activity.record(db, manager, "sighting.confirmed", ("sighting", s.id, s.raw_name))
     db.commit()
     return _sighting(db, sighting_id)
 
@@ -276,6 +282,15 @@ def complete_manually(claim_id: int, body: CompleteIn, db: Db, manager: Manager)
         if db.get(Claim, claim_id) is None:
             raise ClaimError(404, "not_found", "No such claim.")
         raise ClaimError(409, "not_active", "This claim is no longer active.")
+    activity.record(
+        db,
+        manager,
+        "claim.completed",
+        activity.claim_target(claim),
+        reason=reason,
+        sighting=sighting.raw_name if sighting is not None else None,
+        **activity.claim_details(db, claim),
+    )
     if sighting is not None:
         sighting.match_status = "matched"
         sighting.match_reason = "completed"
@@ -393,7 +408,10 @@ def list_deliveries(
 
 
 @router.post("/deliveries/{delivery_id}/retry", status_code=204)
-def retry(delivery_id: int, db: Db, _manager: Manager) -> None:
+def retry(delivery_id: int, db: Db, manager: Manager) -> None:
     if not retry_delivery(db, delivery_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such undelivered delivery.")
+    delivery = db.get(OutboxDelivery, delivery_id)
+    label = f"#{delivery_id}" + (f" to {delivery.consumer}" if delivery else "")
+    activity.record(db, manager, "delivery.retried", ("delivery", delivery_id, label))
     db.commit()

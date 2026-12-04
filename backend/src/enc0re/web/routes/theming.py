@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
+from enc0re import activity
 from enc0re.branding import Palette
 from enc0re.css import CssRejected, check_css
 from enc0re.models import Theme
@@ -136,6 +137,16 @@ def get_theming(db: Db, _manager: Manager) -> ThemingOut:
 
 @router.patch("/theming", response_model=ThemingOut)
 def update_theming(body: ThemingPatch, db: Db, manager: Manager) -> ThemingOut:
+    keys = ("branding.site_css", "branding.personal_css", "branding.default_theme")
+    with activity.watch_settings(
+        db, manager, "settings.theming", keys, long=("branding.site_css",)
+    ):
+        _apply_theming(body, db, manager)
+    db.commit()
+    return _theming(db)
+
+
+def _apply_theming(body: ThemingPatch, db: Db, manager: Manager) -> None:
     fields = body.model_fields_set
     if "site_css" in fields:
         set_setting(db, "branding.site_css", _css(body.site_css), actor_id=manager.id)
@@ -145,15 +156,15 @@ def update_theming(body: ThemingPatch, db: Db, manager: Manager) -> ThemingOut:
         if body.default_theme_id is not None:
             _get_theme(db, body.default_theme_id)
         set_setting(db, "branding.default_theme", body.default_theme_id, actor_id=manager.id)
-    db.commit()
-    return _theming(db)
 
 
 @router.post("/theming/themes", response_model=ThemeOut, status_code=status.HTTP_201_CREATED)
-def create_theme(body: ThemeIn, db: Db, _manager: Manager) -> ThemeOut:
+def create_theme(body: ThemeIn, db: Db, manager: Manager) -> ThemeOut:
     theme = Theme(name=_name(db, body.name), palette=body.palette.model_dump(), css=_css(body.css))
     db.add(theme)
     try:
+        db.flush()
+        activity.record(db, manager, "settings.theme_created", ("theme", theme.id, theme.name))
         db.commit()
     except IntegrityError:  # a concurrent create with the same name
         db.rollback()
@@ -162,15 +173,22 @@ def create_theme(body: ThemeIn, db: Db, _manager: Manager) -> ThemeOut:
 
 
 @router.patch("/theming/themes/{theme_id}", response_model=ThemeOut)
-def update_theme(theme_id: int, body: ThemePatch, db: Db, _manager: Manager) -> ThemeOut:
+def update_theme(theme_id: int, body: ThemePatch, db: Db, manager: Manager) -> ThemeOut:
     theme = _get_theme(db, theme_id)
+    before = {"name": theme.name, "palette": theme.palette, "css": theme.css}
     if body.name is not None:
         theme.name = _name(db, body.name, theme.id)
     if body.palette is not None:
         theme.palette = body.palette.model_dump()
     if body.css is not None:
         theme.css = _css(body.css)
+    after = {"name": theme.name, "palette": theme.palette, "css": theme.css}
+    diff = activity.changes(before, after, long=("css",))
     try:
+        if diff:
+            activity.record(
+                db, manager, "settings.theme_edited", ("theme", theme.id, theme.name), changes=diff
+            )
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -181,7 +199,9 @@ def update_theme(theme_id: int, body: ThemePatch, db: Db, _manager: Manager) -> 
 @router.delete("/theming/themes/{theme_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_theme(theme_id: int, db: Db, manager: Manager) -> None:
     """Members who picked it fall back to the site default (ON DELETE SET NULL)."""
-    db.delete(_get_theme(db, theme_id))
+    theme = _get_theme(db, theme_id)
+    activity.record(db, manager, "settings.theme_deleted", ("theme", theme.id, theme.name))
+    db.delete(theme)
     if get_setting(db, "branding.default_theme") == theme_id:  # back to the built-in theme
         set_setting(db, "branding.default_theme", None, actor_id=manager.id)
     db.commit()
@@ -210,6 +230,9 @@ async def upload_asset(
         entry = store_asset(db, data, label, manager.id)
     except AssetRejected as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
+    activity.record(
+        db, manager, "settings.asset_uploaded", ("asset", None, entry["label"] or entry["file"])
+    )
     db.commit()
     return AssetOut(**entry, url=f"/media/{entry['file']}")
 
@@ -218,6 +241,7 @@ async def upload_asset(
 def delete_asset(name: str, db: Db, manager: Manager) -> None:
     if not remove_asset(db, name, manager.id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such file.")
+    activity.record(db, manager, "settings.asset_deleted", ("asset", None, name))
     db.commit()
 
 

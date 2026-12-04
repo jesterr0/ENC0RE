@@ -7,7 +7,9 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
+from sqlalchemy import func, select
 
+from enc0re import activity
 from enc0re.blocks import BlockError, active_claims, list_blocks, remove_block, set_block
 from enc0re.claiming import MAX_SEASON
 from enc0re.models import TitleBlock
@@ -84,18 +86,37 @@ def get_blocks(
 @router.put("/blocks", response_model=BlockSetOut)
 def put_block(body: BlockIn, db: Db, manager: Manager) -> BlockSetOut:
     """Block a title or season, or change the reason of its block."""
+    old_reason = db.scalar(
+        select(TitleBlock.reason).where(
+            TitleBlock.media_type == body.media_type,
+            TitleBlock.tmdb_id == body.tmdb_id,
+            func.coalesce(TitleBlock.season_number, -1)
+            == (-1 if body.season_number is None else body.season_number),
+        )
+    )
     try:
         block = set_block(
             db, manager, body.media_type, body.tmdb_id, body.season_number, body.reason
         )
     except BlockError as exc:
         raise HTTPException(exc.status, exc.message) from None
+    target = activity.title_target(db, block.media_type, block.tmdb_id, block.season_number)
+    if old_reason is None:
+        activity.record(db, manager, "block.set", target, reason=block.reason)
+    elif old_reason != block.reason:
+        activity.record(
+            db, manager, "block.edited", target, changes={"reason": [old_reason, block.reason]}
+        )
     db.commit()
     return BlockSetOut(block=block_out(block), active_claims=active_claims(db, block))
 
 
 @router.delete("/blocks/{block_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_block(block_id: int, db: Db, _manager: Manager) -> None:
+def delete_block(block_id: int, db: Db, manager: Manager) -> None:
+    block = db.get(TitleBlock, block_id)
+    if block is not None:
+        target = activity.title_target(db, block.media_type, block.tmdb_id, block.season_number)
+        activity.record(db, manager, "block.removed", target, reason=block.reason)
     try:
         remove_block(db, block_id)
     except BlockError as exc:

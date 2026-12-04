@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
+from enc0re import activity
 from enc0re.ingest import new_token
 from enc0re.models import ReleaseSource, Sighting
 from enc0re.web.deps import Db, Manager
@@ -105,14 +106,18 @@ def create_source(body: SourceCreate, db: Db, manager: Manager) -> SourceCreated
             db.add(source)
     except IntegrityError:
         raise HTTPException(status.HTTP_409_CONFLICT, "A source with that name exists.") from None
+    activity.record(
+        db, manager, "source.created", ("source", source.id, source.name), mode=source.mode
+    )
     db.commit()
     return SourceCreated(**_out(db, source).model_dump(), token=token)
 
 
 @router.patch("/sources/{source_id}", response_model=SourceOut)
-def update_source(source_id: int, body: SourcePatch, db: Db, _manager: Manager) -> SourceOut:
+def update_source(source_id: int, body: SourcePatch, db: Db, manager: Manager) -> SourceOut:
     source = _get(db, source_id)
     was = source.mode
+    before = {f: getattr(source, f) for f in ("label", "mode", "enabled")}
     for field in ("label", "mode", "enabled"):
         value = getattr(body, field)
         if field in body.model_fields_set and value is not None:
@@ -135,13 +140,19 @@ def update_source(source_id: int, body: SourcePatch, db: Db, _manager: Manager) 
                 next_attempt_at=None,
             )
         )
+    diff = activity.changes(before, {f: getattr(source, f) for f in before})
+    if diff:
+        activity.record(
+            db, manager, "source.edited", ("source", source.id, source.name), changes=diff
+        )
     db.commit()
     return _out(db, source)
 
 
 @router.post("/sources/{source_id}/rotate-token", response_model=SourceCreated)
-def rotate_token(source_id: int, db: Db, _manager: Manager) -> SourceCreated:
+def rotate_token(source_id: int, db: Db, manager: Manager) -> SourceCreated:
     source = _get(db, source_id)
     token, source.token_hash = new_token()
+    activity.record(db, manager, "source.token_rotated", ("source", source.id, source.name))
     db.commit()
     return SourceCreated(**_out(db, source).model_dump(), token=token)

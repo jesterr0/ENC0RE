@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, Field
 
-from enc0re import forum
+from enc0re import activity, forum
 from enc0re.forum import (
     MAX_BODY,
     MAX_CATEGORIES,
@@ -31,7 +31,7 @@ from enc0re.forum import (
     Viewer,
 )
 from enc0re.markdown import render
-from enc0re.models import ForumCategory, ForumTopic
+from enc0re.models import ForumCategory, ForumTopic, User
 from enc0re.settings import get_setting, set_setting
 from enc0re.web.deps import CurrentUser, Db, Manager
 
@@ -74,8 +74,9 @@ def get_settings(db: Db, _manager: Manager) -> SettingsOut:
 
 @router.patch("/settings", response_model=SettingsOut)
 def patch_settings(body: SettingsPatch, db: Db, manager: Manager) -> SettingsOut:
-    if body.enabled is not None:
-        set_setting(db, "forum.enabled", body.enabled, actor_id=manager.id)
+    with activity.watch_settings(db, manager, "settings.forum", ("forum.enabled",)):
+        if body.enabled is not None:
+            set_setting(db, "forum.enabled", body.enabled, actor_id=manager.id)
     return SettingsOut(enabled=bool(get_setting(db, "forum.enabled")))
 
 
@@ -206,7 +207,32 @@ def _category(db: Db, category_id: int) -> ForumCategory:
 def post_category(body: CategoryIn, db: Db, manager: Manager) -> CategoryBrief:
     fields = body.model_dump()
     category = forum.create_category(db, fields.pop("name"), **fields)
+    db.flush()
+    activity.record(
+        db, manager, "forum.category_created", ("forum_category", category.id, category.name)
+    )
     return brief(forum.viewer(db, manager), category)
+
+
+CATEGORY_FIELDS = (
+    "name",
+    "description",
+    "topic_policy",
+    "visibility",
+    "replies_enabled",
+    "is_news",
+    "announce",
+)
+
+
+def _moderator(db: Db, v: Viewer) -> User:
+    user = db.get(User, v.id)
+    assert user is not None  # the viewer is the signed-in member
+    return user
+
+
+def _topic_target(topic: ForumTopic) -> tuple[str, int, str]:
+    return ("forum_topic", topic.id, topic.title)
 
 
 @router.patch("/categories/{category_id}", response_model=CategoryBrief, dependencies=Enabled)
@@ -214,20 +240,36 @@ def patch_category(
     category_id: int, body: CategoryPatch, db: Db, manager: Manager
 ) -> CategoryBrief:
     fields = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
-    category = forum.update_category(db, _category(db, category_id), **fields)
+    category = _category(db, category_id)
+    before = {f: getattr(category, f) for f in CATEGORY_FIELDS}
+    category = forum.update_category(db, category, **fields)
+    diff = activity.changes(before, {f: getattr(category, f) for f in CATEGORY_FIELDS})
+    if diff:
+        activity.record(
+            db,
+            manager,
+            "forum.category_edited",
+            ("forum_category", category.id, category.name),
+            changes=diff,
+        )
     return brief(forum.viewer(db, manager), category)
 
 
 @router.delete(
     "/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=Enabled
 )
-def delete_category(category_id: int, db: Db, _manager: Manager) -> None:
-    forum.delete_category(db, _category(db, category_id))
+def delete_category(category_id: int, db: Db, manager: Manager) -> None:
+    category = _category(db, category_id)
+    forum.delete_category(db, category)
+    activity.record(
+        db, manager, "forum.category_deleted", ("forum_category", category.id, category.name)
+    )
 
 
 @router.put("/categories/order", status_code=status.HTTP_204_NO_CONTENT, dependencies=Enabled)
-def put_order(body: OrderIn, db: Db, _manager: Manager) -> None:
+def put_order(body: OrderIn, db: Db, manager: Manager) -> None:
     forum.reorder_categories(db, body.ids)
+    activity.record(db, manager, "forum.categories_reordered")
 
 
 # ---------------------------------------------------------------- topic lists
@@ -465,8 +507,24 @@ def patch_topic(topic_id: int, body: TopicPatch, db: Db, v: ForumViewer) -> Topi
     fields = body.model_dump(exclude_unset=True)
     # null only clears the link; other nulls mean "unchanged".
     fields = {k: x for k, x in fields.items() if x is not None or k == "link"}
+    before = _moderation_state(db, topic)
     topic = forum.update_topic(db, v, topic, **fields)
+    diff = activity.changes(before, _moderation_state(db, topic))
+    if diff.keys() & {"pinned", "locked", "category"} or (diff and topic.author_id != v.id):
+        activity.record(
+            db, _moderator(db, v), "forum.topic_moderated", _topic_target(topic), changes=diff
+        )
     return _row(db, v, topic)
+
+
+def _moderation_state(db: Db, topic: ForumTopic) -> dict:
+    category = db.get(ForumCategory, topic.category_id)
+    return {
+        "title": topic.title,
+        "pinned": topic.pinned,
+        "locked": topic.locked,
+        "category": category.name if category else None,
+    }
 
 
 def _row(db: Db, v: Viewer, topic: ForumTopic) -> TopicRowOut:
@@ -481,7 +539,12 @@ def publish(topic_id: int, db: Db, v: ForumViewer) -> TopicRowOut:
 
 @router.delete("/topics/{topic_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=Enabled)
 def delete_topic(topic_id: int, db: Db, v: ForumViewer) -> None:
-    forum.delete_topic(db, v, forum.get_topic(db, v, topic_id, lock=True))
+    topic = forum.get_topic(db, v, topic_id, lock=True)
+    target = _topic_target(topic)
+    others = topic.author_id != v.id
+    forum.delete_topic(db, v, topic)
+    if others:
+        activity.record(db, _moderator(db, v), "forum.topic_deleted", target)
 
 
 # ---------------------------------------------------------------- posts
@@ -520,6 +583,15 @@ def _post_saved(db: Db, v: Viewer, topic: ForumTopic, post_id: int) -> PostSaved
 def patch_post(post_id: int, body: PostIn, db: Db, v: ForumViewer) -> PostSavedOut:
     post, topic = forum.get_post(db, v, post_id)
     forum.edit_post(db, v, topic, post, body.body)
+    if post.author_id != v.id:
+        activity.record(
+            db,
+            _moderator(db, v),
+            "forum.post_edited",
+            _topic_target(topic),
+            post=post.id,
+            changes={"body": None},
+        )
     return _post_saved(db, v, topic, post.id)
 
 
@@ -527,6 +599,10 @@ def patch_post(post_id: int, body: PostIn, db: Db, v: ForumViewer) -> PostSavedO
 def remove_post(post_id: int, db: Db, v: ForumViewer) -> PostSavedOut:
     post, topic = forum.get_post(db, v, post_id)
     forum.remove_post(db, v, topic, post)
+    if post.author_id != v.id:
+        activity.record(
+            db, _moderator(db, v), "forum.post_removed", _topic_target(topic), post=post.id
+        )
     return _post_saved(db, v, topic, post.id)
 
 
@@ -534,6 +610,9 @@ def remove_post(post_id: int, db: Db, v: ForumViewer) -> PostSavedOut:
 def restore_post(post_id: int, db: Db, v: ForumViewer) -> PostSavedOut:
     post, topic = forum.get_post(db, v, post_id)
     forum.restore_post(db, v, post)
+    activity.record(
+        db, _moderator(db, v), "forum.post_restored", _topic_target(topic), post=post.id
+    )
     return _post_saved(db, v, topic, post.id)
 
 

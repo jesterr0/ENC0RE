@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import select, update
 
+from enc0re import activity
 from enc0re.catalog.browse import MAX_PAGE_SIZE, BrowseQuery, browse
 from enc0re.config import get_config
 from enc0re.models import CatalogGenre, CatalogSyncState
@@ -169,12 +170,13 @@ def catalog_status(db: Db, _user: CurrentUser) -> CatalogStatusOut:
 @router.post(
     "/catalog/refresh", response_model=CatalogStatusOut, status_code=status.HTTP_202_ACCEPTED
 )
-def request_refresh(db: Db, _manager: Manager) -> CatalogStatusOut:
+def request_refresh(db: Db, manager: Manager) -> CatalogStatusOut:
     """Ask the worker to refresh the catalog on its next poll."""
     db.execute(
         update(CatalogSyncState)
         .where(CatalogSyncState.id == 1)
         .values(requested_at=datetime.now(UTC))
     )
+    activity.record(db, manager, "settings.catalog_refresh")
     db.commit()
     return _status(db)

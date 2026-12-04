@@ -69,3 +69,12 @@ def test_database_at_the_old_development_head_is_restamped():
     finally:
         with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
             admin.execute(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
+
+
+def test_no_revision_reuses_a_squashed_id():
+    """A database at a squashed ID is restamped on start, so a real revision
+    with that ID would be undone and its successors re-run."""
+    from enc0re.migrate import SQUASHED
+
+    ids = {p.name[:4] for p in (MIGRATIONS_DIR / "versions").glob("0*.py")}
+    assert ids.isdisjoint(SQUASHED)

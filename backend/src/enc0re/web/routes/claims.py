@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
+from enc0re import activity
 from enc0re.blocks import for_title
 from enc0re.catalog.browse import series_seasons
 from enc0re.claiming import (
@@ -253,6 +254,15 @@ def claim(body: ClaimIn, db: Db, user: CurrentUser) -> ClaimOut:
 @router.post("/claims/{claim_id}/cancel", response_model=ClaimOut)
 def cancel(claim_id: int, body: CancelIn, db: Db, user: CurrentUser) -> ClaimOut:
     canceled = cancel_claim(db, claim_id, user, body.reason)
+    if canceled.member_id != user.id:  # a manager's action; owners' own cancels aren't logged
+        activity.record(
+            db,
+            user,
+            "claim.canceled",
+            activity.claim_target(canceled),
+            reason=body.reason,
+            **activity.claim_details(db, canceled),
+        )
     db.commit()
     return claim_out(db, canceled)
 
@@ -267,6 +277,15 @@ def renew(claim_id: int, db: Db, user: CurrentUser) -> ClaimOut:
 @router.post("/claims/{claim_id}/extend", response_model=ClaimOut)
 def extend(claim_id: int, body: ExtendIn, db: Db, manager: Manager) -> ClaimOut:
     extended = extend_claim(db, claim_id, manager, body.days, body.reason)
+    activity.record(
+        db,
+        manager,
+        "claim.extended",
+        activity.claim_target(extended),
+        days=body.days,
+        reason=body.reason,
+        **activity.claim_details(db, extended),
+    )
     db.commit()
     return claim_out(db, extended)
 

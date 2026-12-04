@@ -4,6 +4,7 @@ username map every member's browser loads once (docs/scope/member-labels.md)."""
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
+from enc0re import activity
 from enc0re.labels import (
     ICONS,
     MAX_LABELS,
@@ -13,6 +14,7 @@ from enc0re.labels import (
     create_label,
     labels,
     member_counts,
+    member_labels,
     reorder,
     set_member_labels,
     update_label,
@@ -125,19 +127,34 @@ def _get(db: Db, label_id: int) -> MemberLabel:
     return label
 
 
+LABEL_FIELDS = (
+    "name",
+    "color",
+    "icon",
+    "colors_name",
+    "visible",
+    "min_points",
+    "exempt",
+    "forum_moderator",
+)
+
+
 @router.post("/labels", response_model=LabelOut, status_code=status.HTTP_201_CREATED)
-def add_label(body: LabelIn, db: Db, _manager: Manager) -> LabelOut:
+def add_label(body: LabelIn, db: Db, manager: Manager) -> LabelOut:
     try:
         label = create_label(db, **body.model_dump())
     except LabelError as exc:
         raise _fail(exc) from None
+    db.flush()
+    activity.record(db, manager, "label.created", ("label", label.id, label.name))
     db.commit()
     return label_out(label)
 
 
 @router.patch("/labels/{label_id}", response_model=LabelOut)
-def edit_label(label_id: int, body: LabelPatch, db: Db, _manager: Manager) -> LabelOut:
+def edit_label(label_id: int, body: LabelPatch, db: Db, manager: Manager) -> LabelOut:
     label = _get(db, label_id)
+    before = {k: getattr(label, k) for k in LABEL_FIELDS}
     fields = body.model_dump(exclude_unset=True)
     # null clears only the nullable fields.
     fields = {k: v for k, v in fields.items() if v is not None or k in ("icon", "min_points")}
@@ -145,23 +162,29 @@ def edit_label(label_id: int, body: LabelPatch, db: Db, _manager: Manager) -> La
         update_label(db, label, **fields)
     except LabelError as exc:
         raise _fail(exc) from None
+    diff = activity.changes(before, {k: getattr(label, k) for k in LABEL_FIELDS})
+    if diff:
+        activity.record(db, manager, "label.edited", ("label", label.id, label.name), changes=diff)
     db.commit()
     return label_out(label, member_counts(db).get(label.id, 0))
 
 
 @router.delete("/labels/{label_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_label(label_id: int, db: Db, _manager: Manager) -> None:
+def delete_label(label_id: int, db: Db, manager: Manager) -> None:
     """Removes the label from every member who has it."""
-    db.delete(_get(db, label_id))
+    label = _get(db, label_id)
+    activity.record(db, manager, "label.deleted", ("label", label.id, label.name))
+    db.delete(label)
     db.commit()
 
 
 @router.put("/labels/order", status_code=status.HTTP_204_NO_CONTENT)
-def order_labels(body: OrderIn, db: Db, _manager: Manager) -> None:
+def order_labels(body: OrderIn, db: Db, manager: Manager) -> None:
     try:
         reorder(db, body.ids)
     except LabelError as exc:
         raise _fail(exc) from None
+    activity.record(db, manager, "label.reordered")
     db.commit()
 
 
@@ -172,9 +195,20 @@ def put_member_labels(
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
+    before = [lb.name for lb in member_labels(db, user.id, include_hidden=True)]
     try:
         set_member_labels(db, user, body.label_ids, manager)
     except LabelError as exc:
         raise _fail(exc) from None
+    db.flush()
+    after = [lb.name for lb in member_labels(db, user.id, include_hidden=True)]
+    if before != after:
+        activity.record(
+            db,
+            manager,
+            "member.labels_set",
+            activity.member_target(user),
+            changes={"labels": [before, after]},
+        )
     db.commit()
     return [AssignmentOut(**vars(a)) for a in assignments(db).get(user.id, [])]

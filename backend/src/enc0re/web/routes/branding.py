@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
+from enc0re import activity
 from enc0re.branding import (
     MAX_BYTES,
     ImageKind,
@@ -52,6 +53,14 @@ def get_branding(db: Db) -> BrandingOut:
 
 @router.patch("/branding", response_model=BrandingOut)
 def update_branding(body: BrandingPatch, db: Db, manager: Manager) -> BrandingOut:
+    keys = ("branding.site_name", "branding.palette", "branding.default_scheme")
+    with activity.watch_settings(db, manager, "settings.branding", keys):
+        _apply_branding(body, db, manager)
+    db.commit()
+    return BrandingOut(**branding(db))
+
+
+def _apply_branding(body: BrandingPatch, db: Db, manager: Manager) -> None:
     if "site_name" in body.model_fields_set:
         name = body.site_name.strip() if body.site_name else None
         set_setting(db, "branding.site_name", name or None, actor_id=manager.id)
@@ -60,8 +69,6 @@ def update_branding(body: BrandingPatch, db: Db, manager: Manager) -> BrandingOu
         set_setting(db, "branding.palette", value, actor_id=manager.id)
     if "default_scheme" in body.model_fields_set:
         set_setting(db, "branding.default_scheme", body.default_scheme, actor_id=manager.id)
-    db.commit()
-    return BrandingOut(**branding(db))
 
 
 async def upload_body(request: Request, kind: ImageKind) -> bytes:
@@ -87,6 +94,7 @@ def upload_image(
         store_image(db, kind, data, manager.id)
     except ImageRejected as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
+    activity.record(db, manager, "settings.branding_image", ("site", None, kind), change="uploaded")
     db.commit()
     return BrandingOut(**branding(db))
 
@@ -94,5 +102,6 @@ def upload_image(
 @router.delete("/branding/{kind}", response_model=BrandingOut)
 def delete_image(kind: ImageKind, db: Db, manager: Manager) -> BrandingOut:
     remove_image(db, kind, manager.id)
+    activity.record(db, manager, "settings.branding_image", ("site", None, kind), change="removed")
     db.commit()
     return BrandingOut(**branding(db))
