@@ -36,6 +36,8 @@ from typing import Literal
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from enc0re.releases import counts_sql
+
 MediaType = Literal["movie", "tv"]
 Availability = Literal["needs", "all"]
 MAX_PAGE_SIZE = 100
@@ -44,15 +46,15 @@ MAX_PAGE_SIZE = 100
 # doesn't list (decision 0002). Few rows, so a statement computes them once:
 # start it with UNLISTED_SEASONS_CTE, then read `unlisted_season`, whose columns
 # match catalog_season's.
-UNLISTED_SEASONS_CTE = """WITH unlisted_season AS MATERIALIZED (
+UNLISTED_SEASONS_CTE = f"""WITH unlisted_season AS MATERIALIZED (
     SELECT u.tmdb_id AS series_id, u.season_number, NULL::text AS name,
            NULL::int AS episode_count, NULL::date AS air_date
     FROM (
         SELECT tmdb_id, season_number FROM claim
         WHERE media_type = 'tv' AND season_number IS NOT NULL
         UNION
-        SELECT tmdb_id, season_number FROM release
-        WHERE media_type = 'tv' AND season_number IS NOT NULL
+        SELECT tmdb_id, season_number FROM release r
+        WHERE media_type = 'tv' AND season_number IS NOT NULL AND {counts_sql("r")}
     ) u
     WHERE NOT EXISTS (SELECT 1 FROM catalog_season x
                       WHERE x.series_id = u.tmdb_id AND x.season_number = u.season_number)
@@ -72,7 +74,7 @@ class SeasonRow:
 def series_seasons(db: Session, tmdb_id: int) -> list[SeasonRow]:
     """One series' seasons: TMDB's plus unlisted ones with a claim or a release."""
     rows = db.execute(
-        text("""
+        text(f"""
         SELECT season_number, name, episode_count, air_date, true AS listed
         FROM catalog_season WHERE series_id = :id
         UNION ALL
@@ -80,8 +82,9 @@ def series_seasons(db: Session, tmdb_id: int) -> list[SeasonRow]:
             SELECT season_number FROM claim
             WHERE media_type = 'tv' AND tmdb_id = :id AND season_number IS NOT NULL
             UNION
-            SELECT season_number FROM release
+            SELECT season_number FROM release r
             WHERE media_type = 'tv' AND tmdb_id = :id AND season_number IS NOT NULL
+              AND {counts_sql("r")}
         ) u
         WHERE NOT EXISTS (SELECT 1 FROM catalog_season x
                           WHERE x.series_id = :id AND x.season_number = u.season_number)
@@ -198,7 +201,7 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         where.append(
             "EXISTS (SELECT 1 FROM release h WHERE "
             + work_match("h", "t", season_expr, ":has_variant")
-            + ")"
+            + f" AND {counts_sql('h')})"
         )
         params["has_variant"] = q.has_variant
     if q.hidden_for is not None:
@@ -215,7 +218,9 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
             + ")"
         )
         where.append(
-            "NOT EXISTS (SELECT 1 FROM release r WHERE " + work_match("r", "t", season_expr) + ")"
+            "NOT EXISTS (SELECT 1 FROM release r WHERE "
+            + work_match("r", "t", season_expr)
+            + f" AND {counts_sql('r')})"
         )
         where.append(
             "NOT EXISTS (SELECT 1 FROM title_block b WHERE "
@@ -250,7 +255,8 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
     u_season = "coalesce(u.season_number, -1)"
     outer = f"""
         SELECT u.*,
-               EXISTS (SELECT 1 FROM release r WHERE {work_match("r", "u", u_season)}) AS released,
+               EXISTS (SELECT 1 FROM release r WHERE {work_match("r", "u", u_season)}
+                         AND {counts_sql("r")}) AS released,
                (SELECT a.username FROM claim c JOIN app_user a ON a.id = c.member_id
                  WHERE c.state = 'active' AND {work_match("c", "u", u_season)}) AS claimed_by,
                (SELECT b.reason FROM title_block b WHERE {block_match("b", "u", u_season)}

@@ -113,7 +113,8 @@ class ClaimEvent(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "kind IN ('created', 'renewed', 'extended', 'canceled', 'expired', 'completed')",
+            "kind IN ('created', 'renewed', 'extended', 'canceled', 'expired', 'completed',"
+            " 'withdrawn')",
             name="kind",
         ),
     )

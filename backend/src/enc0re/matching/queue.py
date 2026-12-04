@@ -33,12 +33,14 @@ def requeue(
     """Send sightings back to matching, e.g. after a parser fix (`enc0re reparse`).
 
     A sighting that completed a claim is never requeued; neither is a dismissed
-    one unless "dismissed" is listed explicitly.
+    one unless "dismissed" is listed explicitly, nor a withdrawn one (its
+    source sends it again to bring it back).
     """
     result = db.execute(
         update(Sighting)
         .where(
             Sighting.match_status.in_(statuses),
+            Sighting.withdrawn_at.is_(None),
             or_(Sighting.match_reason.is_(None), Sighting.match_reason != "completed"),
         )
         .values(
@@ -72,6 +74,7 @@ def _due_ids(limit: int) -> list[int]:
                 select(Sighting.id)
                 .where(
                     Sighting.match_status == "pending",
+                    Sighting.withdrawn_at.is_(None),
                     or_(Sighting.next_attempt_at.is_(None), Sighting.next_attempt_at <= func.now()),
                 )
                 .order_by(Sighting.id)

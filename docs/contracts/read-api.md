@@ -142,6 +142,8 @@ What the title page shows: the title, its seasons, and each variant's state. `me
 
 The group's recorded releases, newest first (by the earliest reported publication time), with the sources each was seen on. The members' **Releases** page shows the same list.
 
+A release whose every sighting its source withdrew (release source contract 1.3) is left out here, from `/titles` (`releases`, `released`), and wherever else releases count; `seen_on` lists only sources that still have it, and `seen_on` / `not_seen_on` filter on those.
+
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `q` | none | The title (current or original) or the release name contains this, case-insensitive. Up to 100 characters. |

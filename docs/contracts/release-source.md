@@ -1,4 +1,4 @@
-# Release source contract 1.2
+# Release source contract 1.3
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. Check an adapter against it with the test kit in `adapters/testkit` (see "Testing an adapter" below).
 
@@ -16,6 +16,7 @@ A release source is a separately installed adapter that reads a tracker and tell
 | 1.0 | 0.1.0 | First version. |
 | 1.1 | next release after 0.1.0 | `GET /api/ingest/v1/source` adds `mode` (`trusted`, `review` or `observe`; see "Trust" below). `trusted` stays, and is `true` only in mode `trusted`. Batches are unchanged; a 1.0 adapter needs no change. |
 | 1.2 | next release after 0.1.0 | Evidence adds `extra` (fills the profile's `extra` qualifier, e.g. `imax`, `open-matte`). `cut` now usually fills a qualifier rather than an attribute (decision 0003); its values are the profile's. A 1.1 adapter needs no change. |
+| 1.3 | next release after 0.1.0 | Withdrawals: `POST /api/ingest/v1/withdrawals` marks items the tracker deleted, `GET /api/ingest/v1/items` lists the source's live items, and a batch that sends a withdrawn item restores it. See "Withdrawing items" below. A 1.2 adapter needs no change. |
 
 ## Transport
 
@@ -24,8 +25,9 @@ Two entry points share one implementation (`enc0re.ingest.submit`):
 1. **HTTP** (adapters running anywhere):
    - `POST /api/ingest/v1/sightings`: submit a batch.
    - `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint. Answers `{"name", "label", "mode", "trusted", "enabled", "checkpoint", "contracts"}` (`mode` since 1.1); a disabled source still gets `200` here, with `"enabled": false`.
+   - `POST /api/ingest/v1/withdrawals` and `GET /api/ingest/v1/items` (since 1.3): see "Withdrawing items".
    - Auth: `Authorization: Bearer <token>`. A manager creates the source and is shown the token once. The core stores only its SHA-256. Rotating it invalidates the old token immediately. These endpoints use no cookie, so they need no CSRF header.
-2. **Python** (code running inside the core's process): `source = enc0re.ingest.find_source(db, token)`, then `enc0re.ingest.submit(db, source, batch)`. Same validation, same result, same `IngestError` codes. The caller owns the transaction and commits. Prefer HTTP: it is the only transport the test kit checks, and it keeps the adapter out of the core's process.
+2. **Python** (code running inside the core's process): `source = enc0re.ingest.find_source(db, token)`, then `enc0re.ingest.submit(db, source, batch)` (since 1.3 also `withdraw(db, source, body)` and `live_items(db, source, cursor)`). Same validation, same result, same `IngestError` codes. The caller owns the transaction and commits. Prefer HTTP: it is the only transport the test kit checks, and it keeps the adapter out of the core's process.
 
 ## Batch
 
@@ -124,6 +126,28 @@ Any `5xx` or network error: nothing is guaranteed stored. Resend the same batch;
 - Sending the same `(source, source_item_id)` again with identical content changes nothing (`unchanged`).
 - Sending it with different content (a renamed release, a corrected external ID) updates the stored sighting (`updated`). If that sighting has not completed a claim, it is matched again. A completion is never undone by a later update; a manager sees the change in review.
 - Several sources may report the same release. Each keeps its own sighting.
+- Sending a withdrawn item again (same `source_item_id`) restores it, even with identical content: it is `updated` and matched again (since 1.3).
+
+## Withdrawing items
+
+Since 1.3. When the tracker deletes an item (a pulled encode, a removed duplicate), the adapter withdraws it, so the claims site mirrors the tracker. The core keeps the sighting, marked withdrawn, for history.
+
+**What it changes.** A release counts (Browse, Suggestions, the claim form's existing-release check, the releases list, the read API, stats) only while at least one of its sightings is live. When its last live sighting is withdrawn it stops counting; the row is kept, so a later sighting of the same name joins it again. A claim the release completed stays completed and gets a history entry ("release withdrawn"); a completion is never undone. A withdrawn sighting that was waiting for matching or for review leaves the queue (reason `withdrawn`) and is never matched until the source sends it again.
+
+**Listing.** `GET /api/ingest/v1/items?cursor=&limit=` answers `{"contract": "1.3", "source_item_ids": [...], "next_cursor": "..." | null}`: the source's live IDs in a stable order, at most `limit` (default and maximum 5,000) a page. Pass `next_cursor` back as `cursor` until it is `null`. The cursor is opaque; an invalid one gets `422` `invalid_cursor`. A disabled source may still list.
+
+**Withdrawing.** `POST /api/ingest/v1/withdrawals`:
+
+```json
+{"contract": "1.3", "source_item_ids": ["123", "456"], "force": false}
+```
+
+- 1 to 500 IDs (strings, 1 to 255 chars). An ID listed twice counts once. `force` is optional, `true` or `false`.
+- `200`: `{"contract", "withdrawn", "unknown", "already_withdrawn"}`. Unknown and already-withdrawn IDs are counted, not errors, so a replay is safe.
+- Same auth, body limit and error shapes as batches. `contract` must be `1.3` or later: an older one gets `422` `unsupported_contract` with `supported` listing the versions that have withdrawals. A disabled source gets `403` `source_disabled`.
+- `409` `mass_withdrawal` (with `live` and `requested`): the call would withdraw 30% or more of the source's live items. Nothing is withdrawn. Resend with `"force": true` if that is really what happened on the tracker.
+
+**When to withdraw.** The core can't tell a deleted torrent from an incomplete crawl; the adapter decides. Withdraw only after a full sweep that reached the end of the tracker's listing: diff the sweep's IDs against `GET /items` and withdraw what the sweep didn't see. Skip the whole sweep (withdraw nothing) when it found 30% or more fewer items than the source's live count; that is usually a tracker outage or a changed page layout, not deletions. The core's `409` is a backstop for the same mistake.
 
 ## What the core does with a sighting
 
@@ -145,4 +169,4 @@ Managers see every unresolved sighting with its reason and can confirm it (revie
 
 ## Testing an adapter
 
-`adapters/testkit` is a separate package (Python 3.12+, pytest, nothing from the core). It runs an adapter against a fake core that applies the rules above and checks that its batches are valid, that a second pass changes nothing, that it resumes from its checkpoint, that a replay from scratch sends identical sightings, that it recovers when a request fails before or after the batch is stored, and that it reports refusals. See its README. The core's tests fail when the kit's rules drift from the core's.
+`adapters/testkit` is a separate package (Python 3.12+, pytest, nothing from the core). It runs an adapter against a fake core that applies the rules above (withdrawals and `GET /items` included) and checks that its batches are valid, that a second pass changes nothing, that it resumes from its checkpoint, that a replay from scratch sends identical sightings, that it recovers when a request fails before or after the batch is stored, and that it reports refusals. See its README. The core's tests fail when the kit's rules drift from the core's.

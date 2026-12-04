@@ -30,6 +30,7 @@ from enc0re.models import (
     Sighting,
     User,
 )
+from enc0re.releases import counts as release_counts
 from enc0re.settings import get_setting
 from enc0re.variants import current_profile, with_qualifiers
 from enc0re.web.deps import CurrentUser, Db, Manager
@@ -521,7 +522,7 @@ def title_history(
         }
         for r in db.scalars(
             select(Release)
-            .where(Release.media_type == media_type, Release.tmdb_id == tmdb_id)
+            .where(Release.media_type == media_type, Release.tmdb_id == tmdb_id, release_counts())
             .order_by(Release.season_number.nulls_first(), Release.first_seen_at)
         )
     ]

@@ -65,17 +65,31 @@
 		goto(`?${next}`);
 	}
 
-	/** One badge per source; a source can have seen the release more than once. */
+	/** One badge per source; a source can have seen the release more than once.
+	 * Struck through when that source withdrew every one of its sightings. */
 	function bySource(r: ReleaseItem) {
-		const out = new Map<string, { label: string; urls: string[]; count: number; first: string }>();
+		const out = new Map<
+			string,
+			{ label: string; urls: string[]; count: number; first: string; withdrawn: boolean }
+		>();
 		for (const s of r.seen_on) {
-			const entry = out.get(s.source) ?? { label: s.source_label, urls: [], count: 0, first: s.published_at };
+			const entry = out.get(s.source) ?? {
+				label: s.source_label,
+				urls: [],
+				count: 0,
+				first: s.published_at,
+				withdrawn: true
+			};
 			entry.count += 1;
+			entry.withdrawn &&= s.withdrawn;
 			if (s.url) entry.urls.push(s.url);
 			out.set(s.source, entry);
 		}
 		return [...out.entries()].map(([source, e]) => ({ source, ...e }));
 	}
+
+	const badgeTitle = (s: { label: string; first: string; withdrawn: boolean }) =>
+		s.withdrawn ? `Withdrawn from ${s.label}` : `Seen on ${s.label} ${dateTime(s.first)}`;
 
 	/** The URL's choice for one qualifier: '' (any), `key=` (none) or `key=value`. */
 	const chosen = (key: string) => params.getAll(QUALIFIER).find((v) => v.startsWith(`${key}=`)) ?? '';
@@ -154,11 +168,12 @@
 							</span>
 							{#each bySource(r) as s (s.source)}
 								{#if s.urls.length}
-									<a class="badge" href={s.urls[0]} rel="noopener noreferrer" target="_blank"
-										title={`Seen on ${s.label} ${dateTime(s.first)}`}>{s.label}{#if s.count > 1} ×{s.count}{/if}</a>
+									<a class="badge" class:withdrawn={s.withdrawn} href={s.urls[0]} rel="noopener noreferrer"
+										target="_blank" title={badgeTitle(s)}
+										>{s.label}{#if s.count > 1} ×{s.count}{/if}{#if s.withdrawn}<span class="visually-hidden"> (withdrawn)</span>{/if}</a>
 								{:else}
-									<span class="badge" title={`Seen on ${s.label} ${dateTime(s.first)}`}
-										>{s.label}{#if s.count > 1} ×{s.count}{/if}</span>
+									<span class="badge" class:withdrawn={s.withdrawn} title={badgeTitle(s)}
+										>{s.label}{#if s.count > 1} ×{s.count}{/if}{#if s.withdrawn}<span class="visually-hidden"> (withdrawn)</span>{/if}</span>
 								{/if}
 							{/each}
 						</div>
@@ -241,6 +256,11 @@
 	}
 	a.badge:hover {
 		border-color: var(--accent);
+	}
+	.badge.withdrawn {
+		text-decoration: line-through;
+		color: var(--muted, inherit);
+		border-style: dashed;
 	}
 	.pager {
 		display: flex;

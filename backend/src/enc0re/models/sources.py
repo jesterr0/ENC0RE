@@ -103,6 +103,9 @@ class Sighting(Base):
     attempts: Mapped[int] = mapped_column(Integer, server_default="0")
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(Text)
+    # The source said the item is gone (docs/scope/withdrawn-sightings.md). Kept
+    # for history; a batch that sends the item again clears it.
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         UniqueConstraint("source_id", "source_item_id"),
@@ -120,5 +123,16 @@ class Sighting(Base):
             "ix_sighting_unresolved",
             "id",
             postgresql_where=text("match_status = 'unresolved'"),
+        ),
+        Index(
+            "ix_sighting_live",
+            "source_id",
+            "id",
+            postgresql_where=text("withdrawn_at IS NULL"),
+        ),
+        Index(
+            "ix_sighting_withdrawn_release",
+            "release_id",
+            postgresql_where=text("withdrawn_at IS NOT NULL"),
         ),
     )

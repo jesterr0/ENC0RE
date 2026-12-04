@@ -12,11 +12,16 @@ from pydantic import BaseModel
 
 from enc0re.ingest import (
     MAX_BODY_BYTES,
+    MAX_ITEMS_PAGE,
     SUPPORTED_CONTRACTS,
     IngestError,
     IngestResult,
+    ItemsPage,
+    WithdrawalResult,
     find_source,
+    live_items,
     submit,
+    withdraw,
 )
 from enc0re.models import ReleaseSource
 from enc0re.web.deps import Db
@@ -80,3 +85,27 @@ def post_sightings(db: Db, source: Source, payload: object = Depends(json_body))
     result = submit(db, source, payload)
     db.commit()
     return result
+
+
+@router.post("/withdrawals", response_model=WithdrawalResult)
+def post_withdrawals(
+    db: Db, source: Source, payload: object = Depends(json_body)
+) -> WithdrawalResult:
+    """Contract 1.3: the source's tracker no longer has these items."""
+    result = withdraw(db, source, payload)
+    db.commit()
+    return result
+
+
+@router.get("/items", response_model=ItemsPage)
+def get_items(
+    db: Db,
+    source: Source,
+    cursor: str | None = None,
+    limit: int = MAX_ITEMS_PAGE,
+) -> ItemsPage:
+    """Contract 1.3: the source's live item IDs, a page at a time, for diffing.
+
+    `limit` is clamped to 1..5,000; a bad cursor gets the contract's error shape.
+    """
+    return live_items(db, source, cursor, limit)

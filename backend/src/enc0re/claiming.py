@@ -27,6 +27,7 @@ from enc0re.blocks import covering
 from enc0re.event_types import CLAIM_CANCELED, CLAIM_CREATED, CLAIM_EXPIRED, CLAIM_RENEWED
 from enc0re.models import CatalogSeason, CatalogTitle, Claim, ClaimEvent, Release, User
 from enc0re.outbox import publish, username
+from enc0re.releases import counts as release_counts
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
 from enc0re.variants import PROFILE_LOCK_ID, current_profile
 
@@ -213,7 +214,7 @@ def check_work(db: Session, member: User, work: Work) -> Eligibility:
         ExistingRelease(r.id, r.title_snapshot, r.first_seen_at)
         for r in db.execute(
             select(Release.id, Release.title_snapshot, Release.first_seen_at)
-            .where(*work.scope_filter(Release))
+            .where(*work.scope_filter(Release), release_counts())
             .order_by(Release.first_seen_at)
         )
     ]

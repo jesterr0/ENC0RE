@@ -1,6 +1,14 @@
 # Scope: withdrawn sightings
 
-Status: **approved** 2026-12-04 (owner took decisions 1, 2 and 4 as recommended; decision 3: a 30% threshold, applied by the adapter before it sends anything and by the core as a backstop).
+Status: **built** 2026-12-04 (approved the same day: owner took decisions 1, 2 and 4 as recommended; decision 3: a 30% threshold, applied by the adapter before it sends anything and by the core as a backstop).
+
+**As built, where it differs or adds detail:**
+- "Counts" is one helper, `enc0re.releases.counts()` (SQLAlchemy) / `counts_sql(alias)` (raw SQL): a release counts unless it has a withdrawn sighting and no live one. So releases with no sightings at all (from before sightings, or whose sightings were re-pointed) keep counting. Used by Browse (needs, "released", Suggestions' `has_variant`, unlisted seasons), the claim form, `/releases` and the read API, the title page's releases (and so the read API's `/titles`), and stats. Not used where a withdrawn release must still be found: the matcher's name lookup (a later sighting joins it again), profile edits, a claim's completion details.
+- A withdrawn sighting that was `pending` or `unresolved` becomes `ignored` with reason `withdrawn` (its `claim_id` cleared); a `matched` one keeps its outcome. The worker, `requeue` (reparse) and the review actions **Match again** / **Confirm** (409 `withdrawn`) skip withdrawn sightings.
+- `seen_on` / `not_seen_on` filter on live sightings. The read API's `seen_on` lists only live ones (no read API version bump: no new field); the browser's `/api/releases` adds `withdrawn` to each `seen_on` entry and strikes the badge through.
+- Withdrawals accept only contract `1.3` or later (`supported` then lists those). An ID listed twice counts once. `force` must be a JSON boolean. Withdrawals for one source are serialized (row lock on the source) so the guard counts what is there.
+- `GET /items`: the cursor is the last row's id (opaque to adapters); `limit` is clamped to 1..5,000 (default 5,000); a disabled source may still list.
+- Claim history: kind `withdrawn` (migration `0015` widens the check constraint), reason "Release {name} withdrawn from {source label}.", only when the release goes from counting to not counting. A restore adds no entry.
 
 ## Problem
 

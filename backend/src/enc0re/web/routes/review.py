@@ -69,6 +69,8 @@ class SightingOut(BaseModel):
     confirmed_at: datetime | None
     attempts: int
     last_error: str | None
+    # Its source withdrew the item (docs/scope/withdrawn-sightings.md).
+    withdrawn_at: datetime | None = None
 
 
 class SightingPage(BaseModel):
@@ -131,6 +133,7 @@ def _sightings_out(db: Db, rows) -> list[SightingOut]:
                 confirmed_at=s.confirmed_at,
                 attempts=s.attempts,
                 last_error=s.last_error,
+                withdrawn_at=s.withdrawn_at,
             )
         )
     return out
@@ -196,6 +199,13 @@ def _locked_sighting(db: Db, sighting_id: int) -> Sighting:
     return s
 
 
+def _not_withdrawn(s: Sighting) -> None:
+    if s.withdrawn_at is not None:
+        raise ClaimError(
+            409, "withdrawn", "Its source withdrew this item; it comes back if the source sends it."
+        )
+
+
 class DismissIn(BaseModel):
     reason: str | None = Field(default=None, max_length=500)
 
@@ -221,6 +231,7 @@ def rematch(sighting_id: int, db: Db, manager: Manager) -> SightingOut:
     s = _locked_sighting(db, sighting_id)
     if s.match_reason == "completed":
         raise ClaimError(409, "completed", "This sighting completed a claim.")
+    _not_withdrawn(s)
     s.match_status = "pending"
     s.match_reason = s.match_detail = s.last_error = None
     s.attempts = 0
@@ -240,6 +251,7 @@ def confirm(sighting_id: int, db: Db, manager: Manager) -> SightingOut:
     s = _locked_sighting(db, sighting_id)
     if s.match_reason == "completed":
         raise ClaimError(409, "completed", "This sighting completed a claim.")
+    _not_withdrawn(s)
     if s.confirmed_at is None:
         s.confirmed_at = func.now()
         s.confirmed_by = manager.id

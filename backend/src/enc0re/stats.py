@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from enc0re import contribution
 from enc0re.models import CatalogSeason, Claim, ContributionEntry, Release, User
+from enc0re.releases import counts as release_counts
 
 # A month as (year, month).
 Month = tuple[int, int]
@@ -202,7 +203,7 @@ def compute(db: Session, start: Month, end: Month, *, with_points: bool) -> Stat
     year, month = _month_of(at)
     for y, m, count in db.execute(
         select(year, month, func.count())
-        .where(at >= lo, at < hi)
+        .where(at >= lo, at < hi, release_counts())
         .group_by(literal_column("1"), literal_column("2"))
     ):
         months[(y, m)].releases += count
@@ -252,7 +253,7 @@ def years(db: Session) -> list[int]:
         extract(
             "year", func.timezone("UTC", func.coalesce(Release.published_at, Release.first_seen_at))
         ).cast(Integer)
-    )
+    ).where(release_counts())
     rows = db.scalars(completed.union(released)).all()
     return sorted({int(y) for y in rows if y is not None}, reverse=True)
 

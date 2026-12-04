@@ -153,8 +153,51 @@ def test_kit_refuses_what_the_core_refuses(payload):
     assert kit_ == core
 
 
+def withdrawal(ids, **over) -> dict:
+    return {"contract": "1.3", "source_item_ids": ids, **over}
+
+
+WITHDRAWALS = [
+    withdrawal(["a"]),
+    withdrawal(["a", "a", "x" * 255], force=True, future=1),
+    withdrawal([f"i{i}" for i in range(500)], force=False),
+    withdrawal([]),
+    withdrawal([f"i{i}" for i in range(501)]),
+    withdrawal(["a", 7, ""]),
+    withdrawal(["x" * 256]),
+    withdrawal("a"),
+    withdrawal(["a"], force="true"),
+    withdrawal(["a"], force=None),
+    withdrawal(["a"], force=1),
+    withdrawal(["a"], contract="1.2"),
+    {"source_item_ids": ["a"]},
+    {"contract": "1.3"},
+    [],
+]
+
+
+def _withdrawal_outcome(check, error, payload):
+    try:
+        result = check(payload)
+    except error as exc:
+        return exc.code, _fields(exc.detail().get("errors", [])), exc.detail().get("supported")
+    return "ok", result
+
+
+@pytest.mark.parametrize("payload", WITHDRAWALS)
+def test_kit_checks_withdrawals_like_the_core(payload):
+    core = _withdrawal_outcome(ingest.parse_withdrawal, ingest.IngestError, payload)
+    if core[0] == "ok":
+        body = core[1]
+        core = ("ok", (list(dict.fromkeys(body.source_item_ids)), body.force))
+    assert _withdrawal_outcome(kit.check_withdrawal, kit.ContractError, payload) == core
+
+
 def test_limits_and_versions_agree():
     assert kit.SUPPORTED_CONTRACTS == ingest.SUPPORTED_CONTRACTS
+    assert kit.WITHDRAWAL_CONTRACTS == ingest.WITHDRAWAL_CONTRACTS
+    assert kit.MAX_ITEMS_PAGE == ingest.MAX_ITEMS_PAGE
+    assert kit.MASS_WITHDRAWAL == ingest.MASS_WITHDRAWAL
     assert list(kit.SUPPORTED_CONTRACTS) == CONTRACTS["release_source"]
     assert kit.MAX_BATCH == ingest.MAX_BATCH
     assert kit.MAX_BODY_BYTES == ingest.MAX_BODY_BYTES

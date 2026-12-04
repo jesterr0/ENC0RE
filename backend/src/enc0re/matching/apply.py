@@ -62,7 +62,12 @@ def _mode(source: ReleaseSource, sighting: Sighting) -> str:
 def process_sighting(db: Session, sighting_id: int) -> Decision | None:
     sighting = db.scalar(
         select(Sighting)
-        .where(Sighting.id == sighting_id, Sighting.match_status == "pending")
+        .where(
+            Sighting.id == sighting_id,
+            Sighting.match_status == "pending",
+            # Withdrawn while queued: never matched (docs/scope/withdrawn-sightings.md).
+            Sighting.withdrawn_at.is_(None),
+        )
         .with_for_update(skip_locked=True)
         .execution_options(populate_existing=True)
     )

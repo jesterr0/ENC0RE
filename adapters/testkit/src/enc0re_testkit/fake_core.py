@@ -10,6 +10,10 @@ with the core's rules: bearer token, disabled source, 2 MB body limit, contract
 version, all-or-nothing batch validation, checkpoint stored with the batch,
 and replay (identical content is `unchanged`). It does no matching.
 
+Contract 1.3: `POST /api/ingest/v1/withdrawals` (counts, replay-safe, the 30%
+mass-withdrawal guard unless `force`) and `GET /api/ingest/v1/items` (live
+IDs in a stable order, paged). A batch that sends a withdrawn item restores it.
+
 Faults for testing an adapter's recovery: `fail_post(n, mode)` makes the n-th
 POST fail, either before anything is stored (`"before_store"`, a 503) or after
 the batch was stored with the connection dropped before the answer
@@ -24,12 +28,17 @@ import threading
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Literal
+from urllib.parse import parse_qs, urlsplit
 
 from enc0re_testkit.contract import (
+    MASS_WITHDRAWAL,
     MAX_BODY_BYTES,
+    MAX_ITEMS_PAGE,
     SUPPORTED_CONTRACTS,
+    WITHDRAWAL_CONTRACTS,
     ContractError,
     check_batch,
+    check_withdrawal,
 )
 
 PREFIX = "/api/ingest/v1"
@@ -62,6 +71,8 @@ class FakeCore:
     token: str = field(default_factory=lambda: "cs_" + secrets.token_urlsafe(16))
     checkpoint: str | None = None
     sightings: dict[str, dict] = field(default_factory=dict)
+    # source_item_ids the adapter withdrew (contract 1.3); still in `sightings`.
+    withdrawn: set[str] = field(default_factory=set)
     requests: list[Request] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -116,12 +127,24 @@ class FakeCore:
         return [r for r in self.requests if 400 <= r.status < 500]
 
     def snapshot(self) -> dict[str, dict]:
-        """Stored sightings by source_item_id, comparable across fake cores."""
+        """Stored sightings by source_item_id, comparable across fake cores.
+
+        A withdrawn one carries `"withdrawn": True`.
+        """
         with self._lock:
             return {
-                k: {**v, "published_at": v["published_at"].isoformat()}
+                k: {
+                    **v,
+                    "published_at": v["published_at"].isoformat(),
+                    **({"withdrawn": True} if k in self.withdrawn else {}),
+                }
                 for k, v in sorted(self.sightings.items())
             }
+
+    def live_ids(self) -> list[str]:
+        """source_item_ids not withdrawn, in the order GET /items lists them."""
+        with self._lock:
+            return [k for k in self.sightings if k not in self.withdrawn]
 
     # ------------------------------------------------------------ the contract
 
@@ -147,10 +170,11 @@ class FakeCore:
             old = self.sightings.get(key)
             if old is None:
                 created += 1
-            elif old == item:
+            elif old == item and key not in self.withdrawn:
                 unchanged += 1
             else:
-                updated += 1
+                updated += 1  # changed, or restored after a withdrawal
+            self.withdrawn.discard(key)
             self.sightings[key] = item
         if checkpoint is not None:
             self.checkpoint = checkpoint
@@ -161,6 +185,51 @@ class FakeCore:
             "updated": updated,
             "unchanged": unchanged,
             "checkpoint": self.checkpoint,
+        }
+
+    def withdraw(self, payload: Any) -> dict:
+        """Withdraw items like the core does (contract 1.3). Raises ContractError."""
+        if not self.enabled:
+            raise ContractError(403, "source_disabled", "This source is disabled.")
+        ids, force = check_withdrawal(payload, self.contracts)
+        known = [i for i in ids if i in self.sightings]
+        live = [i for i in known if i not in self.withdrawn]
+        total = len(self.sightings) - len(self.withdrawn)
+        share, of = MASS_WITHDRAWAL
+        if live and not force and len(live) * of >= total * share:
+            raise ContractError(
+                409,
+                "mass_withdrawal",
+                f"This would withdraw {len(live)} of the source's {total} live items.",
+                live=total,
+                requested=len(live),
+            )
+        self.withdrawn.update(live)
+        return {
+            "contract": payload["contract"],
+            "withdrawn": len(live),
+            "unknown": len(ids) - len(known),
+            "already_withdrawn": len(known) - len(live),
+        }
+
+    def items(self, cursor: str | None, limit: int) -> dict:
+        """One page of live IDs (contract 1.3). The cursor is a position here."""
+        if cursor and not cursor.isdigit():
+            raise ContractError(422, "invalid_cursor", "The cursor is not one this core gave out.")
+        after = int(cursor) if cursor else 0
+        limit = max(1, min(limit, MAX_ITEMS_PAGE))
+        keys = list(self.sightings)
+        page: list[str] = []
+        pos = after
+        while pos < len(keys) and len(page) < limit:
+            if keys[pos] not in self.withdrawn:
+                page.append(keys[pos])
+            pos += 1
+        more = any(k not in self.withdrawn for k in keys[pos:])
+        return {
+            "contract": WITHDRAWAL_CONTRACTS[-1],
+            "source_item_ids": page,
+            "next_cursor": str(pos) if more else None,
         }
 
 
@@ -189,17 +258,29 @@ class _Handler(BaseHTTPRequestHandler):
         return scheme.lower() == "bearer" and secrets.compare_digest(token.strip(), self.fake.token)
 
     def do_GET(self) -> None:  # noqa: N802
-        if self.path != PREFIX + "/source":
+        url = urlsplit(self.path)
+        if url.path not in (PREFIX + "/source", PREFIX + "/items"):
             return self._send(404, {"detail": "Not Found"})
         with self.fake._lock:
             if not self._authorized():
                 return self._error(ContractError(401, "bad_token", "Missing or unknown token."))
-            self._send(200, self.fake.source_info())
+            if url.path == PREFIX + "/source":
+                return self._send(200, self.fake.source_info())
+            query = parse_qs(url.query)
+            limit = (query.get("limit") or [""])[0]
+            try:
+                answer = self.fake.items(
+                    (query.get("cursor") or [None])[0],
+                    int(limit) if limit.isdigit() else MAX_ITEMS_PAGE,
+                )
+            except ContractError as exc:
+                return self._error(exc)
+            self._send(200, answer)
 
     def do_POST(self) -> None:  # noqa: N802
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
-        if self.path != PREFIX + "/sightings":
+        if self.path not in (PREFIX + "/sightings", PREFIX + "/withdrawals"):
             return self._send(404, {"detail": "Not Found"})
         fake = self.fake
         with fake._lock:
@@ -224,7 +305,10 @@ class _Handler(BaseHTTPRequestHandler):
                     body,
                 )
             try:
-                answer = fake.submit(body)
+                if self.path == PREFIX + "/withdrawals":
+                    answer = fake.withdraw(body)
+                else:
+                    answer = fake.submit(body)
             except ContractError as exc:
                 return self._error(exc, body)
             if fault == "lost_response":

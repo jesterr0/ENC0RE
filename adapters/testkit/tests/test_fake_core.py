@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 
 import pytest
-from enc0re_testkit import FakeCore, check_registration
+from enc0re_testkit import SUPPORTED_CONTRACTS, FakeCore, check_registration
 
 PUBLISHED = "2026-12-01T20:00:00+00:00"
 
@@ -45,7 +45,11 @@ def core():
 
 def test_source_and_auth(core):
     status, info = call(core, "GET", "/source")
-    assert status == 200 and info["contracts"] == ["1.0"] and info["checkpoint"] is None
+    assert (
+        status == 200
+        and info["contracts"] == list(SUPPORTED_CONTRACTS)
+        and info["checkpoint"] is None
+    )
     status, answer = call(core, "GET", "/source", token="nope")
     assert status == 401 and answer["detail"]["code"] == "bad_token"
 
@@ -71,7 +75,7 @@ def test_refusals_store_nothing(core):
     assert answer["detail"] == {
         "code": "unsupported_contract",
         "message": "Contract '2.0' is not supported.",
-        "supported": ["1.0"],
+        "supported": list(SUPPORTED_CONTRACTS),
     }
     status, _ = call(core, "POST", "/sightings", raw=b"{nope")
     assert status == 422
@@ -107,3 +111,40 @@ def test_check_registration():
         },
     )
     assert len(problems) == 5, problems
+
+
+def withdraw(core, ids, **over):
+    return call(core, "POST", "/withdrawals", {"contract": "1.3", "source_item_ids": ids, **over})
+
+
+def test_withdrawals_items_and_restore(core):
+    call(core, "POST", "/sightings", {"contract": "1.3", "sightings": [item(i) for i in range(10)]})
+    assert withdraw(core, ["i1", "i2", "nope"]) == (
+        200,
+        {"contract": "1.3", "withdrawn": 2, "unknown": 1, "already_withdrawn": 0},
+    )
+    assert withdraw(core, ["i1"])[1]["already_withdrawn"] == 1
+    assert core.snapshot()["i1"]["withdrawn"] is True
+    assert "withdrawn" not in core.snapshot()["i0"]
+
+    status, page = call(core, "GET", "/items?limit=3")
+    assert (status, page["source_item_ids"]) == (200, ["i0", "i3", "i4"])
+    rest = call(core, "GET", f"/items?cursor={page['next_cursor']}")[1]
+    assert rest["source_item_ids"] == ["i5", "i6", "i7", "i8", "i9"]
+    assert rest["next_cursor"] is None
+    assert call(core, "GET", "/items?cursor=x")[0] == 422
+
+    # Sent again: restored, counted as updated.
+    answer = call(core, "POST", "/sightings", {"contract": "1.0", "sightings": [item(1)]})[1]
+    assert answer["updated"] == 1 and "i1" in core.live_ids()
+
+
+def test_withdrawal_refusals(core):
+    call(core, "POST", "/sightings", {"contract": "1.3", "sightings": [item(i) for i in range(10)]})
+    status, answer = withdraw(core, ["i0", "i1", "i2"])
+    assert status == 409 and answer["detail"]["code"] == "mass_withdrawal"
+    assert withdraw(core, ["i0", "i1", "i2"], force=True)[0] == 200
+    assert withdraw(core, ["i4"], contract="1.2")[0] == 422
+    assert withdraw(core, [])[0] == 422
+    core.enabled = False
+    assert withdraw(core, ["i4"])[0] == 403

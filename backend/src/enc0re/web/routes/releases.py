@@ -22,6 +22,8 @@ class SeenOnOut(BaseModel):
     source_label: str
     url: str | None
     published_at: datetime
+    # The source withdrew it (docs/scope/withdrawn-sightings.md).
+    withdrawn: bool = False
 
 
 class ReleaseOut(BaseModel):

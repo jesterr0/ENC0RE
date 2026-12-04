@@ -11,10 +11,15 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2")
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3")
+# Withdrawals and GET /items came with 1.3.
+WITHDRAWAL_CONTRACTS = ("1.3",)
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 MAX_CHECKPOINT = 1024
+MAX_ITEMS_PAGE = 5000
+# A withdrawal of 3/10 of the source's live items or more needs "force": true.
+MASS_WITHDRAWAL = (3, 10)
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 IMDB = re.compile(r"^tt\d{1,10}$")
@@ -226,3 +231,36 @@ def check_batch(
     if errors:
         raise ContractError(422, "invalid_batch", "The batch is not valid.", errors=errors)
     return checkpoint, out
+
+
+def check_withdrawal(
+    payload: Any, contracts: tuple[str, ...] | list[str] = SUPPORTED_CONTRACTS
+) -> tuple[list[str], bool]:
+    """(source_item_ids without repeats, force) or ContractError (contract 1.3)."""
+    contract = payload.get("contract") if isinstance(payload, dict) else None
+    allowed = [c for c in contracts if c in WITHDRAWAL_CONTRACTS]
+    if contract not in allowed:
+        raise ContractError(
+            422,
+            "unsupported_contract",
+            f"Contract {contract!r} has no withdrawals.",
+            supported=allowed,
+        )
+    errors: list[dict] = []
+    ids = payload.get("source_item_ids")
+    if not isinstance(ids, list) or not 1 <= len(ids) <= MAX_BATCH:
+        errors.append(
+            {"index": None, "field": "source_item_ids", "message": f"a list of 1 to {MAX_BATCH}"}
+        )
+        ids = []
+    for i, value in enumerate(ids):
+        if not _text(value, 1, 255):
+            errors.append(
+                {"index": None, "field": f"source_item_ids.{i}", "message": "1 to 255 characters"}
+            )
+    force = payload.get("force", False)
+    if not isinstance(force, bool):
+        errors.append({"index": None, "field": "force", "message": "true or false"})
+    if errors:
+        raise ContractError(422, "invalid_batch", "The withdrawal is not valid.", errors=errors)
+    return list(dict.fromkeys(ids)), force

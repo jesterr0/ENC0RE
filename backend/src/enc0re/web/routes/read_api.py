@@ -385,6 +385,10 @@ def releases(
         page=page,
         page_size=page_size,
     )
+    # A source's withdrawn sighting of a release that still counts elsewhere is
+    # left out here; the browser's list shows it struck through.
+    for r in rows:
+        r.seen_on = [s for s in r.seen_on if not s.withdrawn]
     items = [ReleaseOut.model_validate(asdict(r)) for r in rows]
     return ReleasePageOut(total=total, page=page, page_size=page_size, items=items)
 

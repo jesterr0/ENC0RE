@@ -3,9 +3,16 @@
 One query serves the browser's Releases page and the read API's
 `GET /api/v1/releases`; each declares its own response model.
 
-A release is "seen on" a source when one of that source's sightings points at
-it and a manager hasn't dismissed that sighting. Review-mode sightings point at
-a release only once a manager confirms them, so they count only then.
+A release is "seen on" a source when one of that source's live sightings
+points at it and a manager hasn't dismissed that sighting. Review-mode
+sightings point at a release only once a manager confirms them, so they count
+only then.
+
+A release counts (Browse, Suggestions, the claim form, this list, stats) only
+while it has a live sighting: one its source hasn't withdrawn
+(docs/scope/withdrawn-sightings.md). Releases recorded before sightings
+existed have none and keep counting. `counts()` and `counts_sql()` are the one
+definition; every query that treats a release as existing uses one of them.
 """
 
 from __future__ import annotations
@@ -15,10 +22,33 @@ from datetime import datetime
 
 from sqlalchemy import Text, and_, exists, func, or_, select
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from enc0re.models import CatalogTitle, Release, ReleaseSource, Sighting
 from enc0re.variants import current_profile
+
+
+def counts(release=Release):
+    """SQL condition: `release` (the model or an alias of it) still counts.
+
+    True unless every sighting pointing at it is withdrawn. Most releases have
+    no withdrawn sighting, which a small partial index answers.
+    """
+    withdrawn, live = aliased(Sighting), aliased(Sighting)
+    return or_(
+        ~exists().where(withdrawn.release_id == release.id, withdrawn.withdrawn_at.is_not(None)),
+        exists().where(live.release_id == release.id, live.withdrawn_at.is_(None)),
+    )
+
+
+def counts_sql(alias: str) -> str:
+    """`counts()` for raw SQL, on the release table aliased `alias`."""
+    return (
+        f"(NOT EXISTS (SELECT 1 FROM sighting ws WHERE ws.release_id = {alias}.id"
+        " AND ws.withdrawn_at IS NOT NULL)"
+        f" OR EXISTS (SELECT 1 FROM sighting ls WHERE ls.release_id = {alias}.id"
+        " AND ls.withdrawn_at IS NULL))"
+    )
 
 
 @dataclass
@@ -39,6 +69,8 @@ class SeenOn:
     source_label: str
     url: str | None
     published_at: datetime
+    # The source withdrew it; the release still counts through another source.
+    withdrawn: bool = False
 
 
 @dataclass
@@ -69,6 +101,7 @@ def _seen_on(source_name: str):
         .where(
             Sighting.release_id == Release.id,
             Sighting.match_status != "dismissed",
+            Sighting.withdrawn_at.is_(None),
             ReleaseSource.name == source_name,
         )
     )
@@ -79,7 +112,7 @@ def list_releases(
 ) -> tuple[int, list[ReleaseRow]]:
     """(total, one page of releases), newest first."""
     title = func.coalesce(CatalogTitle.title, Release.title_snapshot)
-    where = []
+    where = [counts()]
     if f.q and f.q.strip():
         pattern = _like(f.q.strip())
         where.append(
@@ -131,13 +164,14 @@ def list_releases(
 
     seen: dict[int, list[SeenOn]] = {}
     if rows:
-        for release_id, name, label, url, published_at in db.execute(
+        for release_id, name, label, url, published_at, withdrawn_at in db.execute(
             select(
                 Sighting.release_id,
                 ReleaseSource.name,
                 ReleaseSource.label,
                 Sighting.url,
                 Sighting.published_at,
+                Sighting.withdrawn_at,
             )
             .join(ReleaseSource, ReleaseSource.id == Sighting.source_id)
             .where(
@@ -146,7 +180,9 @@ def list_releases(
             )
             .order_by(Sighting.published_at, Sighting.id)
         ):
-            seen.setdefault(release_id, []).append(SeenOn(name, label, url, published_at))
+            seen.setdefault(release_id, []).append(
+                SeenOn(name, label, url, published_at, withdrawn_at is not None)
+            )
 
     profile = current_profile(db)
     items = [

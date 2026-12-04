@@ -619,7 +619,7 @@ export interface ProfileChange {
 }
 
 export interface ClaimEventInfo {
-	kind: 'created' | 'renewed' | 'extended' | 'canceled' | 'expired' | 'completed';
+	kind: 'created' | 'renewed' | 'extended' | 'canceled' | 'expired' | 'completed' | 'withdrawn';
 	actor: string | null;
 	reason: string | null;
 	expires_at: string | null;
@@ -904,7 +904,14 @@ export interface ReleaseItem {
 	published_at: string | null;
 	first_seen_at: string;
 	/** One entry per sighting, oldest first; several can share a source. */
-	seen_on: { source: string; source_label: string; url: string | null; published_at: string }[];
+	seen_on: {
+		source: string;
+		source_label: string;
+		url: string | null;
+		published_at: string;
+		/** Its source withdrew it (release source contract 1.3). */
+		withdrawn: boolean;
+	}[];
 }
 
 /** One manager action in the activity log (docs/scope/activity-log.md). */
@@ -1029,6 +1036,8 @@ export interface Sighting {
 	} | null;
 	attempts: number;
 	last_error: string | null;
+	/** Its source withdrew the item (release source contract 1.3); it comes back if sent again. */
+	withdrawn_at: string | null;
 }
 
 export interface SightingPage {

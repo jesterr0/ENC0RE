@@ -194,6 +194,9 @@
 						<div class="head">
 							<code class="name">{s.raw_name}</code>
 							<span class="badge status-{s.status}">{s.status}</span>
+							{#if s.withdrawn_at}
+								<span class="badge" title={`Withdrawn by its source ${dateTime(s.withdrawn_at)}`}>withdrawn</span>
+							{/if}
 						</div>
 						{#if s.message}
 							<p class="reason">
@@ -240,7 +243,7 @@
 							{:else if s.claim?.state === 'active' && s.reason !== 'completed'}
 								<button onclick={() => openAction('complete', s)}>Complete claim…</button>
 							{/if}
-							{#if s.reason !== 'completed' && s.status !== 'pending'}
+							{#if s.reason !== 'completed' && s.status !== 'pending' && !s.withdrawn_at}
 								<button class="secondary" onclick={() => rematch(s)}>Match again</button>
 							{/if}
 							{#if s.reason !== 'completed' && s.status !== 'dismissed'}

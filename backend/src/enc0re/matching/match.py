@@ -71,6 +71,8 @@ REASONS: dict[str, str] = {
     "episode": "A single episode never completes a season.",
     "scope_disabled": "The group doesn't claim this scope.",
     "variant_not_claimable": "Not a claimable variant.",
+    # set by a withdrawal (enc0re.ingest.withdraw), never by matching
+    "withdrawn": "The source withdrew this item before it was matched.",
 }
 
 
