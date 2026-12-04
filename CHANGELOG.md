@@ -8,6 +8,9 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Changed
+- `docs/extensions.md`: the contract table shows the current versions (release source 1.3, completion consumer 1.4). The derived-image example holds Enc0re's own packages at their versions while installing an extension (`uv pip freeze` → constraints), and a release source in Compose reads its token and tracker credentials from an env file of its own instead of `.env`, which `web` and `worker` receive whole.
+
 ## [0.2.0-dev.1] - 2026-12-04
 
 Pre-release for the shadow run. Upgrading from 0.1.0: run `enc0re reparse` afterwards (default parser 2).

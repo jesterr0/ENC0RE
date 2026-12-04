@@ -9,9 +9,11 @@ The reference adapter in [`adapters/reference/`](../adapters/reference/) does bo
 
 | Contract | Version |
 | --- | --- |
-| [Release source](contracts/release-source.md) | 1.0 |
-| [Completion consumer](contracts/completion-event.md) | 1.1 |
+| [Release source](contracts/release-source.md) | 1.3 |
+| [Completion consumer](contracts/completion-event.md) | 1.4 |
 | [Extension registration](contracts/extensions.md) (also the compatibility and deprecation policy) | 1.0 |
+
+These are the newest versions. A core keeps accepting the older minor versions of a major, so the examples below that say `1.0` still work; each contract lists what every minor version added.
 
 An extension never imports Enc0re, reads its tables, or shares its database. Enc0re's tables change between versions without notice; the contracts don't.
 
@@ -105,11 +107,15 @@ Consumers and registrations are read inside Enc0re's image, so install the exten
 ARG ENC0RE_IMAGE=ghcr.io/jesterr0/enc0re:0.1.0
 FROM ${ENC0RE_IMAGE}
 USER root
+# Hold every package Enc0re already has at its version, so a clash fails the
+# build instead of changing Enc0re. (Only `name==version` lines: the freeze also
+# lists Enc0re itself as a bare file:// path, which a constraints file rejects.)
+RUN uv pip freeze --python /opt/venv/bin/python | grep -E '^[A-Za-z0-9._-]+==' > /tmp/enc0re.txt
 # From an index, pinned:
-RUN uv pip install --python /opt/venv/bin/python my-tracker==1.2.0
+RUN uv pip install --python /opt/venv/bin/python -c /tmp/enc0re.txt my-tracker==1.2.0
 # Or from a wheel next to this file:
 # COPY my_tracker-1.2.0-py3-none-any.whl /tmp/
-# RUN uv pip install --python /opt/venv/bin/python /tmp/my_tracker-1.2.0-py3-none-any.whl
+# RUN uv pip install --python /opt/venv/bin/python -c /tmp/enc0re.txt /tmp/my_tracker-1.2.0-py3-none-any.whl
 USER enc0re
 ```
 
@@ -159,12 +165,12 @@ A release source only needs to reach Enc0re's web address; it doesn't have to be
     entrypoint: ["sh", "-c", "while true; do my-tracker-source; sleep 600; done"]
     environment:
       MY_TRACKER_CORE_URL: http://web:8080
-      MY_TRACKER_SOURCE_TOKEN: ${MY_TRACKER_SOURCE_TOKEN}
+    env_file: my-tracker.env              # its token and tracker credentials (below)
     depends_on:
       web: {condition: service_healthy}   # web answers once its migrations ran
     restart: unless-stopped
 ```
 
-The token goes in `.env` (`MY_TRACKER_SOURCE_TOKEN=cs_…`, from **Releases → Sources**). A pass that fails (Enc0re restarting, a network error) exits non-zero; the loop tries again at its next round.
+The token comes from **Releases → Sources** (`MY_TRACKER_SOURCE_TOKEN=cs_…`). `compose.yaml` hands the whole of `.env` to `web` and `worker`, so tracker credentials kept there reach Enc0re's own containers too. Keep a source's token and tracker credentials in a file of their own instead (mode 600, out of version control), read only by the source: `env_file: my-tracker.env` on its service. A consumer's settings do belong in `.env`, since it runs inside the worker. A pass that fails (Enc0re restarting, a network error) exits non-zero; the loop tries again at its next round.
 
 Pin the extension's version as you pin Enc0re's. The contract versions are what tie the two together: `GET /api/version` lists the ones a running core supports, and the extension's registration says which it was written for.
