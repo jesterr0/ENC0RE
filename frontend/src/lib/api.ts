@@ -56,6 +56,8 @@ export interface ForumCategoryBrief {
 	replies_enabled: boolean;
 	/** Its newest topics show above Browse. */
 	is_news: boolean;
+	/** New topics are sent to announcers (forum.topic_published carries it). */
+	announce: boolean;
 	/** The caller may start a topic here. */
 	can_start: boolean;
 }
@@ -70,7 +72,7 @@ export interface ForumCategory extends ForumCategoryBrief {
 
 export type ForumCategoryFields = Pick<
 	ForumCategoryBrief,
-	'name' | 'description' | 'topic_policy' | 'visibility' | 'replies_enabled' | 'is_news'
+	'name' | 'description' | 'topic_policy' | 'visibility' | 'replies_enabled' | 'is_news' | 'announce'
 >;
 
 export interface ForumLimits {

@@ -178,6 +178,30 @@ def sample_event(
     *, manual: bool = False, event_id: str | None = None, event_type: str = "claim.completed"
 ) -> dict:
     """A version 1 event of `event_type`, as docs/contracts/completion-event.md shows."""
+    if event_type == "forum.topic_published":
+        # Not about a claim (contract 1.4). manual=True: a category without Announce.
+        return {
+            "event_id": event_id or str(uuid.uuid4()),
+            "type": event_type,
+            "version": 1,
+            "occurred_at": "2026-12-01T20:15:00+00:00",
+            "category": {
+                "id": 2,
+                "name": "News",
+                "slug": "news",
+                "visibility": "members",
+                "news": True,
+                "announce": not manual,
+            },
+            "topic": {
+                "id": 31,
+                "title": "New encoding guidelines",
+                "path": "/forum/news/31",
+                "author": "bob",
+                "body": "The **new** guidelines apply from Monday.",
+                "published_at": "2026-12-01T20:15:00+00:00",
+            },
+        }
     if event_type == "tool.released":
         # Not about a claim (contract 1.2): no `claim` section.
         return {
@@ -292,8 +316,14 @@ class ConsumerChecks:
     def test_accepts_each_event_type_it_subscribes_to(self, deliver, events):
         for event_type in events:
             deliver(sample_event(event_type=event_type))
-            # manual=True: by a manager; for tool.released, a release not to announce.
-            if event_type in ("claim.canceled", "claim.renewed", "tool.released"):
+            # manual=True: by a manager; for tool.released and forum.topic_published,
+            # one not to announce.
+            if event_type in (
+                "claim.canceled",
+                "claim.renewed",
+                "tool.released",
+                "forum.topic_published",
+            ):
                 deliver(sample_event(event_type=event_type, manual=True))
 
     def test_ignores_unknown_fields(self, deliver):

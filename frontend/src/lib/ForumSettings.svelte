@@ -32,13 +32,14 @@
 			topic_policy: 'members',
 			visibility: 'members',
 			replies_enabled: true,
-			is_news: false
+			is_news: false,
+			announce: false
 		};
 	}
 
 	function fields(c: ForumCategory): ForumCategoryFields {
-		const { name, description, topic_policy, visibility, replies_enabled, is_news } = c;
-		return { name, description, topic_policy, visibility, replies_enabled, is_news };
+		const { name, description, topic_policy, visibility, replies_enabled, is_news, announce } = c;
+		return { name, description, topic_policy, visibility, replies_enabled, is_news, announce };
 	}
 
 	async function reloadCategories() {
@@ -143,6 +144,7 @@
 		<div class="checks">
 			<label class="inline"><input type="checkbox" bind:checked={d.replies_enabled} /> Replies</label>
 			<label class="inline"><input type="checkbox" bind:checked={d.is_news} /> News (newest topics show above Browse)</label>
+			<label class="inline"><input type="checkbox" bind:checked={d.announce} /> Announce (new topics go to announcer extensions)</label>
 		</div>
 	</div>
 {/snippet}
@@ -152,7 +154,8 @@
 	<p class="muted">
 		Categories of topics and replies. Managers moderate, and so do members with a label that has "Forum
 		moderator" ticked (Settings → Member labels). A News category's newest topics show above Browse until a
-		member dismisses them. Off: the forum is hidden and everything in it is kept.
+		member dismisses them. With Announce ticked, an installed announcer extension (a chat bot, for example) posts
+		each new topic. Off: the forum is hidden and everything in it is kept.
 	</p>
 	{#if loaded}
 		<form class="stack" onsubmit={saveSwitch} data-feedback="forum-switch">

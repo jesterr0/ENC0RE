@@ -287,6 +287,7 @@ def test_drafts_stay_private_until_published(boss, db, catalog):  # noqa: F811
     link = {"media_type": "tv", "tmdb_id": 100, "season": 2}
     draft = topic(boss, "news", title="Draft news", body="needle", draft=True, link=link)
     assert draft["state"] == "draft"
+    assert db.scalar(select(OutboxEvent.id)) is None  # a draft sends nothing
     switch(boss, "ann")
     assert topics(boss, "news") == []
     assert boss.get(f"/api/forum/topics/{draft['id']}").status_code == 404
@@ -313,8 +314,11 @@ def test_drafts_stay_private_until_published(boss, db, catalog):  # noqa: F811
         2
     ]
     assert session(boss)["forum_unread"] == 1
-    # No events yet (decision 4).
-    assert db.scalar(select(OutboxEvent.id)) is None
+    # Publishing sends forum.topic_published once (G12).
+    (event,) = db.scalars(select(OutboxEvent)).all()
+    assert event.type == "forum.topic_published"
+    assert event.payload["topic"]["id"] == draft["id"]
+    assert event.payload["topic"]["author"] == "mod"
 
 
 def test_member_draft_and_own_delete(boss):
@@ -534,3 +538,93 @@ def test_preview_any_member(boss):
     switch(boss, "ann")
     r = boss.post("/api/forum/preview", json={"text": "**hi**"})
     assert r.status_code == 200 and "<strong>hi</strong>" in r.json()["html"]
+
+
+# ---------------------------------------------------------------- events (G12)
+
+
+def test_publishing_sends_forum_topic_published(boss, db):
+    import json
+    import re
+    import sys
+
+    from tests.test_claim_events import _same_shape
+    from tests.test_tools import ROOT
+
+    news = category(boss, "News", topic_policy="moderators", is_news=True, announce=True)
+    assert news["announce"] is True
+    category(boss, "Staff", visibility="moderators")
+    t = topic(boss, "news", title="Site update", body="**New** rules.")
+    (event,) = db.scalars(select(OutboxEvent)).all()
+    p = event.payload
+    assert event.type == "forum.topic_published" and event.claim_id is None
+    assert set(p) == {"event_id", "type", "version", "occurred_at", "category", "topic"}
+    assert p["category"] == {
+        "id": news["id"],
+        "name": "News",
+        "slug": "news",
+        "visibility": "members",
+        "news": True,
+        "announce": True,
+    }
+    assert p["topic"]["id"] == t["id"] and p["topic"]["title"] == "Site update"
+    assert p["topic"]["path"] == f"/forum/news/{t['id']}"
+    assert p["topic"]["author"] == "boss" and p["topic"]["body"] == "**New** rules."
+    assert p["topic"]["published_at"] == p["occurred_at"]
+
+    # Replies, edits, moves, pins and locks send nothing.
+    reply(boss, t["id"])
+    first = boss.get(f"/api/forum/topics/{t['id']}").json()["posts"][0]["id"]
+    assert boss.patch(f"/api/forum/posts/{first}", json={"body": "x"}).status_code == 200
+    r = boss.patch(f"/api/forum/topics/{t['id']}", json={"pinned": True, "locked": True})
+    assert r.status_code == 200, r.text
+    assert len(db.scalars(select(OutboxEvent)).all()) == 1
+
+    # A staff-room topic says so, and a category without Announce says that.
+    topic(boss, "staff", title="Staff only")
+    (staff,) = [
+        e.payload
+        for e in db.scalars(select(OutboxEvent))
+        if e.payload["topic"]["title"] == "Staff only"
+    ]
+    assert staff["category"]["visibility"] == "moderators"
+    assert staff["category"]["announce"] is False
+
+    doc = (ROOT / "docs/contracts/completion-event.md").read_text("utf-8")
+    examples = {
+        (ex := json.loads(block))["type"]: ex
+        for block in re.findall(r"```json\n(.*?)```", doc, re.S)
+    }
+    sys.path.insert(0, str(ROOT / "adapters" / "testkit" / "src"))
+    from enc0re_testkit import sample_event
+
+    assert _same_shape(p, examples["forum.topic_published"])
+    assert _same_shape(p, sample_event(event_type="forum.topic_published"))
+
+
+def test_category_announce_flag(boss):
+    c = category(boss)
+    assert c["announce"] is False
+    r = boss.patch(f"/api/forum/categories/{c['id']}", json={"announce": True})
+    assert r.status_code == 200 and r.json()["announce"] is True
+    assert categories(boss)["categories"][0]["announce"] is True
+
+
+def test_only_subscribers_get_forum_topic_published(boss):
+    from enc0re import events
+    from enc0re.worker.main import run_once
+
+    claims_only: list[dict] = []
+    announcer: list[dict] = []
+    events.register_consumer("claims-only", claims_only.append)
+    events.register_consumer("announcer", announcer.append, events=["forum.topic_published"])
+    try:
+        run_once()
+        category(boss)
+        topic(boss)
+        run_once()
+        assert claims_only == []
+        assert [e["type"] for e in announcer] == ["forum.topic_published"]
+    finally:
+        events.unregister_consumer("claims-only")
+        events.unregister_consumer("announcer")

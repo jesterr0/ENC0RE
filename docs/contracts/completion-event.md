@@ -1,11 +1,12 @@
-# Completion consumer contract 1.3
+# Completion consumer contract 1.4
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the test kit in `adapters/testkit`.
 
-A completion consumer (an "event consumer" since 1.1) is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet) and, since 1.1, created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). Since 1.2 it can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version). It never changes claims.
+A completion consumer (an "event consumer" since 1.1) is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet) and, since 1.1, created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). Since 1.2 it can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version) and, since 1.4, `forum.topic_published` from the forum (announcing News). It never changes claims.
 
 | Version | Change |
 | --- | --- |
+| 1.4 | New event type `forum.topic_published`. |
 | 1.3 | `completion.episode_count` on `claim.completed`. |
 | 1.2 | Events that aren't about a claim, which carry no `claim` section. New event type `tool.released`. |
 | 1.1 | The registration may name the `events` it receives. New event types `claim.created`, `claim.canceled`, `claim.expired`, `claim.renewed`. `claim.expires_at` added to every event. |
@@ -36,7 +37,7 @@ A consumer receives only the event types it names:
 ```
 
 - Without `events`, a consumer receives `claim.completed` only. That is all a 1.0 consumer ever receives, so 1.0 consumers keep working unchanged.
-- Naming a type needs at least the contract version that added it: `"contract": "1.1"` for the 1.1 types, `"1.2"` for `tool.released`. An unknown type, an empty list, or a type named twice is refused at startup (`enc0re check`).
+- Naming a type needs at least the contract version that added it: `"contract": "1.1"` for the 1.1 types, `"1.2"` for `tool.released`, `"1.4"` for `forum.topic_published`. An unknown type, an empty list, or a type named twice is refused at startup (`enc0re check`).
 - A consumer's stream of each type starts when the worker first sees it named. Removing a type stops new deliveries of it (ones already queued still go out); naming it again later starts a fresh stream, without the events in between.
 
 ## Delivery guarantees
@@ -244,3 +245,41 @@ A manager published a new release of a tool (Tools module, `docs/scope/tools.md`
 - `release.announce` is the manager's "Announce" checkbox. An announcer skips releases with `false` (a quiet fix); other consumers may still act on them.
 - `release.changelog` is the Markdown source, as the manager wrote it.
 - `release.author` is the manager's username, or `null` if the account is gone.
+
+## Event: `forum.topic_published`, version 1 (1.4)
+
+A topic became visible in the forum: posted straight away, or a draft published. Sent once per topic, in the same transaction, for every category. Replies, edits, moves, pins, locks and removals send nothing. There is no `claim` section.
+
+```json
+{
+  "event_id": "8d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+  "type": "forum.topic_published",
+  "version": 1,
+  "occurred_at": "2026-12-01T20:15:00+00:00",
+  "category": {
+    "id": 2,
+    "name": "News",
+    "slug": "news",
+    "visibility": "members",
+    "news": true,
+    "announce": true
+  },
+  "topic": {
+    "id": 31,
+    "title": "New encoding guidelines",
+    "path": "/forum/news/31",
+    "author": "bob",
+    "body": "The **new** guidelines apply from Monday.",
+    "published_at": "2026-12-01T20:15:00+00:00"
+  }
+}
+```
+
+- `category.announce` is the category's "Announce" setting (Settings → Forum). An announcer skips topics with `false`; other consumers may still act on them.
+- `category.visibility` is `members`, or `moderators` for a staff room that members can't see. An announcer that posts to a members' channel must skip `moderators`, even with `announce` on.
+- `category.news` is true for a category whose newest topics show above Browse.
+- `topic.path` is relative to the site, as `tool.path` is: an announcer adds its own base URL.
+- `topic.body` is the first post's Markdown source as it was when published. Later edits send nothing.
+- `topic.author` is the author's username, or `null` if the account is gone. For a draft, it is the author, not the moderator who published it.
+- The category's name and slug are the ones at publishing time. A topic moved later keeps the event it had.
+

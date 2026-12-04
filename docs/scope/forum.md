@@ -79,7 +79,7 @@ Rules:
 
 **News on the site (decision 3).** A category marked "News" gets its latest 3 published topics shown above Browse, each with title, author, time and the first paragraph; a "Dismiss" per member hides one until the next. Without such a category nothing shows.
 
-**Events (decision 4): none in the first version.** Built so one can be added without reshaping anything:
+**Events (decision 4): none in the first version.** Added afterwards as gap G12 (2026-12-03): `forum.topic_published`, consumer contract 1.4 (1.3 went to G4), sent for every category with `category.announce` and `category.visibility` in the payload, as `tool.released` carries `release.announce`; see `docs/contracts/completion-event.md`. The original note:
 - Every way a topic becomes visible (created published, or a draft published) goes through one function, `forum.publish_topic()`, inside the caller's transaction. An event would be written there with `outbox.publish_event()`, as `tool.released` is.
 - A later `forum.topic_published` would be consumer contract 1.3, opt-in, with a per-category "announce" setting and a payload of category (id, name, slug) and topic (id, title, relative `path`, author, `published_at`, Markdown body). Nothing of that is built now: no column, no event type, no contract change.
 

@@ -12,8 +12,9 @@ to a member when its last post is newer than that and newer than their
 baseline: the last "Mark all read", or the time they joined, so a new member
 doesn't start with a wall of "New".
 
-No events yet (decision 4). Every way a topic becomes visible goes through
-`publish_topic()`, which is where a `forum.topic_published` event would go.
+Every way a topic becomes visible goes through `publish_topic()`, which sends
+`forum.topic_published` once per topic (consumer contract 1.4). A category's
+"Announce" flag rides along so announcers know which topics to post.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from sqlalchemy import BigInteger, ColumnElement, and_, func, literal, or_, sele
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.orm import Session, aliased
 
+from enc0re.event_types import FORUM_TOPIC_PUBLISHED
 from enc0re.markdown import render
 from enc0re.models import (
     CatalogTitle,
@@ -43,6 +45,7 @@ from enc0re.models import (
     MemberLabelAssignment,
     User,
 )
+from enc0re.outbox import iso, publish_event
 from enc0re.settings import get_setting
 
 MAX_CATEGORIES = 50
@@ -324,7 +327,7 @@ def _category_name(db: Session, name: str, category_id: int | None) -> str:
     return name
 
 
-_CATEGORY_FLAGS = ("replies_enabled", "is_news")
+_CATEGORY_FLAGS = ("replies_enabled", "is_news", "announce")
 
 
 def create_category(db: Session, name: str, **fields: Any) -> ForumCategory:
@@ -341,6 +344,7 @@ def create_category(db: Session, name: str, **fields: Any) -> ForumCategory:
         visibility="members",
         replies_enabled=True,
         is_news=False,
+        announce=False,
     )
     db.add(category)
     _apply_category(category, fields)
@@ -673,16 +677,44 @@ def _mark_read(db: Session, member_id: int, topic_id: int, post_id: int) -> None
 
 
 def publish_topic(db: Session, topic: ForumTopic) -> None:
-    """Make a topic visible to members and bump it to the top of its category.
+    """Make a topic visible, bump it to the top of its category and send
+    `forum.topic_published` (consumer contract 1.4).
 
     The only place a topic becomes visible (created published, or a draft
-    published), in the caller's transaction. A `forum.topic_published` event
-    for announcers would be written here with `outbox.publish_event()` (scope,
-    decision 4: not yet).
+    published), in the caller's transaction, and a topic is never unpublished,
+    so the event goes out once per topic. It goes out for every category:
+    `category.announce` tells announcers whether to post it, and
+    `category.visibility` tells everyone whether it came from a staff room.
+    Moving a topic later, or editing it, sends nothing.
     """
+    now = db.scalar(select(func.now()))
     topic.state = "published"
-    topic.published_at = func.now()
-    topic.last_post_at = func.now()
+    topic.published_at = now
+    topic.last_post_at = now
+    category = db.get(ForumCategory, topic.category_id)
+    first = db.get(ForumPost, topic.first_post_id)
+    author = db.get(User, topic.author_id) if topic.author_id is not None else None
+    assert category is not None and first is not None
+    publish_event(
+        db,
+        FORUM_TOPIC_PUBLISHED,
+        category={
+            "id": category.id,
+            "name": category.name,
+            "slug": category.slug,
+            "visibility": category.visibility,
+            "news": category.is_news,
+            "announce": category.announce,
+        },
+        topic={
+            "id": topic.id,
+            "title": topic.title,
+            "path": f"/forum/{category.slug}/{topic.id}",
+            "author": author.username if author else None,
+            "body": first.body,
+            "published_at": iso(now),
+        },
+    )
 
 
 def create_topic(

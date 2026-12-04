@@ -40,6 +40,8 @@ class ForumCategory(Base):
     replies_enabled: Mapped[bool] = mapped_column(default=True, server_default="true")
     # Its newest topics show above Browse (decision 3).
     is_news: Mapped[bool] = mapped_column(default=False, server_default="false")
+    # Carried in forum.topic_published; announcers skip topics with False.
+    announce: Mapped[bool] = mapped_column(default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (

@@ -91,6 +91,7 @@ class CategoryBrief(BaseModel):
     visibility: Audience
     replies_enabled: bool
     is_news: bool
+    announce: bool
     # Whether the caller may start a topic here.
     can_start: bool
 
@@ -127,6 +128,7 @@ def brief(v: Viewer, c: ForumCategory) -> CategoryBrief:
         visibility=c.visibility,
         replies_enabled=c.replies_enabled,
         is_news=c.is_news,
+        announce=c.announce,
         can_start=v.moderator or c.topic_policy == "members",
     )
 
@@ -171,6 +173,7 @@ class CategoryIn(BaseModel):
     visibility: Audience = "members"
     replies_enabled: bool = True
     is_news: bool = False
+    announce: bool = False
 
 
 class CategoryPatch(BaseModel):
@@ -180,6 +183,7 @@ class CategoryPatch(BaseModel):
     visibility: Audience | None = None
     replies_enabled: bool | None = None
     is_news: bool | None = None
+    announce: bool | None = None
 
 
 class OrderIn(BaseModel):

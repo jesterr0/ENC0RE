@@ -13,7 +13,7 @@ from enc0re.ingest import SUPPORTED_CONTRACTS
 CONTRACTS: dict[str, list[str]] = {
     "extension": ["1.0"],  # the registration format (enc0re.extensions)
     "release_source": list(SUPPORTED_CONTRACTS),
-    "completion_consumer": ["1.0", "1.1", "1.2", "1.3"],
+    "completion_consumer": ["1.0", "1.1", "1.2", "1.3", "1.4"],
     "read_api": [
         "1.0",
         "1.1",
