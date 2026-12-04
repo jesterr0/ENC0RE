@@ -2,7 +2,7 @@
 
 Checks that a release source or completion consumer follows the Enc0re contracts, without installing the core:
 
-- `docs/contracts/release-source.md` (release source 1.0)
+- `docs/contracts/release-source.md` (release source 1.0 to 1.3)
 - `docs/contracts/completion-event.md` (completion consumer 1.0)
 - `docs/contracts/extensions.md` (registration 1.0)
 
@@ -10,7 +10,7 @@ It needs Python 3.12+ and pytest, and imports nothing from the core. It carries 
 
 ## Checking a release source
 
-The kit starts a fake core (an HTTP server on a free local port) that answers the two ingest routes with the core's rules: token, disabled source, 2 MB body limit, contract version, all-or-nothing validation, checkpoint, replay. It does no matching.
+The kit starts a fake core (an HTTP server on a free local port) that answers the ingest routes with the core's rules: token, disabled source, 2 MB body limit, contract version, all-or-nothing validation, checkpoint, replay. Since 1.3 it also answers `POST /withdrawals` (counts, replay-safe, the 30% `mass_withdrawal` guard unless `force`) and `GET /items` (live IDs, paged), and a batch restores a withdrawn item. It does no matching. The checks below don't cover withdrawing (when to withdraw is the adapter's call); test that with `FakeCore` directly.
 
 Write one test module in your adapter's repository:
 
@@ -69,8 +69,9 @@ It sends `claim.completed` version 1 events: an automatic and a manual completio
 
 ## Other helpers
 
-- `FakeCore`: use it directly in your own tests (`with FakeCore() as core: ...`; `core.url`, `core.token`, `core.snapshot()`, `core.rejected()`, `core.fail_post(n, mode)`).
+- `FakeCore`: use it directly in your own tests (`with FakeCore() as core: ...`; `core.url`, `core.token`, `core.snapshot()` (a withdrawn item carries `"withdrawn": true`), `core.live_ids()`, `core.withdrawn`, `core.rejected()`, `core.fail_post(n, mode)`). `FakeCore(contracts=("1.0", "1.1", "1.2"))` plays an older core without withdrawals.
 - `check_batch(payload)`: validates one request body and returns the normalized sightings, or raises `ContractError` with the same `code` and `errors` the core would send.
+- `check_withdrawal(payload)`: the same for a withdrawal body; returns `(source_item_ids, force)`.
 - `check_registration(ext_id, registration)`: the list of problems with a registration dict.
 - `sample_event(manual=False)`: a `claim.completed` event.
 
