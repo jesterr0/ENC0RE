@@ -1,6 +1,6 @@
 # Scope: withdrawn sightings
 
-Status: **proposed** 2026-12-04, waiting for the owner's decisions.
+Status: **approved** 2026-12-04 (owner took decisions 1, 2 and 4 as recommended; decision 3: a 30% threshold, applied by the adapter before it sends anything and by the core as a backstop).
 
 ## Problem
 
@@ -21,7 +21,7 @@ A release source can add and update sightings, but it can't say "this item is go
 - `POST /api/ingest/v1/withdrawals` `{"contract": "1.3", "source_item_ids": [...]}` (1 to 500): withdraws them. Unknown or already-withdrawn IDs are counted, not errors, so a replay is safe. Response `{"contract", "withdrawn", "unknown", "already_withdrawn"}`. Same auth, size limits and error shapes as batches; a disabled source gets 403.
 - A batch that includes a withdrawn item restores it (`updated`).
 
-**Safety.** The adapter decides what is gone; the core can't tell a deleted torrent from an incomplete crawl. The contract says to withdraw only after a sweep that reached the end of the tracker's listing. As a backstop, a single withdrawal call that would take a source below half of its live sightings is refused with `409 mass_withdrawal` unless it carries `"force": true` (decision 3).
+**Safety.** The adapter decides what is gone; the core can't tell a deleted torrent from an incomplete crawl. The contract says to withdraw only after a sweep that reached the end of the tracker's listing. An adapter should skip a sweep whose item count is 30% or more below the source's live count. As a backstop, a single withdrawal call that would remove 30% or more of a source's live sightings is refused with `409 mass_withdrawal` unless it carries `"force": true` (decision 3).
 
 **Storage.** Migration `0015`: `sighting.withdrawn_at` (timestamptz NULL) and a partial index on live sightings per source. "Release counts" becomes "has a live sighting"; the queries that read `release` today (browse/suggestions existence, claim check, `/releases`, read API, stats) gain that condition through one helper.
 
@@ -31,7 +31,7 @@ A release source can add and update sightings, but it can't say "this item is go
 
 1. **A release with no live sightings stops counting.** *(Recommended.)* That is what "1:1 with the tracker" means. Alternative: the release always counts once seen, and withdrawal only marks the sighting.
 2. **A completed claim stays completed** when its release is withdrawn, with a history entry. *(Recommended.)* Re-opening automatically could hand someone back work they already finished (a torrent pulled for a minor fix and re-uploaded minutes later). Alternative: re-open the claim to active.
-3. **Mass-withdrawal guard:** refuse a call that withdraws more than half of a source's live sightings without `force`. *(Recommended.)* Protects against an adapter bug or a tracker outage returning an empty listing. Alternative: no guard; trust the adapter.
+3. **Mass-withdrawal guard:** refuse a call that withdraws 30% or more of a source's live sightings without `force`. The adapter skips incomplete sweeps, and the core checks the threshold as a backstop against an adapter bug or a tracker outage returning an empty listing.
 4. **Withdrawn, not deleted:** keep the sighting row with `withdrawn_at`. *(Recommended.)* The completion evidence and history stay intact, and a restore is a one-field change. Alternative: delete the row.
 
 ## Out of scope
@@ -46,7 +46,7 @@ A release source can add and update sightings, but it can't say "this item is go
 - **Contract:** withdraw known, unknown and already-withdrawn IDs (counts); replay is safe; a batch restores a withdrawn item and re-matches it; 401, 403 (disabled), 413, 422 (`unsupported_contract`, `invalid_batch` for 0 or 501 IDs); `items` pages are stable and list only live items.
 - **Release counting:** a release with one sighting withdrawn disappears from Browse "has", Suggestions, the existing-release check, `/releases`, the read API and stats; with two sources, withdrawing one keeps it counting.
 - **Claims:** a completed claim stays completed, gains the history entry; a withdrawn unresolved sighting leaves the review queue.
-- **Guard:** 409 `mass_withdrawal` past half, accepted with `force`.
+- **Guard:** 409 `mass_withdrawal` at 30% or more of live sightings, accepted with `force`; 29% passes.
 - **Test kit:** the fake core supports `items` and `withdrawals`, and a check that an adapter only withdraws after a complete sweep is out of scope (adapter-specific).
 
 ## Estimate
