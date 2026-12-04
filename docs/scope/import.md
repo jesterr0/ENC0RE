@@ -1,6 +1,6 @@
 # Scope: member and points import
 
-Status: **draft** 2026-12-03, waiting for the owner.
+Status: **dropped** 2026-12-03 (owner). Nothing gets built. Members join through invite links, and managers add carried-over points as contribution adjustments by hand and assign labels by hand. Groups are small, so this is enough. Adjustments are dated the day they are made, so a carried-over lump counts as active points for one window (42 days by default) and as all-time points after that. The owner accepted this: points are informational only for now. If that ever matters, the smallest fix is an optional past "earned on" date on adjustments (about 2–3 hours). `PROJECT_PLAN.md` stays as it is. The draft below is kept for reference.
 
 ## Problem
 
