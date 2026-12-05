@@ -1,6 +1,7 @@
 """First-run setup, login, logout, and the current user."""
 
 import math
+import secrets
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
@@ -92,6 +93,7 @@ class TwoFactorLoginIn(BaseModel):
 
 
 class SetupIn(BaseModel):
+    setup_token: str = Field(default="", max_length=512)
     group_name: str = Field(min_length=1, max_length=100)
     username: str = Field(pattern=USERNAME_PATTERN)
     password: str
@@ -198,6 +200,11 @@ def first_run_setup(body: SetupIn, db: Db, response: Response) -> MeOut:
     db.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": SETUP_LOCK_ID})
     if not _needs_setup(db):
         raise HTTPException(status.HTTP_409_CONFLICT, "Setup has already been completed.")
+    expected = get_config().setup_token
+    if not expected or not secrets.compare_digest(expected.encode(), body.setup_token.encode()):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Browser setup requires the operator setup token."
+        )
     if problem := password_problem(body.password):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
     user = User(username=body.username, password_hash=hash_password(body.password), role="manager")

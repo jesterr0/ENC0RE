@@ -117,6 +117,7 @@ claims.example.org {
 nginx (inside a `server` block that already has `listen 443 ssl` and a certificate):
 
 ```nginx
+access_log off;  # invite and reset URLs contain bearer tokens
 client_max_body_size 4m;  # avatars and ingest batches are up to 2 MB
 location / {
     proxy_pass http://127.0.0.1:8080;
@@ -125,6 +126,8 @@ location / {
     proxy_set_header X-Forwarded-Proto $scheme;
 }
 ```
+
+Leave Caddy access logging disabled for this site. Disable raw request URL logging at any CDN or upstream proxy as well. Enc0re disables Uvicorn access logs and retains failed-login security events.
 
 Then tell Enc0re to trust the proxy's forwarded headers, so its log shows real client addresses and its redirects use `https`. From inside the container, the proxy's requests come from the Docker network's gateway, not from `127.0.0.1`. When the port is published on `127.0.0.1` only, trusting any sender is safe:
 
@@ -147,7 +150,7 @@ Caddy: `trusted_proxies` with those ranges and `client_ip_headers CF-Connecting-
 
 **A proxy in a Docker container** (such as SWAG) on a shared network: don't publish a port for the proxy. Put Enc0re's `web` service on the proxy's network too (a Compose override with `networks:`), point the proxy at `http://<project>-web-1:8080`, and set `ENC0RE_FORWARDED_ALLOW_IPS` to that network's subnet (`docker network inspect <network> -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}'`).
 
-Enc0re sends its own security headers: no framing by other sites, `nosniff`, `Referrer-Policy: same-origin`, `no-store` on API responses. The proxy doesn't need to add them. Add `Strict-Transport-Security` at the proxy once HTTPS works.
+Enc0re sends its own security headers: no framing by other sites, `nosniff`, `Referrer-Policy: no-referrer`, `no-store` on API responses. The proxy doesn't need to add them. Add `Strict-Transport-Security` at the proxy once HTTPS works.
 
 ## 6. Start
 
@@ -161,11 +164,13 @@ On every start, `enc0re web` and `enc0re worker` first do what `enc0re check` do
 
 ## 7. First-run setup
 
-Open the site right away: until a manager exists, anyone who reaches it can do the setup. The setup page asks for the group's name and the first manager's username and password. From the command line instead:
+Create the first manager from a terminal on the host. The command prompts for a password:
 
 ```sh
 docker compose exec web enc0re create-manager <name>
 ```
+
+For browser setup instead, generate a token with `openssl rand -hex 32`, set `ENC0RE_SETUP_TOKEN` in the private `.env` file and recreate the web container. Enter the token on the HTTPS setup page with the group name and manager credentials. Once a user exists the setup endpoint closes. Clear the token and recreate the container after setup.
 
 ## 8. First catalog copy
 

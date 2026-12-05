@@ -98,7 +98,7 @@ SECURITY_HEADERS: dict[bytes, bytes] = {
     b"x-frame-options": b"DENY",
     b"content-security-policy": b"frame-ancestors 'none'",
     # Invite and reset links carry their token in the path: never send it elsewhere.
-    b"referrer-policy": b"same-origin",
+    b"referrer-policy": b"no-referrer",
     b"permissions-policy": b"camera=(), microphone=(), geolocation=()",
 }
 

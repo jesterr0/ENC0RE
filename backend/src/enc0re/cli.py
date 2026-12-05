@@ -67,6 +67,8 @@ def cmd_web(args) -> int:
         factory=True,
         host=args.host,
         port=args.port,
+        # Invite and reset links contain bearer credentials in their paths.
+        access_log=False,
         proxy_headers=True,
         forwarded_allow_ips=os.environ.get("ENC0RE_FORWARDED_ALLOW_IPS", "127.0.0.1"),
         log_level=get_config().log_level.lower(),

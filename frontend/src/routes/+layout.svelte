@@ -231,14 +231,14 @@
 {/if}
 
 <!-- TMDB's terms require this notice wherever its data or images appear. -->
-<footer class="site-footer">
+<footer class="site-footer" aria-label="Credits">
 	<!-- TMDB's official logo (themoviedb.org/about/logos-attribution), kept smaller
 	     than the site's own logo, unmodified. -->
 	<a class="tmdb" href="https://www.themoviedb.org/" rel="noopener noreferrer" target="_blank">
 		<img src={tmdbLogo} alt="TMDB" width="92" height="12" />
 	</a>
 	<p>
-		Movie and TV metadata and images come from TMDB. This product uses the TMDB API but is not endorsed
+		<strong>Credits</strong> ? Movie and TV metadata and images come from TMDB. This product uses the TMDB API but is not endorsed
 		or certified by TMDB.
 	</p>
 </footer>

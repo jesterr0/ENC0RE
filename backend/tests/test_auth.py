@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.conftest import PASSWORD, login, make_user
@@ -7,8 +8,33 @@ from tests.conftest import PASSWORD, login, make_user
 ANON = {"X-CSRF-Token": "anonymous"}
 
 
+@pytest.fixture(autouse=True)
+def configure_browser_setup(monkeypatch):
+    from enc0re.config import get_config
+
+    monkeypatch.setattr(get_config(), "setup_token", "test-operator-token")
+
+
+def test_setup_requires_operator_token(client, monkeypatch):
+    from enc0re.config import get_config
+
+    body = setup_body()
+    del body["setup_token"]
+    assert client.post("/api/setup", json=body, headers=ANON).status_code == 403
+    body["setup_token"] = "incorrect"
+    assert client.post("/api/setup", json=body, headers=ANON).status_code == 403
+    monkeypatch.setattr(get_config(), "setup_token", "")
+    assert client.post("/api/setup", json=setup_body(), headers=ANON).status_code == 403
+    assert client.get("/api/session").json()["needs_setup"] is True
+
+
 def setup_body(username="admin", password=PASSWORD, group="Test Group"):
-    return {"group_name": group, "username": username, "password": password}
+    return {
+        "setup_token": "test-operator-token",
+        "group_name": group,
+        "username": username,
+        "password": password,
+    }
 
 
 def test_fresh_install_needs_setup(client):

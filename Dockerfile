@@ -28,6 +28,8 @@ RUN uv sync --frozen --no-dev
 
 COPY --from=frontend /src/frontend/build /app/frontend
 COPY LICENSE THIRD_PARTY_NOTICES.md /app/
+COPY scripts/third_party_notices.py /tmp/third_party_notices.py
+RUN python /tmp/third_party_notices.py > /app/python-third-party-notices.md
 COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # /data/ext: a writable place for extensions' own files; mount a volume there
 # (docs/extensions.md).

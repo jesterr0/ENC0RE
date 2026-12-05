@@ -118,7 +118,7 @@ def test_api_responses_get_security_headers_and_no_store(client, path):
     assert r.headers["x-content-type-options"] == "nosniff"
     assert r.headers["x-frame-options"] == "DENY"
     assert r.headers["content-security-policy"] == "frame-ancestors 'none'"
-    assert r.headers["referrer-policy"] == "same-origin"
+    assert r.headers["referrer-policy"] == "no-referrer"
     assert r.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=()"
     assert r.headers["cache-control"] == "no-store"
 

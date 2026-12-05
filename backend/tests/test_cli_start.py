@@ -36,7 +36,7 @@ def test_failed_check_stops_before_migrating(calls, monkeypatch):
 def test_start_migrates_a_real_database(monkeypatch):
     """Without mocks for check and migrate: the test database is already at head."""
     served = []
-    monkeypatch.setattr("uvicorn.run", lambda *a, **k: served.append(True))
+    monkeypatch.setattr("uvicorn.run", lambda *a, **k: served.append(k["access_log"]))
     monkeypatch.delenv("ENC0RE_EXTENSIONS", raising=False)
     assert cli.main(["web"]) == 0
-    assert served == [True]
+    assert served == [False]

@@ -21,7 +21,8 @@
 				await api.setup(
 					String(form.get('group_name')),
 					String(form.get('username')),
-					String(form.get('new-password'))
+					String(form.get('new-password')),
+					String(form.get('setup_token'))
 				)
 			);
 			goto('/browse', { replace: true });
@@ -35,8 +36,12 @@
 
 <main class="narrow">
 	<h1>Set up your group</h1>
-	<p class="muted">Create the first manager account. This page is disabled once it exists.</p>
+	<p class="muted">Enter the setup token configured by the server operator, or run <code>enc0re create-manager NAME</code> on the server.</p>
 	<form class="card stack" onsubmit={submit}>
+		<div class="field">
+			<label for="setup_token">Operator setup token</label>
+			<input id="setup_token" name="setup_token" type="password" autocomplete="off" required maxlength="512" />
+		</div>
 		<div class="field">
 			<label for="group_name">Group name</label>
 			<input id="group_name" name="group_name" autocomplete="organization" required maxlength="100" />

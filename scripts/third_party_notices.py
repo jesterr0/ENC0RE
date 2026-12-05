@@ -1,10 +1,7 @@
 """Print the Python packages installed in Enc0re's image, with their licenses.
 
-Run it inside the image, so the list is exactly what ships (Linux wheels,
-extras included, no dev tools), and paste the output into
-THIRD_PARTY_NOTICES.md:
-
-    docker run --rm -i --entrypoint python ghcr.io/jesterr0/enc0re:<version> - < scripts/third_party_notices.py
+The Docker build runs this after installing runtime dependencies and saves the
+output in /app/python-third-party-notices.md.
 
 Standard library only.
 """

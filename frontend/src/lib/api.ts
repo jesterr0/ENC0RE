@@ -1219,8 +1219,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const api = {
 	session: () => request<SessionInfo>('GET', '/session'),
-	setup: (group_name: string, username: string, password: string) =>
-		request<SessionInfo>('POST', '/setup', { group_name, username, password }),
+	setup: (group_name: string, username: string, password: string, setup_token: string) =>
+		request<SessionInfo>('POST', '/setup', { group_name, username, password, setup_token }),
 	login: (username: string, password: string) =>
 		request<LoginResult>('POST', '/auth/login', { username, password }),
 	loginTwoFactor: (challenge: string, code: string) =>

@@ -20,6 +20,7 @@ Read by `web`, `worker` and the `enc0re` command.
 | --- | --- | --- |
 | `ENC0RE_DATABASE_URL` | `postgresql+psycopg://postgres:postgres@localhost:5432/enc0re` | Enc0re's own PostgreSQL database. Compose sets it from `ENC0RE_DB_PASSWORD`; don't set it in `.env` there. |
 | `ENC0RE_CATALOG_DATABASE_URL` | (empty) | TMDB-Service's PostgreSQL, read-only, e.g. `postgresql+psycopg://enc0re_reader:PASSWORD@tmdb_postgres:5432/tmdb`. Only the worker uses it, to copy the catalog. Empty: no catalog copies; Browse says TMDB-Service is not configured. |
+| `ENC0RE_SETUP_TOKEN` | (empty) | Operator secret required for browser setup of the first manager. Empty disables browser setup. |
 | `ENC0RE_SECURE_COOKIES` | `true` | Mark the session cookie `Secure`, so browsers send it over HTTPS only. Set `false` only to test over plain HTTP; logins don't work over HTTP while it is `true`. |
 | `ENC0RE_SESSION_DAYS` | `30` | Days a login lasts. |
 | `ENC0RE_SESSION_COOKIE_NAME` | `enc0re_session` | Name of the session cookie. Change it if two installations share a host name (different ports, same name: browsers would mix their cookies). |
