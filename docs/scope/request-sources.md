@@ -1,6 +1,6 @@
 # Scope: request sources
 
-Status: **draft** 2026-12-05, waiting on the owner's decisions below.
+Status: **approved** 2026-12-05: the owner took all 8 decisions as recommended.
 
 ## Problem
 
