@@ -33,7 +33,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
 RUN uv sync --frozen --no-dev --extra native --no-install-project
-COPY backend/ ./
+COPY backend/src/ ./src/
 RUN uv sync --frozen --no-dev --extra native
 
 FROM runtime AS app

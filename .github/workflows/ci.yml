@@ -117,7 +117,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/jesterr0/enc0re
+          images: ghcr.io/${{ github.repository }}
           # X.Y.Z, X.Y and latest on a release tag; nothing is pushed otherwise.
           tags: |
             type=semver,pattern={{version}}
