@@ -120,8 +120,7 @@
 				<strong>Requested</strong> on
 				{#each elig.requested_on as r, i (i)}
 					{#if i > 0}, {/if}{#if r.url}<a href={r.url} rel="noopener noreferrer" target="_blank">{r.source}</a
-						>{:else}{r.source}{/if}{#if reward(r.reward_amount, r.reward_unit)}
-						({reward(r.reward_amount, r.reward_unit)}){/if}
+						>{:else}{r.source}{/if}{#if reward(r.reward_amount, r.reward_unit)}{` (${reward(r.reward_amount, r.reward_unit)})`}{/if}
 				{/each}.
 			</p>
 		{/if}

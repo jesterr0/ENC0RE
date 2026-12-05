@@ -1,6 +1,6 @@
 # Scope: request sources
 
-Status: **approved** 2026-12-05: the owner took all 8 decisions as recommended.
+Status: **built** 2026-12-05 in four parts (contract and storage, matching, interface, event and read API). Approved 2026-12-05: the owner took all 8 decisions as recommended.
 
 ## Problem
 

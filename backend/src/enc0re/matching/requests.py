@@ -22,12 +22,14 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any
 
 from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from enc0re.db import session_scope
+from enc0re.event_types import REQUEST_OPENED
 from enc0re.matching.match import (
     REASONS,
     _identity,
@@ -37,7 +39,8 @@ from enc0re.matching.match import (
 )
 from enc0re.matching.parser import Evidence, evidence_for
 from enc0re.matching.queue import BATCH, MAX_ATTEMPTS, retry_delay
-from enc0re.models import TrackerRequest
+from enc0re.models import CatalogTitle, ReleaseSource, TrackerRequest
+from enc0re.outbox import iso, publish_event
 from enc0re.releases import counts_sql
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes
 from enc0re.variants import Profile, current_profile
@@ -289,3 +292,82 @@ def requeue_requests(db: Session) -> int:
             last_error=None,
         )
     ).rowcount
+
+
+# ---------------------------------------------------------------- announcing
+
+# A request first seen open this long after it was asked for is not announced: the
+# first sweep of a tracker with a long request list would otherwise flood chat.
+# It is still marked, so it never announces later.
+ANNOUNCE_MAX_AGE = timedelta(days=3)
+
+
+def announce_opened(db: Session, *, limit: int = BATCH) -> tuple[int, int]:
+    """Send `request.opened` for requests whose current opening wasn't announced
+    yet, once they have been matched (so the event can name the title and variant).
+    Returns (sent, skipped). Skipped: already filled, or older than ANNOUNCE_MAX_AGE.
+    Idempotent: the mark is written in the same transaction as the event."""
+    now = db.scalar(select(func.now()))
+    rows = db.scalars(
+        select(TrackerRequest)
+        .where(
+            TrackerRequest.status == "open",
+            TrackerRequest.withdrawn_at.is_(None),
+            TrackerRequest.match_status.in_(("matched", "unresolved")),
+            TrackerRequest.opened_at.is_not(None),
+            or_(
+                TrackerRequest.opened_announced_at.is_(None),
+                TrackerRequest.opened_announced_at < TrackerRequest.opened_at,
+            ),
+        )
+        .order_by(TrackerRequest.id)
+        .limit(limit)
+        .with_for_update(skip_locked=True)
+        .execution_options(populate_existing=True)
+    ).all()
+    profile = current_profile(db) if rows else None
+    sent = skipped = 0
+    for q in rows:
+        q.opened_announced_at = now
+        if q.fulfilled_release_id is not None or now - q.requested_at > ANNOUNCE_MAX_AGE:
+            skipped += 1
+            continue
+        source = db.get(ReleaseSource, q.source_id)
+        work = None
+        if q.match_status == "matched":
+            title = db.scalar(
+                select(CatalogTitle.title).where(
+                    CatalogTitle.media_type == q.media_type, CatalogTitle.tmdb_id == q.tmdb_id
+                )
+            )
+            work = {
+                "media_type": q.media_type,
+                "tmdb_id": q.tmdb_id,
+                "title": title,
+                "season_number": q.season_number,
+                "episode_number": q.episode_number,
+                "variant_key": q.variant_key,
+                "variant_label": profile.label_or_key(q.variant_key) if q.variant_key else None,
+                "path": f"/title/{q.media_type}/{q.tmdb_id}",
+            }
+        publish_event(
+            db,
+            REQUEST_OPENED,
+            request={
+                "id": q.id,
+                "source": {"name": source.name, "label": source.label},
+                "name": q.name,
+                "url": q.url,
+                "requested_at": iso(q.requested_at),
+                "claimed_on_tracker": q.claimed_on_tracker,
+                "reward": (
+                    {"amount": float(q.reward_amount), "unit": q.reward_unit}
+                    if q.reward_amount is not None and q.reward_unit
+                    else None
+                ),
+            },
+            work=work,
+        )
+        sent += 1
+    db.flush()
+    return sent, skipped

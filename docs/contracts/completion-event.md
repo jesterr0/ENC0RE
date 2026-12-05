@@ -1,11 +1,12 @@
-# Completion consumer contract 1.4
+# Completion consumer contract 1.5
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the test kit in `adapters/testkit`.
 
-A completion consumer (an "event consumer" since 1.1) is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet) and, since 1.1, created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). Since 1.2 it can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version) and, since 1.4, `forum.topic_published` from the forum (announcing News). It never changes claims.
+A completion consumer (an "event consumer" since 1.1) is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet) and, since 1.1, created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). Since 1.2 it can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version), since 1.4 `forum.topic_published` from the forum (announcing News) and, since 1.5, `request.opened` for a new tracker request (announcing it to chat). It never changes claims.
 
 | Version | Change |
 | --- | --- |
+| 1.5 | New event type `request.opened`. |
 | 1.4 | New event type `forum.topic_published`. |
 | 1.3 | `completion.episode_count` on `claim.completed`. |
 | 1.2 | Events that aren't about a claim, which carry no `claim` section. New event type `tool.released`. |
@@ -37,7 +38,7 @@ A consumer receives only the event types it names:
 ```
 
 - Without `events`, a consumer receives `claim.completed` only. That is all a 1.0 consumer ever receives, so 1.0 consumers keep working unchanged.
-- Naming a type needs at least the contract version that added it: `"contract": "1.1"` for the 1.1 types, `"1.2"` for `tool.released`, `"1.4"` for `forum.topic_published`. An unknown type, an empty list, or a type named twice is refused at startup (`enc0re check`).
+- Naming a type needs at least the contract version that added it: `"contract": "1.1"` for the 1.1 types, `"1.2"` for `tool.released`, `"1.4"` for `forum.topic_published`, `"1.5"` for `request.opened`. An unknown type, an empty list, or a type named twice is refused at startup (`enc0re check`).
 - A consumer's stream of each type starts when the worker first sees it named. Removing a type stops new deliveries of it (ones already queued still go out); naming it again later starts a fresh stream, without the events in between.
 
 ## Delivery guarantees
@@ -283,3 +284,40 @@ A topic became visible in the forum: posted straight away, or a draft published.
 - `topic.author` is the author's username, or `null` if the account is gone. For a draft, it is the author, not the moderator who published it.
 - The category's name and slug are the ones at publishing time. A topic moved later keeps the event it had.
 
+## Event: `request.opened`, version 1 (1.5)
+
+A tracker request is open: first seen open on a release source (docs/scope/request-sources.md), or reopened after the tracker had it pending or filled. Sent once per opening, in the worker's transaction, after the request was matched, so the event can name the title. Updates (a raised reward, a new description), fills and withdrawals send nothing. There is no `claim` section.
+
+```json
+{
+  "event_id": "9e0f1a2b-3c4d-4e5f-9a6b-8c9d0e1f2a3b",
+  "type": "request.opened",
+  "version": 1,
+  "occurred_at": "2026-12-01T20:15:00+00:00",
+  "request": {
+    "id": 8,
+    "source": { "name": "tracker", "label": "Tracker" },
+    "name": "Some Movie 2010 2160p",
+    "url": "https://tracker.example/requests/8812",
+    "requested_at": "2026-12-01T20:00:00+00:00",
+    "claimed_on_tracker": false,
+    "reward": { "amount": 125000.0, "unit": "BON" }
+  },
+  "work": {
+    "media_type": "movie",
+    "tmdb_id": 550,
+    "title": "Some Movie",
+    "season_number": null,
+    "episode_number": null,
+    "variant_key": "res=2160p",
+    "variant_label": "2160p",
+    "path": "/title/movie/550"
+  }
+}
+```
+
+- `work` is `null` when the matcher couldn't place the request (no title in the catalog, conflicting IDs, several seasons); a manager may set the title later, which sends nothing more. Post `request.name` and `request.url` then.
+- `work.variant_key` and `variant_label` are `null` when the request names no variant (it asks for the title or season as a whole). `episode_number` is set for an episode request, which counts for its season.
+- `work.path` is relative to the site, as `tool.path` is: an announcer adds its own base URL.
+- `request.url`, `claimed_on_tracker` and `reward` may be `null`. `reward.amount` is a JSON number.
+- Not sent for a request already filled (a release of the group was found before the worker got to it), or for one first seen more than 3 days after `requested_at` (a tracker's first sweep of its request list would otherwise flood a chat). Those are skipped for good.

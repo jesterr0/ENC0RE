@@ -11,6 +11,7 @@ CLAIM_EXPIRED = "claim.expired"
 CLAIM_RENEWED = "claim.renewed"
 TOOL_RELEASED = "tool.released"
 FORUM_TOPIC_PUBLISHED = "forum.topic_published"
+REQUEST_OPENED = "request.opened"
 
 # Event type -> (payload version, consumer contract version that introduced it).
 EVENT_TYPES: dict[str, tuple[int, str]] = {
@@ -21,6 +22,7 @@ EVENT_TYPES: dict[str, tuple[int, str]] = {
     CLAIM_RENEWED: (1, "1.1"),
     TOOL_RELEASED: (1, "1.2"),
     FORUM_TOPIC_PUBLISHED: (1, "1.4"),
+    REQUEST_OPENED: (1, "1.5"),
 }
 
 # What a consumer receives when its registration names no `events`.

@@ -26,8 +26,8 @@ def test_version_endpoint_is_public(client):
         "contracts": {
             "extension": ["1.0"],
             "release_source": ["1.0", "1.1", "1.2", "1.3", "1.4"],
-            "completion_consumer": ["1.0", "1.1", "1.2", "1.3", "1.4"],
-            "read_api": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"],
+            "completion_consumer": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"],
+            "read_api": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7"],
         },
         "events": {
             "claim.completed": [1],
@@ -37,6 +37,7 @@ def test_version_endpoint_is_public(client):
             "claim.renewed": [1],
             "tool.released": [1],
             "forum.topic_published": [1],
+            "request.opened": [1],
         },
     }
 

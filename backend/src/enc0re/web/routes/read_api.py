@@ -25,11 +25,12 @@ from enc0re.settings import get_setting
 from enc0re.tools import acknowledgments as tools_acknowledgments
 from enc0re.tools import enabled as tools_enabled
 from enc0re.tools import list_tools
+from enc0re.tracker_requests import RequestFilter, list_requests
 from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.6"
+VERSION = "1.7"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -434,3 +435,96 @@ def tools(db: Db, user: TokenUser) -> list[ToolOut]:
         )
         for v in list_tools(db, user.id)
     ]
+
+
+# ---------------------------------------------------------------- /requests (1.7)
+
+
+class RewardOut(BaseModel):
+    amount: float
+    unit: str
+
+
+class RequestOut(BaseModel):
+    id: int
+    source: str
+    source_label: str
+    name: str
+    url: str | None
+    requested_at: datetime
+    # The tracker's status, or `filled` once a release of the group was found.
+    status: Literal["open", "pending", "filled"]
+    # The group's release was found for it, whatever the tracker says.
+    fulfilled: bool
+    claimed_on_tracker: bool | None
+    reward: RewardOut | None
+    # False while the request has no title yet; the fields below are then null.
+    matched: bool
+    media_type: MediaType | None
+    tmdb_id: int | None
+    title: str | None
+    season_number: int | None
+    episode_number: int | None
+    # null: any variant of the title or season.
+    variant_key: str | None
+    variant_label: str | None
+    # A member with an active claim on the request's unit.
+    claimed_by: str | None
+
+
+class RequestPageOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[RequestOut]
+
+
+@router.get("/requests", response_model=RequestPageOut)
+def requests(
+    db: Db,
+    _user: TokenUser,
+    status_: Literal["open", "pending", "filled", "all"] = Query(default="open", alias="status"),
+    media_type: MediaType | None = None,
+    source: str | None = Query(default=None, max_length=32),
+    page: int = Query(default=1, ge=1, le=100_000),
+    page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
+) -> RequestPageOut:
+    """Tracker requests, open first (highest reward, then oldest). `status` defaults
+    to `open`; `all` lists every status."""
+    total, rows = list_requests(
+        db,
+        RequestFilter(
+            state=None if status_ == "all" else status_, source=source, media_type=media_type
+        ),
+        page=page,
+        page_size=page_size,
+    )
+    items = [
+        RequestOut(
+            id=r.id,
+            source=r.source,
+            source_label=r.source_label,
+            name=r.name,
+            url=r.url,
+            requested_at=r.requested_at,
+            status=r.state,
+            fulfilled=r.fulfilled,
+            claimed_on_tracker=r.claimed_on_tracker,
+            reward=(
+                RewardOut(amount=float(r.reward_amount), unit=r.reward_unit)
+                if r.reward_amount is not None and r.reward_unit
+                else None
+            ),
+            matched=r.match_status == "matched",
+            media_type=r.media_type,
+            tmdb_id=r.tmdb_id,
+            title=r.title,
+            season_number=r.season_number,
+            episode_number=r.episode_number,
+            variant_key=r.variant_key,
+            variant_label=r.variant_label,
+            claimed_by=r.claimed_by,
+        )
+        for r in rows
+    ]
+    return RequestPageOut(total=total, page=page, page_size=page_size, items=items)

@@ -178,6 +178,36 @@ def sample_event(
     *, manual: bool = False, event_id: str | None = None, event_type: str = "claim.completed"
 ) -> dict:
     """A version 1 event of `event_type`, as docs/contracts/completion-event.md shows."""
+    if event_type == "request.opened":
+        # Not about a claim (contract 1.5). manual=True: a request the matcher couldn't
+        # place yet, so `work` is null.
+        return {
+            "event_id": event_id or str(uuid.uuid4()),
+            "type": event_type,
+            "version": 1,
+            "occurred_at": "2026-12-01T20:15:00+00:00",
+            "request": {
+                "id": 8,
+                "source": {"name": "tracker", "label": "Tracker"},
+                "name": "Some Movie 2010 2160p",
+                "url": "https://tracker.example/requests/8812",
+                "requested_at": "2026-12-01T20:00:00+00:00",
+                "claimed_on_tracker": False,
+                "reward": {"amount": 125000.0, "unit": "BON"},
+            },
+            "work": None
+            if manual
+            else {
+                "media_type": "movie",
+                "tmdb_id": 550,
+                "title": "Some Movie",
+                "season_number": None,
+                "episode_number": None,
+                "variant_key": "res=2160p",
+                "variant_label": "2160p",
+                "path": "/title/movie/550",
+            },
+        }
     if event_type == "forum.topic_published":
         # Not about a claim (contract 1.4). manual=True: a category without Announce.
         return {
@@ -317,12 +347,13 @@ class ConsumerChecks:
         for event_type in events:
             deliver(sample_event(event_type=event_type))
             # manual=True: by a manager; for tool.released and forum.topic_published,
-            # one not to announce.
+            # one not to announce; for request.opened, one with no title yet.
             if event_type in (
                 "claim.canceled",
                 "claim.renewed",
                 "tool.released",
                 "forum.topic_published",
+                "request.opened",
             ):
                 deliver(sample_event(event_type=event_type, manual=True))
 

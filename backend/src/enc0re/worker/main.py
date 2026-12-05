@@ -75,7 +75,11 @@ def match_sightings() -> None:
 
 
 def match_requests() -> None:
-    from enc0re.matching.requests import process_pending_requests, refresh_fulfilment
+    from enc0re.matching.requests import (
+        announce_opened,
+        process_pending_requests,
+        refresh_fulfilment,
+    )
 
     reasons = process_pending_requests()
     if reasons:
@@ -84,6 +88,10 @@ def match_requests() -> None:
         cleared, marked = refresh_fulfilment(db)
     if cleared or marked:
         log.info("requests: %d fulfilled, %d reopened", marked, cleared)
+    with session_scope() as db:
+        sent, skipped = announce_opened(db)
+    if sent or skipped:
+        log.info("requests: %d announced, %d not announced", sent, skipped)
 
 
 def deliver_events() -> None:

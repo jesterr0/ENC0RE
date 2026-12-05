@@ -1,4 +1,4 @@
-# Read API 1.6
+# Read API 1.7
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -207,6 +207,46 @@ The group's tools (Tools module) in the managers' order, each with its newest re
 - `up_to_date` says whether the token's member ticked "I'm up to date" on the newest release. It is `true` for a tool without releases and `null` while the group has acknowledgments turned off.
 - `download_url` may be `null`. Descriptions and changelogs are on the site's **Tools** page, not here.
 
+### `GET /api/v1/requests` (1.7)
+
+Tracker requests that release sources sent, open ones first (highest reward, then oldest). `status` is `open` (the default), `pending`, `filled` or `all`; `media_type`, `source` (the source's name), `page` and `page_size` (at most 100) narrow and page it, as for `/releases`.
+
+```json
+{
+  "total": 1,
+  "page": 1,
+  "page_size": 50,
+  "items": [
+    {
+      "id": 8,
+      "source": "tracker",
+      "source_label": "Tracker",
+      "name": "Some Movie 2010 2160p",
+      "url": "https://tracker.example/requests/8812",
+      "requested_at": "2026-12-01T20:00:00-05:00",
+      "status": "open",
+      "fulfilled": false,
+      "claimed_on_tracker": false,
+      "reward": { "amount": 125000.0, "unit": "BON" },
+      "matched": true,
+      "media_type": "movie",
+      "tmdb_id": 550,
+      "title": "Some Movie",
+      "season_number": null,
+      "episode_number": null,
+      "variant_key": "res=2160p",
+      "variant_label": "2160p",
+      "claimed_by": null
+    }
+  ]
+}
+```
+
+- `status` is the tracker's, except that an `open` request the group already released becomes `filled` with `fulfilled: true`.
+- `matched` is `false` while the request has no title yet; `media_type`, `tmdb_id`, `title`, `season_number`, `episode_number`, `variant_key`, `variant_label` and `claimed_by` are then `null`.
+- `variant_key` is `null` when the request names no variant: it asks for the title or season as a whole.
+- `claimed_by` is a member with an active claim on the request's title, season and variant (any variant, for a whole-title request). Requests a manager dismissed or a source withdrew are not listed.
+
 ## Versions
 
 | Version | Core | Change |
@@ -218,3 +258,4 @@ The group's tools (Tools module) in the managers' order, each with its newest re
 | 1.4 | next release after 0.1.0 | `/me` adds `labels` (member labels). |
 | 1.5 | next release after 0.1.0 | `/titles` adds `blocks` (blocked titles). |
 | 1.6 | next release after 0.1.0 | `GET /api/v1/tools` (Tools module). |
+| 1.7 | next release after 0.2.0-dev.1 | `GET /api/v1/requests` (tracker requests). |

@@ -59,6 +59,9 @@ class TrackerRequest(Base):
     # When the request last became open (first seen open, or reopened): one
     # `request.opened` event per opening.
     opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When that opening was announced (or deliberately skipped); the worker sends
+    # `request.opened` while this is older than `opened_at`.
+    opened_announced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # The source said the request is gone (deleted, or no longer the group's).
     withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

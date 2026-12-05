@@ -2,8 +2,9 @@
 
 The worker matches requests and marks the ones a release covers
 (enc0re.matching.requests); this module lists them. One definition of "open":
-the tracker says `open`, a title is matched, nothing withdrew or dismissed it,
-and Enc0re found no release for it (`is_open()` / `OPEN_SQL`). Requests never
+the tracker says `open`, nothing withdrew or dismissed it, and Enc0re found no
+release for it (`is_open()` / `open_sql()`). A request with no title yet is open
+too (the Requests page lists it); only matched ones have a unit to badge. Requests never
 touch claims.
 """
 
@@ -35,7 +36,7 @@ State = Literal["open", "pending", "filled"]
 # For raw SQL on the table aliased `alias`.
 OPEN_SQL_PARTS = (
     "{a}.status = 'open'",
-    "{a}.match_status = 'matched'",
+    "{a}.match_status <> 'dismissed'",
     "{a}.withdrawn_at IS NULL",
     "{a}.fulfilled_release_id IS NULL",
 )
@@ -49,7 +50,7 @@ def is_open(q=Q):
     """SQL condition: `q` (the model or an alias) is an open request."""
     return and_(
         q.status == "open",
-        q.match_status == "matched",
+        q.match_status != "dismissed",
         q.withdrawn_at.is_(None),
         q.fulfilled_release_id.is_(None),
     )
@@ -200,10 +201,8 @@ def list_requests(
     total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
     rank = case(
         (is_open(), 0),
-        # Open on the tracker, but not matched to a title yet.
-        (and_(Q.status == "open", Q.fulfilled_release_id.is_(None)), 1),
-        (Q.status == "pending", 2),
-        else_=3,
+        (Q.status == "pending", 1),
+        else_=2,
     )
     rows = db.execute(
         select(
