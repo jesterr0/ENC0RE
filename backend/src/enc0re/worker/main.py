@@ -3,8 +3,10 @@
 Jobs, in order on every iteration:
 1. expire claims past their deadline (milestone 2),
 2. match pending sightings (enc0re.matching.queue),
-3. deliver completion events to consumers (enc0re.events),
-4. refresh the catalog projection when due or requested (milestone 1).
+3. match pending requests and mark the ones a release covers
+   (enc0re.matching.requests),
+4. deliver completion events to consumers (enc0re.events),
+5. refresh the catalog projection when due or requested (milestone 1).
 Run several workers safely: catalog refresh takes an advisory lock; matching
 and delivery lock individual rows with SKIP LOCKED.
 """
@@ -72,6 +74,18 @@ def match_sightings() -> None:
         )
 
 
+def match_requests() -> None:
+    from enc0re.matching.requests import process_pending_requests, refresh_fulfilment
+
+    reasons = process_pending_requests()
+    if reasons:
+        log.info("matched %d requests: %s", sum(reasons.values()), reasons)
+    with session_scope() as db:
+        cleared, marked = refresh_fulfilment(db)
+    if cleared or marked:
+        log.info("requests: %d fulfilled, %d reopened", marked, cleared)
+
+
 def deliver_events() -> None:
     stats = deliver_due()
     if stats.delivered or stats.failed:
@@ -83,6 +97,7 @@ def run_once() -> None:
         ensure_consumers,
         expire_claims,
         match_sightings,
+        match_requests,
         deliver_events,
         refresh_contribution,
     ):

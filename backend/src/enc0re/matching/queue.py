@@ -52,6 +52,10 @@ def requeue(
             last_error=None,
         )
     )
+    # Requests read the same profile and parser: match them again too (cheap).
+    from enc0re.matching.requests import requeue_requests
+
+    requeue_requests(db)
     return result.rowcount
 
 
