@@ -10,7 +10,7 @@ The reference adapter in [`adapters/reference/`](../adapters/reference/) does bo
 | Contract | Version |
 | --- | --- |
 | [Release source](contracts/release-source.md) | 1.4 |
-| [Completion consumer](contracts/completion-event.md) | 1.5 |
+| [Completion consumer](contracts/completion-event.md) | 1.6 |
 | [Extension registration](contracts/extensions.md) (also the compatibility and deprecation policy) | 1.0 |
 
 These are the newest versions. A core keeps accepting the older minor versions of a major, so the examples below that say `1.0` still work; each contract lists what every minor version added.

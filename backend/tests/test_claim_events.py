@@ -86,6 +86,25 @@ def test_create_writes_claim_created(group, db):
     assert set(p) == {"event_id", "type", "version", "occurred_at", "claim"}
 
 
+def test_claim_year_is_the_catalog_year_or_null(group, db):
+    from datetime import date
+
+    claim(group)
+    assert outbox(db)[-1].payload["claim"]["year"] is None  # the catalog has no date
+    db.get(CatalogTitle, ("movie", 100)).release_date = date(2008, 7, 18)
+    db.add(
+        CatalogTitle(media_type="tv", tmdb_id=200, title="The Show", release_date=date(2023, 1, 5))
+    )
+    db.commit()
+    other = group.post("/api/claims", json={**MOVIE, "variant_key": "res=2160p"})
+    assert other.status_code == 201, other.text
+    assert outbox(db)[-1].payload["claim"]["year"] == 2008
+    from enc0re.outbox import title_year
+
+    assert title_year(db, "tv", 200) == 2023  # a series: its first air year
+    assert title_year(db, "tv", 999) is None
+
+
 def test_movie_completion_has_no_episode_count(group, db):
     cid = claim(group)
     as_manager(group)

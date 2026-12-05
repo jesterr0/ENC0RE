@@ -6,7 +6,7 @@ import json
 import re
 import sys
 import threading
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -35,7 +35,9 @@ PACK = "Show.S01.2160p.WEB-DL.DV-GRP"
 def claim_id(db):
     db.add_all(
         [
-            CatalogTitle(media_type="tv", tmdb_id=1399, title="Show"),
+            CatalogTitle(
+                media_type="tv", tmdb_id=1399, title="Show", release_date=date(2011, 4, 17)
+            ),
             CatalogSeason(series_id=1399, season_number=1, episode_count=10),
         ]
     )
@@ -126,6 +128,7 @@ def test_season_pack_completes_the_claim(db, claim_id):
         "season_number": 1,
         "variant_key": "res=2160p",
         "title": "Show",
+        "year": 2011,
         "created_at": T0.isoformat(),
         "expires_at": None,
     }

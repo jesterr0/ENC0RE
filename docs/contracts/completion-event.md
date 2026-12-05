@@ -1,4 +1,4 @@
-# Completion consumer contract 1.5
+# Completion consumer contract 1.6
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the test kit in `adapters/testkit`.
 
@@ -6,6 +6,7 @@ A completion consumer (an "event consumer" since 1.1) is trusted server software
 
 | Version | Change |
 | --- | --- |
+| 1.6 | `claim.year` on every claim event. |
 | 1.5 | New event type `request.opened`. |
 | 1.4 | New event type `forum.topic_published`. |
 | 1.3 | `completion.episode_count` on `claim.completed`. |
@@ -65,6 +66,7 @@ A consumer receives only the event types it names:
     "season_number": 1,
     "variant_key": "res=2160p",
     "title": "Game of Thrones",
+    "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
     "expires_at": null
   },
@@ -90,7 +92,7 @@ A consumer receives only the event types it names:
 
 - `event_id` is stable: retries send the same value.
 - `occurred_at` is when the claim was completed. Every timestamp is RFC 3339 in UTC (`+00:00`).
-- `claim.member` is the claimer's username and `claim.title` the title when the claim was made, both as of completion. `claim.season_number` is `null` for a movie. `claim.variant_key` lists the variant's attributes as `key=value` pairs sorted by key and joined by `|` (`dr=dv|res=2160p`).
+- `claim.member` is the claimer's username and `claim.title` the title when the claim was made, both as of completion. `claim.year` (1.6) is the title's year in the catalog when the event was written (a movie's release year, a series' first air year, not the season's), or `null` when the catalog has no date. `claim.season_number` is `null` for a movie. `claim.variant_key` lists the variant's attributes as `key=value` pairs sorted by key and joined by `|` (`dr=dv|res=2160p`).
 - `completion.mode` is `automatic` or `manual`.
   - `automatic`: `actor` is `null`, and `reason` is a sentence for people, `Matched <release name> from <source label>.`, ending `, confirmed by <manager>.` when a manager confirmed a sighting from an untrusted source. Don't parse it; use `release` and `sighting`.
   - `manual`: `actor` is the manager's username and `reason` is their text. `sighting` is the sighting they completed it from, or `null`; `release` is that sighting's release, or `null`.
@@ -122,6 +124,7 @@ A member claimed a variant. No extra section.
     "season_number": 1,
     "variant_key": "res=2160p",
     "title": "Game of Thrones",
+    "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
     "expires_at": "2026-12-20T10:00:00+00:00"
   }
@@ -146,6 +149,7 @@ The member canceled their claim, or a manager released it.
     "season_number": 1,
     "variant_key": "res=2160p",
     "title": "Game of Thrones",
+    "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
     "expires_at": "2026-12-20T10:00:00+00:00"
   },
@@ -176,6 +180,7 @@ The claim passed `claim.expires_at` without being renewed. No extra section; `oc
     "season_number": 1,
     "variant_key": "res=2160p",
     "title": "Game of Thrones",
+    "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
     "expires_at": "2026-12-20T10:00:00+00:00"
   }
@@ -200,6 +205,7 @@ The member renewed the claim (its lifetime restarts), or a manager extended it. 
     "season_number": 1,
     "variant_key": "res=2160p",
     "title": "Game of Thrones",
+    "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
     "expires_at": "2027-01-17T08:00:00+00:00"
   },

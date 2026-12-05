@@ -268,6 +268,7 @@ def sample_event(
             "season_number": 1,
             "variant_key": "res=2160p",
             "title": "Game of Thrones",
+            "year": 2011,
             "created_at": "2026-11-20T10:00:00+00:00",
             "expires_at": None,
         },
