@@ -136,6 +136,17 @@ Otherwise set it to the gateway's address (`docker network inspect <project>_def
 
 Get this right before members log in: Enc0re refuses logins from an address after 10 failed attempts in 15 minutes. If it doesn't trust the proxy, every member appears to come from the proxy's address, so one member's typos lock everyone out for a while. Check that the web log (`docker compose logs web`) shows members' real addresses. After 10 failures it logs `login: 10 failed attempts from <address>`.
 
+**A CDN in front (such as Cloudflare).** The proxy then sees the CDN's addresses, not members'. Restore the client address in the proxy, trusting only the CDN's published ranges. For Cloudflare with nginx, inside the site's `server` block, one `set_real_ip_from` line per range from `https://www.cloudflare.com/ips-v4` and `ips-v6`:
+
+```nginx
+set_real_ip_from 173.245.48.0/20;   # ...and the rest of the list
+real_ip_header CF-Connecting-IP;
+```
+
+Caddy: `trusted_proxies` with those ranges and `client_ip_headers CF-Connecting-IP` in its global `servers` options. The ranges change rarely; refresh them now and then.
+
+**A proxy in a Docker container** (such as SWAG) on a shared network: don't publish a port for the proxy. Put Enc0re's `web` service on the proxy's network too (a Compose override with `networks:`), point the proxy at `http://<project>-web-1:8080`, and set `ENC0RE_FORWARDED_ALLOW_IPS` to that network's subnet (`docker network inspect <network> -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}'`).
+
 Enc0re sends its own security headers: no framing by other sites, `nosniff`, `Referrer-Policy: same-origin`, `no-store` on API responses. The proxy doesn't need to add them. Add `Strict-Transport-Security` at the proxy once HTTPS works.
 
 ## 6. Start
