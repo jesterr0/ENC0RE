@@ -278,7 +278,7 @@ def prepare(api: Api) -> dict:
     source = api.call(
         "POST",
         "/api/sources",
-        {"name": "tracker", "label": "Tracker", "trusted": True},
+        {"name": "tracker", "label": "Tracker", "trusted": True, "mode": "trusted"},
         expect=201,
     )
     api.call("PUT", "/api/branding/logo", raw=PNG)
