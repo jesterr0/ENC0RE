@@ -350,7 +350,10 @@ def check_request_batch(
     allowed = [c for c in contracts if c in REQUEST_CONTRACTS]
     if contract not in allowed:
         raise ContractError(
-            422, "unsupported_contract", f"Contract {contract!r} has no requests.", supported=allowed
+            422,
+            "unsupported_contract",
+            f"Contract {contract!r} has no requests.",
+            supported=allowed,
         )
     items = payload.get("requests")
     if not isinstance(items, list) or not 1 <= len(items) <= MAX_BATCH:
@@ -358,9 +361,7 @@ def check_request_batch(
             422,
             "invalid_batch",
             "The batch is not valid.",
-            errors=[
-                {"index": None, "field": "requests", "message": f"a list of 1 to {MAX_BATCH}"}
-            ],
+            errors=[{"index": None, "field": "requests", "message": f"a list of 1 to {MAX_BATCH}"}],
         )
     errors: list[dict] = []
     out: list[dict] = []
