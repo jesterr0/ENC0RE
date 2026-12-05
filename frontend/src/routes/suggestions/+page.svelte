@@ -68,6 +68,7 @@
 		if (hasVariant && hasVariant !== variant) query.set('has_variant', hasVariant);
 		const genre = params.get('genre');
 		if (genre) query.set('genre', genre);
+		if (params.get('requested_only') === 'true') query.set('requested_only', 'true');
 
 		loading = true;
 		error = null;
@@ -184,6 +185,11 @@
 				...genres.map((g) => ({ value: String(g.id), label: g.name ?? `Genre ${g.id}` }))
 			]} />
 		</div>
+		<label class="check">
+			<input type="checkbox" name="requested_only" value="true"
+				checked={params.get('requested_only') === 'true'} />
+			Requested only
+		</label>
 		<button type="submit">Apply</button>
 	</form>
 
@@ -237,6 +243,12 @@
 </main>
 
 <style>
+	.filters .check {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding-block: 0.45rem;
+	}
 	.filters {
 		display: flex;
 		flex-wrap: wrap;

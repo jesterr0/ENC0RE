@@ -6,6 +6,7 @@
 	import { api, ApiError, type Eligibility, type Qualifier, type WorkRef } from './api.ts';
 	import Modal from './components/Modal.svelte';
 	import Select from './components/Select.svelte';
+	import { reward } from './requests.ts';
 
 	let { onclaimed }: { onclaimed: () => void } = $props();
 
@@ -114,6 +115,16 @@
 		{#if elig.unlisted_message}
 			<p class="unlisted" id="unlisted-note">{elig.unlisted_message}</p>
 		{/if}
+		{#if elig.requested_on.length}
+			<p class="requested">
+				<strong>Requested</strong> on
+				{#each elig.requested_on as r, i (i)}
+					{#if i > 0}, {/if}{#if r.url}<a href={r.url} rel="noopener noreferrer" target="_blank">{r.source}</a
+						>{:else}{r.source}{/if}{#if reward(r.reward_amount, r.reward_unit)}
+						({reward(r.reward_amount, r.reward_unit)}){/if}
+				{/each}.
+			</p>
+		{/if}
 		{#if elig.claim_limit !== null}
 			<p class="muted">You have {elig.active_claims} of {elig.claim_limit} active claims.</p>
 		{/if}
@@ -181,7 +192,8 @@
 		gap: 0.75rem;
 		margin-block-start: 0.75rem;
 	}
-	.unlisted {
+	.unlisted,
+	.requested {
 		margin: 0.75rem 0 0;
 	}
 	.releases ul {

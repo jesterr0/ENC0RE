@@ -18,6 +18,13 @@ from enc0re.web.deps import CurrentUser, Db, Manager
 router = APIRouter(tags=["catalog"])
 
 
+class RequestedOut(BaseModel):
+    count: int
+    source: str
+    reward_amount: float | None = None
+    reward_unit: str | None = None
+
+
 class BrowseItemOut(BaseModel):
     media_type: str
     tmdb_id: int
@@ -34,6 +41,8 @@ class BrowseItemOut(BaseModel):
     state: Literal["open", "claimed", "released"]
     claimed_by: str | None
     blocked_reason: str | None = None
+    # The best open tracker request for this unit and variant; None when there is none.
+    request: RequestedOut | None = None
 
 
 class BrowseOut(BaseModel):
@@ -79,6 +88,7 @@ def browse_catalog(
     page: int = Query(default=1, ge=1, le=100_000),
     page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
     group: Literal["season", "series"] = "season",
+    requested_only: bool = False,
 ) -> BrowseOut:
     if MEDIA_TYPE_SCOPE[media_type] not in enabled_scopes(db):
         raise HTTPException(
@@ -99,6 +109,7 @@ def browse_catalog(
             year_from=year_from,
             year_to=year_to,
             include_specials=include_specials,
+            requested_only=requested_only,
             group_series=group == "series",
             page=page,
             page_size=page_size,

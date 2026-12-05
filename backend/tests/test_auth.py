@@ -30,6 +30,9 @@ def test_fresh_install_needs_setup(client):
         "forum_unread": 0,
         "two_factor_enabled": False,
         "two_factor_setup_required": False,
+        "requests_enabled": False,
+        "requests_open": 0,
+        "requests_strip": False,
     }
 
 

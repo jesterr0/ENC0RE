@@ -136,6 +136,16 @@
 				<a href="/suggestions" aria-current={page.url.pathname === '/suggestions' ? 'page' : undefined}
 					>Suggestions</a
 				>
+				{#if session.info.requests_enabled}
+					{@const open = session.info.requests_open}
+					<a href="/requests" aria-current={page.url.pathname === '/requests' ? 'page' : undefined}
+						>Requests{#if open}<span class="nav-count" title={`${open} open request${open === 1 ? '' : 's'}`}
+								><span aria-hidden="true">{open}</span><span class="visually-hidden"
+									>, {open} open</span
+								></span
+							>{/if}</a
+					>
+				{/if}
 				<a href="/claims" aria-current={page.url.pathname === '/claims' ? 'page' : undefined}
 					>My claims</a
 				>

@@ -46,6 +46,7 @@ def suggestions(
     page: int = Query(default=1, ge=1, le=100_000),
     page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
     group: Literal["season", "series"] = "season",
+    requested_only: bool = False,
 ) -> BrowseOut:
     _check(db, media_type, variant, has_variant)
     if has_variant == variant:
@@ -63,6 +64,7 @@ def suggestions(
             year_to=year_to,
             has_variant=has_variant,
             hidden_for=user.id,
+            requested_only=requested_only,
             group_series=group == "series",
             page=page,
             page_size=page_size,

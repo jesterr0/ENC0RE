@@ -70,6 +70,9 @@ DEFAULTS: dict[str, Any] = {
     "tools.acknowledgments": True,
     # Forum module (enc0re.forum, docs/scope/forum.md). Off by default.
     "forum.enabled": False,
+    # Tracker requests (docs/scope/request-sources.md): the strip of the top open requests
+    # above Browse.
+    "requests.strip": True,
     # Who must use two-factor login (docs/scope/two-factor.md): "off", "managers", "everyone".
     "auth.require_two_factor": "off",
 }

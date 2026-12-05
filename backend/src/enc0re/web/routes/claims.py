@@ -32,8 +32,10 @@ from enc0re.models import (
 )
 from enc0re.releases import counts as release_counts
 from enc0re.settings import get_setting
+from enc0re.tracker_requests import RequestFilter, list_requests, open_for_work
 from enc0re.variants import current_profile, with_qualifiers
 from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.routes.requests import RequestOut
 
 router = APIRouter(tags=["claims"])
 
@@ -83,6 +85,15 @@ class ReleaseOut(BaseModel):
     first_seen_at: datetime
 
 
+class RequestedOnOut(BaseModel):
+    """An open tracker request this claim would answer."""
+
+    source: str
+    url: str | None
+    reward_amount: float | None
+    reward_unit: str | None
+
+
 class EligibilityOut(BaseModel):
     title: str
     variant_label: str
@@ -101,6 +112,8 @@ class EligibilityOut(BaseModel):
     listed_seasons: list[int] | None
     season_listed: bool
     unlisted_message: str | None
+    # Open tracker requests for this work and variant, highest reward first.
+    requested_on: list[RequestedOnOut] = []
 
 
 class CompletionOut(BaseModel):
@@ -239,6 +252,15 @@ def check(
         listed_seasons=elig.listed_seasons,
         season_listed=elig.season_listed,
         unlisted_message=elig.unlisted_message(season_number),
+        requested_on=[
+            RequestedOnOut(
+                source=r.source_label,
+                url=r.url,
+                reward_amount=float(r.reward_amount) if r.reward_amount is not None else None,
+                reward_unit=r.reward_unit,
+            )
+            for r in open_for_work(db, media_type, tmdb_id, season_number, key)
+        ],
     )
 
 
@@ -464,6 +486,8 @@ class TitleHistoryOut(BaseModel):
     releases: list[dict]
     # Managers' blocks on new claims (docs/scope/blocked-titles.md).
     blocks: list[TitleBlockOut] = []
+    # Tracker requests for this title (open first), by season and variant.
+    requests: list[RequestOut] = []
 
 
 @router.get("/titles/{media_type}/{tmdb_id}/history", response_model=TitleHistoryOut)
@@ -542,5 +566,11 @@ def title_history(
         blocks=[
             TitleBlockOut.model_validate(b, from_attributes=True)
             for b in for_title(db, media_type, tmdb_id)
+        ],
+        requests=[
+            RequestOut.model_validate(r, from_attributes=True)
+            for r in list_requests(
+                db, RequestFilter(title=(media_type, tmdb_id)), page_size=50, profile=profile
+            )[1]
         ],
     )

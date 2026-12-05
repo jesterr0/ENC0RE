@@ -18,6 +18,7 @@
 	import LabelSettings from '#lib/LabelSettings.svelte';
 	import ToolsSettings from '#lib/ToolsSettings.svelte';
 	import ForumSettings from '#lib/ForumSettings.svelte';
+	import RequestSettings from '#lib/RequestSettings.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { Feedback } from '#lib/feedback.svelte.ts';
@@ -415,6 +416,8 @@
 		<ToolsSettings />
 
 		<ForumSettings />
+
+		<RequestSettings />
 
 		{#if brand.info}<BrandingSettings />
 			<ThemeSettings />{/if}

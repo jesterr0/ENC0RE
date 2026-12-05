@@ -11,6 +11,7 @@
 	} from '#lib/api.ts';
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import ForumNews from '#lib/ForumNews.svelte';
+	import RequestStrip from '#lib/RequestStrip.svelte';
 	import WorkTable from '#lib/WorkTable.svelte';
 	import { session } from '#lib/session.svelte.ts';
 	import Select from '#lib/components/Select.svelte';
@@ -115,6 +116,7 @@
 
 <main>
 	<ForumNews />
+	<RequestStrip />
 	<h1>Browse</h1>
 
 	{#if status && (!status.configured || !status.last_success_at)}
@@ -167,6 +169,11 @@
 			<input id="year_to" name="year_to" type="number" inputmode="numeric" min="1870" max="2200"
 				value={params.get('year_to') ?? ''} />
 		</div>
+		<label class="check">
+			<input type="checkbox" name="requested_only" value="true"
+				checked={params.get('requested_only') === 'true'} />
+			Requested only
+		</label>
 		<button type="submit">Apply</button>
 	</form>
 
@@ -220,6 +227,12 @@
 		border-left: 4px solid var(--accent);
 		border-radius: 6px;
 		background: var(--surface);
+	}
+	.filters .check {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding-block: 0.45rem;
 	}
 	.filters {
 		display: flex;

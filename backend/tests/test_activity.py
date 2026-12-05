@@ -89,7 +89,7 @@ def test_every_action_is_used_and_every_used_action_is_listed():
     used = set(
         re.findall(
             r'"((?:settings|member|label|claim|sighting|delivery|source|block|'
-            r'contribution|tool|forum)\.[a-z_]+)"',
+            r'contribution|tool|forum|request)\.[a-z_]+)"',
             source,
         )
     )

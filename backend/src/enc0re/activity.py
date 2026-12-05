@@ -72,6 +72,7 @@ ACTIONS: dict[str, Action] = {
     "settings.contribution": Action("settings", "changed the contribution settings"),
     "settings.tools": Action("settings", "changed the Tools settings"),
     "settings.forum": Action("settings", "changed the forum settings"),
+    "settings.requests": Action("settings", "changed the request settings"),
     # Members
     "member.invited": Action("members", "created an invite link {target}"),
     "member.invite_revoked": Action("members", "revoked invite link {target}"),
@@ -96,6 +97,8 @@ ACTIONS: dict[str, Action] = {
     "sighting.dismissed": Action("releases", "dismissed sighting {target}"),
     "sighting.confirmed": Action("releases", "confirmed sighting {target}"),
     "sighting.rematched": Action("releases", "matched sighting {target} again"),
+    "request.title_set": Action("releases", "set the title of request {target}"),
+    "request.dismissed": Action("releases", "dismissed request {target}"),
     "delivery.retried": Action("releases", "retried delivery {target}"),
     # Sources
     "source.created": Action("sources", "added source {target}"),
@@ -137,6 +140,7 @@ TARGET_TYPES = (
     "label",
     "claim",
     "sighting",
+    "request",
     "delivery",
     "source",
     "movie",

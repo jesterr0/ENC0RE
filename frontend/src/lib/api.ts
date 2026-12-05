@@ -42,6 +42,12 @@ export interface SessionInfo {
 	two_factor_enabled: boolean;
 	/** The group requires two-factor of this member and it's off: only setup is open. */
 	two_factor_setup_required: boolean;
+	/** A source has sent tracker requests: the Requests link shows (docs/scope/request-sources.md). */
+	requests_enabled: boolean;
+	/** Open requests, for the nav count. */
+	requests_open: number;
+	/** Browse shows the strip of the top open requests. */
+	requests_strip: boolean;
 }
 
 /** The password was right; the member has two-factor on and must send a code. */
@@ -403,6 +409,60 @@ export interface BrowseItem {
 	claimed_by: string | null;
 	/** A manager's block on new claims for the title or this season; null when not blocked. */
 	blocked_reason: string | null;
+	/** The best open tracker request for this unit and variant; null when there is none. */
+	request: RequestedInfo | null;
+}
+
+export interface RequestedInfo {
+	/** Open requests for this unit and variant. */
+	count: number;
+	source: string;
+	reward_amount: number | null;
+	reward_unit: string | null;
+}
+
+export type RequestState = 'open' | 'pending' | 'filled';
+
+/** One tracker request as members see it. */
+export interface TrackerRequest {
+	id: number;
+	source: string;
+	source_label: string;
+	source_item_id: string;
+	name: string;
+	url: string | null;
+	requested_at: string;
+	/** The tracker's status, or `filled` once a release was found. */
+	state: RequestState;
+	/** Enc0re found a release for it, whatever the tracker says. */
+	fulfilled: boolean;
+	claimed_on_tracker: boolean | null;
+	/** A decimal string, e.g. "125000.00". */
+	reward_amount: string | null;
+	reward_unit: string | null;
+	/** `matched`, or no title yet (`unresolved`, `pending`). */
+	match_status: 'matched' | 'unresolved' | 'pending' | 'dismissed';
+	match_reason: string | null;
+	message: string | null;
+	media_type: 'movie' | 'tv' | null;
+	tmdb_id: number | null;
+	title: string | null;
+	season_number: number | null;
+	episode_number: number | null;
+	/** null: any variant of the title or season. */
+	variant_key: string | null;
+	variant_label: string | null;
+	/** Someone in the group has an active claim on this unit. */
+	claimed_by: string | null;
+}
+
+export interface RequestPage {
+	total: number;
+	page: number;
+	page_size: number;
+	items: TrackerRequest[];
+	/** Sources that have requests, for the filter. */
+	sources: { name: string; label: string }[];
 }
 
 export interface BrowsePage {
@@ -691,6 +751,8 @@ export interface TitleHistory {
 	}[];
 	/** Managers' blocks on new claims, whole-title block first (docs/scope/blocked-titles.md). */
 	blocks: TitleBlock[];
+	/** Tracker requests for the title, open first. */
+	requests: TrackerRequest[];
 }
 
 /** A block on new claims. season_number null blocks the whole title. */
@@ -837,6 +899,8 @@ export interface Eligibility {
 	season_listed: boolean;
 	/** Set when TMDB doesn't list the season: createClaim then needs confirmUnlisted. */
 	unlisted_message: string | null;
+	/** Open tracker requests this claim would answer, highest reward first. */
+	requested_on: { source: string; url: string | null; reward_amount: number | null; reward_unit: string | null }[];
 }
 
 export interface ClaimInfo extends WorkRef {
@@ -1381,6 +1445,17 @@ export const api = {
 		request<ReleaseSource>('PATCH', `/sources/${id}`, patch),
 	rotateSourceToken: (id: number) =>
 		request<ReleaseSourceCreated>('POST', `/sources/${id}/rotate-token`),
+	requests: (q: URLSearchParams) => request<RequestPage>('GET', `/requests?${q}`),
+	requestReview: (page = 1) => request<RequestPage>('GET', `/requests/review?page=${page}&page_size=25`),
+	setRequestTitle: (
+		id: number,
+		body: { media_type: 'movie' | 'tv'; tmdb_id: number; season_number: number | null }
+	) => request<TrackerRequest>('POST', `/requests/${id}/title`, body),
+	dismissRequest: (id: number, reason: string) =>
+		request<TrackerRequest>('POST', `/requests/${id}/dismiss`, { reason: reason || null }),
+	requestSettings: () => request<{ strip: boolean }>('GET', '/requests/settings'),
+	updateRequestSettings: (patch: { strip?: boolean }) =>
+		request<{ strip: boolean }>('PATCH', '/requests/settings', patch),
 	sightings: (q: URLSearchParams) => request<SightingPage>('GET', `/sightings?${q}`),
 	releases: (q: URLSearchParams) => request<ReleasePage>('GET', `/releases?${q}`),
 	activity: (q: URLSearchParams) => request<ActivityPage>('GET', `/activity?${q}`),

@@ -16,6 +16,7 @@
 	import Poster from './Poster.svelte';
 	import { imdbPage, tmdbPage } from './tmdb.ts';
 	import MemberName from './MemberName.svelte';
+	import { reward, STATE_NAME } from './requests.ts';
 	import TitleDiscussion from './TitleDiscussion.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import Select from './components/Select.svelte';
@@ -404,6 +405,28 @@
 			<TitleDiscussion {mediaType} {tmdbId} title={data.title ?? ''} />
 		{/if}
 
+		{#if data.requests.length}
+			<section aria-labelledby="requests-heading">
+				<h2 id="requests-heading">Requests</h2>
+				<ul>
+					{#each data.requests as r (r.id)}
+						{@const bounty = reward(r.reward_amount, r.reward_unit)}
+						<li>
+							{scope(r.season_number)}{#if r.episode_number !== null} episode {r.episode_number}{/if} · {r.variant_label ??
+								'any variant'} ·
+							<span class="req-state req-{r.state}">{STATE_NAME[r.state]}</span>
+							{#if bounty}<span class="muted">· {bounty}</span>{/if}
+							{#if r.claimed_by}<span class="muted">· claimed by <MemberName name={r.claimed_by} /></span>{/if}
+							{#if r.url}<span class="muted">·</span>
+								<a href={r.url} rel="noopener noreferrer" target="_blank"
+									>on {r.source_label}<span class="visually-hidden"> (opens the tracker)</span></a
+								>{/if}
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+
 		{#if data.releases.length}
 			<section aria-labelledby="releases-heading">
 				<h2 id="releases-heading">Releases</h2>
@@ -515,6 +538,13 @@
 		padding: 0.15rem 0.6rem;
 		font-size: var(--text-sm);
 		margin-inline-start: 0.5rem;
+	}
+	.req-open {
+		color: var(--accent);
+		font-weight: 600;
+	}
+	.req-filled {
+		color: var(--muted);
 	}
 	.title-blocks {
 		padding: var(--space-3) var(--space-4);

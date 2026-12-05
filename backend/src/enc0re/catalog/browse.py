@@ -37,6 +37,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from enc0re.releases import counts_sql
+from enc0re.tracker_requests import open_sql
 
 MediaType = Literal["movie", "tv"]
 Availability = Literal["needs", "all"]
@@ -107,6 +108,8 @@ class BrowseQuery:
     has_variant: str | None = None
     # Drop units this user hid from Suggestions for variant_key.
     hidden_for: int | None = None
+    # Keep only units with an open tracker request for this variant (or any).
+    requested_only: bool = False
     # TV: page by series (see module docstring).
     group_series: bool = False
     page: int = 1
@@ -138,6 +141,9 @@ class BrowseItem:
     claimed_by: str | None
     # A manager's block on the title or this season; None when not blocked.
     blocked_reason: str | None = None
+    # The best open tracker request for this unit and variant (highest reward),
+    # with how many there are: {"count", "source", "reward_amount", "reward_unit"}.
+    request: dict | None = None
 
 
 @dataclass
@@ -196,6 +202,15 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
             f" AND ({alias}.season_number IS NULL OR {alias}.season_number = {season_expr})"
         )
 
+    def request_match(alias: str, row: str, season_expr: str) -> str:
+        """An open request for this unit that this variant would answer."""
+        return (
+            f"{open_sql(alias)} AND {alias}.media_type = {row}.media_type"
+            f" AND {alias}.tmdb_id = {row}.tmdb_id"
+            f" AND coalesce({alias}.season_number, -1) = {season_expr}"
+            f" AND ({alias}.variant_key IS NULL OR {alias}.variant_key = :variant)"
+        )
+
     season_expr = "s.season_number" if tv else "-1"
     if q.has_variant is not None:
         where.append(
@@ -211,6 +226,12 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
             + ")"
         )
         params["hidden_for"] = q.hidden_for
+    if q.requested_only:
+        where.append(
+            "EXISTS (SELECT 1 FROM tracker_request k WHERE "
+            + request_match("k", "t", season_expr)
+            + ")"
+        )
     if q.availability == "needs":
         where.append(
             "NOT EXISTS (SELECT 1 FROM claim c WHERE c.state = 'active' AND "
@@ -260,7 +281,13 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
                (SELECT a.username FROM claim c JOIN app_user a ON a.id = c.member_id
                  WHERE c.state = 'active' AND {work_match("c", "u", u_season)}) AS claimed_by,
                (SELECT b.reason FROM title_block b WHERE {block_match("b", "u", u_season)}
-                 ORDER BY b.season_number NULLS FIRST LIMIT 1) AS blocked_reason"""
+                 ORDER BY b.season_number NULLS FIRST LIMIT 1) AS blocked_reason,
+               (SELECT jsonb_build_object('count', count(*) OVER (), 'source', rs.label,
+                                          'reward_amount', k.reward_amount,
+                                          'reward_unit', k.reward_unit)
+                  FROM tracker_request k JOIN release_source rs ON rs.id = k.source_id
+                 WHERE {request_match("k", "u", u_season)}
+                 ORDER BY k.reward_amount DESC NULLS LAST, k.requested_at LIMIT 1) AS request"""
     cte = UNLISTED_SEASONS_CTE if tv else ""
 
     if tv and q.group_series:
@@ -318,6 +345,7 @@ def browse(db: Session, q: BrowseQuery) -> BrowsePage:
             state="released" if r["released"] else ("claimed" if r["claimed_by"] else "open"),
             claimed_by=r["claimed_by"],
             blocked_reason=r["blocked_reason"],
+            request=r["request"],
         )
         for r in rows
     ]

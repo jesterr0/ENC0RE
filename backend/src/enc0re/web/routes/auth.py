@@ -26,6 +26,7 @@ from enc0re.theming import appearance
 from enc0re.tools import acknowledgments as tools_acknowledgments
 from enc0re.tools import enabled as tools_enabled
 from enc0re.tools import outdated_counts
+from enc0re.tracker_requests import any_requests, open_count
 from enc0re.web.deps import CurrentSession, CurrentUser, Db
 
 router = APIRouter(tags=["auth"])
@@ -70,6 +71,11 @@ class MeOut(BaseModel):
     # the group requires it of them while it's off (every other page is then closed).
     two_factor_enabled: bool = False
     two_factor_setup_required: bool = False
+    # Tracker requests (docs/scope/request-sources.md): a source has sent some (the
+    # nav link shows), how many are open (its count), and whether Browse shows the strip.
+    requests_enabled: bool = False
+    requests_open: int = 0
+    requests_strip: bool = False
 
 
 class ChallengeOut(BaseModel):
@@ -136,6 +142,8 @@ def _modules(db: Db, user: User | None) -> dict:
     acks = tools_acknowledgments(db)
     outdated, important = outdated_counts(db, user.id) if acks and user else (0, 0)
     forum_on = forum.enabled(db)
+    has_requests = bool(user) and any_requests(db)
+    open_requests = open_count(db) if has_requests else 0
     reader = forum.viewer(db, user) if forum_on and user else None
     return {
         "contribution_enabled": bool(get_setting(db, "contribution.enabled")),
@@ -148,6 +156,9 @@ def _modules(db: Db, user: User | None) -> dict:
         "forum_unread": forum.unread_count(db, reader) if reader else 0,
         "two_factor_enabled": bool(user and user.two_factor_enabled),
         "two_factor_setup_required": bool(user and setup_required(db, user)),
+        "requests_enabled": has_requests,
+        "requests_open": open_requests,
+        "requests_strip": bool(open_requests and get_setting(db, "requests.strip")),
     }
 
 

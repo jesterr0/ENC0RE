@@ -4,6 +4,7 @@
 	import BlockedBadge from './BlockedBadge.svelte';
 	import MemberName from './MemberName.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
+	import RequestedBadge from './RequestedBadge.svelte';
 	import type { Snippet } from 'svelte';
 	import type { BrowseItem } from './api.ts';
 	import Poster from './Poster.svelte';
@@ -67,6 +68,7 @@
 							<span class="state state-{head.state}">{STATE_LABEL[head.state]}</span>
 							{#if head.claimed_by}<span class="muted"> by <MemberName name={head.claimed_by} /></span>{/if}
 							{#if head.blocked_reason}<BlockedBadge reason={head.blocked_reason} />{/if}
+							{#if head.request}<RequestedBadge request={head.request} />{/if}
 						</p>
 						<footer>
 							{#if head.state !== 'claimed' && !head.blocked_reason}
@@ -91,6 +93,7 @@
 											{seasonLabel(item)}
 											{#if item.listed === false}<NotOnTmdb />{/if}
 											{#if item.blocked_reason}<BlockedBadge reason={item.blocked_reason} />{/if}
+											{#if item.request}<RequestedBadge request={item.request} />{/if}
 											{#if !seasonLabel(item).includes(itemYear(item))}<span class="subtle"
 													>{itemYear(item)}</span
 												>{/if}
