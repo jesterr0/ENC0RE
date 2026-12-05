@@ -486,6 +486,72 @@ def test_matched_sighting_holds_its_release(db, claim_id):
     assert db.get(Release, release_id).variant_key == "res=1080p"
 
 
+def test_trusted_source_moves_a_release_only_observe_sightings_hold(db, claim_id):
+    # An observe tracker with wrong IDs records the name on other work first.
+    watch = sighting(db, source(db, "watch", mode="observe"), item="w1")
+    process_sighting(db, watch)
+    db.commit()
+    release_id = db.get(Sighting, watch).release_id
+    _misfile(db, release_id)
+
+    sid = sighting(db, source(db))
+    d = process_sighting(db, sid)
+    db.commit()
+    assert d.reason == "completed"
+    db.expire_all()
+    release = db.get(Release, release_id)
+    assert (release.season_number, release.variant_key) == (1, "res=2160p")
+    assert db.get(Claim, claim_id).completed_release_id == release_id
+    # The observe sighting still points at the release: same name, same torrent.
+    assert db.get(Sighting, watch).release_id == release_id
+    assert count(db, Release) == 1
+
+
+def test_review_source_takes_a_release_from_observe_on_confirmation(db, claim_id):
+    watch = sighting(db, source(db, "watch", mode="observe"), item="w1")
+    process_sighting(db, watch)
+    db.commit()
+    _misfile(db, db.get(Sighting, watch).release_id)
+
+    sid = sighting(db, source(db, "slow", mode="review"))
+    d = process_sighting(db, sid)
+    db.commit()
+    # Waits for a manager as any review sighting does, not as a conflict.
+    assert d.reason == "untrusted_source" and d.move_release
+
+
+def test_observe_sighting_never_moves_a_release(db, claim_id):
+    sid = sighting(db, source(db))
+    process_sighting(db, sid)
+    db.commit()
+    release_id = db.get(Sighting, sid).release_id
+    db.execute(text("UPDATE claim SET completed_release_id = NULL"))
+    _misfile(db, release_id)
+
+    watch = sighting(db, source(db, "watch", mode="observe"), item="w1")
+    d = process_sighting(db, watch)
+    db.commit()
+    assert (d.status, d.reason) == ("ignored", "release_conflict")
+    db.expire_all()
+    assert db.get(Release, release_id).variant_key == "res=1080p"
+
+
+def test_trusted_and_observe_holders_keep_the_release(db, claim_id):
+    watch = sighting(db, source(db, "watch", mode="observe"), item="w1")
+    process_sighting(db, watch)
+    other = sighting(db, source(db, "other"), item="o1", hours=-48)
+    process_sighting(db, other)
+    db.commit()
+    release_id = db.get(Sighting, watch).release_id
+    _misfile(db, release_id)
+
+    d = process_sighting(db, sighting(db, source(db)))
+    db.commit()
+    assert d.reason == "release_conflict"
+    db.expire_all()
+    assert db.get(Release, release_id).variant_key == "res=1080p"
+
+
 def test_completed_claim_holds_its_release(db, claim_id):
     sid = sighting(db, source(db))
     process_sighting(db, sid)

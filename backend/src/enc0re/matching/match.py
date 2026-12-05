@@ -36,7 +36,7 @@ from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from enc0re.matching.parser import Evidence, evidence_for
-from enc0re.models import CatalogTitle, Claim, Release, Sighting
+from enc0re.models import CatalogTitle, Claim, Release, ReleaseSource, Sighting
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
 from enc0re.variants import Profile, current_profile, parse_key, variant_key
 
@@ -224,21 +224,29 @@ def _titles(db: Session, media_type: str, tmdb_id: int) -> list[str]:
     return [t for t in (row or ()) if t]
 
 
-def _release_settled(db: Session, release_id: int) -> bool:
+def _release_settled(db: Session, release_id: int, mode: Mode) -> bool:
     """Whether a release must stay on its work: a claim was completed with it,
     or a sighting that isn't waiting for matching holds it. Releases come only
     from sightings, so one whose sightings are all queued again (`enc0re
-    reparse` after a parser fix), or that none holds any more, can move."""
-    return bool(
-        db.scalar(select(exists().where(Claim.completed_release_id == release_id)))
-        or db.scalar(
-            select(
-                exists().where(
-                    Sighting.release_id == release_id, Sighting.match_status != "pending"
-                )
+    reparse` after a parser fix), or that none holds any more, can move.
+
+    Observe-mode sightings don't hold a release against a trusted or review
+    source: an observe tracker with wrong IDs may record a name first, and the
+    trusted source's reading of it wins."""
+    if db.scalar(select(exists().where(Claim.completed_release_id == release_id))):
+        return True
+    holders = select(Sighting.id).where(
+        Sighting.release_id == release_id, Sighting.match_status != "pending"
+    )
+    if mode != "observe":
+        holders = holders.where(
+            ~exists().where(
+                ReleaseSource.id == Sighting.source_id,
+                ReleaseSource.mode == "observe",
+                Sighting.confirmed_at.is_(None),
             )
         )
-    )
+    return bool(db.scalar(select(exists(holders))))
 
 
 # ---------------------------------------------------------------- decide
@@ -332,7 +340,7 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     ).first()
     move = False
     if existing and Unit(*existing[1:]) != unit:
-        if _release_settled(db, existing[0]):
+        if _release_settled(db, existing[0], facts.mode):
             return out("unresolved", "release_conflict", unit=unit, name_key=key)
         move = True
 

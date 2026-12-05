@@ -9,6 +9,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ## [Unreleased]
 
 ### Changed
+- Matching: an observe-mode source no longer holds a release name against a trusted or review source. When an observe tracker with wrong IDs records a name on other work first, the trusted source's sighting of that name moves the release to its own reading (and completes the claim) instead of waiting in review as `release_conflict`; a review source's sighting does the same once confirmed. A completed claim, or any trusted or confirmed sighting on the release, still keeps it where it is. Run `enc0re reparse --unresolved` to settle sightings already in review for this.
 - `docs/extensions.md`: the contract table shows the current versions (release source 1.3, completion consumer 1.4). The derived-image example holds Enc0re's own packages at their versions while installing an extension (`uv pip freeze` → constraints), and a release source in Compose reads its token and tracker credentials from an env file of its own instead of `.env`, which `web` and `worker` receive whole.
 
 ## [0.2.0-dev.1] - 2026-12-04
