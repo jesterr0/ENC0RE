@@ -273,6 +273,9 @@
 		font-size: var(--text-sm);
 	}
 	header {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 20;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;

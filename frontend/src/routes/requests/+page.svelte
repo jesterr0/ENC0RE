@@ -116,7 +116,6 @@
 						<th scope="col">Reward</th>
 						<th scope="col">Status</th>
 						<th scope="col">Asked</th>
-						<th scope="col">Claimed</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -144,15 +143,15 @@
 							<td data-label="Status">
 								<span class="state state-{r.state}">{STATE_NAME[r.state]}</span>
 								{#if r.fulfilled && r.state === 'filled'}<span class="muted"> · released</span>{/if}
+								{#if r.claimed_by}<span class="muted"> · claimed by <MemberName name={r.claimed_by} /></span>{/if}
 								{#if r.claimed_on_tracker}<span class="muted"> · claimed on the tracker</span>{/if}
 							</td>
 							<td data-label="Asked"
 								><time datetime={r.requested_at} title={dateTime(r.requested_at)}>{ago(r.requested_at)}</time></td
 							>
-							<td data-label="Claimed">{#if r.claimed_by}<MemberName name={r.claimed_by} />{:else}—{/if}</td>
 						</tr>
 					{:else}
-						<tr><td colspan="6" class="muted">Nothing matches these filters.</td></tr>
+						<tr><td colspan="5" class="muted">Nothing matches these filters.</td></tr>
 					{/each}
 				</tbody>
 			</table>

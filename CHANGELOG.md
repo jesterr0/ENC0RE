@@ -16,6 +16,8 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 - Claim events carry `claim.year` (completion consumer contract 1.6): the title's year in the catalog, a series' first air year, or `null` when the catalog has no date. Read when the event is written, so an announcer can post "Title (2008) - 1080p - Claimed by x". Additive; no migration. The adapter test kit's samples and contract list know 1.6.
 
+- The site header stays at the top while a page scrolls. On **Requests**, the Claimed column is folded into Status ("claimed by …" next to "claimed on the tracker"), so a column that was empty for most rows is gone.
+
 ## [0.2.0-dev.1] - 2026-12-05
 
 Pre-release for the shadow run. Upgrading from 0.1.0: run `enc0re reparse` afterwards (default parser 2).
