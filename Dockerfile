@@ -10,7 +10,11 @@ COPY frontend/ ./
 RUN pnpm run build
 
 # --- backend ----------------------------------------------------------------
-FROM python:3.13-slim AS app
+FROM debian:trixie-slim AS runtime
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends python3 ca-certificates libpq5 \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 
 ENV UV_COMPILE_BYTECODE=1 \
@@ -20,12 +24,21 @@ ENV UV_COMPILE_BYTECODE=1 \
     ENC0RE_FRONTEND_DIR=/app/frontend \
     ENC0RE_MEDIA_DIR=/data/media
 
+ENV UV_PYTHON_DOWNLOADS=never UV_PYTHON=/usr/bin/python3
 WORKDIR /app/backend
-COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
-RUN uv sync --frozen --no-dev --no-install-project
-COPY backend/ ./
-RUN uv sync --frozen --no-dev
 
+FROM runtime AS backend-build
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc libc6-dev python3-dev libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
+RUN uv sync --frozen --no-dev --extra native --no-install-project
+COPY backend/ ./
+RUN uv sync --frozen --no-dev --extra native
+
+FROM runtime AS app
+COPY --from=backend-build /opt/venv /opt/venv
+COPY --from=backend-build /app/backend /app/backend
 COPY --from=frontend /src/frontend/build /app/frontend
 COPY LICENSE THIRD_PARTY_NOTICES.md /app/
 COPY scripts/third_party_notices.py /tmp/third_party_notices.py

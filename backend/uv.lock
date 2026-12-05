@@ -2,9 +2,12 @@ version = 1
 revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
-    "python_full_version >= '3.15'",
-    "python_full_version == '3.14.*'",
-    "python_full_version < '3.14'",
+    "python_full_version >= '3.15' and sys_platform != 'linux'",
+    "python_full_version >= '3.15' and sys_platform == 'linux'",
+    "python_full_version == '3.14.*' and sys_platform != 'linux'",
+    "python_full_version == '3.14.*' and sys_platform == 'linux'",
+    "python_full_version < '3.14' and sys_platform != 'linux'",
+    "python_full_version < '3.14' and sys_platform == 'linux'",
 ]
 
 [[package]]
@@ -220,7 +223,8 @@ dependencies = [
     { name = "fastapi" },
     { name = "markdown-it-py" },
     { name = "nh3" },
-    { name = "psycopg", extra = ["binary"] },
+    { name = "psycopg" },
+    { name = "psycopg", extra = ["binary"], marker = "sys_platform != 'linux'" },
     { name = "pydantic-settings" },
     { name = "segno" },
     { name = "sqlalchemy" },
@@ -228,9 +232,15 @@ dependencies = [
     { name = "uvicorn", extra = ["standard"] },
 ]
 
+[package.optional-dependencies]
+native = [
+    { name = "psycopg", extra = ["c"] },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "httpx2" },
+    { name = "psycopg", extra = ["binary"] },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -242,17 +252,21 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.165.0" },
     { name = "markdown-it-py", specifier = ">=3" },
     { name = "nh3", specifier = ">=0.2" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "psycopg", specifier = ">=3.2" },
+    { name = "psycopg", extras = ["binary"], marker = "sys_platform != 'linux'", specifier = ">=3.2" },
+    { name = "psycopg", extras = ["c"], marker = "extra == 'native'", specifier = ">=3.2" },
     { name = "pydantic-settings", specifier = ">=2.16.3" },
     { name = "segno", specifier = ">=1.6" },
     { name = "sqlalchemy", specifier = ">=2.0" },
     { name = "tinycss2", specifier = ">=1.5.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.55.0" },
 ]
+provides-extras = ["native"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx2", specifier = ">=2.17.0" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },
 ]
@@ -679,6 +693,9 @@ wheels = [
 binary = [
     { name = "psycopg-binary", marker = "implementation_name != 'pypy'" },
 ]
+c = [
+    { name = "psycopg-c", marker = "implementation_name != 'pypy'" },
+]
 
 [[package]]
 name = "psycopg-binary"
@@ -730,6 +747,12 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ec/27/22d7d9865c4722abc12be9a15be1f671624f7d440afb66cbd719dcb44a3e/psycopg_binary-3.3.9-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:6ab13f8174a0a63d0b9ec39ac27dd129a4d78f22099f146455b5c3a73957cfb2", size = 3629954, upload-time = "2026-11-12T09:04:01.437Z" },
     { url = "https://files.pythonhosted.org/packages/fb/4e/d066faaffcb5b9d0ef593c2903e767bdd22a12ee36e117c3f13d59cc5efb/psycopg_binary-3.3.9-cp315-cp315-win_amd64.whl", hash = "sha256:d5281f3453caebc911b2c5553398d59e217a8101f6b2596311256ba3772167fb", size = 3010099, upload-time = "2026-11-12T09:04:04.907Z" },
 ]
+
+[[package]]
+name = "psycopg-c"
+version = "3.3.9"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/bc/2b/09dece13af82681cad81a70d21da76ecf37bc280a15693a3fe966751649f/psycopg_c-3.3.9.tar.gz", hash = "sha256:591fcbcb40e089235a7f096b9e887e71ccae78fd337aba198d918e33707c5e01", size = 702497, upload-time = "2026-11-12T09:04:09.093Z" }
 
 [[package]]
 name = "pycparser"

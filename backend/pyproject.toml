@@ -13,7 +13,8 @@ dependencies = [
     "fastapi>=0.165.0",
     "markdown-it-py>=3",
     "nh3>=0.2",
-    "psycopg[binary]>=3.2",
+    "psycopg>=3.2",
+    "psycopg[binary]>=3.2; sys_platform != 'linux'",
     "pydantic-settings>=2.16.3",
     "segno>=1.6",
     "sqlalchemy>=2.0",
@@ -21,12 +22,16 @@ dependencies = [
     "uvicorn[standard]>=0.55.0",
 ]
 
+[project.optional-dependencies]
+native = ["psycopg[c]>=3.2"]
+
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "psycopg[binary]>=3.2",
     "httpx2>=2.17.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",

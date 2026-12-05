@@ -10,12 +10,12 @@ Bundling drops the packages' license files, so the build writes them out again: 
 
 Each package's own license files are installed with it, under `/opt/venv/lib/python3.13/site-packages/<package>-<version>.dist-info/`. Each image build inventories the installed Python distributions and their declared licenses in `/app/python-third-party-notices.md`. This includes transitive dependencies and platform-specific wheels. See the installed license files for the full terms.
 
-**psycopg and psycopg-binary (LGPL-3.0).** Enc0re uses them as separate, unmodified libraries, imported at run time. You may replace them with another build of the same version, or a compatible one, in `/opt/venv` (for example with `uv pip install --python /opt/venv/bin/python` in a derived image, as [docs/extensions.md](docs/extensions.md) shows). Their source is at https://github.com/psycopg/psycopg and on PyPI. `psycopg-binary` includes native libraries (libpq under the PostgreSQL License, OpenSSL, Kerberos, OpenLDAP and others) in `psycopg_binary.libs/`; their notices come with the wheel.
+**psycopg and psycopg-c (LGPL-3.0).** The image loads these unmodified packages from `/opt/venv`. Their source distributions are on PyPI. The C extension links to Debian's libpq. Its package copyright file and those of its native dependencies are under `/usr/share/doc/`. Operators can replace the driver in a derived image using the [extension installation instructions](docs/extensions.md).
 
 ## Other files in the image
 
 - **uv** (`/usr/local/bin/uv`, Astral; MIT or Apache-2.0), copied from `ghcr.io/astral-sh/uv`. Used to install extensions into the image.
-- **Base image** `python:3.13-slim` (Debian 13): Python (PSF License) and Debian packages under their own licenses, listed in `/usr/share/doc/*/copyright` inside the image.
+- **Base image** `debian:trixie-slim` (Debian 13): Python (PSF License) and Debian packages under their own licenses, listed in `/usr/share/doc/*/copyright` inside the image.
 
 ## TMDB
 
