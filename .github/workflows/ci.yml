@@ -132,6 +132,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
+          pull: true
           push: ${{ env.RELEASE == 'true' }}
           tags: ${{ env.RELEASE == 'true' && steps.meta.outputs.tags || 'enc0re:ci' }}
           labels: ${{ steps.meta.outputs.labels }}

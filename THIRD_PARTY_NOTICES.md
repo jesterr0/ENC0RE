@@ -15,7 +15,7 @@ Each package's own license files are installed with it, under `/opt/venv/lib/pyt
 ## Other files in the image
 
 - **uv** (`/usr/local/bin/uv`, Astral; MIT or Apache-2.0), copied from `ghcr.io/astral-sh/uv`. Used to install extensions into the image.
-- **Base image** `debian:trixie-slim` (Debian 13): Python (PSF License) and Debian packages under their own licenses, listed in `/usr/share/doc/*/copyright` inside the image.
+- **Base image** `python:3.13.18-slim-trixie` (Debian 13): CPython ships its license in `/usr/local/lib/python3.13/LICENSE.txt`. Debian package copyrights are under `/usr/share/doc/`. The base image includes pip and its notices in a lower layer. Enc0re removes pip from the runtime filesystem and uses uv for extension installation.
 
 ## TMDB
 

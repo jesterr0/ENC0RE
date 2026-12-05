@@ -162,6 +162,8 @@ docker compose logs -f web worker
 
 On every start, `enc0re web` and `enc0re worker` first do what `enc0re check` does (refuse to start with a missing or incompatible extension), then what `enc0re migrate` does (create or upgrade the database; web and worker take turns), then serve. The same happens outside Docker. `--no-migrate` skips both, for setups that run `enc0re check` and `enc0re migrate` as a separate step. `docker compose ps` should show `db` and `web` healthy and `worker` running.
 
+Compose drops Linux capabilities and sets no-new-privileges for the web and worker containers. When starting those services with Docker directly, use `--cap-drop=ALL --security-opt=no-new-privileges:true`.
+
 ## 7. First-run setup
 
 Create the first manager from a terminal on the host. The command prompts for a password:

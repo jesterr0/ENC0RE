@@ -10,11 +10,15 @@ COPY frontend/ ./
 RUN pnpm run build
 
 # --- backend ----------------------------------------------------------------
-FROM debian:trixie-slim AS runtime
+FROM python:3.13.18-slim-trixie AS runtime
 RUN apt-get update \
     && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends python3 ca-certificates libpq5 \
-    && rm -rf /var/lib/apt/lists/*
+    && apt-get install -y --no-install-recommends ca-certificates libpq5 \
+    && rm -rf /var/lib/apt/lists/* \
+        /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.13 \
+        /usr/local/lib/python3.13/ensurepip \
+        /usr/local/lib/python3.13/site-packages/pip \
+        /usr/local/lib/python3.13/site-packages/pip-*.dist-info
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 
 ENV UV_COMPILE_BYTECODE=1 \
@@ -24,12 +28,12 @@ ENV UV_COMPILE_BYTECODE=1 \
     ENC0RE_FRONTEND_DIR=/app/frontend \
     ENC0RE_MEDIA_DIR=/data/media
 
-ENV UV_PYTHON_DOWNLOADS=never UV_PYTHON=/usr/bin/python3
+ENV UV_PYTHON_DOWNLOADS=never UV_PYTHON=/usr/local/bin/python3
 WORKDIR /app/backend
 
 FROM runtime AS backend-build
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc libc6-dev python3-dev libpq-dev \
+    && apt-get install -y --no-install-recommends gcc libc6-dev libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
 RUN uv sync --frozen --no-dev --extra native --no-install-project
