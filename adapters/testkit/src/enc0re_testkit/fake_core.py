@@ -14,6 +14,10 @@ Contract 1.3: `POST /api/ingest/v1/withdrawals` (counts, replay-safe, the 30%
 mass-withdrawal guard unless `force`) and `GET /api/ingest/v1/items` (live
 IDs in a stable order, paged). A batch that sends a withdrawn item restores it.
 
+Contract 1.4: the same three for the tracker's requests: `POST /requests`,
+`POST /request-withdrawals` (the 30% guard only from 20 live requests) and
+`GET /request-items`. Stored in `tracker_requests` (`requests` is the HTTP log).
+
 Faults for testing an adapter's recovery: `fail_post(n, mode)` makes the n-th
 POST fail, either before anything is stored (`"before_store"`, a 503) or after
 the batch was stored with the connection dropped before the answer
@@ -32,16 +36,20 @@ from urllib.parse import parse_qs, urlsplit
 
 from enc0re_testkit.contract import (
     MASS_WITHDRAWAL,
+    MASS_WITHDRAWAL_MIN_REQUESTS,
     MAX_BODY_BYTES,
     MAX_ITEMS_PAGE,
     SUPPORTED_CONTRACTS,
-    WITHDRAWAL_CONTRACTS,
     ContractError,
     check_batch,
+    check_request_batch,
     check_withdrawal,
 )
 
 PREFIX = "/api/ingest/v1"
+POST_PATHS = tuple(
+    PREFIX + p for p in ("/sightings", "/withdrawals", "/requests", "/request-withdrawals")
+)
 FaultMode = Literal["before_store", "lost_response"]
 
 
@@ -73,6 +81,10 @@ class FakeCore:
     sightings: dict[str, dict] = field(default_factory=dict)
     # source_item_ids the adapter withdrew (contract 1.3); still in `sightings`.
     withdrawn: set[str] = field(default_factory=set)
+    # The tracker's requests (contract 1.4) by source_item_id, and those withdrawn.
+    tracker_requests: dict[str, dict] = field(default_factory=dict)
+    withdrawn_requests: set[str] = field(default_factory=set)
+    # The HTTP log: every call the adapter made.
     requests: list[Request] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -141,6 +153,18 @@ class FakeCore:
                 for k, v in sorted(self.sightings.items())
             }
 
+    def request_snapshot(self) -> dict[str, dict]:
+        """Stored tracker requests by source_item_id; withdrawn ones say so."""
+        with self._lock:
+            return {
+                k: {
+                    **v,
+                    "requested_at": v["requested_at"].isoformat(),
+                    **({"withdrawn": True} if k in self.withdrawn_requests else {}),
+                }
+                for k, v in sorted(self.tracker_requests.items())
+            }
+
     def live_ids(self) -> list[str]:
         """source_item_ids not withdrawn, in the order GET /items lists them."""
         with self._lock:
@@ -187,16 +211,47 @@ class FakeCore:
             "checkpoint": self.checkpoint,
         }
 
-    def withdraw(self, payload: Any) -> dict:
-        """Withdraw items like the core does (contract 1.3). Raises ContractError."""
+    def submit_requests(self, payload: Any) -> dict:
+        """Store one batch of requests like the core does (contract 1.4)."""
         if not self.enabled:
             raise ContractError(403, "source_disabled", "This source is disabled.")
-        ids, force = check_withdrawal(payload, self.contracts)
-        known = [i for i in ids if i in self.sightings]
-        live = [i for i in known if i not in self.withdrawn]
-        total = len(self.sightings) - len(self.withdrawn)
+        items = check_request_batch(payload, self.contracts)
+        created = updated = unchanged = 0
+        for item in items:
+            key = item.pop("source_item_id")
+            old = self.tracker_requests.get(key)
+            if old is None:
+                created += 1
+            elif old == item and key not in self.withdrawn_requests:
+                unchanged += 1
+            else:
+                updated += 1
+            self.withdrawn_requests.discard(key)
+            self.tracker_requests[key] = item
+        return {
+            "contract": payload["contract"],
+            "accepted": len(items),
+            "created": created,
+            "updated": updated,
+            "unchanged": unchanged,
+        }
+
+    def withdraw(self, payload: Any, *, requests: bool = False) -> dict:
+        """Withdraw items (contract 1.3) or requests (1.4) like the core does."""
+        if not self.enabled:
+            raise ContractError(403, "source_disabled", "This source is disabled.")
+        ids, force = check_withdrawal(payload, self.contracts, requests=requests)
+        store, withdrawn = (
+            (self.tracker_requests, self.withdrawn_requests)
+            if requests
+            else (self.sightings, self.withdrawn)
+        )
+        known = [i for i in ids if i in store]
+        live = [i for i in known if i not in withdrawn]
+        total = len(store) - len(withdrawn)
         share, of = MASS_WITHDRAWAL
-        if live and not force and len(live) * of >= total * share:
+        minimum = MASS_WITHDRAWAL_MIN_REQUESTS if requests else 0
+        if live and not force and total >= minimum and len(live) * of >= total * share:
             raise ContractError(
                 409,
                 "mass_withdrawal",
@@ -204,7 +259,7 @@ class FakeCore:
                 live=total,
                 requested=len(live),
             )
-        self.withdrawn.update(live)
+        withdrawn.update(live)
         return {
             "contract": payload["contract"],
             "withdrawn": len(live),
@@ -212,22 +267,27 @@ class FakeCore:
             "already_withdrawn": len(known) - len(live),
         }
 
-    def items(self, cursor: str | None, limit: int) -> dict:
-        """One page of live IDs (contract 1.3). The cursor is a position here."""
+    def items(self, cursor: str | None, limit: int, *, requests: bool = False) -> dict:
+        """One page of live IDs (1.3; requests 1.4). The cursor is a position here."""
         if cursor and not cursor.isdigit():
             raise ContractError(422, "invalid_cursor", "The cursor is not one this core gave out.")
+        store, withdrawn = (
+            (self.tracker_requests, self.withdrawn_requests)
+            if requests
+            else (self.sightings, self.withdrawn)
+        )
         after = int(cursor) if cursor else 0
         limit = max(1, min(limit, MAX_ITEMS_PAGE))
-        keys = list(self.sightings)
+        keys = list(store)
         page: list[str] = []
         pos = after
         while pos < len(keys) and len(page) < limit:
-            if keys[pos] not in self.withdrawn:
+            if keys[pos] not in withdrawn:
                 page.append(keys[pos])
             pos += 1
-        more = any(k not in self.withdrawn for k in keys[pos:])
+        more = any(k not in withdrawn for k in keys[pos:])
         return {
-            "contract": WITHDRAWAL_CONTRACTS[-1],
+            "contract": SUPPORTED_CONTRACTS[-1],
             "source_item_ids": page,
             "next_cursor": str(pos) if more else None,
         }
@@ -259,7 +319,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         url = urlsplit(self.path)
-        if url.path not in (PREFIX + "/source", PREFIX + "/items"):
+        if url.path not in (PREFIX + "/source", PREFIX + "/items", PREFIX + "/request-items"):
             return self._send(404, {"detail": "Not Found"})
         with self.fake._lock:
             if not self._authorized():
@@ -272,6 +332,7 @@ class _Handler(BaseHTTPRequestHandler):
                 answer = self.fake.items(
                     (query.get("cursor") or [None])[0],
                     int(limit) if limit.isdigit() else MAX_ITEMS_PAGE,
+                    requests=url.path == PREFIX + "/request-items",
                 )
             except ContractError as exc:
                 return self._error(exc)
@@ -280,7 +341,7 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
-        if self.path not in (PREFIX + "/sightings", PREFIX + "/withdrawals"):
+        if self.path not in POST_PATHS:
             return self._send(404, {"detail": "Not Found"})
         fake = self.fake
         with fake._lock:
@@ -307,6 +368,10 @@ class _Handler(BaseHTTPRequestHandler):
             try:
                 if self.path == PREFIX + "/withdrawals":
                     answer = fake.withdraw(body)
+                elif self.path == PREFIX + "/requests":
+                    answer = fake.submit_requests(body)
+                elif self.path == PREFIX + "/request-withdrawals":
+                    answer = fake.withdraw(body, requests=True)
                 else:
                     answer = fake.submit(body)
             except ContractError as exc:

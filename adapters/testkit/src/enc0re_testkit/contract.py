@@ -11,15 +11,20 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3")
-# Withdrawals and GET /items came with 1.3.
-WITHDRAWAL_CONTRACTS = ("1.3",)
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3", "1.4")
+# Withdrawals and GET /items came with 1.3; requests (and their withdrawals) with 1.4.
+WITHDRAWAL_CONTRACTS = ("1.3", "1.4")
+REQUEST_CONTRACTS = ("1.4",)
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 MAX_CHECKPOINT = 1024
 MAX_ITEMS_PAGE = 5000
 # A withdrawal of 3/10 of the source's live items or more needs "force": true.
 MASS_WITHDRAWAL = (3, 10)
+# ...but for requests only once the source has this many live ones.
+MASS_WITHDRAWAL_MIN_REQUESTS = 20
+MAX_REWARD = 10**17
+REQUEST_STATUSES = ("open", "pending", "filled")
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 IMDB = re.compile(r"^tt\d{1,10}$")
@@ -103,7 +108,22 @@ def check_sighting(raw: Any) -> tuple[dict | None, list[tuple[str, str]]]:
     url = raw.get("url")
     if url is not None and not (_text(url, 0, 2048) and URL.match(url)):
         bad("url", "an http or https URL of at most 2048 characters")
+    ids, evidence = _ids_and_evidence(raw, bad)
 
+    if errors:
+        return None, errors
+    return {
+        "source_item_id": sid,
+        "raw_name": name.strip(),
+        "published_at": published.astimezone(UTC),
+        "url": url,
+        "external_ids": ids,
+        "evidence": evidence,
+    }, []
+
+
+def _ids_and_evidence(raw: dict, bad: Any) -> tuple[dict, dict]:
+    """`external_ids` and `evidence`, normalized; problems go to `bad(field, message)`."""
     ids: dict[str, Any] = {}
     raw_ids = raw.get("external_ids", {})
     if not isinstance(raw_ids, dict):
@@ -172,17 +192,7 @@ def check_sighting(raw: Any) -> tuple[dict | None, list[tuple[str, str]]]:
                     bad(f"evidence.attributes.{k}", "a lowercase slug or a list of 1 to 8")
                 norm[slug_k or k] = slugs
             evidence["attributes"] = norm
-
-    if errors:
-        return None, errors
-    return {
-        "source_item_id": sid,
-        "raw_name": name.strip(),
-        "published_at": published.astimezone(UTC),
-        "url": url,
-        "external_ids": ids,
-        "evidence": evidence,
-    }, []
+    return ids, evidence
 
 
 def check_batch(
@@ -234,11 +244,18 @@ def check_batch(
 
 
 def check_withdrawal(
-    payload: Any, contracts: tuple[str, ...] | list[str] = SUPPORTED_CONTRACTS
+    payload: Any,
+    contracts: tuple[str, ...] | list[str] = SUPPORTED_CONTRACTS,
+    *,
+    requests: bool = False,
 ) -> tuple[list[str], bool]:
-    """(source_item_ids without repeats, force) or ContractError (contract 1.3)."""
+    """(source_item_ids without repeats, force) or ContractError.
+
+    Sighting withdrawals since 1.3; request withdrawals (`requests=True`) since 1.4.
+    """
     contract = payload.get("contract") if isinstance(payload, dict) else None
-    allowed = [c for c in contracts if c in WITHDRAWAL_CONTRACTS]
+    since = REQUEST_CONTRACTS if requests else WITHDRAWAL_CONTRACTS
+    allowed = [c for c in contracts if c in since]
     if contract not in allowed:
         raise ContractError(
             422,
@@ -264,3 +281,107 @@ def check_withdrawal(
     if errors:
         raise ContractError(422, "invalid_batch", "The withdrawal is not valid.", errors=errors)
     return list(dict.fromkeys(ids)), force
+
+
+def _number(value: Any) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def check_request(raw: Any) -> tuple[dict | None, list[tuple[str, str]]]:
+    """(normalized request, [(field, message)]). The request is None when invalid."""
+    if not isinstance(raw, dict):
+        return None, [("", "must be an object")]
+    errors: list[tuple[str, str]] = []
+
+    def bad(field: str, message: str) -> None:
+        errors.append((field, message))
+
+    sid = raw.get("source_item_id")
+    if not _text(sid, 1, 255):
+        bad("source_item_id", "required, a string of 1 to 255 characters")
+    name = raw.get("name")
+    if not _text(name, 1, 512) or not name.strip():
+        bad("name", "required, a non-blank string of at most 512 characters")
+    requested = timestamp(raw.get("requested_at"))
+    if requested is None:
+        bad("requested_at", "required, an RFC 3339 timestamp string with an offset")
+    url = raw.get("url")
+    if url is not None and not (_text(url, 0, 2048) and URL.match(url)):
+        bad("url", "an http or https URL of at most 2048 characters")
+    status = raw.get("status", "open")
+    if status not in REQUEST_STATUSES:
+        bad("status", f"one of {', '.join(REQUEST_STATUSES)}")
+    claimed = raw.get("claimed_on_tracker")
+    if claimed is not None and not isinstance(claimed, bool):
+        bad("claimed_on_tracker", "true or false")
+    reward = raw.get("reward")
+    if reward is not None:
+        if not isinstance(reward, dict):
+            bad("reward", "must be an object")
+        else:
+            amount, unit = reward.get("amount"), reward.get("unit")
+            if not (_number(amount) and 0 <= amount < MAX_REWARD):
+                bad("reward.amount", "required, a number from 0")
+            if not (_text(unit, 1, 16) and unit.strip()):
+                bad("reward.unit", "required, a non-blank string of at most 16 characters")
+            reward = {"amount": amount, "unit": unit.strip() if isinstance(unit, str) else unit}
+    ids, evidence = _ids_and_evidence(raw, bad)
+
+    if errors:
+        return None, errors
+    return {
+        "source_item_id": sid,
+        "name": name.strip(),
+        "requested_at": requested.astimezone(UTC),
+        "url": url,
+        "status": status,
+        "claimed_on_tracker": claimed,
+        "reward": reward,
+        "external_ids": ids,
+        "evidence": evidence,
+    }, []
+
+
+def check_request_batch(
+    payload: Any, contracts: tuple[str, ...] | list[str] = SUPPORTED_CONTRACTS
+) -> list[dict]:
+    """Normalized requests (contract 1.4) or ContractError listing every problem."""
+    contract = payload.get("contract") if isinstance(payload, dict) else None
+    allowed = [c for c in contracts if c in REQUEST_CONTRACTS]
+    if contract not in allowed:
+        raise ContractError(
+            422, "unsupported_contract", f"Contract {contract!r} has no requests.", supported=allowed
+        )
+    items = payload.get("requests")
+    if not isinstance(items, list) or not 1 <= len(items) <= MAX_BATCH:
+        raise ContractError(
+            422,
+            "invalid_batch",
+            "The batch is not valid.",
+            errors=[
+                {"index": None, "field": "requests", "message": f"a list of 1 to {MAX_BATCH}"}
+            ],
+        )
+    errors: list[dict] = []
+    out: list[dict] = []
+    seen: dict[str, int] = {}
+    for i, raw in enumerate(items):
+        request, problems = check_request(raw)
+        errors += [{"index": i, "field": f, "message": m} for f, m in problems]
+        if request is None:
+            continue
+        sid = request["source_item_id"]
+        if sid in seen:
+            errors.append(
+                {
+                    "index": i,
+                    "field": "source_item_id",
+                    "message": f"duplicates request {seen[sid]} in this batch",
+                }
+            )
+            continue
+        seen[sid] = i
+        out.append(request)
+    if errors:
+        raise ContractError(422, "invalid_batch", "The batch is not valid.", errors=errors)
+    return out

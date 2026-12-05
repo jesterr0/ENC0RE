@@ -193,11 +193,123 @@ def test_kit_checks_withdrawals_like_the_core(payload):
     assert _withdrawal_outcome(kit.check_withdrawal, kit.ContractError, payload) == core
 
 
+@pytest.mark.parametrize("payload", WITHDRAWALS)
+def test_kit_checks_request_withdrawals_like_the_core(payload):
+    payload = (
+        {**payload, "contract": "1.4"}
+        if isinstance(payload, dict) and payload.get("contract") == "1.3"
+        else payload
+    )
+
+    def core_check(p):
+        return ingest.parse_withdrawal(p, ingest.REQUEST_CONTRACTS)
+
+    core = _withdrawal_outcome(core_check, ingest.IngestError, payload)
+    if core[0] == "ok":
+        body = core[1]
+        core = ("ok", (list(dict.fromkeys(body.source_item_ids)), body.force))
+
+    def kit_check(p):
+        return kit.check_withdrawal(p, requests=True)
+
+    assert _withdrawal_outcome(kit_check, kit.ContractError, payload) == core
+
+
+def rq(n=1, **over) -> dict:
+    base = {"source_item_id": f"r{n}", "name": f"Movie {n} 2010", "requested_at": T}
+    base.update(over)
+    return {k: v for k, v in base.items() if v is not ...}
+
+
+def rbatch(*items, contract="1.4") -> dict:
+    return {"contract": contract, "requests": list(items)}
+
+
+REQUESTS_VALID = [
+    rbatch(rq()),
+    rbatch(rq(status="pending", claimed_on_tracker=True, reward={"amount": 125000, "unit": "BON"})),
+    rbatch(rq(reward={"amount": 10.505, "unit": " BON "}, url="https://t.example/r/1")),
+    rbatch(
+        rq(status="filled", external_ids={"imdb": "tt0137523"}, evidence={"resolution": "2160p"})
+    ),
+    rbatch(rq(name="  Movie  "), rq(2, future=True)),
+    rbatch(*[rq(i) for i in range(500)]),
+]
+REQUESTS_INVALID = [
+    rbatch(rq(name=" ")),
+    rbatch(rq(name=...)),
+    rbatch(rq(status="closed")),
+    rbatch(rq(status=None)),
+    rbatch(rq(requested_at="2026-12-01")),
+    rbatch(rq(claimed_on_tracker="yes")),
+    rbatch(rq(reward={"amount": "1,000", "unit": "BON"})),
+    rbatch(rq(reward={"amount": True, "unit": "BON"})),
+    rbatch(rq(reward={"amount": -1, "unit": "BON"})),
+    rbatch(rq(reward={"amount": 10**17, "unit": "BON"})),
+    rbatch(rq(reward={"amount": 1, "unit": "x" * 17})),
+    rbatch(rq(reward={"amount": 1})),
+    rbatch(rq(reward="lots")),
+    rbatch(rq(url="ftp://x")),
+    rbatch(rq(external_ids={"imdb": "123"})),
+    rbatch(rq(evidence={"resolution": "Bad Slug"})),
+    rbatch(rq(1), rq(1)),
+    rbatch(),
+    rbatch(*[rq(i) for i in range(501)]),
+    rbatch(rq(), contract="1.3"),
+    {"requests": [rq()]},
+    {"contract": "1.4", "requests": "x"},
+    [rbatch(rq())],
+]
+
+
+def core_request_outcome(payload):
+    try:
+        _, items = ingest.parse_requests(payload)
+    except ingest.IngestError as exc:
+        return exc.code, _fields(exc.detail().get("errors", []))
+    rows = [ingest._request_row(0, i) for i in items]
+    return "ok", [{k: v for k, v in r.items() if k != "source_id"} for r in rows]
+
+
+def kit_request_outcome(payload):
+    from decimal import Decimal
+
+    try:
+        items = kit.check_request_batch(payload)
+    except kit.ContractError as exc:
+        return exc.code, _fields(exc.detail().get("errors", []))
+    out = []
+    for i in items:
+        row = {k: v for k, v in i.items() if k != "reward"}
+        reward = i["reward"]
+        row["reward_amount"] = round(Decimal(str(reward["amount"])), 2) if reward else None
+        row["reward_unit"] = reward["unit"] if reward else None
+        out.append(row)
+    return "ok", out
+
+
+@pytest.mark.parametrize("payload", REQUESTS_VALID)
+def test_kit_accepts_requests_the_core_accepts(payload):
+    core, kit_ = core_request_outcome(payload), kit_request_outcome(payload)
+    assert core[0] == "ok", core
+    assert kit_ == core
+
+
+@pytest.mark.parametrize("payload", REQUESTS_INVALID)
+def test_kit_refuses_requests_the_core_refuses(payload):
+    core, kit_ = core_request_outcome(payload), kit_request_outcome(payload)
+    assert core[0] != "ok"
+    assert kit_ == core
+
+
 def test_limits_and_versions_agree():
     assert kit.SUPPORTED_CONTRACTS == ingest.SUPPORTED_CONTRACTS
     assert kit.WITHDRAWAL_CONTRACTS == ingest.WITHDRAWAL_CONTRACTS
     assert kit.MAX_ITEMS_PAGE == ingest.MAX_ITEMS_PAGE
     assert kit.MASS_WITHDRAWAL == ingest.MASS_WITHDRAWAL
+    assert kit.REQUEST_CONTRACTS == ingest.REQUEST_CONTRACTS
+    assert kit.MASS_WITHDRAWAL_MIN_REQUESTS == ingest.MASS_WITHDRAWAL_MIN_REQUESTS
+    assert kit.MAX_REWARD == ingest.MAX_REWARD
     assert list(kit.SUPPORTED_CONTRACTS) == CONTRACTS["release_source"]
     assert kit.MAX_BATCH == ingest.MAX_BATCH
     assert kit.MAX_BODY_BYTES == ingest.MAX_BODY_BYTES

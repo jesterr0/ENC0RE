@@ -8,6 +8,9 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Added
+- Tracker requests, part 1 (gap G9, `docs/scope/request-sources.md`): release source contract 1.4. A source's token can send the tracker's requests (`POST /api/ingest/v1/requests`: request ID, name, requested time, URL, status `open` / `pending` / `filled`, claimed on the tracker, reward amount and unit, external IDs and evidence as for sightings), withdraw the ones the tracker deleted (`POST /api/ingest/v1/request-withdrawals`, the 30% guard only from 20 live requests) and list its live ones (`GET /api/ingest/v1/request-items`). Same auth, limits, all-or-nothing validation and replay rules as sightings; a request batch leaves the checkpoint alone. A 1.3 adapter needs no change. Matching, the Requests page, badges, review, events and the read API follow. The adapter test kit's rules and fake core speak 1.4. Migration `0016` adds `tracker_request`.
+
 ## [0.2.0-dev.1] - 2026-12-05
 
 Pre-release for the shadow run. Upgrading from 0.1.0: run `enc0re reparse` afterwards (default parser 2).

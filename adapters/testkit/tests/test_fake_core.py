@@ -148,3 +148,46 @@ def test_withdrawal_refusals(core):
     assert withdraw(core, [])[0] == 422
     core.enabled = False
     assert withdraw(core, ["i4"])[0] == 403
+
+
+def rq(n, **over):
+    base = {"source_item_id": f"r{n}", "name": f"Movie {n} 2010", "requested_at": PUBLISHED}
+    base.update(over)
+    return base
+
+
+def send_requests(core, *items):
+    return call(core, "POST", "/requests", {"contract": "1.4", "requests": list(items)})
+
+
+def test_requests_replay_withdraw_and_restore(core):
+    status, answer = send_requests(core, rq(1), rq(2, reward={"amount": 5, "unit": "BON"}))
+    assert (status, answer["created"]) == (200, 2)
+    assert send_requests(core, rq(1))[1]["unchanged"] == 1
+    assert send_requests(core, rq(1, status="filled"))[1]["updated"] == 1
+    assert core.request_snapshot()["r2"]["reward"] == {"amount": 5, "unit": "BON"}
+    assert core.sightings == {}
+
+    body = {"contract": "1.4", "source_item_ids": ["r1", "nope"]}
+    assert call(core, "POST", "/request-withdrawals", body)[1] == {
+        "contract": "1.4",
+        "withdrawn": 1,
+        "unknown": 1,
+        "already_withdrawn": 0,
+    }
+    assert call(core, "GET", "/request-items")[1]["source_item_ids"] == ["r2"]
+    assert send_requests(core, rq(1, status="filled"))[1]["updated"] == 1
+    assert "withdrawn" not in core.request_snapshot()["r1"]
+
+
+def test_request_refusals(core):
+    assert call(core, "POST", "/requests", {"contract": "1.3", "requests": [rq(1)]})[0] == 422
+    assert send_requests(core, rq(1, status="closed"))[0] == 422
+    # Under 20 live requests the 30% guard doesn't apply.
+    send_requests(core, *[rq(i) for i in range(10)])
+    body = {"contract": "1.4", "source_item_ids": [f"r{i}" for i in range(5)]}
+    assert call(core, "POST", "/request-withdrawals", body)[0] == 200
+    send_requests(core, *[rq(i) for i in range(30)])
+    body = {"contract": "1.4", "source_item_ids": [f"r{i}" for i in range(10)]}
+    status, answer = call(core, "POST", "/request-withdrawals", body)
+    assert status == 409 and answer["detail"]["code"] == "mass_withdrawal"

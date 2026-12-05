@@ -17,11 +17,15 @@ from enc0re.ingest import (
     IngestError,
     IngestResult,
     ItemsPage,
+    RequestResult,
     WithdrawalResult,
     find_source,
     live_items,
+    live_request_items,
     submit,
+    submit_requests,
     withdraw,
+    withdraw_requests,
 )
 from enc0re.models import ReleaseSource
 from enc0re.web.deps import Db
@@ -109,3 +113,32 @@ def get_items(
     `limit` is clamped to 1..5,000; a bad cursor gets the contract's error shape.
     """
     return live_items(db, source, cursor, limit)
+
+
+@router.post("/requests", response_model=RequestResult)
+def post_requests(db: Db, source: Source, payload: object = Depends(json_body)) -> RequestResult:
+    """Contract 1.4: the tracker's requests (docs/scope/request-sources.md)."""
+    result = submit_requests(db, source, payload)
+    db.commit()
+    return result
+
+
+@router.post("/request-withdrawals", response_model=WithdrawalResult)
+def post_request_withdrawals(
+    db: Db, source: Source, payload: object = Depends(json_body)
+) -> WithdrawalResult:
+    """Contract 1.4: requests the tracker deleted or no longer aims at the group."""
+    result = withdraw_requests(db, source, payload)
+    db.commit()
+    return result
+
+
+@router.get("/request-items", response_model=ItemsPage)
+def get_request_items(
+    db: Db,
+    source: Source,
+    cursor: str | None = None,
+    limit: int = MAX_ITEMS_PAGE,
+) -> ItemsPage:
+    """Contract 1.4: the source's live request IDs, a page at a time, for diffing."""
+    return live_request_items(db, source, cursor, limit)

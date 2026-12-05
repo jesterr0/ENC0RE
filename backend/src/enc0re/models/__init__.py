@@ -35,6 +35,7 @@ from enc0re.models.forum import (
 )
 from enc0re.models.labels import MemberLabel, MemberLabelAssignment
 from enc0re.models.links import LINK_KINDS, AccessLink
+from enc0re.models.requests import REQUEST_MATCH_STATUSES, REQUEST_STATUSES, TrackerRequest
 from enc0re.models.settings import InstanceSetting, VariantProfile
 from enc0re.models.sources import MATCH_STATUSES, SOURCE_MODES, ReleaseSource, Sighting
 from enc0re.models.theming import Theme
@@ -72,6 +73,8 @@ __all__ = [
     "OutboxDelivery",
     "OutboxEvent",
     "MATCH_STATUSES",
+    "REQUEST_MATCH_STATUSES",
+    "REQUEST_STATUSES",
     "SOURCE_MODES",
     "AccessLink",
     "ApiToken",
@@ -107,6 +110,7 @@ __all__ = [
     "Tool",
     "ToolAck",
     "ToolRelease",
+    "TrackerRequest",
     "User",
     "VariantProfile",
     "UserSession",

@@ -9,7 +9,7 @@ The reference adapter in [`adapters/reference/`](../adapters/reference/) does bo
 
 | Contract | Version |
 | --- | --- |
-| [Release source](contracts/release-source.md) | 1.3 |
+| [Release source](contracts/release-source.md) | 1.4 |
 | [Completion consumer](contracts/completion-event.md) | 1.4 |
 | [Extension registration](contracts/extensions.md) (also the compatibility and deprecation policy) | 1.0 |
 

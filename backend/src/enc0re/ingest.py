@@ -4,7 +4,9 @@
 in-process adapters both call it. It only stores sightings; the worker matches
 them later (enc0re.matching). `withdraw()` and `live_items()` (contract 1.3,
 docs/scope/withdrawn-sightings.md) let a source mark items its tracker deleted
-and list what it still has live.
+and list what it still has live. `submit_requests()`, `withdraw_requests()`
+and `live_request_items()` (contract 1.4, docs/scope/request-sources.md) do
+the same for the tracker's requests.
 
 Replay: a sighting is keyed by (source, source_item_id). One INSERT ... ON
 CONFLICT DO UPDATE writes a batch; the update only fires when the content
@@ -21,6 +23,7 @@ import json
 import re
 import secrets
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated, Any, Literal
 
 from pydantic import (
@@ -36,20 +39,29 @@ from pydantic import (
 from sqlalchemy import case, func, select, text, update
 from sqlalchemy.orm import Session
 
-from enc0re.models import Claim, ClaimEvent, Release, ReleaseSource, Sighting
+from enc0re.models import Claim, ClaimEvent, Release, ReleaseSource, Sighting, TrackerRequest
 from enc0re.releases import counts as release_counts
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3")
-# Withdrawals came with 1.3; a withdrawal in an older version is refused.
-WITHDRAWAL_CONTRACTS = tuple(
-    c for c in SUPPORTED_CONTRACTS if tuple(map(int, c.split("."))) >= (1, 3)
-)
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3", "1.4")
+
+
+def _since(major: int, minor: int) -> tuple[str, ...]:
+    return tuple(c for c in SUPPORTED_CONTRACTS if tuple(map(int, c.split("."))) >= (major, minor))
+
+
+# Withdrawals came with 1.3, requests with 1.4; older versions are refused there.
+WITHDRAWAL_CONTRACTS = _since(1, 3)
+REQUEST_CONTRACTS = _since(1, 4)
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 MAX_ITEMS_PAGE = 5000
 # Refuse, without `force`, a withdrawal of this share of a source's live items
 # or more (the 30% rule of docs/scope/withdrawn-sightings.md, decision 3).
 MASS_WITHDRAWAL = (3, 10)
+# Request lists are short: the guard applies only from this many live requests
+# (docs/scope/request-sources.md, decision 6).
+MASS_WITHDRAWAL_MIN_REQUESTS = 20
+MAX_REWARD = Decimal("1e17")
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
@@ -187,12 +199,12 @@ class IngestResult(BaseModel):
 _TAGS = {"str", "int", "list", "dict"}
 
 
-def _errors(exc: ValidationError, index: int | None = None) -> list[dict]:
+def _errors(exc: ValidationError, index: int | None = None, key: str = "sightings") -> list[dict]:
     out: list[dict] = []
     seen = set()
     for e in exc.errors(include_url=False):
         loc = [str(p) for p in e["loc"] if str(p) not in _TAGS and "[" not in str(p)]
-        if index is None and loc[:1] == ["sightings"] and len(loc) > 1:
+        if index is None and loc[:1] == [key] and len(loc) > 1:
             where = (int(loc[1]), ".".join(loc[2:]))
         else:
             where = (index, ".".join(loc))
@@ -219,12 +231,17 @@ def parse_batch(payload: Any) -> tuple[Batch, list[SightingIn]]:
             422, "invalid_batch", "The batch is not valid.", errors=_errors(exc)
         ) from None
 
-    items: list[SightingIn] = []
+    return batch, _validate_items(batch.sightings, SightingIn, "sighting")
+
+
+def _validate_items[M: BaseModel](raw_items: list[Any], model: type[M], noun: str) -> list[M]:
+    """Every item of a batch, or IngestError listing every problem."""
+    items: list[M] = []
     errors: list[dict] = []
     seen: dict[str, int] = {}
-    for i, raw in enumerate(batch.sightings):
+    for i, raw in enumerate(raw_items):
         try:
-            item = SightingIn.model_validate(raw)
+            item = model.model_validate(raw)
         except ValidationError as exc:
             errors.extend(_errors(exc, i))
             continue
@@ -233,7 +250,7 @@ def parse_batch(payload: Any) -> tuple[Batch, list[SightingIn]]:
                 {
                     "index": i,
                     "field": "source_item_id",
-                    "message": f"duplicates sighting {seen[item.source_item_id]} in this batch",
+                    "message": f"duplicates {noun} {seen[item.source_item_id]} in this batch",
                 }
             )
             continue
@@ -241,7 +258,7 @@ def parse_batch(payload: Any) -> tuple[Batch, list[SightingIn]]:
         items.append(item)
     if errors:
         raise IngestError(422, "invalid_batch", "The batch is not valid.", errors=errors)
-    return batch, items
+    return items
 
 
 # ---------------------------------------------------------------- storing
@@ -343,14 +360,14 @@ class WithdrawalResult(BaseModel):
     already_withdrawn: int
 
 
-def parse_withdrawal(payload: Any) -> Withdrawal:
+def parse_withdrawal(payload: Any, contracts: tuple[str, ...] = WITHDRAWAL_CONTRACTS) -> Withdrawal:
     contract = payload.get("contract") if isinstance(payload, dict) else None
-    if contract not in WITHDRAWAL_CONTRACTS:
+    if contract not in contracts:
         raise IngestError(
             422,
             "unsupported_contract",
             f"Contract {contract!r} has no withdrawals.",
-            supported=list(WITHDRAWAL_CONTRACTS),
+            supported=list(contracts),
         )
     try:
         return Withdrawal.model_validate(payload)
@@ -360,12 +377,28 @@ def parse_withdrawal(payload: Any) -> Withdrawal:
         ) from None
 
 
-def live_count(db: Session, source_id: int) -> int:
+def live_count(db: Session, source_id: int, model: type = Sighting) -> int:
     return db.scalar(
         select(func.count())
-        .select_from(Sighting)
-        .where(Sighting.source_id == source_id, Sighting.withdrawn_at.is_(None))
+        .select_from(model)
+        .where(model.source_id == source_id, model.withdrawn_at.is_(None))
     )
+
+
+def _check_mass_withdrawal(
+    db: Session, source: ReleaseSource, body: Withdrawal, n: int, model: type, minimum: int = 0
+) -> None:
+    total = live_count(db, source.id, model)
+    share, of = MASS_WITHDRAWAL
+    if not body.force and total >= minimum and n * of >= total * share:
+        raise IngestError(
+            409,
+            "mass_withdrawal",
+            f"This would withdraw {n} of the source's {total} live items"
+            f' ({share * 100 // of}% or more). Send "force": true if that is right.',
+            live=total,
+            requested=n,
+        )
 
 
 # Leaves review and the matching queue; a matched one keeps its outcome.
@@ -399,17 +432,7 @@ def withdraw(db: Session, source: ReleaseSource, payload: Any) -> WithdrawalResu
     )
     if not live:
         return result
-    total = live_count(db, source.id)
-    share, of = MASS_WITHDRAWAL
-    if not body.force and len(live) * of >= total * share:
-        raise IngestError(
-            409,
-            "mass_withdrawal",
-            f"This would withdraw {len(live)} of the source's {total} live items"
-            f' ({share * 100 // of}% or more). Send "force": true if that is right.',
-            live=total,
-            requested=len(live),
-        )
+    _check_mass_withdrawal(db, source, body, len(live), Sighting)
 
     waiting = Sighting.match_status.in_(_WAITING)
     db.execute(
@@ -466,7 +489,11 @@ class ItemsPage(BaseModel):
 
 
 def live_items(
-    db: Session, source: ReleaseSource, cursor: str | None, limit: int = MAX_ITEMS_PAGE
+    db: Session,
+    source: ReleaseSource,
+    cursor: str | None,
+    limit: int = MAX_ITEMS_PAGE,
+    model: type = Sighting,
 ) -> ItemsPage:
     """One page of the source's live `source_item_id`s, in a stable order.
 
@@ -479,13 +506,9 @@ def live_items(
         after = int(cursor)
     limit = max(1, min(limit, MAX_ITEMS_PAGE))
     rows = db.execute(
-        select(Sighting.id, Sighting.source_item_id)
-        .where(
-            Sighting.source_id == source.id,
-            Sighting.withdrawn_at.is_(None),
-            Sighting.id > after,
-        )
-        .order_by(Sighting.id)
+        select(model.id, model.source_item_id)
+        .where(model.source_id == source.id, model.withdrawn_at.is_(None), model.id > after)
+        .order_by(model.id)
         .limit(limit + 1)
     ).all()
     more = len(rows) > limit
@@ -500,4 +523,221 @@ def live_items(
 def _json_default(value: Any) -> Any:
     if isinstance(value, datetime):
         return value.isoformat()
+    if isinstance(value, Decimal):
+        return str(value)
     raise TypeError(f"cannot serialise {type(value).__name__}")
+
+
+# ---------------------------------------------------------------- requests (1.4)
+
+
+def _number(value: Any) -> Any:
+    # A JSON number: not a string (some trackers send "1,000.00"), not a bool.
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise ValueError("must be a number")
+    return value
+
+
+class Reward(_Lenient):
+    amount: Annotated[Decimal, BeforeValidator(_number), Field(ge=0, lt=MAX_REWARD)]
+    unit: str = Field(min_length=1, max_length=16)
+
+    @field_validator("unit")
+    @classmethod
+    def _unit(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("must not be blank")
+        return v
+
+
+class RequestIn(_Lenient):
+    source_item_id: str = Field(min_length=1, max_length=255)
+    name: str = Field(min_length=1, max_length=512)
+    requested_at: Timestamp
+    url: str | None = Field(default=None, max_length=2048)
+    status: Literal["open", "pending", "filled"] = "open"
+    claimed_on_tracker: bool | None = Field(default=None, strict=True)
+    reward: Reward | None = None
+    external_ids: ExternalIds = Field(default_factory=ExternalIds)
+    evidence: Evidence = Field(default_factory=Evidence)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("must not be blank")
+        return v
+
+    @field_validator("url")
+    @classmethod
+    def _url(cls, v: str | None) -> str | None:
+        if v is not None and not re.match(r"^https?://\S+$", v):
+            raise ValueError("must be an http or https URL")
+        return v
+
+
+class RequestBatch(_Lenient):
+    contract: str
+    requests: list[Any] = Field(min_length=1, max_length=MAX_BATCH)
+
+
+class RequestResult(BaseModel):
+    contract: str
+    accepted: int
+    created: int
+    updated: int
+    unchanged: int
+
+
+def parse_requests(payload: Any) -> tuple[RequestBatch, list[RequestIn]]:
+    """Validate a whole request batch. Raises IngestError listing every problem."""
+    contract = payload.get("contract") if isinstance(payload, dict) else None
+    if contract not in REQUEST_CONTRACTS:
+        raise IngestError(
+            422,
+            "unsupported_contract",
+            f"Contract {contract!r} has no requests.",
+            supported=list(REQUEST_CONTRACTS),
+        )
+    try:
+        batch = RequestBatch.model_validate(payload)
+    except ValidationError as exc:
+        raise IngestError(
+            422, "invalid_batch", "The batch is not valid.", errors=_errors(exc, key="requests")
+        ) from None
+    return batch, _validate_items(batch.requests, RequestIn, "request")
+
+
+def _request_row(source_id: int, item: RequestIn) -> dict:
+    return {
+        "source_id": source_id,
+        "source_item_id": item.source_item_id,
+        "name": item.name,
+        "url": item.url,
+        "requested_at": item.requested_at,
+        "status": item.status,
+        "claimed_on_tracker": item.claimed_on_tracker,
+        "reward_amount": round(item.reward.amount, 2) if item.reward else None,
+        "reward_unit": item.reward.unit if item.reward else None,
+        "evidence": item.evidence.model_dump(exclude_none=True, mode="json"),
+        "external_ids": item.external_ids.model_dump(exclude_none=True, mode="json"),
+    }
+
+
+# A changed request is matched again and leaves a manager's dismissal behind;
+# `opened_at` moves when it becomes open (one `request.opened` per opening).
+UPSERT_REQUESTS = text(
+    """
+    INSERT INTO tracker_request AS q
+        (source_id, source_item_id, name, url, requested_at, status, claimed_on_tracker,
+         reward_amount, reward_unit, evidence, external_ids, opened_at)
+    SELECT source_id, source_item_id, name, url, requested_at, status, claimed_on_tracker,
+           CAST(reward_amount AS numeric), reward_unit, evidence, external_ids,
+           CASE WHEN status = 'open' THEN now() END
+    FROM jsonb_to_recordset(CAST(:rows AS jsonb)) AS r(
+        source_id bigint, source_item_id text, name text, url text, requested_at timestamptz,
+        status text, claimed_on_tracker boolean, reward_amount text, reward_unit text,
+        evidence jsonb, external_ids jsonb)
+    ON CONFLICT (source_id, source_item_id) DO UPDATE SET
+        name = excluded.name,
+        url = excluded.url,
+        requested_at = excluded.requested_at,
+        status = excluded.status,
+        claimed_on_tracker = excluded.claimed_on_tracker,
+        reward_amount = excluded.reward_amount,
+        reward_unit = excluded.reward_unit,
+        evidence = excluded.evidence,
+        external_ids = excluded.external_ids,
+        updated_at = now(),
+        opened_at = CASE WHEN excluded.status = 'open' AND q.status <> 'open'
+            THEN now() ELSE q.opened_at END,
+        match_status = 'pending',
+        match_reason = NULL,
+        match_detail = NULL,
+        attempts = 0,
+        next_attempt_at = NULL,
+        last_error = NULL,
+        dismissed_at = NULL,
+        dismissed_by = NULL,
+        withdrawn_at = NULL
+    WHERE (q.name, q.url, q.requested_at, q.status, q.claimed_on_tracker, q.reward_amount,
+           q.reward_unit, q.evidence, q.external_ids)
+        IS DISTINCT FROM
+        (excluded.name, excluded.url, excluded.requested_at, excluded.status,
+         excluded.claimed_on_tracker, excluded.reward_amount, excluded.reward_unit,
+         excluded.evidence, excluded.external_ids)
+        -- Sent again after a withdrawal: restored.
+        OR q.withdrawn_at IS NOT NULL
+    RETURNING (xmax = 0) AS inserted
+    """
+)
+
+
+def submit_requests(db: Session, source: ReleaseSource, payload: Any) -> RequestResult:
+    """Validate and store one batch of requests. The caller commits.
+
+    Raises IngestError when the source is disabled or the batch is invalid;
+    then nothing is stored. A request batch leaves the source's checkpoint alone.
+    """
+    if not source.enabled:
+        raise IngestError(403, "source_disabled", "This source is disabled.")
+    batch, items = parse_requests(payload)
+    rows = json.dumps([_request_row(source.id, i) for i in items], default=_json_default)
+    written = [r.inserted for r in db.execute(UPSERT_REQUESTS, {"rows": rows})]
+    created = sum(1 for w in written if w)
+    db.flush()
+    return RequestResult(
+        contract=batch.contract,
+        accepted=len(items),
+        created=created,
+        updated=len(written) - created,
+        unchanged=len(items) - len(written),
+    )
+
+
+def withdraw_requests(db: Session, source: ReleaseSource, payload: Any) -> WithdrawalResult:
+    """Mark requests the tracker deleted or no longer aims at the group.
+
+    As `withdraw()`, except that the 30% guard applies only from
+    MASS_WITHDRAWAL_MIN_REQUESTS live requests. A withdrawn request keeps its
+    match outcome; it just stops being listed.
+    """
+    if not source.enabled:
+        raise IngestError(403, "source_disabled", "This source is disabled.")
+    body = parse_withdrawal(payload, REQUEST_CONTRACTS)
+    ids = list(dict.fromkeys(body.source_item_ids))
+    db.execute(select(ReleaseSource.id).where(ReleaseSource.id == source.id).with_for_update())
+    rows = db.execute(
+        select(TrackerRequest.id, TrackerRequest.withdrawn_at).where(
+            TrackerRequest.source_id == source.id, TrackerRequest.source_item_id.in_(ids)
+        )
+    ).all()
+    live = [r.id for r in rows if r.withdrawn_at is None]
+    result = WithdrawalResult(
+        contract=body.contract,
+        withdrawn=len(live),
+        unknown=len(ids) - len(rows),
+        already_withdrawn=len(rows) - len(live),
+    )
+    if not live:
+        return result
+    _check_mass_withdrawal(
+        db, source, body, len(live), TrackerRequest, MASS_WITHDRAWAL_MIN_REQUESTS
+    )
+    db.execute(
+        update(TrackerRequest)
+        .where(TrackerRequest.id.in_(live))
+        .values(withdrawn_at=func.now(), updated_at=func.now())
+        .execution_options(synchronize_session=False)
+    )
+    db.flush()
+    return result
+
+
+def live_request_items(
+    db: Session, source: ReleaseSource, cursor: str | None, limit: int = MAX_ITEMS_PAGE
+) -> ItemsPage:
+    """One page of the source's live request IDs, as `live_items()` for sightings."""
+    return live_items(db, source, cursor, limit, model=TrackerRequest)

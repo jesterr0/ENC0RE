@@ -8,6 +8,8 @@ from enc0re_testkit.contract import (
     SUPPORTED_CONTRACTS,
     ContractError,
     check_batch,
+    check_request,
+    check_request_batch,
     check_withdrawal,
 )
 from enc0re_testkit.fake_core import FakeCore, Request
@@ -23,6 +25,8 @@ __all__ = [
     "Request",
     "check_batch",
     "check_registration",
+    "check_request",
+    "check_request_batch",
     "check_withdrawal",
     "clean_pass",
     "installed_registration",

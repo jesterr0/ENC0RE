@@ -2,7 +2,7 @@
 
 Checks that a release source or completion consumer follows the Enc0re contracts, without installing the core:
 
-- `docs/contracts/release-source.md` (release source 1.0 to 1.3)
+- `docs/contracts/release-source.md` (release source 1.0 to 1.4)
 - `docs/contracts/completion-event.md` (completion consumer 1.0)
 - `docs/contracts/extensions.md` (registration 1.0)
 
@@ -10,7 +10,7 @@ It needs Python 3.12+ and pytest, and imports nothing from the core. It carries 
 
 ## Checking a release source
 
-The kit starts a fake core (an HTTP server on a free local port) that answers the ingest routes with the core's rules: token, disabled source, 2 MB body limit, contract version, all-or-nothing validation, checkpoint, replay. Since 1.3 it also answers `POST /withdrawals` (counts, replay-safe, the 30% `mass_withdrawal` guard unless `force`) and `GET /items` (live IDs, paged), and a batch restores a withdrawn item. It does no matching. The checks below don't cover withdrawing (when to withdraw is the adapter's call); test that with `FakeCore` directly.
+The kit starts a fake core (an HTTP server on a free local port) that answers the ingest routes with the core's rules: token, disabled source, 2 MB body limit, contract version, all-or-nothing validation, checkpoint, replay. Since 1.3 it also answers `POST /withdrawals` (counts, replay-safe, the 30% `mass_withdrawal` guard unless `force`) and `GET /items` (live IDs, paged), and a batch restores a withdrawn item. Since 1.4 it answers the same three for the tracker's requests (`POST /requests`, `POST /request-withdrawals` with the guard only from 20 live requests, `GET /request-items`), stored in `FakeCore.tracker_requests` (`request_snapshot()` to compare); `check_request` / `check_request_batch` apply the core's rules without a server. It does no matching. The checks below don't cover withdrawing (when to withdraw is the adapter's call); test that with `FakeCore` directly.
 
 Write one test module in your adapter's repository:
 

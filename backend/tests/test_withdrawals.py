@@ -85,7 +85,7 @@ def test_items_pages_live_ids_in_a_stable_order(manager, token):  # noqa: F811
         page = items_http(manager, token, limit=2, **({"cursor": cursor} if cursor else {}))
         assert page.status_code == 200, page.text
         body = page.json()
-        assert body["contract"] == "1.3" and len(body["source_item_ids"]) <= 2
+        assert body["contract"] == "1.4" and len(body["source_item_ids"]) <= 2
         seen += body["source_item_ids"]
         cursor = body["next_cursor"]
         if cursor is None:
@@ -120,7 +120,7 @@ def test_errors(manager, db, token, client):  # noqa: F811
 
     old = withdraw_http(manager, token, ["item-1"], contract="1.2")
     assert old.status_code == 422 and old.json()["detail"]["code"] == "unsupported_contract"
-    assert old.json()["detail"]["supported"] == ["1.3"]
+    assert old.json()["detail"]["supported"] == ["1.3", "1.4"]
     for ids in ([], [f"x{i}" for i in range(501)], [7], [""], "item-1"):
         r = withdraw_http(manager, token, ids)
         assert r.status_code == 422 and r.json()["detail"]["code"] == "invalid_batch", ids
@@ -155,7 +155,7 @@ def test_mass_withdrawal_guard(manager, token):  # noqa: F811
 
 
 def test_versions_list_1_3(client):
-    assert client.get("/api/version").json()["contracts"]["release_source"][-1] == "1.3"
+    assert client.get("/api/version").json()["contracts"]["release_source"][-1] == "1.4"
 
 
 # ---------------------------------------------------------------- release counting
