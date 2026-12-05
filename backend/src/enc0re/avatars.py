@@ -35,7 +35,7 @@ def store_avatar(db: Session, user: User, data: bytes) -> str:
     if len(data) > MAX_AVATAR_BYTES:
         raise AvatarRejected(f"An avatar must be at most {MAX_AVATAR_BYTES // 1024 // 1024} MB.")
     try:
-        ext = sniff(data)
+        ext = sniff(data, allow_svg=False)
     except ImageRejected:
         ext = None
     if ext not in KINDS:

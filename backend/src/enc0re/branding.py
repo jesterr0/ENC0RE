@@ -95,7 +95,7 @@ def media_dir() -> Path:
     return path
 
 
-def sniff(data: bytes) -> str:
+def sniff(data: bytes, *, allow_svg: bool = True) -> str:
     """Return the file extension for supported image bytes, or raise ImageRejected."""
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return "png"
@@ -108,7 +108,11 @@ def sniff(data: bytes) -> str:
     if data[:4] == b"\x00\x00\x01\x00":
         return "ico"
     head = data[:1024].lstrip(b"\xef\xbb\xbf \t\r\n").lower()
-    if head.startswith((b"<svg", b"<?xml", b"<!--")) and b"<svg" in data[:4096].lower():
+    if (
+        allow_svg
+        and head.startswith((b"<svg", b"<?xml", b"<!--"))
+        and b"<svg" in data[:4096].lower()
+    ):
         check_svg(data)
         return "svg"
     raise ImageRejected("Use a PNG, JPEG, WebP, GIF, ICO, or SVG image.")
