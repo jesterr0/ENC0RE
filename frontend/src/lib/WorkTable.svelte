@@ -187,6 +187,7 @@
 		white-space: nowrap;
 	}
 	.row-action :global(button) {
+		user-select: none;
 		padding: 0.2rem 0.7rem;
 		font-size: var(--text-sm);
 		margin-inline-start: 0.3rem;

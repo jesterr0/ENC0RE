@@ -1,10 +1,12 @@
 <script lang="ts">
-	// Poster cards for Browse and Suggestions: one card per movie, or per series with
-	// its seasons on this page listed inside (each with its own Claim button).
+	// Poster cards for Browse and Suggestions: one card per movie or series. A series
+	// with several seasons on this page gets a season picker, so every card has the
+	// same shape: poster, title, then one unit of work with its own Claim button.
 	import BlockedBadge from './BlockedBadge.svelte';
 	import MemberName from './MemberName.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import RequestedBadge from './RequestedBadge.svelte';
+	import Select from './components/Select.svelte';
 	import type { Snippet } from 'svelte';
 	import type { BrowseItem } from './api.ts';
 	import Poster from './Poster.svelte';
@@ -32,9 +34,47 @@
 		extra?: Snippet<[BrowseItem]>;
 	} = $props();
 
-	const COLLAPSED = 4;
-	let showAll = $state<Record<string, boolean>>({});
+	// The season picked in each card, by group key (a season number as a string).
+	let picked = $state<Record<string, string>>({});
+
+	/** The picked season, else the first one still open to claim, else the first. */
+	function current(group: WorkGroup) {
+		return (
+			group.items.find((i) => String(i.season_number) === picked[group.key]) ??
+			group.items.find((i) => i.state === 'open' && !i.blocked_reason) ??
+			group.items[0]
+		);
+	}
+
+	/** "Season 3 · 2025 · claimed": enough in the list to choose without opening each. */
+	function optionLabel(item: BrowseItem) {
+		const label = seasonLabel(item);
+		const parts = [label];
+		if (!label.includes(itemYear(item))) parts.push(itemYear(item));
+		if (item.state !== 'open') parts.push(STATE_LABEL[item.state].toLowerCase());
+		else if (item.blocked_reason) parts.push('blocked');
+		return parts.join(' · ');
+	}
 </script>
+
+{#snippet unit(item: BrowseItem)}
+	{#if item.state !== 'open' || item.blocked_reason || item.request || item.listed === false}
+		<p class="status">
+			{#if item.state !== 'open'}<span class="state state-{item.state}">{STATE_LABEL[item.state]}</span>{/if}
+			{#if item.claimed_by}<span class="muted"> by <MemberName name={item.claimed_by} /></span>{/if}
+			{#if item.listed === false}<NotOnTmdb />{/if}
+			{#if item.blocked_reason}<BlockedBadge reason={item.blocked_reason} />{/if}
+			{#if item.request}<RequestedBadge request={item.request} />{/if}
+		</p>
+	{/if}
+	<footer>
+		{#if item.state !== 'claimed' && !item.blocked_reason}
+			<button type="button" class="small" aria-label={`Claim ${itemName(item)}`}
+				onclick={() => onclaim(item)}>Claim</button>
+		{/if}
+		{@render extra?.(item)}
+	</footer>
+{/snippet}
 
 {#if groups.length === 0}
 	<p class="muted">{empty}</p>
@@ -43,17 +83,19 @@
 		{#each groups as group, index (group.key)}
 			{@const head = group.items[0]}
 			{@const title = head.title ?? `TMDb ${head.tmdb_id}`}
-			{@const all = showAll[group.key] || group.items.length <= COLLAPSED + 1}
 			<li>
 				<article class="work-card">
 					<!-- The first card is the likely LCP image; the first row loads eagerly. -->
-					<Poster
-						path={head.poster_path}
-						sizes="(max-width: 36rem) 45vw, 12rem"
-						priority={index === 0 ? 'high' : index < 6 ? 'eager' : 'lazy'}
-					/>
+					<!-- The title below is the link for keyboards and screen readers; this one repeats it. -->
+					<a class="poster-link" href={`/title/${head.media_type}/${head.tmdb_id}`} tabindex="-1" aria-hidden="true">
+						<Poster
+							path={head.poster_path}
+							sizes="(max-width: 36rem) 45vw, 12rem"
+							priority={index === 0 ? 'high' : index < 6 ? 'eager' : 'lazy'}
+						/>
+					</a>
 					<header>
-						<h3><a class="card-link" href={`/title/${head.media_type}/${head.tmdb_id}`}>{title}</a></h3>
+						<h3><a class="title-link" href={`/title/${head.media_type}/${head.tmdb_id}`}>{title}</a></h3>
 						<p class="meta">
 							{#if mediaType === 'tv'}
 								{group.items.length === 1 ? seasonLabel(head) : `${group.items.length} seasons`} ·
@@ -64,23 +106,10 @@
 						</p>
 					</header>
 					{#if mediaType === 'movie' || group.items.length === 1}
-						{#if head.state !== 'open' || head.blocked_reason || head.request}
-							<p class="status">
-								{#if head.state !== 'open'}<span class="state state-{head.state}">{STATE_LABEL[head.state]}</span>{/if}
-								{#if head.claimed_by}<span class="muted"> by <MemberName name={head.claimed_by} /></span>{/if}
-								{#if head.blocked_reason}<BlockedBadge reason={head.blocked_reason} />{/if}
-								{#if head.request}<RequestedBadge request={head.request} />{/if}
-							</p>
-						{/if}
-						<footer>
-							{#if head.state !== 'claimed' && !head.blocked_reason}
-								<button type="button" class="small" aria-label={`Claim ${itemName(head)}`}
-									onclick={() => onclaim(head)}>Claim</button>
-							{/if}
-							{@render extra?.(head)}
-						</footer>
+						<div class="body">{@render unit(head)}</div>
 					{:else}
-						<div class="seasons">
+						{@const item = current(group)}
+						<div class="body">
 							{#if summary(group.items).length}
 								<p class="summary">
 									{#each summary(group.items) as [state, n], i (state)}
@@ -90,36 +119,14 @@
 									{/each}
 								</p>
 							{/if}
-							<ul role="list">
-								{#each all ? group.items : group.items.slice(0, COLLAPSED) as item (item.season_number)}
-									<li>
-										<span class="season">
-											{seasonLabel(item)}
-											{#if item.listed === false}<NotOnTmdb />{/if}
-											{#if item.blocked_reason}<BlockedBadge reason={item.blocked_reason} />{/if}
-											{#if item.request}<RequestedBadge request={item.request} />{/if}
-											{#if !seasonLabel(item).includes(itemYear(item))}<span class="subtle"
-													>{itemYear(item)}</span
-												>{/if}
-										</span>
-										{#if item.state === 'claimed'}
-											<span class="muted" title={`Claimed by ${item.claimed_by}`}><MemberName name={item.claimed_by ?? ''} /></span>
-										{:else if item.state === 'released'}
-											<span class="state state-released">Released</span>
-										{/if}
-										{#if item.state !== 'claimed' && !item.blocked_reason}
-											<button type="button" class="small" aria-label={`Claim ${itemName(item)}`}
-												onclick={() => onclaim(item)}>Claim</button>
-										{/if}
-										{@render extra?.(item)}
-									</li>
-								{/each}
-							</ul>
-							{#if !all}
-								<button type="button" class="link" onclick={() => (showAll[group.key] = true)}>
-									Show all {group.items.length} seasons<span class="visually-hidden"> of {title}</span>
-								</button>
-							{/if}
+							<Select
+								class="season-pick"
+								aria-label={`Season of ${title}`}
+								value={String(item.season_number)}
+								options={group.items.map((i) => ({ value: String(i.season_number), label: optionLabel(i) }))}
+								onchange={(v) => (picked[group.key] = v)}
+							/>
+							{@render unit(item)}
 						</div>
 					{/if}
 				</article>
@@ -129,52 +136,52 @@
 {/if}
 
 <style>
+	/*
+	 * Every card spans three rows of the grid (poster, title and meta, body) and
+	 * hands them to its children as a subgrid, so the cards in a row share row
+	 * heights: a long title or a wrapped meta line pushes the same row down in
+	 * every card beside it, and the bodies start on one line. The cards' own gap
+	 * lives inside the subgrid; the space between card rows is each item's margin.
+	 */
 	.cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
-		gap: var(--space-4);
+		column-gap: var(--space-4);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 	.cards > li {
 		display: grid;
+		grid-row: span 3;
+		grid-template-rows: subgrid;
+		margin-block-end: var(--space-4);
 	}
 	.work-card {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
+		display: grid;
+		grid-row: 1 / -1;
+		grid-template-rows: subgrid;
+		row-gap: var(--space-2);
 		padding: var(--space-2);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
 		background: var(--surface);
-		container-type: inline-size;
 	}
-	/* The title link covers the whole card; real controls sit above it. */
-	.card-link {
+	/* Only the poster and the title link to the title page; the rest of the card is for its controls. */
+	.title-link {
 		color: inherit;
 		text-decoration: none;
 	}
-	.card-link::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
+	.title-link:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
 	}
-	.card-link:focus-visible {
-		outline: none;
+	.poster-link {
+		display: block;
+		border-radius: var(--radius-sm);
 	}
-	.work-card:has(.card-link:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.work-card:has(.card-link:hover) {
-		border-color: var(--subtle);
-	}
-	.work-card :is(button, a:not(.card-link), [title]) {
-		position: relative;
-		z-index: 1;
+	.poster-link:hover {
+		filter: brightness(1.1);
 	}
 	header {
 		display: grid;
@@ -190,6 +197,7 @@
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
 		overflow: hidden;
+		text-wrap: balance;
 	}
 	.meta,
 	.status,
@@ -200,36 +208,22 @@
 	.meta {
 		color: var(--subtle);
 	}
-	.status,
-	.seasons {
+	/* The card's third row: the unit of work, with its actions pinned to the bottom. */
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
 		padding-inline: var(--space-1);
+	}
+	.body :global(.season-pick) {
+		inline-size: 100%;
 	}
 	footer {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
 		margin-block-start: auto;
-		padding: 0 var(--space-1) var(--space-1);
-	}
-	.seasons ul {
-		margin: var(--space-1) 0 0;
-		padding: 0;
-		list-style: none;
-		display: grid;
-		gap: 0.15rem;
-		font-size: var(--text-sm);
-	}
-	.seasons li {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 0.1rem var(--space-2);
-		padding-block: 0.2rem;
-		border-top: 1px solid var(--border);
-	}
-	.season {
-		flex: 1;
-		min-inline-size: 0;
+		padding: 0 0 var(--space-1);
 	}
 	.state {
 		font-weight: 600;
@@ -240,13 +234,7 @@
 	button.small {
 		padding: 0.15rem 0.6rem;
 		font-size: var(--text-sm);
-	}
-	button.link {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--accent);
-		text-decoration: underline;
-		font-size: var(--text-sm);
+		/* A fast second click would otherwise select the label. */
+		user-select: none;
 	}
 </style>
