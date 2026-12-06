@@ -179,12 +179,15 @@
 	}
 	.cards > li {
 		display: grid;
+		/* minmax(0, 1fr), not the default auto column: a long nowrap label must not widen the card. */
+		grid-template-columns: minmax(0, 1fr);
 		grid-row: span 3;
 		grid-template-rows: subgrid;
 		margin-block-end: var(--space-4);
 	}
 	.work-card {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		grid-row: 1 / -1;
 		grid-template-rows: subgrid;
 		row-gap: var(--space-2);
@@ -243,6 +246,15 @@
 	}
 	.body :global(.season-pick) {
 		inline-size: 100%;
+		min-inline-size: 0;
+	}
+	/* A long season label is cut with an ellipsis; the open list shows it whole. */
+	.body :global(.season-pick [data-slot='select-value']) {
+		display: block;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	footer {
 		display: flex;
