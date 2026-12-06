@@ -7,6 +7,7 @@
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import RequestedBadge from './RequestedBadge.svelte';
 	import Select from './components/Select.svelte';
+	import * as Tooltip from './components/ui/tooltip/index.ts';
 	import type { Snippet } from 'svelte';
 	import type { BrowseItem } from './api.ts';
 	import Poster from './Poster.svelte';
@@ -36,6 +37,20 @@
 
 	// The season picked in each card, by group key (a season number as a string).
 	let picked = $state<Record<string, string>>({});
+
+	// Cards whose title is cut off by the two-line clamp, by group key. Only those
+	// get a tooltip with the full title.
+	let clamped = $state<Record<string, boolean>>({});
+
+	function watchClamp(node: HTMLElement, key: string) {
+		const check = () => (clamped[key] = node.scrollHeight > node.clientHeight + 1);
+		check();
+		// A resize or a late font load can change where the title wraps.
+		const observer = new ResizeObserver(check);
+		observer.observe(node);
+		document.fonts?.ready.then(check);
+		return { destroy: () => observer.disconnect() };
+	}
 
 	/** The picked season, else the first one still open to claim, else the first. */
 	function current(group: WorkGroup) {
@@ -79,6 +94,7 @@
 {#if groups.length === 0}
 	<p class="muted">{empty}</p>
 {:else}
+	<Tooltip.Provider delayDuration={400}>
 	<ul class="cards" role="list">
 		{#each groups as group, index (group.key)}
 			{@const head = group.items[0]}
@@ -95,7 +111,16 @@
 						/>
 					</a>
 					<header>
-						<h3><a class="title-link" href={`/title/${head.media_type}/${head.tmdb_id}`}>{title}</a></h3>
+						<h3 use:watchClamp={group.key}>
+							<Tooltip.Root disabled={!clamped[group.key]}>
+								<Tooltip.Trigger>
+									{#snippet child({ props })}
+										<a {...props} class="title-link" href={`/title/${head.media_type}/${head.tmdb_id}`}>{title}</a>
+									{/snippet}
+								</Tooltip.Trigger>
+								<Tooltip.Content>{title}</Tooltip.Content>
+							</Tooltip.Root>
+						</h3>
 						<p class="meta">
 							{#if mediaType === 'tv'}
 								{group.items.length === 1 ? seasonLabel(head) : `${group.items.length} seasons`} ·
@@ -133,6 +158,7 @@
 			</li>
 		{/each}
 	</ul>
+	</Tooltip.Provider>
 {/if}
 
 <style>

@@ -19,6 +19,7 @@ First release.
 - Suggestions, Browse with posters, and title pages with history, TMDB's other season orders, blocks, requests and forum topics.
 - Unclaimed, unreleased work carries no label on Browse, Suggestions or title pages, only a Claim button; claimed and released work still shows. A group's catalogue is only what it has recorded, so "nothing recorded" can't be told apart from "needs work". Browse's **Show** filter reads **Available** instead of **Needs work**, and the `.state-open` class is gone from the theming hooks.
 - Browse and Suggestions cards are one shape: a series with several seasons gets a season picker (each season listed with its year and whether it is claimed or released) instead of a list that stretches the card, with the picked season's state and Claim button underneath. Cards in a row also share row heights through a CSS subgrid, so a long title or a wrapped "23 seasons · 2005–2026" line moves that row in every card beside it. Only a card's poster and title link to the title page; the rest of the card is for its controls, so clicking beside them no longer navigates away.
+- A title that a card cuts off at two lines shows its full name in a tooltip on hover or keyboard focus. Short titles get none.
 - Blocked titles: managers block new claims on a title or season, with a reason members see.
 
 ### Release automation
