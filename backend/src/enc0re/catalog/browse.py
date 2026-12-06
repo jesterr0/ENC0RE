@@ -1,7 +1,7 @@
 """Browse: catalog joined with local claim and release state.
 
 One query serves Browse, and later Suggestions and the claim form, so all three
-agree on what "needs work" means (PROJECT_PLAN.md, "Availability").
+agree on what "available" means (PROJECT_PLAN.md, "Availability").
 
 Units of work:
 * movie  -> one row per title             (season_number NULL)

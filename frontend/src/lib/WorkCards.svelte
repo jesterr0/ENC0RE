@@ -64,12 +64,14 @@
 						</p>
 					</header>
 					{#if mediaType === 'movie' || group.items.length === 1}
-						<p class="status">
-							<span class="state state-{head.state}">{STATE_LABEL[head.state]}</span>
-							{#if head.claimed_by}<span class="muted"> by <MemberName name={head.claimed_by} /></span>{/if}
-							{#if head.blocked_reason}<BlockedBadge reason={head.blocked_reason} />{/if}
-							{#if head.request}<RequestedBadge request={head.request} />{/if}
-						</p>
+						{#if head.state !== 'open' || head.blocked_reason || head.request}
+							<p class="status">
+								{#if head.state !== 'open'}<span class="state state-{head.state}">{STATE_LABEL[head.state]}</span>{/if}
+								{#if head.claimed_by}<span class="muted"> by <MemberName name={head.claimed_by} /></span>{/if}
+								{#if head.blocked_reason}<BlockedBadge reason={head.blocked_reason} />{/if}
+								{#if head.request}<RequestedBadge request={head.request} />{/if}
+							</p>
+						{/if}
 						<footer>
 							{#if head.state !== 'claimed' && !head.blocked_reason}
 								<button type="button" class="small" aria-label={`Claim ${itemName(head)}`}
@@ -79,13 +81,15 @@
 						</footer>
 					{:else}
 						<div class="seasons">
-							<p class="summary">
-								{#each summary(group.items) as [state, n], i (state)}
-									{#if i > 0}<span class="subtle"> · </span>{/if}<span class="state state-{state}"
-										>{n} {STATE_LABEL[state].toLowerCase()}</span
-									>
-								{/each}
-							</p>
+							{#if summary(group.items).length}
+								<p class="summary">
+									{#each summary(group.items) as [state, n], i (state)}
+										{#if i > 0}<span class="subtle"> · </span>{/if}<span class="state state-{state}"
+											>{n} {STATE_LABEL[state].toLowerCase()}</span
+										>
+									{/each}
+								</p>
+							{/if}
 							<ul role="list">
 								{#each all ? group.items : group.items.slice(0, COLLAPSED) as item (item.season_number)}
 									<li>
@@ -229,9 +233,6 @@
 	}
 	.state {
 		font-weight: 600;
-	}
-	.state-open {
-		color: var(--accent);
 	}
 	.state-released {
 		color: var(--muted);

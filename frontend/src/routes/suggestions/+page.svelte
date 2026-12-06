@@ -16,7 +16,7 @@
 	import Select from '#lib/components/Select.svelte';
 
 
-	// Same URL-driven filters as Browse; availability is always "needs work".
+	// Same URL-driven filters as Browse; availability is always "available" (unclaimed, unreleased, unblocked).
 	const params = $derived(page.url.searchParams);
 	let scopes = $state<Scope[] | null>(null);
 	let variants = $state<Variant[]>([]);

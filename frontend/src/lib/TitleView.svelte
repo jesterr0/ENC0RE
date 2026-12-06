@@ -296,7 +296,7 @@
 										{#if c.state === 'claimed'}
 											<span class="muted">Claimed by <MemberName name={c.by ?? ''} /></span>
 										{:else}
-											<span class="state-{c.state}">{c.state === 'released' ? 'Released' : 'Needs work'}</span>
+											{#if c.state === 'released'}<span class="state-released">Released</span>{/if}
 											{#if claimable && !blocked}<button type="button" class="small"
 												aria-label={`Claim ${data.title}, ${scope(season)}, ${v.label}`}
 												onclick={() =>
@@ -572,10 +572,6 @@
 	.qualified {
 		font-size: var(--text-sm);
 		margin-block-start: 0.2rem;
-	}
-	.state-open {
-		color: var(--accent);
-		font-weight: 600;
 	}
 	.state-released {
 		color: var(--muted);

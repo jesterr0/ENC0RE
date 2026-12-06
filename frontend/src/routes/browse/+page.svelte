@@ -144,7 +144,7 @@
 		<div class="field">
 			<label for="availability">Show</label>
 			<Select id="availability" name="availability" value={availability} options={[
-				{ value: 'needs', label: 'Needs work' },
+				{ value: 'needs', label: 'Available' },
 				{ value: 'all', label: 'Everything' }
 			]} />
 		</div>

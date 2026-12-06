@@ -143,7 +143,7 @@
 					{/if}
 					<td data-label="Year">{itemYear(item)}</td>
 					<td data-label="State">
-						<span class="state state-{item.state}">{STATE_LABEL[item.state]}</span>
+						{#if item.state !== 'open'}<span class="state state-{item.state}">{STATE_LABEL[item.state]}</span>{/if}
 						{#if item.claimed_by}<span class="muted"> by <MemberName name={item.claimed_by} /></span>{/if}
 						{#if item.blocked_reason}<BlockedBadge reason={item.blocked_reason} />{/if}
 						{#if item.request}<RequestedBadge request={item.request} />{/if}
@@ -245,9 +245,6 @@
 	.requested-count {
 		color: var(--accent);
 		font-weight: 600;
-	}
-	.state-open {
-		color: var(--accent);
 	}
 	.state-released {
 		color: var(--muted);

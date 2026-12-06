@@ -2,7 +2,9 @@
 // series' seasons, year labels, and state summaries.
 import type { BrowseItem } from './api.ts';
 
-export const STATE_LABEL = { open: 'Needs work', claimed: 'Claimed', released: 'Released' } as const;
+// Open work gets no label: the group's catalogue is only what it has recorded, so
+// "nothing recorded" can't be told apart from "nothing needed". Only facts show.
+export const STATE_LABEL = { claimed: 'Claimed', released: 'Released' } as const;
 
 export type WorkGroup = { key: string; items: BrowseItem[] };
 
@@ -35,9 +37,9 @@ export function yearRange(items: BrowseItem[]) {
 	return years[0] === years.at(-1) ? years[0] : `${years[0]}–${years.at(-1)}`;
 }
 
-/** [state, count] for each state present, in open → claimed → released order. */
+/** [state, count] for each recorded state present (claimed, released); open work isn't counted. */
 export function summary(items: BrowseItem[]) {
-	return (['open', 'claimed', 'released'] as const)
+	return (['claimed', 'released'] as const)
 		.map((state) => [state, items.filter((i) => i.state === state).length] as const)
 		.filter(([, n]) => n > 0);
 }
