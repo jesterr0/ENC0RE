@@ -15,7 +15,12 @@ CREATE TABLE movie (
     poster_path varchar(255),
     release_date timestamp,
     title varchar,
-    vote_count bigint
+    vote_count bigint,
+    overview text,
+    tagline varchar,
+    vote_average double precision,
+    status varchar(64),
+    runtime integer
 );
 
 CREATE TABLE movie_genres_assoc (
@@ -33,7 +38,12 @@ CREATE TABLE series (
     original_name varchar,
     popularity double precision,
     poster_path varchar(255),
-    vote_count bigint
+    vote_count bigint,
+    overview text,
+    tagline varchar,
+    vote_average double precision,
+    status varchar(64),
+    number_of_episodes integer
 );
 
 CREATE TABLE series_genres_assoc (

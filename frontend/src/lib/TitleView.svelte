@@ -1,17 +1,22 @@
 <script lang="ts">
-	// One title: a season × variant grid with state and Claim buttons, then the
-	// full claim history with each claim's events.
+	// One title: its details, a season picker with the claim table (ClaimTable),
+	// what is claimed and released there, then the full claim history with each
+	// claim's events. Owners edit and delete their claims here; managers anyone's.
 	import {
 		api,
 		type EpisodeGroup,
+		type Group,
 		type GroupPart,
 		type Qualifier,
+		type ClaimInfo,
 		type TitleHistory,
 		type Variant
 	} from './api.ts';
 	import BlockDialog from './BlockDialog.svelte';
 	import BlockedBadge from './BlockedBadge.svelte';
+	import ClaimDeleteDialog from './ClaimDeleteDialog.svelte';
 	import ClaimDialog from './ClaimDialog.svelte';
+	import ClaimTable from './ClaimTable.svelte';
 	import CompletionNote from './CompletionNote.svelte';
 	import Poster from './Poster.svelte';
 	import { imdbPage, tmdbPage } from './tmdb.ts';
@@ -26,13 +31,19 @@
 
 	let data = $state<TitleHistory | null>(null);
 	let variants = $state<Variant[]>([]);
+	let profile = $state<Group['profile'] | null>(null);
 	let qualifiers = $state<Qualifier[]>([]);
 	let error = $state<string | null>(null);
 	// The group may claim only movies or only seasons; hide Claim where disabled.
 	let claimable = $state(true);
 	let claimDialog: ClaimDialog;
+	let deleteDialog: ClaimDeleteDialog;
 	let blockDialog: BlockDialog;
 	const isManager = $derived(session.info?.user?.role === 'manager');
+	const me = $derived(session.info?.user?.username);
+	// Owners change their own active claims; managers anyone's (the API decides too).
+	const canEdit = (c: ClaimInfo) => c.state === 'active' && (c.member === me || isManager);
+	const canDelete = (c: ClaimInfo) => isManager || (c.member === me && c.state !== 'completed');
 
 	async function reload() {
 		try {
@@ -43,7 +54,7 @@
 				api.qualifiers()
 			]);
 			[data, variants, qualifiers] = [history, vs, qs];
-			if (!otherVariant) otherVariant = vs[0]?.key ?? '';
+			profile = group.profile;
 			claimable = group.scopes.includes(mediaType === 'movie' ? 'movie' : 'season');
 		} catch (e) {
 			error = (e as Error).message;
@@ -67,8 +78,39 @@
 		mediaType === 'movie' ? [null] : seasonNumbers.filter((n) => n > 0)
 	);
 	const specials = $derived(mediaType === 'tv' && seasonNumbers.includes(0));
-	let showSpecials = $state(false);
-	const visibleRows = $derived(showSpecials ? [0, ...rows] : rows);
+	// Specials come last in the picker, so they never need a toggle.
+	const visibleRows = $derived(specials ? [...rows, 0] : rows);
+
+	// One season at a time: the picked one, else the first still open to claim,
+	// else the first.
+	let pickedSeason = $state<number | null>(null);
+	const openCount = (season: number | null) =>
+		variants.filter((v) => cell(season, v.key).state !== 'claimed').length;
+	const season = $derived<number | null>(
+		mediaType === 'movie'
+			? null
+			: (visibleRows.find((n) => n === pickedSeason) ??
+					visibleRows.find((n) => openCount(n) > 0 && !blockOf(n)) ??
+					visibleRows[0] ??
+					null)
+	);
+	const taken = $derived(
+		data?.claims.filter((c) => c.state === 'active' && c.season_number === season) ?? []
+	);
+	const released = $derived([
+		...new Map(
+			(data?.releases ?? [])
+				.filter((r) => r.season_number === season)
+				.map((r) => [r.variant_key, r.variant_label])
+		).values()
+	]);
+	function seasonOption(n: number | null) {
+		const parts = [scope(n)];
+		if (blockOf(n)) parts.push('blocked');
+		else if (variants.length && openCount(n) === 0) parts.push('all claimed');
+		else if (openCount(n) < variants.length) parts.push(`${variants.length - openCount(n)} claimed`);
+		return { value: String(n), label: parts.join(' · ') };
+	}
 
 	function cell(season: number | null, variantKey: string) {
 		const owner = data?.claims.find(
@@ -113,15 +155,14 @@
 	// Claim a season by number, e.g. one TMDB doesn't list (decision 0002). The
 	// dialog shows what TMDB lists and asks for a confirmation.
 	let otherSeason = $state<number | null>(null);
-	let otherVariant = $state('');
 	// Set when a part of a TMDB episode group filled in the number; cleared on edit.
 	let otherFrom = $state<string | null>(null);
 	let seasonInput = $state<HTMLInputElement>();
 	function claimOther(event: SubmitEvent) {
 		event.preventDefault();
-		if (otherSeason === null || !otherVariant) return;
+		if (otherSeason === null) return;
 		claimDialog.open(
-			{ media_type: 'tv', tmdb_id: tmdbId, season_number: otherSeason, variant_key: otherVariant },
+			{ media_type: 'tv', tmdb_id: tmdbId, season_number: otherSeason, variant_key: '' },
 			otherFrom ? `${scope(otherSeason)} (${otherFrom})` : scope(otherSeason)
 		);
 	}
@@ -195,6 +236,9 @@
 		}
 	}
 
+	/** 135 → "2h 15m". */
+	const duration = (minutes: number) =>
+		minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ''}`;
 	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '');
 	const scope = (season: number | null) =>
 		season === null ? 'Movie' : season === 0 ? 'Specials' : `Season ${season}`;
@@ -215,18 +259,35 @@
 				{#if data.original_title && data.original_title !== data.title}
 					<p class="original" lang="">{data.original_title}</p>
 				{/if}
-				<p class="muted">
+				<p class="muted meta">
 					{[
 						mediaType === 'movie' ? 'Movie' : 'Series',
 						data.release_date?.slice(0, 4),
+						data.runtime ? duration(data.runtime) : null,
 						mediaType === 'tv' && listedCount
-							? `${listedCount} season${listedCount === 1 ? '' : 's'} on TMDB`
+							? `${listedCount} season${listedCount === 1 ? '' : 's'}`
 							: null,
+						data.episode_count ? `${data.episode_count} episodes` : null,
+						data.status,
 						data.in_catalog ? null : 'not in the catalog any more'
 					]
 						.filter(Boolean)
 						.join(' · ')}
+					{#if data.vote_average && data.vote_count}
+						<span class="rating" title={`${data.vote_count.toLocaleString()} votes on TMDB`}
+							>· <span aria-hidden="true">★</span> {data.vote_average.toFixed(1)}<span class="visually-hidden">
+								out of 10 on TMDB</span
+							></span
+						>
+					{/if}
 				</p>
+				{#if data.genres.length}
+					<ul class="genres" aria-label="Genres">
+						{#each data.genres as g (g)}<li>{g}</li>{/each}
+					</ul>
+				{/if}
+				{#if data.tagline}<p class="tagline">{data.tagline}</p>{/if}
+				{#if data.overview}<p class="overview">{data.overview}</p>{/if}
 				<p class="links">
 					<a href={tmdbPage(mediaType, tmdbId)} rel="noopener noreferrer" target="_blank">TMDB</a>
 					{#if data.imdb_id}
@@ -271,56 +332,58 @@
 			<p class="muted">This group does not claim {mediaType === 'movie' ? 'movies' : 'seasons'}.</p>
 		{/if}
 		<section aria-labelledby="work-heading">
-			<h2 id="work-heading">{mediaType === 'movie' ? 'Variants' : 'Seasons'}</h2>
-			{#if specials}
-				<label class="inline"><input type="checkbox" bind:checked={showSpecials} /> Show specials</label>
-			{/if}
-			<!-- Focusable so keyboard users can scroll a wide grid (responsive-table guide). -->
-			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="work-heading">
-				<table>
-					<thead>
-						<tr>
-							<th scope="col">{mediaType === 'movie' ? 'Scope' : 'Season'}</th>
-							{#each variants as v (v.key)}<th scope="col">{v.label}</th>{/each}
-						</tr>
-					</thead>
-					<tbody>
-						{#each visibleRows as season (season)}
-							{@const blocked = blockOf(season)}
-							<tr>
-								<th scope="row">{scope(season)}{#if season !== null && unlisted.has(season)}<NotOnTmdb />{/if}{#if blocked && !wholeBlock}<BlockedBadge reason={blocked.reason} />{/if}</th>
-								{#each variants as v (v.key)}
-									{@const c = cell(season, v.key)}
-									<td data-label={v.label}>
-										{#if c.state === 'claimed'}
-											<span class="muted">Claimed by <MemberName name={c.by ?? ''} /></span>
-										{:else}
-											{#if c.state === 'released'}<span class="state-released">Released</span>{/if}
-											{#if claimable && !blocked}<button type="button" class="small"
-												aria-label={`Claim ${data.title}, ${scope(season)}, ${v.label}`}
-												onclick={() =>
-													claimDialog.open(
-														{ media_type: mediaType, tmdb_id: tmdbId, season_number: season, variant_key: v.key },
-														season === null ? null : scope(season)
-													)}>Claim</button>{/if}
-										{/if}
-										{#each qualified(season, v.key) as q (q.key)}
-											<div class="qualified">
-												{q.label}:
-												{#if q.state === 'claimed'}<span class="muted">claimed by <MemberName name={q.by ?? ''} /></span>
-												{:else}<span class="state-released">released</span>{/if}
-											</div>
-										{/each}
-									</td>
-								{/each}
-							</tr>
-						{:else}
-							<tr><td class="muted" colspan={variants.length + 1}>No seasons in the catalog.</td></tr>
-						{/each}
-					</tbody>
-				</table>
+			<div class="work-head">
+				<h2 id="work-heading">Claim</h2>
+				{#if mediaType === 'tv' && visibleRows.length}
+					<Select
+						class="season-pick"
+						aria-label="Season"
+						value={String(season)}
+						options={visibleRows.map(seasonOption)}
+						onchange={(v) => (pickedSeason = Number(v))}
+					/>
+					{#if season !== null && unlisted.has(season)}<NotOnTmdb />{/if}
+					{#if season !== null && blockOf(season) && !wholeBlock}<BlockedBadge reason={blockOf(season)?.reason ?? ''} />{/if}
+				{/if}
 			</div>
+			{#if mediaType === 'tv' && !visibleRows.length}
+				<p class="muted">No seasons in the catalog.</p>
+			{:else}
+				{@const blocked = blockOf(season)}
+				{#if claimable && !blocked && profile}
+					<!-- A new season starts a fresh set of rows. -->
+					{#key season}
+						<ClaimTable
+							{profile}
+							work={{ media_type: mediaType, tmdb_id: tmdbId, season_number: season }}
+							scope={scope(season)}
+							taken={(key) => cell(season, key).state === 'claimed'}
+							onsaved={reload}
+						/>
+					{/key}
+				{/if}
+				{#if taken.length || released.length}
+					<div class="taken">
+						{#if taken.length}
+							<h3>Claimed</h3>
+							<ul>
+								{#each taken as c (c.id)}
+									<li>
+										{c.variant_label} <span class="muted">· <MemberName name={c.member} /></span>
+										{@render claimActions(c)}
+									</li>
+								{/each}
+							</ul>
+						{/if}
+						{#if released.length}
+							<h3>Already released</h3>
+							<ul>
+								{#each released as label (label)}<li>{label}</li>{/each}
+							</ul>
+						{/if}
+					</div>
+				{/if}
+			{/if}
 			{#if mediaType === 'tv' && claimable && data.in_catalog && variants.length && !wholeBlock}
 				<form class="other-season" onsubmit={claimOther} aria-labelledby="other-heading">
 					<h3 id="other-heading">Claim another season</h3>
@@ -329,11 +392,6 @@
 						<input id="other-season" type="number" inputmode="numeric" min="0" max="9999" required
 							bind:value={otherSeason} bind:this={seasonInput} oninput={() => (otherFrom = null)}
 							aria-describedby="other-hint" />
-					</div>
-					<div class="field">
-						<label for="other-variant">Variant</label>
-						<Select id="other-variant" bind:value={otherVariant}
-							options={variants.map((v) => ({ value: v.key, label: v.label }))} />
 					</div>
 					<button type="submit" class="secondary">Claim…</button>
 					<p id="other-hint" class="subtle">
@@ -382,6 +440,8 @@
 									<strong>{scope(c.season_number)} · {c.variant_label}</strong>
 									<span class="muted">· <MemberName name={c.member} /> · {c.state} · claimed {date(c.created_at)}</span>
 								</summary>
+								{#if c.notes}<p class="notes"><strong>Your notes:</strong> {c.notes}</p>{/if}
+								{@render claimActions(c)}
 								<ol class="events">
 									{#each c.events as e, i (i)}
 										<li>
@@ -440,15 +500,31 @@
 		{/if}
 	{/if}
 	<ClaimDialog bind:this={claimDialog} onclaimed={reload} />
+	<ClaimDeleteDialog bind:this={deleteDialog} ondeleted={reload} />
 	<BlockDialog bind:this={blockDialog} onsaved={blockSaved} />
 </main>
+
+{#snippet claimActions(c: ClaimInfo)}
+	{#if canEdit(c) || canDelete(c)}
+		<span class="claim-actions">
+			{#if canEdit(c)}
+				<button type="button" class="small secondary" onclick={() => claimDialog.edit(c)}
+					aria-label={`Edit the ${c.variant_label} claim, ${scope(c.season_number)}`}>Edit</button>
+			{/if}
+			{#if canDelete(c)}
+				<button type="button" class="small secondary" onclick={() => deleteDialog.open(c)}
+					aria-label={`Delete the ${c.variant_label} claim, ${scope(c.season_number)}`}>Delete</button>
+			{/if}
+		</span>
+	{/if}
+{/snippet}
 
 <style>
 	.title-head {
 		display: grid;
 		grid-template-columns: clamp(7rem, 22vw, 12rem) 1fr;
 		gap: var(--space-5);
-		align-items: end;
+		align-items: start;
 		margin-block: var(--space-3) var(--space-5);
 	}
 	.title-info h1 {
@@ -480,11 +556,59 @@
 	h2 {
 		font-size: var(--text-lg);
 	}
-	.inline {
+	.meta,
+	.genres,
+	.tagline,
+	.overview {
+		margin: 0 0 var(--space-2);
+	}
+	.genres {
+		list-style: none;
+		padding: 0;
 		display: flex;
-		gap: 0.4rem;
+		flex-wrap: wrap;
+		gap: var(--space-1);
+		font-size: var(--text-sm);
+	}
+	.genres li {
+		padding: 0.05rem 0.55rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+	}
+	.tagline {
+		font-style: italic;
+		color: var(--muted);
+	}
+	.overview {
+		max-width: 65ch;
+		line-height: 1.5;
+	}
+	.work-head {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
 		align-items: center;
-		margin-block-end: 0.5rem;
+		margin-block-end: var(--space-2);
+	}
+	.work-head h2 {
+		margin: 0;
+	}
+	.work-head :global(.season-pick) {
+		max-width: min(100%, 22rem);
+	}
+	.taken {
+		margin-block-start: var(--space-4);
+		display: grid;
+		gap: var(--space-2);
+	}
+	.taken h3 {
+		margin: 0;
+		font-size: var(--text-base);
+	}
+	.taken ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
 	}
 	.other-season {
 		display: flex;
@@ -534,11 +658,6 @@
 		padding: 0.1rem 0.5rem;
 		font-size: var(--text-sm);
 	}
-	td button.small {
-		padding: 0.15rem 0.6rem;
-		font-size: var(--text-sm);
-		margin-inline-start: 0.5rem;
-	}
 	.req-open {
 		color: var(--accent);
 		font-weight: 600;
@@ -586,35 +705,22 @@
 	summary {
 		cursor: pointer;
 	}
+	.claim-actions {
+		display: inline-flex;
+		gap: var(--space-2);
+		margin-inline-start: var(--space-2);
+	}
+	.claim-actions button.small {
+		padding: 0.1rem 0.5rem;
+		font-size: var(--text-sm);
+	}
+	.notes {
+		margin: 0.5rem 0 0;
+		white-space: pre-line;
+	}
 	.events {
 		margin: 0.5rem 0 0;
 		padding-left: 1.25rem;
 		font-size: var(--text-sm);
-	}
-	@container (width < 520px) {
-		table,
-		thead,
-		tbody,
-		tr,
-		th,
-		td {
-			display: block;
-		}
-		thead {
-			display: none;
-		}
-		tr {
-			border-bottom: 1px solid var(--border);
-			padding-block: 0.4rem;
-		}
-		th,
-		td {
-			border: 0;
-			padding-block: 0.15rem;
-		}
-		td[data-label]::before {
-			content: attr(data-label) ': ';
-			color: var(--muted);
-		}
 	}
 </style>

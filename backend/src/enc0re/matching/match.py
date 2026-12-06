@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import itertools
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Literal
@@ -261,9 +262,17 @@ def decide(db: Session, facts: Facts, *, profile: Profile | None = None) -> Deci
     return decision
 
 
+def read_name(
+    profile: Profile, raw_name: str, adapter: dict[str, Any] | None, titles: Sequence[str] = ()
+) -> Evidence:
+    """The evidence for a name, read with the profile's spellings."""
+    d = profile.definition
+    return evidence_for(raw_name, adapter, d.qualifiers, titles, d.attributes)
+
+
 def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     profile = profile or current_profile(db)
-    evidence = evidence_for(facts.raw_name, facts.evidence, profile.definition.qualifiers)
+    evidence = read_name(profile, facts.raw_name, facts.evidence)
 
     def out(status: Status, reason: str, **kw) -> Decision:
         return Decision(status=status, reason=reason, evidence=evidence, **kw)
@@ -285,9 +294,7 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     # Read the name again without its title, now that the catalog knows it:
     # words in a title ("Uncut", "Season") are not tags.
     if titles := _titles(db, media_type, tmdb_id):
-        evidence = evidence_for(
-            facts.raw_name, facts.evidence, profile.definition.qualifiers, titles
-        )
+        evidence = read_name(profile, facts.raw_name, facts.evidence, titles)
 
     # 3. scope
     if media_type == "movie":

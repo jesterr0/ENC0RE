@@ -53,14 +53,17 @@ PROJECTION_TABLES: tuple[ProjectionTable, ...] = (
     ProjectionTable(
         name="catalog_title",
         columns="media_type, tmdb_id, title, original_title, release_date, original_language, "
-        "popularity, vote_count, imdb_id, poster_path",
+        "popularity, vote_count, imdb_id, poster_path, overview, tagline, vote_average, status, "
+        "runtime, episode_count",
         source_sql="""
             SELECT 'movie', id, title, original_title, release_date::date, original_language,
-                   popularity, vote_count, imdb_id, poster_path
+                   popularity, vote_count, imdb_id, poster_path, overview, tagline, vote_average,
+                   status, runtime, NULL::integer
             FROM movie
             UNION ALL
             SELECT 'tv', id, name, original_name, first_air_date::date, original_language,
-                   popularity, vote_count, imdb_id, poster_path
+                   popularity, vote_count, imdb_id, poster_path, overview, tagline, vote_average,
+                   status, NULL::integer, number_of_episodes
             FROM series""",
         primary_key=("pk_catalog_title", "(media_type, tmdb_id)"),
         indexes=(

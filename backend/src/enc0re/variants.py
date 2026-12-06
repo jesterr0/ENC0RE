@@ -45,44 +45,26 @@ MAX_ALIASES = 16
 # ---------------------------------------------------------------- definition
 
 
-class ValueDef(BaseModel):
-    key: str = Field(pattern=SLUG)
-    label: str = Field(min_length=1, max_length=40)
-
-
-class AttributeDef(BaseModel):
-    key: str = Field(pattern=SLUG)
-    label: str = Field(min_length=1, max_length=40)
-    values: list[ValueDef] = Field(min_length=1, max_length=32)
-    # Used when re-keying from an older profile that lacked this attribute.
-    default: str | None = None
-
-    @model_validator(mode="after")
-    def _check(self) -> AttributeDef:
-        keys = [v.key for v in self.values]
-        if len(set(keys)) != len(keys):
-            raise ValueError(f"attribute {self.key!r} has duplicate values")
-        if self.default is not None and self.default not in keys:
-            raise ValueError(f"default of {self.key!r} must be one of its values")
-        return self
-
-
 def alias_words(text: str) -> str:
-    """How qualifier aliases and release names are compared: lower case,
+    """How labels, aliases and release names are compared: lower case,
     apostrophes dropped, every other run of punctuation or spaces one space.
     "Director's.Cut" and "directors cut" are the same."""
     text = re.sub(r"['\u2019]", "", text.lower())
     return re.sub(r"[^a-z0-9+]+", " ", text).strip()
 
 
-class QualifierValueDef(BaseModel):
+class ValueDef(BaseModel):
+    """One value of an attribute or a qualifier. The default parser finds it in
+    a release name by its label or an alias, as whole words (no regex: a
+    manager's spelling can't misfire or stall matching)."""
+
     key: str = Field(pattern=SLUG)
     label: str = Field(min_length=1, max_length=40)
     # Release-name spellings the default parser matches, besides the label.
     aliases: list[str] = Field(default_factory=list, max_length=MAX_ALIASES)
 
     @model_validator(mode="after")
-    def _check(self) -> QualifierValueDef:
+    def _check(self) -> ValueDef:
         cleaned = []
         for alias in self.aliases:
             alias = alias.strip()
@@ -97,23 +79,45 @@ class QualifierValueDef(BaseModel):
         return {alias_words(a) for a in [self.label, *self.aliases]} - {""}
 
 
+# Qualifier values and attribute values are the same shape.
+QualifierValueDef = ValueDef
+
+
+def _check_values(kind: str, key: str, values: list[ValueDef]) -> None:
+    keys = [v.key for v in values]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"{kind} {key!r} has duplicate values")
+    owner: dict[str, str] = {}
+    for value in values:
+        for spelling in value.spellings():
+            if owner.setdefault(spelling, value.key) != value.key:
+                raise ValueError(f"{spelling!r} names both {owner[spelling]!r} and {value.key!r}")
+
+
+class AttributeDef(BaseModel):
+    key: str = Field(pattern=SLUG)
+    label: str = Field(min_length=1, max_length=40)
+    values: list[ValueDef] = Field(min_length=1, max_length=32)
+    # Used when re-keying from an older profile that lacked this attribute, and
+    # by matching when a release name names no value.
+    default: str | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> AttributeDef:
+        _check_values("attribute", self.key, self.values)
+        if self.default is not None and self.default not in {v.key for v in self.values}:
+            raise ValueError(f"default of {self.key!r} must be one of its values")
+        return self
+
+
 class QualifierDef(BaseModel):
     key: str = Field(pattern=SLUG)
     label: str = Field(min_length=1, max_length=40)
-    values: list[QualifierValueDef] = Field(min_length=1, max_length=MAX_QUALIFIER_VALUES)
+    values: list[ValueDef] = Field(min_length=1, max_length=MAX_QUALIFIER_VALUES)
 
     @model_validator(mode="after")
     def _check(self) -> QualifierDef:
-        keys = [v.key for v in self.values]
-        if len(set(keys)) != len(keys):
-            raise ValueError(f"qualifier {self.key!r} has duplicate values")
-        owner: dict[str, str] = {}
-        for value in self.values:
-            for spelling in value.spellings():
-                if owner.setdefault(spelling, value.key) != value.key:
-                    raise ValueError(
-                        f"{spelling!r} names both {owner[spelling]!r} and {value.key!r}"
-                    )
+        _check_values("qualifier", self.key, self.values)
         return self
 
 
@@ -218,6 +222,34 @@ QUALIFIER_PRESETS = [
             _v("remastered", "Remastered", "Remaster"),
             _v("restored", "Restored"),
         ],
+    ),
+]
+
+
+# Attributes a manager can add with one click. The keys and value keys are the
+# ones the default parser reports (enc0re.matching.parser: RES, DR), so releases
+# match without aliases. A name with no HDR token is "sdr" through the default.
+ATTRIBUTE_PRESETS = [
+    AttributeDef(
+        key="res",
+        label="Resolution",
+        values=[
+            ValueDef(key="720p", label="720p"),
+            ValueDef(key="1080p", label="1080p"),
+            ValueDef(key="2160p", label="2160p"),
+        ],
+    ),
+    AttributeDef(
+        key="dr",
+        label="Dynamic Range",
+        values=[
+            ValueDef(key="sdr", label="SDR"),
+            ValueDef(key="hdr", label="HDR10"),
+            ValueDef(key="hdr10plus", label="HDR10+"),
+            ValueDef(key="dv", label="Dolby Vision"),
+            ValueDef(key="hlg", label="HLG"),
+        ],
+        default="sdr",
     ),
 ]
 

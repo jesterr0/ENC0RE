@@ -5,10 +5,13 @@ name doesn't contain (no "sdr" because no HDR token was found; no "movie"
 because no season marker was found). Missing facts are filled later from the
 variant profile's attribute defaults, or the sighting goes to review.
 
-Qualifiers (cuts, extras) come from the variant profile: each qualifier
-value's label and aliases are matched as whole words, and they replace the
-built-in patterns for that attribute key (the built-in `cut` list stays for
-profiles that have `cut` as an ordinary attribute).
+Every value of the variant profile is found by its label and aliases, matched
+as whole words. Qualifiers (cuts, extras) use only those: they replace the
+built-in patterns for their key. Attributes keep the built-in patterns for
+res, dr, source and cut, which know things an alias can't ("4K Remastered
+1080p" is 1080p); the profile's spellings count when the built-in patterns
+find no value the profile has, so a manager can add "SDR" or a whole new
+attribute ("Audio: Atmos") without code.
 
 Adapter-supplied evidence wins over the parser, field by field (`merge`).
 Bump PARSER_VERSION whenever the output for some name changes, then run
@@ -22,9 +25,9 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from enc0re.variants import QualifierDef, alias_words
+from enc0re.variants import AttributeDef, QualifierDef, ValueDef, alias_words
 
-PARSER_VERSION = 2
+PARSER_VERSION = 3
 
 # Profile attribute keys the parser fills (docs/contracts/release-source.md).
 RES, DR, CUT, EXTRA, SOURCE = "res", "dr", "cut", "extra", "source"
@@ -204,12 +207,12 @@ def _scope(text: str) -> tuple[str | None, int | None, int | None]:
     return None, None, None
 
 
-def _qualifier_values(qualifier: QualifierDef, words: str) -> list[str]:
+def _spelled_values(values: Sequence[ValueDef], words: str) -> list[str]:
     """Values whose label or alias appears as whole words, longest spelling
     first; a matched stretch can't also match a shorter spelling inside it.
     Rating words give way to a named value (`RATING_WORDS`)."""
     spellings = sorted(
-        ((alias_words(s), v.key) for v in qualifier.values for s in [v.label, *v.aliases]),
+        ((alias_words(s), v.key) for v in values for s in [v.label, *v.aliases]),
         key=lambda pair: -len(pair[0]),
     )
     text = f" {words} "
@@ -220,38 +223,45 @@ def _qualifier_values(qualifier: QualifierDef, words: str) -> list[str]:
             text = text.replace(needle, " | ")
             found.setdefault(value, set()).add(spelling)
     # In the profile's order, like the built-in lists.
-    return _drop_ratings({v.key: found[v.key] for v in qualifier.values if v.key in found})
+    return _drop_ratings({v.key: found[v.key] for v in values if v.key in found})
 
 
 def parse(
-    raw_name: str, qualifiers: Sequence[QualifierDef] = (), titles: Sequence[str] = ()
+    raw_name: str,
+    qualifiers: Sequence[QualifierDef] = (),
+    titles: Sequence[str] = (),
+    attributes: Sequence[AttributeDef] = (),
 ) -> Evidence:
-    """Evidence from a release name; `qualifiers` from the current profile,
-    `titles` the catalog's names for the release's title, when known."""
+    """Evidence from a release name; `qualifiers` and `attributes` from the
+    current profile, `titles` the catalog's names for the release's title,
+    when known."""
     name = _clean(raw_name)
     # Matching runs on a space-separated copy; "HDR10+" keeps its plus.
     text = _after_title(_SEPARATORS.sub(" ", name), titles)
     scope, season, episode = _scope(text)
-    attributes: dict[str, list[str]] = {}
-    own = {q.key for q in qualifiers}
-    for key, values in (
-        (RES, _resolutions(text)),
-        (DR, _all(_DYNAMIC_RANGE, text)),
-        (CUT, _drop_ratings({v: {v} for v in _all(_CUT, text)})),
-    ):
-        if key not in own and values:
-            attributes[key] = values
-    words = alias_words(text)
-    for qualifier in qualifiers:
-        if values := _qualifier_values(qualifier, words):
-            attributes[qualifier.key] = values
     sources = _all(_SOURCE, text)
     if "remux" in sources:
         sources = ["remux"]  # "BluRay REMUX" is a remux
-    if sources:
-        attributes[SOURCE] = sources
+    built_in = {
+        RES: _resolutions(text),
+        DR: _all(_DYNAMIC_RANGE, text),
+        CUT: _drop_ratings({v: {v} for v in _all(_CUT, text)}),
+        SOURCE: sources,
+    }
+    for qualifier in qualifiers:
+        built_in.pop(qualifier.key, None)
+    found = {key: values for key, values in built_in.items() if values}
+    words = alias_words(text)
+    for attr in attributes:
+        if any(v in {x.key for x in attr.values} for v in found.get(attr.key, [])):
+            continue
+        if values := _spelled_values(attr.values, words):
+            found[attr.key] = values
+    for qualifier in qualifiers:
+        if values := _spelled_values(qualifier.values, words):
+            found[qualifier.key] = values
     return Evidence(
-        group=_group(name), scope=scope, season=season, episode=episode, attributes=attributes
+        group=_group(name), scope=scope, season=season, episode=episode, attributes=found
     )
 
 
@@ -294,5 +304,6 @@ def evidence_for(
     adapter: dict[str, Any] | None,
     qualifiers: Sequence[QualifierDef] = (),
     titles: Sequence[str] = (),
+    attributes: Sequence[AttributeDef] = (),
 ) -> Evidence:
-    return merge(parse(raw_name, qualifiers, titles), adapter)
+    return merge(parse(raw_name, qualifiers, titles, attributes), adapter)

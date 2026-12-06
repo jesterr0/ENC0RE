@@ -63,6 +63,8 @@ class Claim(Base):
     completed_sighting_id: Mapped[int | None] = mapped_column(
         ForeignKey("sighting.id", ondelete="SET NULL", use_alter=True)
     )
+    # The owner's private notes; nobody else reads them, managers included.
+    notes: Mapped[str | None] = mapped_column(Text)
 
     __table_args__ = (
         CheckConstraint("state IN ('active', 'completed', 'canceled', 'expired')", name="state"),
@@ -94,7 +96,16 @@ class Claim(Base):
     )
 
 
-CLAIM_EVENT_KINDS = ("created", "renewed", "extended", "canceled", "expired", "completed")
+CLAIM_EVENT_KINDS = (
+    "created",
+    "renewed",
+    "extended",
+    "canceled",
+    "expired",
+    "completed",
+    "withdrawn",
+    "edited",
+)
 
 
 class ClaimEvent(Base):
@@ -114,7 +125,7 @@ class ClaimEvent(Base):
     __table_args__ = (
         CheckConstraint(
             "kind IN ('created', 'renewed', 'extended', 'canceled', 'expired', 'completed',"
-            " 'withdrawn')",
+            " 'withdrawn', 'edited')",
             name="kind",
         ),
     )

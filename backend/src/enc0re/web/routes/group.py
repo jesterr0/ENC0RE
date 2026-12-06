@@ -8,16 +8,21 @@ from sqlalchemy import select
 
 from enc0re import activity
 from enc0re.auth import totp
+from enc0re.matching.match import project_evidence, read_name
 from enc0re.matching.queue import requeue
 from enc0re.models import Claim, User
 from enc0re.settings import NAV_ITEMS, enabled_scopes, get_setting, nav_hidden, set_setting
 from enc0re.variants import (
+    ATTRIBUTE_PRESETS,
     QUALIFIER_PRESETS,
+    AttributeDef,
+    Profile,
     ProfileChange,
     ProfileDef,
     QualifierDef,
     apply_profile,
     current_profile,
+    parse_key,
     review_items,
 )
 from enc0re.web.deps import CurrentUser, Db, Manager
@@ -37,7 +42,9 @@ class ProfileOut(BaseModel):
     version: int
     definition: ProfileDef
     variants: list[VariantOut]
-    # Qualifier lists a manager can start from (cuts, extras).
+    # Attributes (resolution, dynamic range) and qualifier lists (cuts, extras) a
+    # manager can start from.
+    attribute_presets: list[AttributeDef] = ATTRIBUTE_PRESETS
     qualifier_presets: list[QualifierDef] = QUALIFIER_PRESETS
 
 
@@ -267,6 +274,46 @@ def replace_profile(body: ProfileDef, db: Db, manager: Manager) -> ProfileChange
     out = _change_out(db, change)
     db.commit()
     return out
+
+
+class TryNameIn(BaseModel):
+    name: str = Field(min_length=1, max_length=512)
+    # An unsaved profile to try; the current one when left out.
+    definition: ProfileDef | None = None
+
+
+class TryNameOut(BaseModel):
+    # What the parser read: attribute or qualifier key -> values found.
+    attributes: dict[str, list[str]]
+    group: str | None
+    scope: str | None
+    season: int | None
+    # ok (one variant) | ambiguous | none (fits no variant) | missing (an attribute
+    # with no value and no default).
+    outcome: str
+    variants: list[VariantOut]
+    missing: str | None
+
+
+@router.post("/variant-profile/try", response_model=TryNameOut)
+def try_name(body: TryNameIn, db: Db, _manager: Manager) -> TryNameOut:
+    """Read a release name the way matching would, against the current profile or a
+    draft, so a manager can check labels and aliases before saving. Reads the
+    whole name: the real matcher also skips the title once it knows it."""
+    profile = Profile.build(0, body.definition) if body.definition else current_profile(db)
+    evidence = read_name(profile, body.name, None)
+    outcome, keys, missing = project_evidence(profile, evidence)
+    return TryNameOut(
+        attributes=evidence.attributes,
+        group=evidence.group,
+        scope=evidence.scope,
+        season=evidence.season,
+        outcome=outcome,
+        variants=[
+            VariantOut(key=k, label=profile.label_or_key(k), assignment=parse_key(k)) for k in keys
+        ],
+        missing=missing,
+    )
 
 
 @router.get("/variant-profile/review", response_model=list[ReviewItemOut])

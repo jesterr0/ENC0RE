@@ -3,7 +3,14 @@
 import pytest
 from sqlalchemy import delete
 
-from enc0re.models import CatalogEpisodeGroupPart, CatalogSeason, CatalogTitle, Release
+from enc0re.models import (
+    CatalogEpisodeGroupPart,
+    CatalogGenre,
+    CatalogSeason,
+    CatalogTitle,
+    CatalogTitleGenre,
+    Release,
+)
 from tests.conftest import login, make_user
 
 V1080, V2160 = "res=1080p", "res=2160p"
@@ -175,6 +182,37 @@ def test_title_history_lists_episode_groups(client, db, catalog):
     assert (s2["part_order"], s2["episode_count"], s2["first_episode_number"]) == (2, 10, 29)
     # Movies never have groups, even with an overlapping TMDB ID.
     assert client.get("/api/titles/movie/1/history").json()["episode_groups"] == []
+
+
+def test_title_history_carries_the_header_details(client, db, catalog):
+    show = db.get(CatalogTitle, ("tv", 1))
+    show.overview, show.tagline, show.vote_average = "A plot.", "A line.", 8.25
+    show.vote_count, show.status, show.episode_count = 1200, "Returning Series", 24
+    db.add_all(
+        [
+            CatalogGenre(media_type="tv", id=18, name="Drama"),
+            CatalogGenre(media_type="tv", id=9, name="Animation"),
+            CatalogGenre(media_type="movie", id=18, name="Comedy"),
+            CatalogTitleGenre(media_type="tv", genre_id=18, tmdb_id=1),
+            CatalogTitleGenre(media_type="tv", genre_id=9, tmdb_id=1),
+        ]
+    )
+    db.commit()
+    make_user(db, "ann")
+    login(client, "ann")
+
+    h = client.get("/api/titles/tv/1/history").json()
+    assert (h["overview"], h["tagline"], h["vote_average"], h["vote_count"]) == (
+        "A plot.",
+        "A line.",
+        8.25,
+        1200,
+    )
+    assert (h["status"], h["episode_count"], h["runtime"]) == ("Returning Series", 24, None)
+    # Sorted by name, and only this media type's genre names.
+    assert h["genres"] == ["Animation", "Drama"]
+    bare = client.get("/api/titles/movie/1/history").json()
+    assert bare["overview"] is None and bare["genres"] == []
 
 
 def test_title_history_survives_catalog_removal(client, db, catalog):

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { api, type ClaimInfo } from '#lib/api.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import ClaimDeleteDialog from '#lib/ClaimDeleteDialog.svelte';
+	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import Modal from '#lib/components/Modal.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import MemberName from '#lib/MemberName.svelte';
@@ -15,6 +17,8 @@
 	let action = $state<Action | null>(null);
 	let actionError = $state<string | null>(null);
 	let dialogOpen = $state(false);
+	let claimDialog: ClaimDialog;
+	let deleteDialog: ClaimDeleteDialog;
 
 	const expiring = $derived((claims ?? []).filter((c) => c.expiring_soon));
 	const ownClaim = $derived(action?.claim.member === session.info?.user?.username);
@@ -114,6 +118,7 @@
 								· <span class:due={c.expiring_soon}>expires {date(c.expires_at)}</span>
 							{/if}
 						</div>
+						{#if c.notes}<p class="notes small"><span class="muted">Notes:</span> {c.notes}</p>{/if}
 					</div>
 					<div class="actions">
 						{#if view === 'mine' && c.expires_at}
@@ -122,13 +127,18 @@
 						{#if view === 'all' && c.expires_at}
 							<button type="button" class="secondary" onclick={() => ask('extend', c)}>Extend</button>
 						{/if}
+						<button type="button" class="secondary" onclick={() => claimDialog.edit(c)}>Edit</button>
 						<button type="button" class="secondary" onclick={() => ask('release', c)}>Release</button>
+						<button type="button" class="secondary" onclick={() => deleteDialog.open(c)}>Delete</button>
 					</div>
 				</li>
 			{/each}
 		</ul>
 	{/if}
 </main>
+
+<ClaimDialog bind:this={claimDialog} onclaimed={reload} />
+<ClaimDeleteDialog bind:this={deleteDialog} ondeleted={reload} />
 
 <Modal bind:open={dialogOpen} dismissable={false} onclosed={() => (action = null)}
 	title={action?.kind === 'extend' ? 'Extend this claim?' : 'Release this claim?'}>
@@ -138,7 +148,8 @@
 			{#if !ownClaim}<span class="muted"> · claimed by {action.claim.member}</span>{/if}
 		</p>
 		{#if action.kind === 'release'}
-			<p class="muted">Anyone can claim it again. The claim stays in history as cancelled.</p>
+			<p class="muted">Anyone can claim it again. The claim stays in history as cancelled; to remove it
+				for good, use Delete.</p>
 		{/if}
 		<form class="stack" onsubmit={submitAction}>
 			{#if action.kind === 'extend'}
@@ -193,6 +204,10 @@
 		display: flex;
 		gap: 0.5rem;
 		justify-content: end;
+	}
+	.notes {
+		margin: 0.25rem 0 0;
+		white-space: pre-line;
 	}
 	.small {
 		font-size: var(--text-sm);

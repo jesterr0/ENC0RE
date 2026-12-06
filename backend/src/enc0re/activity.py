@@ -93,6 +93,8 @@ ACTIONS: dict[str, Action] = {
     "claim.extended": Action("claims", "extended claim {target}"),
     "claim.canceled": Action("claims", "cancelled claim {target}"),
     "claim.completed": Action("claims", "completed claim {target} by hand"),
+    "claim.edited": Action("claims", "edited claim {target}"),
+    "claim.deleted": Action("claims", "deleted claim {target}"),
     # Releases
     "sighting.dismissed": Action("releases", "dismissed sighting {target}"),
     "sighting.confirmed": Action("releases", "confirmed sighting {target}"),

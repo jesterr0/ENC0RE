@@ -4,12 +4,14 @@
 		type AttributeDef,
 		type CatalogStatus,
 		type Group,
+		type NameTrial,
 		type ProfileChange,
 		type ProfileDef,
 		type QualifierDef,
 		type ReviewItem,
 		type Scope,
-		type TwoFactorLevel
+		type TwoFactorLevel,
+		type ValueDef
 	} from '#lib/api.ts';
 	import BrandingSettings from '#lib/BrandingSettings.svelte';
 	import ThemeSettings from '#lib/ThemeSettings.svelte';
@@ -61,6 +63,10 @@
 	let qualifiers = $state<QualifierDef[]>([]);
 	let preview = $state<ProfileChange | null>(null);
 	let review = $state<ReviewItem[]>([]);
+	// Try a release name against the profile being edited.
+	let trialName = $state('');
+	let trial = $state<NameTrial | null>(null);
+	let trialError = $state<string | null>(null);
 
 	// Mirrors enc0re.variants.variant_key in the backend.
 	function variantKey(assignment: Record<string, string>) {
@@ -88,14 +94,23 @@
 			.join(' · ');
 	}
 
+	const cleanAliases = (values: ValueDef[]) =>
+		values.map((v) => ({ ...v, aliases: (v.aliases ?? []).filter((a) => a.trim()) }));
 	const definition = $derived<ProfileDef>({
-		attributes: attributes.map((a) => ({ ...a, default: a.default || null })),
+		attributes: attributes.map((a) => ({
+			...a,
+			values: cleanAliases(a.values),
+			default: a.default || null
+		})),
 		variants: combinations.filter((c) => enabled.has(variantKey(c))),
 		qualifiers: qualifiers.map((q) => ({
 			...q,
-			values: q.values.map((v) => ({ ...v, aliases: v.aliases.filter((a) => a.trim()) }))
+			values: cleanAliases(q.values)
 		}))
 	});
+	const attributePresets = $derived(
+		(group?.profile.attribute_presets ?? []).filter((p) => !attributes.some((a) => a.key === p.key))
+	);
 	const presets = $derived(
 		(group?.profile.qualifier_presets ?? []).filter((p) => !qualifiers.some((q) => q.key === p.key))
 	);
@@ -204,8 +219,22 @@
 		preview = null;
 	}
 
-	function addAttribute() {
-		attributes.push({ key: '', label: '', values: [{ key: '', label: '' }], default: null });
+	function addAttribute(preset?: AttributeDef) {
+		if (!preset) {
+			attributes.push({ key: '', label: '', values: [{ key: '', label: '', aliases: [] }], default: null });
+			edited();
+			return;
+		}
+		// Every combination of the new attribute with a combination already ticked
+		// starts ticked, so adding one is a trim, not a re-tick of everything.
+		const before = attributes.map((a) => a.key);
+		attributes.push(structuredClone($state.snapshot(preset)));
+		const next = new Set(enabled);
+		for (const combo of combinations) {
+			const old = variantKey(Object.fromEntries(before.map((k) => [k, combo[k]])));
+			if (enabled.has(old)) next.add(variantKey(combo));
+		}
+		enabled = next;
 		edited();
 	}
 
@@ -215,7 +244,7 @@
 	}
 
 	function addValue(attr: AttributeDef) {
-		attr.values.push({ key: '', label: '' });
+		attr.values.push({ key: '', label: '', aliases: [] });
 		edited();
 	}
 
@@ -242,6 +271,31 @@
 		value.aliases = text.split(',').map((a) => a.trim());
 		edited();
 	}
+
+	async function tryName(event: SubmitEvent) {
+		event.preventDefault();
+		trialError = null;
+		try {
+			trial = await api.tryName(trialName.trim(), definition);
+		} catch (e) {
+			trial = null;
+			trialError = (e as Error).message;
+		}
+	}
+
+	/** "Resolution: 2160p" for a key and value the parser reported. */
+	function readAs(key: string, values: string[]) {
+		const def = [...attributes, ...qualifiers].find((a) => a.key === key);
+		const label = (v: string) => def?.values.find((x) => x.key === v)?.label ?? v;
+		return `${def?.label || key}: ${values.map(label).join(' or ')}`;
+	}
+
+	const OUTCOME: Record<NameTrial['outcome'], string> = {
+		ok: 'Matches one variant',
+		ambiguous: 'Ambiguous: fits several variants (goes to review)',
+		none: 'Fits no claimable variant',
+		missing: 'Names no value for an attribute without a default'
+	};
 
 	function runPreview() {
 		run(async () => {
@@ -434,6 +488,13 @@
 					active claims are re-keyed where possible and anything that no longer fits is listed for
 					review, never cancelled.
 				</p>
+				<p class="muted">
+					Release names are matched on each value's label and aliases, as whole words, ignoring case
+					and punctuation ("Dolby.Vision" is "dolby vision"). Resolution (<code>res</code>), dynamic
+					range (<code>dr</code>), source and cut also know the usual spellings (4K, UHD, DoVi, HDR10+,
+					WEB-DL…); your labels and aliases count where those find nothing. Try a name below before
+					applying.
+				</p>
 			</div>
 
 			{#each attributes as attr, ai (ai)}
@@ -468,6 +529,9 @@
 									bind:value={value.label} oninput={edited} maxlength="40" />
 								<input aria-label={`Value ${vi + 1} key`} placeholder="key" class="mono"
 									bind:value={value.key} oninput={edited} pattern={SLUG} />
+								<input aria-label={`${attr.label || 'Attribute'} value ${vi + 1} aliases`} class="grow"
+									placeholder="Other spellings, comma-separated" value={(value.aliases ?? []).join(', ')}
+									onchange={(e) => setAliases(value, e.currentTarget.value)} />
 								<button type="button" class="secondary small" onclick={() => removeValue(attr, vi)}
 									disabled={attr.values.length === 1}>Remove</button>
 							</li>
@@ -476,8 +540,12 @@
 					<button type="button" class="secondary small" onclick={() => addValue(attr)}>Add value</button>
 				</fieldset>
 			{/each}
-			<div>
-				<button type="button" class="secondary" onclick={addAttribute}
+			<div class="row">
+				{#each attributePresets as p (p.key)}
+					<button type="button" class="secondary" onclick={() => addAttribute(p)}
+						disabled={attributes.length >= 8}>Add {p.label.toLowerCase()}</button>
+				{/each}
+				<button type="button" class="secondary" onclick={() => addAttribute()}
 					disabled={attributes.length >= 8}>Add attribute</button>
 			</div>
 
@@ -554,6 +622,35 @@
 					</div>
 				{/if}
 			</fieldset>
+
+			<form class="stack try" onsubmit={tryName} aria-labelledby="try-heading">
+				<h3 id="try-heading">Try a release name</h3>
+				<div class="row">
+					<input class="grow mono" aria-label="Release name" bind:value={trialName} required maxlength="512"
+						placeholder="Movie.2001.2160p.UHD.BluRay.DV.HDR.TrueHD.Atmos-GRP" />
+					<button type="submit" class="secondary">Try</button>
+				</div>
+				<p class="muted small">Reads the name with the edits above, before you apply them. Matching also
+					skips the title once it knows it; this reads the whole name.</p>
+				{#if trialError}<p class="error" role="alert">{trialError}</p>{/if}
+				{#if trial}
+					<div class="preview" role="status">
+						<p><strong>{OUTCOME[trial.outcome]}</strong>{#if trial.variants.length}:
+								{trial.variants.map((v) => v.label).join(', ')}{/if}{#if trial.missing} ({trial.missing}){/if}</p>
+						<ul>
+							{#each Object.entries(trial.attributes) as [key, values] (key)}
+								<li>{readAs(key, values)}</li>
+							{:else}
+								<li class="muted">No attribute values found.</li>
+							{/each}
+							<li class="muted">
+								Group: {trial.group ?? 'none'} · {trial.scope ?? 'movie or unknown'}{#if trial.season !== null}
+									· season {trial.season}{/if}
+							</li>
+						</ul>
+					</div>
+				{/if}
+			</form>
 
 			<div class="row">
 				<button type="button" class="secondary" onclick={runPreview}

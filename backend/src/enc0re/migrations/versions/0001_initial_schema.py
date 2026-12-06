@@ -77,6 +77,12 @@ def upgrade() -> None:
         sa.Column("vote_count", sa.BigInteger(), nullable=True),
         sa.Column("imdb_id", sa.String(length=16), nullable=True),
         sa.Column("poster_path", sa.String(length=255), nullable=True),
+        sa.Column("overview", sa.Text(), nullable=True),
+        sa.Column("tagline", sa.Text(), nullable=True),
+        sa.Column("vote_average", sa.Double(), nullable=True),
+        sa.Column("status", sa.String(length=64), nullable=True),
+        sa.Column("runtime", sa.Integer(), nullable=True),
+        sa.Column("episode_count", sa.Integer(), nullable=True),
         sa.PrimaryKeyConstraint("media_type", "tmdb_id", name=op.f("pk_catalog_title")),
     )
     op.create_index(
@@ -270,6 +276,7 @@ def upgrade() -> None:
         sa.Column("completion_mode", sa.String(length=16), nullable=True),
         sa.Column("completed_release_id", sa.BigInteger(), nullable=True),
         sa.Column("completed_sighting_id", sa.BigInteger(), nullable=True),
+        sa.Column("notes", sa.Text(), nullable=True),
         sa.CheckConstraint(
             "(media_type = 'movie' AND season_number IS NULL) OR (media_type = 'tv' AND season_number IS NOT NULL)",
             name=op.f("ck_claim_scope"),

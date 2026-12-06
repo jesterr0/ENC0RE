@@ -1,4 +1,5 @@
-"""Claim eligibility, creation, cancellation, and the member's active claims."""
+"""Claim eligibility, creation, editing, cancellation, deletion, and the member's
+active claims."""
 
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
@@ -11,18 +12,23 @@ from enc0re import activity
 from enc0re.blocks import for_title
 from enc0re.catalog.browse import series_seasons
 from enc0re.claiming import (
+    MAX_NOTES,
     MAX_SEASON,
     ClaimError,
     Work,
     cancel_claim,
     check_work,
     create_claim,
+    delete_claim,
+    edit_claim,
     extend_claim,
     renew_claim,
 )
 from enc0re.models import (
     CatalogEpisodeGroupPart,
+    CatalogGenre,
     CatalogTitle,
+    CatalogTitleGenre,
     Claim,
     ClaimEvent,
     Release,
@@ -67,6 +73,21 @@ class ClaimIn(WorkIn):
     # Required when a release of the variant already exists and the rule is "warn".
     confirm: bool = False
     # Required for a season number TMDB doesn't list (decision 0002).
+    confirm_unlisted: bool = False
+    # The member's private notes; only they ever read them.
+    notes: str | None = Field(default=None, max_length=MAX_NOTES)
+
+
+class ClaimEditIn(BaseModel):
+    """Fields left out keep their value. `variant_key` is the base variant;
+    `qualifiers` go with it and are replaced as a whole when it is sent."""
+
+    season_number: int | None = Field(default=None, ge=0, le=MAX_SEASON)
+    variant_key: str | None = Field(default=None, min_length=1, max_length=255)
+    qualifiers: dict[str, str | None] = Field(default_factory=dict, max_length=8)
+    # The owner only; null or "" clears them.
+    notes: str | None = Field(default=None, max_length=MAX_NOTES)
+    confirm: bool = False
     confirm_unlisted: bool = False
 
 
@@ -146,10 +167,13 @@ class ClaimOut(BaseModel):
     closed_at: datetime | None
     close_reason: str | None
     completion: CompletionOut | None = None
+    # The owner's private notes: only in answers to the owner.
+    notes: str | None = None
 
 
-def claims_out(db: Db, claims: list[Claim]) -> list[ClaimOut]:
-    """Serialise claims, loading labels, usernames, and settings once."""
+def claims_out(db: Db, claims: list[Claim], viewer: User | None = None) -> list[ClaimOut]:
+    """Serialise claims, loading labels, usernames, and settings once. `viewer`
+    sees the notes on their own claims."""
     profile = current_profile(db)
     user_ids = {c.member_id for c in claims}
     names = dict(db.execute(select(User.id, User.username).where(User.id.in_(user_ids))).all())
@@ -176,6 +200,7 @@ def claims_out(db: Db, claims: list[Claim]) -> list[ClaimOut]:
             closed_at=c.closed_at,
             close_reason=c.close_reason,
             completion=completions.get(c.id),
+            notes=c.notes if viewer is not None and viewer.id == c.member_id else None,
         )
         for c in claims
     ]
@@ -214,8 +239,8 @@ def _completions(db: Db, claims: list[Claim]) -> dict[int, CompletionOut]:
     }
 
 
-def claim_out(db: Db, claim: Claim) -> ClaimOut:
-    return claims_out(db, [claim])[0]
+def claim_out(db: Db, claim: Claim, viewer: User | None = None) -> ClaimOut:
+    return claims_out(db, [claim], viewer)[0]
 
 
 @router.get("/claims/check", response_model=EligibilityOut)
@@ -267,11 +292,62 @@ def check(
 @router.post("/claims", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
 def claim(body: ClaimIn, db: Db, user: CurrentUser) -> ClaimOut:
     created = create_claim(
-        db, user, body.work(), confirm=body.confirm, confirm_unlisted=body.confirm_unlisted
+        db,
+        user,
+        body.work(),
+        confirm=body.confirm,
+        confirm_unlisted=body.confirm_unlisted,
+        notes=body.notes,
     )
     db.commit()
     db.refresh(created)
-    return claim_out(db, created)
+    return claim_out(db, created, user)
+
+
+@router.patch("/claims/{claim_id}", response_model=ClaimOut)
+def edit(claim_id: int, body: ClaimEditIn, db: Db, user: CurrentUser) -> ClaimOut:
+    """Change a claim's season, variant or private notes (owner; managers: season
+    and variant of anyone's). Runs the same checks as a new claim."""
+    sent = body.model_fields_set
+    kwargs: dict = {}
+    if "season_number" in sent:
+        kwargs["season_number"] = body.season_number
+    if body.variant_key is not None:
+        kwargs["variant_key"] = _full_key(body.variant_key, body.qualifiers)
+    if "notes" in sent:
+        kwargs["notes"] = body.notes
+    edited, change = edit_claim(
+        db,
+        claim_id,
+        user,
+        confirm=body.confirm,
+        confirm_unlisted=body.confirm_unlisted,
+        **kwargs,
+    )
+    if change and edited.member_id != user.id:
+        activity.record(
+            db,
+            user,
+            "claim.edited",
+            activity.claim_target(edited),
+            change=change,
+            **activity.claim_details(db, edited),
+        )
+    db.commit()
+    return claim_out(db, edited, user)
+
+
+@router.delete("/claims/{claim_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete(claim_id: int, db: Db, user: CurrentUser) -> None:
+    """Remove a claim and its history (owner, unless completed; managers: any)."""
+    claim = db.get(Claim, claim_id)
+    # Read before the row goes; the entry outlives it.
+    target = activity.claim_target(claim) if claim else None
+    details = activity.claim_details(db, claim) | {"state": claim.state} if claim else {}
+    deleted = delete_claim(db, claim_id, user)
+    if deleted.member_id != user.id and target:
+        activity.record(db, user, "claim.deleted", target, **details)
+    db.commit()
 
 
 @router.post("/claims/{claim_id}/cancel", response_model=ClaimOut)
@@ -287,14 +363,14 @@ def cancel(claim_id: int, body: CancelIn, db: Db, user: CurrentUser) -> ClaimOut
             **activity.claim_details(db, canceled),
         )
     db.commit()
-    return claim_out(db, canceled)
+    return claim_out(db, canceled, user)
 
 
 @router.post("/claims/{claim_id}/renew", response_model=ClaimOut)
 def renew(claim_id: int, db: Db, user: CurrentUser) -> ClaimOut:
     renewed = renew_claim(db, claim_id, user)
     db.commit()
-    return claim_out(db, renewed)
+    return claim_out(db, renewed, user)
 
 
 @router.post("/claims/{claim_id}/extend", response_model=ClaimOut)
@@ -310,7 +386,7 @@ def extend(claim_id: int, body: ExtendIn, db: Db, manager: Manager) -> ClaimOut:
         **activity.claim_details(db, extended),
     )
     db.commit()
-    return claim_out(db, extended)
+    return claim_out(db, extended, manager)
 
 
 @router.get("/claims/active", response_model=list[ClaimOut])
@@ -321,7 +397,7 @@ def all_active(db: Db, _manager: Manager) -> list[ClaimOut]:
         .where(Claim.state == "active")
         .order_by(Claim.expires_at.asc().nulls_last(), Claim.created_at, Claim.id)
     ).all()
-    return claims_out(db, list(rows))
+    return claims_out(db, list(rows), _manager)
 
 
 @router.get("/me/claims", response_model=list[ClaimOut])
@@ -332,7 +408,7 @@ def my_claims(db: Db, user: CurrentUser) -> list[ClaimOut]:
         .where(Claim.member_id == user.id, Claim.state == "active")
         .order_by(Claim.expires_at.asc().nulls_last(), Claim.created_at.desc(), Claim.id.desc())
     ).all()
-    return claims_out(db, list(rows))
+    return claims_out(db, list(rows), user)
 
 
 # ---------------------------------------------------------------- history
@@ -386,7 +462,7 @@ def history(
         .offset((page - 1) * page_size)
     ).all()
     return HistoryPageOut(
-        total=total, page=page, page_size=page_size, items=claims_out(db, list(rows))
+        total=total, page=page, page_size=page_size, items=claims_out(db, list(rows), user)
     )
 
 
@@ -411,20 +487,20 @@ def _events(db: Db, claim_ids: list[int]) -> dict[int, list[EventOut]]:
     return out
 
 
-def _details(db: Db, claims: list[Claim]) -> list[ClaimDetailOut]:
+def _details(db: Db, claims: list[Claim], viewer: User) -> list[ClaimDetailOut]:
     events = _events(db, [c.id for c in claims])
     return [
         ClaimDetailOut(**base.model_dump(), events=events[base.id])
-        for base in claims_out(db, claims)
+        for base in claims_out(db, claims, viewer)
     ]
 
 
 @router.get("/claims/{claim_id}", response_model=ClaimDetailOut)
-def claim_detail(claim_id: int, db: Db, _user: CurrentUser) -> ClaimDetailOut:
+def claim_detail(claim_id: int, db: Db, user: CurrentUser) -> ClaimDetailOut:
     claim = db.get(Claim, claim_id)
     if claim is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such claim.")
-    return _details(db, [claim])[0]
+    return _details(db, [claim], user)[0]
 
 
 class SeasonOut(BaseModel):
@@ -476,6 +552,17 @@ class TitleHistoryOut(BaseModel):
     release_date: date | None = None
     poster_path: str | None = None
     imdb_id: str | None = None
+    overview: str | None = None
+    tagline: str | None = None
+    # TMDB's 0-10 average and the votes behind it.
+    vote_average: float | None = None
+    vote_count: int | None = None
+    # TMDB's release status ("Returning Series", ...).
+    status: str | None = None
+    # Minutes, movies only; episodes, series only.
+    runtime: int | None = None
+    episode_count: int | None = None
+    genres: list[str] = []
     # False once the title left the catalog.
     in_catalog: bool = True
     # Series only: TMDB's seasons plus unlisted ones with a claim or a release.
@@ -492,7 +579,7 @@ class TitleHistoryOut(BaseModel):
 
 @router.get("/titles/{media_type}/{tmdb_id}/history", response_model=TitleHistoryOut)
 def title_history(
-    media_type: MediaType, tmdb_id: int, db: Db, _user: CurrentUser
+    media_type: MediaType, tmdb_id: int, db: Db, user: CurrentUser
 ) -> TitleHistoryOut:
     """Every claim and release for a title, across seasons and variants."""
     entry = db.scalar(
@@ -533,6 +620,19 @@ def title_history(
                 EpisodeGroupOut(id=p.group_id, name=p.group_name, type=p.group_type, parts=[]),
             )
             group.parts.append(GroupPartOut.model_validate(p, from_attributes=True))
+    genres = list(
+        db.scalars(
+            select(CatalogGenre.name)
+            .join(
+                CatalogTitleGenre,
+                (CatalogTitleGenre.media_type == CatalogGenre.media_type)
+                & (CatalogTitleGenre.genre_id == CatalogGenre.id),
+            )
+            .where(CatalogTitleGenre.media_type == media_type, CatalogTitleGenre.tmdb_id == tmdb_id)
+            .where(CatalogGenre.name.is_not(None))
+            .order_by(CatalogGenre.name)
+        )
+    )
     profile = current_profile(db)
     releases = [
         {
@@ -558,10 +658,18 @@ def title_history(
         release_date=entry.release_date if entry else None,
         poster_path=entry.poster_path if entry else None,
         imdb_id=entry.imdb_id if entry else None,
+        overview=entry.overview if entry else None,
+        tagline=entry.tagline if entry else None,
+        vote_average=entry.vote_average if entry else None,
+        vote_count=entry.vote_count if entry else None,
+        status=entry.status if entry else None,
+        runtime=entry.runtime if entry else None,
+        episode_count=entry.episode_count if entry else None,
+        genres=genres,
         in_catalog=entry is not None,
         seasons=seasons,
         episode_groups=list(groups.values()),
-        claims=_details(db, claims),
+        claims=_details(db, claims, user),
         releases=releases,
         blocks=[
             TitleBlockOut.model_validate(b, from_attributes=True)

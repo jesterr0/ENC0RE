@@ -133,7 +133,7 @@ A member claimed a variant. No extra section.
 
 ## Event: `claim.canceled`, version 1 (1.1)
 
-The member canceled their claim, or a manager released it.
+The member canceled their claim, or a manager released it. Deleting an active claim (decision 0005) also sends this event, with `cancellation.reason` "Claim deleted."; the claim's id then no longer resolves.
 
 ```json
 {

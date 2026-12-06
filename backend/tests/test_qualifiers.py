@@ -18,6 +18,7 @@ from enc0re.matching.parser import parse
 from enc0re.models import CatalogSeason, CatalogTitle, Claim, Release, ReleaseSource, Sighting
 from enc0re.settings import set_setting
 from enc0re.variants import (
+    ATTRIBUTE_PRESETS,
     QUALIFIER_PRESETS,
     Profile,
     ProfileDef,
@@ -104,6 +105,32 @@ def test_stored_profiles_without_qualifiers_still_load():
 def test_invalid_qualifiers_are_rejected(bad):
     with pytest.raises(ValidationError):
         ProfileDef.model_validate(bad)
+
+
+def test_attribute_presets_build_a_profile_the_parser_can_fill():
+    definition = ProfileDef.model_validate(
+        {
+            "attributes": [a.model_dump() for a in ATTRIBUTE_PRESETS],
+            "variants": [
+                {"res": "1080p", "dr": "sdr"},
+                {"res": "2160p", "dr": "hdr10plus"},
+                {"res": "2160p", "dr": "dv"},
+            ],
+        }
+    )
+    p = Profile.build(1, definition)
+    assert p.label("dr=dv|res=2160p") == "2160p · Dolby Vision"
+    # Every value the parser reports for these attributes is a preset value.
+    for name, res, dr in [
+        ("Movie.2020.2160p.WEB-DL.DV-GRP", "2160p", "dv"),
+        ("Movie.2020.2160p.HDR10Plus-GRP", "2160p", "hdr10plus"),
+        ("Movie.2020.720p.HDTV-GRP", "720p", None),
+    ]:
+        found = parse(name).attributes
+        assert found["res"] == [res]
+        assert found.get("dr") == ([dr] if dr else None)
+        assert res in {v.key for v in ATTRIBUTE_PRESETS[0].values}
+        assert dr is None or dr in {v.key for v in ATTRIBUTE_PRESETS[1].values}
 
 
 def test_presets_validate_and_sit_outside_the_cap():

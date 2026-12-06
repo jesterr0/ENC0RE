@@ -1,4 +1,4 @@
-"""Claim creation, eligibility, and cancellation.
+"""Claim creation, eligibility, editing, cancellation, and deletion.
 
 `check_work()` is the one eligibility calculation. The claim form shows its
 result and `create_claim()` enforces it (PROJECT_PLAN.md: "Use the same
@@ -19,13 +19,21 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 from psycopg.errors import UniqueViolation
-from sqlalchemy import func, insert, select, text, update
+from sqlalchemy import delete, func, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from enc0re.blocks import covering
 from enc0re.event_types import CLAIM_CANCELED, CLAIM_CREATED, CLAIM_EXPIRED, CLAIM_RENEWED
-from enc0re.models import CatalogSeason, CatalogTitle, Claim, ClaimEvent, Release, User
+from enc0re.models import (
+    CatalogSeason,
+    CatalogTitle,
+    Claim,
+    ClaimEvent,
+    ContributionEntry,
+    Release,
+    User,
+)
 from enc0re.outbox import publish, username
 from enc0re.releases import counts as release_counts
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
@@ -235,14 +243,54 @@ def create_claim(
     *,
     confirm: bool = False,
     confirm_unlisted: bool = False,
+    notes: str | None = None,
 ) -> Claim:
     """Create a claim. `confirm` accepts an existing release (rule "warn");
-    `confirm_unlisted` accepts a season number TMDB doesn't list."""
+    `confirm_unlisted` accepts a season number TMDB doesn't list; `notes` are
+    the member's private notes."""
     db.execute(text("SELECT pg_advisory_xact_lock_shared(:id)"), {"id": PROFILE_LOCK_ID})
     # Serialises this member's claim attempts so the limit check holds.
     db.execute(select(User.id).where(User.id == member.id).with_for_update())
 
     elig = check_work(db, member, work)
+    _enforce(elig, work, confirm=confirm, confirm_unlisted=confirm_unlisted)
+
+    claim = Claim(
+        member_id=member.id,
+        media_type=work.media_type,
+        tmdb_id=work.tmdb_id,
+        season_number=work.season_number,
+        variant_key=work.variant_key,
+        profile_version=current_profile(db).version,
+        title_snapshot=elig.title,
+        expires_at=_new_expiry(db),
+        notes=clean_notes(notes),
+    )
+    try:
+        with db.begin_nested():
+            db.add(claim)
+    except IntegrityError as exc:
+        if not _is_active_work_violation(exc):
+            raise
+        raise _taken(db, work) from None
+    db.refresh(claim)
+    _event(db, claim, "created", member.id)
+    return claim
+
+
+MAX_NOTES = 1000
+
+
+def clean_notes(notes: str | None) -> str | None:
+    if notes is None or not notes.strip():
+        return None
+    if len(notes) > MAX_NOTES:
+        raise ClaimError(422, "notes_too_long", f"Notes have at most {MAX_NOTES:,} characters.")
+    return notes.strip()
+
+
+def _enforce(elig: Eligibility, work: Work, *, confirm: bool, confirm_unlisted: bool) -> None:
+    """Raise the first rule that stops `work`, or a confirmation it still needs."""
     if (err := elig.blocked_reason) is not None:
         raise err
     if not elig.season_listed and not confirm_unlisted:
@@ -260,37 +308,120 @@ def create_claim(
             releases=len(elig.releases),
         )
 
-    claim = Claim(
-        member_id=member.id,
-        media_type=work.media_type,
-        tmdb_id=work.tmdb_id,
-        season_number=work.season_number,
-        variant_key=work.variant_key,
-        profile_version=current_profile(db).version,
-        title_snapshot=elig.title,
-        expires_at=_new_expiry(db),
+
+def _taken(db: Session, work: Work) -> ClaimError:
+    """Another member's claim committed between the check and the write."""
+    owner = db.execute(
+        select(User.username, Claim.created_at)
+        .join(User, User.id == Claim.member_id)
+        .where(Claim.state == "active", *work.scope_filter(Claim))
+    ).first()
+    return ClaimError(
+        409,
+        "taken",
+        f"{owner.username if owner else 'Someone'} already claimed this.",
+        owner=owner.username if owner else None,
+        owner_since=owner.created_at.isoformat() if owner else None,
     )
-    try:
-        with db.begin_nested():
-            db.add(claim)
-    except IntegrityError as exc:
-        if not _is_active_work_violation(exc):
-            raise
-        # Another member's claim committed between the check and the insert.
-        owner = db.execute(
-            select(User.username, Claim.created_at)
-            .join(User, User.id == Claim.member_id)
-            .where(Claim.state == "active", *work.scope_filter(Claim))
-        ).first()
-        raise ClaimError(
-            409,
-            "taken",
-            f"{owner.username if owner else 'Someone'} already claimed this.",
-            owner=owner.username if owner else None,
-            owner_since=owner.created_at.isoformat() if owner else None,
-        ) from None
+
+
+_KEEP = object()
+
+
+def _scope_label(season_number: int | None, label: str) -> str:
+    return label if season_number is None else f"Season {season_number} · {label}"
+
+
+def edit_claim(
+    db: Session,
+    claim_id: int,
+    actor: User,
+    *,
+    season_number: int | None | object = _KEEP,
+    variant_key: str | object = _KEEP,
+    notes: str | None | object = _KEEP,
+    confirm: bool = False,
+    confirm_unlisted: bool = False,
+) -> tuple[Claim, str | None]:
+    """Change a claim's season, variant or notes; arguments left out keep theirs.
+
+    The owner may change their own claim; a manager anyone's season and variant,
+    but only the owner touches the private notes. The season and variant change
+    only on an active claim, and the new unit of work must pass the same rules
+    as a new claim, except the active-claim limit (it is the same claim).
+    Returns the claim and a description of the change ("2160p → 2160p · DV"),
+    None when only the notes changed.
+    """
+    db.execute(text("SELECT pg_advisory_xact_lock_shared(:id)"), {"id": PROFILE_LOCK_ID})
+    claim = _locked_claim(db, claim_id)
+    own = claim.member_id == actor.id
+    if not own and not actor.is_manager:
+        raise ClaimError(403, "forbidden", "Only the claim's owner or a manager can edit it.")
+    if notes is not _KEEP:
+        if not own:
+            raise ClaimError(403, "forbidden", "Only the claim's owner can edit its notes.")
+        claim.notes = clean_notes(notes)  # type: ignore[arg-type]
+
+    season = claim.season_number if season_number is _KEEP else season_number
+    key = claim.variant_key if variant_key is _KEEP else variant_key
+    change = None
+    if (season, key) != (claim.season_number, claim.variant_key):
+        _require_active(claim)
+        work = Work(claim.media_type, claim.tmdb_id, season, key)  # type: ignore[arg-type]
+        owner = db.get(User, claim.member_id)
+        assert owner is not None
+        elig = check_work(db, owner, work)
+        elig.claim_limit = None
+        _enforce(elig, work, confirm=confirm, confirm_unlisted=confirm_unlisted)
+        profile = current_profile(db)
+        change = (
+            f"{_scope_label(claim.season_number, profile.label_or_key(claim.variant_key))}"
+            f" → {_scope_label(work.season_number, elig.variant_label)}"
+        )
+        try:
+            with db.begin_nested():
+                claim.season_number = work.season_number
+                claim.variant_key = work.variant_key
+                claim.profile_version = profile.version
+                db.flush()
+        except IntegrityError as exc:
+            if not _is_active_work_violation(exc):
+                raise
+            raise _taken(db, work) from None
+    db.flush()
     db.refresh(claim)
-    _event(db, claim, "created", member.id)
+    if change:
+        _event(db, claim, "edited", actor.id, change)
+    return claim, change
+
+
+def delete_claim(db: Session, claim_id: int, actor: User) -> Claim:
+    """Remove a claim and its history for good.
+
+    The owner may delete their own claim unless it is completed (a completed
+    claim is the group's record of a release and carries contribution points);
+    a manager may delete any claim, and a completed one takes its points with
+    it. Consumers hear of an active claim's deletion as a cancellation. Returns
+    the deleted (detached) claim for the caller's audit entry.
+    """
+    claim = _locked_claim(db, claim_id)
+    own = claim.member_id == actor.id
+    if not own and not actor.is_manager:
+        raise ClaimError(403, "forbidden", "Only the claim's owner or a manager can delete it.")
+    if claim.state == "completed" and not actor.is_manager:
+        raise ClaimError(
+            409, "completed", "A completed claim stays in the history; ask a manager to remove it."
+        )
+    if claim.state == "active":
+        publish(
+            db,
+            claim,
+            CLAIM_CANCELED,
+            cancellation={"actor": username(db, actor.id), "reason": "Claim deleted."},
+        )
+    db.execute(delete(ContributionEntry).where(ContributionEntry.claim_id == claim.id))
+    db.delete(claim)
+    db.flush()
     return claim
 
 

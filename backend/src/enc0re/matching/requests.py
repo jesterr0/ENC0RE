@@ -35,9 +35,10 @@ from enc0re.matching.match import (
     _identity,
     _titles,
     project_evidence,
+    read_name,
     tolerance,
 )
-from enc0re.matching.parser import Evidence, evidence_for
+from enc0re.matching.parser import Evidence
 from enc0re.matching.queue import BATCH, MAX_ATTEMPTS, retry_delay
 from enc0re.models import CatalogTitle, ReleaseSource, TrackerRequest
 from enc0re.outbox import iso, publish_event
@@ -79,8 +80,7 @@ def decide_request(
     db: Session, req: TrackerRequest, *, profile: Profile | None = None
 ) -> RequestDecision:
     profile = profile or current_profile(db)
-    qualifiers = profile.definition.qualifiers
-    evidence = evidence_for(req.name, req.evidence, qualifiers)
+    evidence = read_name(profile, req.name, req.evidence)
 
     def review(reason: str, detail: str | None = None) -> RequestDecision:
         return RequestDecision("unresolved", reason, evidence, detail)
@@ -94,7 +94,7 @@ def decide_request(
         if problem:
             return review(problem)
     if titles := _titles(db, media_type, tmdb_id):
-        evidence = evidence_for(req.name, req.evidence, qualifiers, titles)
+        evidence = read_name(profile, req.name, req.evidence, titles)
     elif given:
         return review("unknown_title", "The title a manager set is not in the catalog.")
 

@@ -42,6 +42,15 @@ class CatalogTitle(Base):
     vote_count: Mapped[int | None] = mapped_column(BigInteger)
     imdb_id: Mapped[str | None] = mapped_column(String(16))
     poster_path: Mapped[str | None] = mapped_column(String(255))
+    overview: Mapped[str | None] = mapped_column(Text)
+    tagline: Mapped[str | None] = mapped_column(Text)
+    vote_average: Mapped[float | None]
+    # TMDB's release status ("Released", "Returning Series", ...).
+    status: Mapped[str | None] = mapped_column(String(64))
+    # Minutes; movies only.
+    runtime: Mapped[int | None] = mapped_column(Integer)
+    # Series only.
+    episode_count: Mapped[int | None] = mapped_column(Integer)
 
     __table_args__ = (
         # Lets Browse walk titles in display order and stop after one page.

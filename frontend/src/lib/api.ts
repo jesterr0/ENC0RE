@@ -615,9 +615,13 @@ export interface LinkInfo {
 	group_name: string;
 }
 
+/** A value of an attribute or a qualifier. The parser finds it by its label or
+ * an alias, as whole words, ignoring case and punctuation. */
 export interface ValueDef {
 	key: string;
 	label: string;
+	/** Release-name spellings the parser matches, besides the label. */
+	aliases: string[];
 }
 
 export interface AttributeDef {
@@ -627,11 +631,29 @@ export interface AttributeDef {
 	default: string | null;
 }
 
-export interface QualifierValueDef {
-	key: string;
-	label: string;
-	/** Release-name spellings the parser matches, besides the label. */
-	aliases: string[];
+export type QualifierValueDef = ValueDef;
+
+/** How matching reads one release name against a profile (POST /variant-profile/try). */
+export interface NameTrial {
+	attributes: Record<string, string[]>;
+	group: string | null;
+	scope: string | null;
+	season: number | null;
+	outcome: 'ok' | 'ambiguous' | 'none' | 'missing';
+	variants: ProfileVariant[];
+	missing: string | null;
+}
+
+/** PATCH /claims/{id}: fields left out keep their value. */
+export interface ClaimEdit {
+	season_number?: number | null;
+	/** The base variant; `qualifiers` go with it. */
+	variant_key?: string;
+	qualifiers?: Record<string, string>;
+	/** The owner only; null clears them. */
+	notes?: string | null;
+	confirm?: boolean;
+	confirm_unlisted?: boolean;
 }
 
 export interface QualifierDef {
@@ -670,6 +692,7 @@ export interface Group {
 		version: number;
 		definition: ProfileDef;
 		variants: ProfileVariant[];
+		attribute_presets: AttributeDef[];
 		qualifier_presets: QualifierDef[];
 	};
 }
@@ -693,7 +716,15 @@ export interface ProfileChange {
 }
 
 export interface ClaimEventInfo {
-	kind: 'created' | 'renewed' | 'extended' | 'canceled' | 'expired' | 'completed' | 'withdrawn';
+	kind:
+		| 'created'
+		| 'renewed'
+		| 'extended'
+		| 'canceled'
+		| 'expired'
+		| 'completed'
+		| 'withdrawn'
+		| 'edited';
 	actor: string | null;
 	reason: string | null;
 	expires_at: string | null;
@@ -749,6 +780,18 @@ export interface TitleHistory {
 	release_date: string | null;
 	poster_path: string | null;
 	imdb_id: string | null;
+	overview: string | null;
+	tagline: string | null;
+	/** TMDB's 0-10 average and the votes behind it. */
+	vote_average: number | null;
+	vote_count: number | null;
+	/** TMDB's release status, e.g. "Returning Series". */
+	status: string | null;
+	/** Minutes; movies only. */
+	runtime: number | null;
+	/** Series only. */
+	episode_count: number | null;
+	genres: string[];
 	/** False once the title left the catalog. */
 	in_catalog: boolean;
 	seasons: TitleSeason[];
@@ -930,6 +973,8 @@ export interface ClaimInfo extends WorkRef {
 	closed_at: string | null;
 	close_reason: string | null;
 	completion: Completion | null;
+	/** The owner's private notes; null for everyone else. */
+	notes: string | null;
 }
 
 /** What completed a claim (automatic: the matched release; manual: maybe nothing). */
@@ -1398,16 +1443,30 @@ export const api = {
 	},
 	createClaim: (
 		work: WorkRef,
-		confirm = false,
-		confirmUnlisted = false,
-		qualifiers: Record<string, string> = {}
+		opts: {
+			confirm?: boolean;
+			confirmUnlisted?: boolean;
+			qualifiers?: Record<string, string>;
+			notes?: string | null;
+		} = {}
 	) =>
 		request<ClaimInfo>('POST', '/claims', {
 			...work,
-			qualifiers: Object.fromEntries(Object.entries(qualifiers).filter(([, v]) => v)),
-			confirm,
-			confirm_unlisted: confirmUnlisted
+			qualifiers: Object.fromEntries(Object.entries(opts.qualifiers ?? {}).filter(([, v]) => v)),
+			confirm: opts.confirm ?? false,
+			confirm_unlisted: opts.confirmUnlisted ?? false,
+			notes: opts.notes || null
 		}),
+	editClaim: (id: number, edit: ClaimEdit) =>
+		request<ClaimInfo>('PATCH', `/claims/${id}`, {
+			...edit,
+			...(edit.qualifiers && {
+				qualifiers: Object.fromEntries(Object.entries(edit.qualifiers).filter(([, v]) => v))
+			})
+		}),
+	deleteClaim: (id: number) => request<void>('DELETE', `/claims/${id}`),
+	tryName: (name: string, definition?: ProfileDef) =>
+		request<NameTrial>('POST', '/variant-profile/try', { name, definition: definition ?? null }),
 	cancelClaim: (id: number, reason?: string) =>
 		request<ClaimInfo>('POST', `/claims/${id}/cancel`, { reason: reason || null }),
 	history: (q: URLSearchParams) => request<HistoryPage>('GET', `/claims/history?${q}`),

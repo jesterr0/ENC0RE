@@ -99,6 +99,9 @@
 						{#if c.completion}
 							<div class="small"><CompletionNote completion={c.completion} /></div>
 						{/if}
+						{#if c.notes}
+							<div class="small notes"><span class="muted">Your notes:</span> {c.notes}</div>
+						{/if}
 					</div>
 					<span class="badge state-{c.state}">{c.state}</span>
 				</li>
@@ -119,6 +122,9 @@
 <style>
 	main {
 		--page-width: 56rem;
+	}
+	.notes {
+		white-space: pre-line;
 	}
 	.filters {
 		display: flex;

@@ -14,8 +14,11 @@ branch_labels = None
 depends_on = None
 
 OLD_KINDS = "kind IN ('created', 'renewed', 'extended', 'canceled', 'expired', 'completed')"
+# 'edited' (a member or manager changed a claim's variant or season) came
+# before the first release, so it rides along here.
 NEW_KINDS = (
-    "kind IN ('created', 'renewed', 'extended', 'canceled', 'expired', 'completed', 'withdrawn')"
+    "kind IN ('created', 'renewed', 'extended', 'canceled', 'expired', 'completed', 'withdrawn',"
+    " 'edited')"
 )
 
 
@@ -41,7 +44,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("DELETE FROM claim_event WHERE kind = 'withdrawn'")
+    op.execute("DELETE FROM claim_event WHERE kind IN ('withdrawn', 'edited')")
     op.drop_constraint(op.f("ck_claim_event_kind"), "claim_event", type_="check")
     op.create_check_constraint(op.f("ck_claim_event_kind"), "claim_event", OLD_KINDS)
     op.drop_index("ix_sighting_withdrawn_release", table_name="sighting")
