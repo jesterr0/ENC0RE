@@ -1,4 +1,4 @@
-"""G9 slice 2: matching tracker requests and marking the ones a release covers."""
+"""Tracker requests: matching tracker requests and marking the ones a release covers."""
 
 from __future__ import annotations
 

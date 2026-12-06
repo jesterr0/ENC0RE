@@ -1,4 +1,4 @@
-"""G15 stats page (docs/scope/stats.md)."""
+"""Stats page (docs/scope/stats.md)."""
 
 from __future__ import annotations
 

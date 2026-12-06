@@ -27,7 +27,7 @@ Work means completed claims. Nothing else earns points in this version.
 | Notices | In-app notice to the member on entering "at risk" and "below" (once per change). No email (PROJECT_PLAN). A later notification-channel extension can subscribe to the same events. |
 | Rule changes | Apply to future entries only. Existing entries keep their points; a manager can recompute a member's entries on purpose. |
 | Enabling late | On first enable, an optional backfill creates entries from past completions under the current rules. |
-| API | When enabled, "who am I" (G5) includes active points, all-time points and status. |
+| API | When enabled, "who am I" (personal API tokens) includes active points, all-time points and status. |
 
 ## Settings (defaults)
 
@@ -39,7 +39,7 @@ Leaderboards, rewards, automatic demotion or removal, points for anything other 
 
 ## Depends on
 
-Member labels (G10) for per-label minimums only; the module ships without them using the site-wide minimum. Personal API tokens (G5) for the API field.
+Member labels for per-label minimums only; the module ships without them using the site-wide minimum. Personal API tokens for the API field.
 
 ## Tests
 

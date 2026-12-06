@@ -1,4 +1,4 @@
-"""Tracker requests (docs/scope/request-sources.md, gap G9).
+"""Tracker requests (docs/scope/request-sources.md).
 
 Revision ID: 0016
 Revises: 0015

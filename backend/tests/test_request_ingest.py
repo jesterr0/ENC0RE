@@ -1,4 +1,4 @@
-"""G9: tracker requests in, release source contract 1.4 (docs/scope/request-sources.md)."""
+"""Tracker requests in, release source contract 1.4 (docs/scope/request-sources.md)."""
 
 from __future__ import annotations
 

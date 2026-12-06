@@ -1,6 +1,6 @@
 # Changelog
 
-Enc0re's core follows [Semantic Versioning](https://semver.org/). The version lives in `backend/pyproject.toml`; `enc0re --version` and `GET /api/version` report it, and a `vX.Y.Z` tag publishes the image `ghcr.io/jesterr0/enc0re` as `X.Y.Z`, `X.Y` and `latest`. A pre-release tag (`vX.Y.Z-dev.N`) publishes only `X.Y.Z-dev.N`; `enc0re --version` shows it as Python spells it (`X.Y.Z.devN`).
+Enc0re's core follows [Semantic Versioning](https://semver.org/). The version lives in `backend/pyproject.toml`; `enc0re --version` and `GET /api/version` report it, and a version tag `X.Y.Z` (a leading `v`, as in `vX.Y.Z`, is accepted too) publishes the image `ghcr.io/jesterr0/enc0re` as `X.Y.Z`, `X.Y` and `latest`. A pre-release tag (`X.Y.Z-dev.N`) publishes only `X.Y.Z-dev.N`; `enc0re --version` shows it as Python spells it (`X.Y.Z.devN`).
 
 Extensions (release sources, completion consumers) depend on the contract versions, not on the core version. `GET /api/version` lists the contract versions this core supports. The reference adapter in `adapters/reference/` is versioned on its own.
 

@@ -1,5 +1,5 @@
 # ruff: noqa: F811
-"""G9 slice 3 (backend): the Requests list, badges in Browse and Suggestions, the claim
+"""Tracker requests (backend): the Requests list, badges in Browse and Suggestions, the claim
 form, the title page, the review queue and the strip setting."""
 
 from __future__ import annotations

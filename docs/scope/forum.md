@@ -79,7 +79,7 @@ Rules:
 
 **News on the site (decision 3).** A category marked "News" gets its latest 3 published topics shown above Browse, each with title, author, time and the first paragraph; a "Dismiss" per member hides one until the next. Without such a category nothing shows.
 
-**Events (decision 4): none in the first version.** Added afterwards as gap G12 (2026-12-03): `forum.topic_published`, consumer contract 1.4 (1.3 went to G4), sent for every category with `category.announce` and `category.visibility` in the payload, as `tool.released` carries `release.announce`; see `docs/contracts/completion-event.md`. The original note:
+**Events (decision 4): none in the first version.** Added afterwards (2026-12-03): `forum.topic_published`, consumer contract 1.4 (1.3 went to episode counts in `claim.completed`), sent for every category with `category.announce` and `category.visibility` in the payload, as `tool.released` carries `release.announce`; see `docs/contracts/completion-event.md`. The original note:
 - Every way a topic becomes visible (created published, or a draft published) goes through one function, `forum.publish_topic()`, inside the caller's transaction. An event would be written there with `outbox.publish_event()`, as `tool.released` is.
 - A later `forum.topic_published` would be consumer contract 1.3, opt-in, with a per-category "announce" setting and a payload of category (id, name, slug) and topic (id, title, relative `path`, author, `published_at`, Markdown body). Nothing of that is built now: no column, no event type, no contract change.
 
@@ -111,7 +111,7 @@ Rules:
 
 ## Decisions (owner, 2026-12-03)
 
-1. **Who moderates:** a "Forum moderator" tick on member labels (G10). Members with such a label moderate every category; managers always do. No new role. (Declined: managers only; per-category moderators.)
+1. **Who moderates:** a "Forum moderator" tick on member labels. Members with such a label moderate every category; managers always do. No new role. (Declined: managers only; per-category moderators.)
 2. **Categories:** per category, "who can start topics" (members or moderators only) and "replies on/off", **and** a "visible to moderators only" option for a staff room.
 3. **News:** drafts for any topic (only the author and moderators see them until published), plus a per-category "News" tick that shows its latest 3 topics above Browse, dismissable per member.
 4. **Events:** none yet ("build it with it in mind, but don't hook things up for posts just yet"). See "Events".
@@ -127,7 +127,7 @@ Rules:
 - Per-label category visibility (beyond decision 2's alternative).
 - Post history (only "edited by … at …").
 - Rate limits and spam filters (members are invited).
-- Importing an old forum (G8's import format could add it later).
+- Importing an old forum (a later import format could add it).
 - Events and a read API (decisions 4 and 6).
 
 ## Tests

@@ -1,4 +1,4 @@
-"""Forum category "Announce" flag for forum.topic_published (gap G12).
+"""Forum category "Announce" flag for forum.topic_published.
 
 Revision ID: 0011
 Revises: 0010

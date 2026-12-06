@@ -2,7 +2,7 @@
 
 **First release goal.** A group can install the platform, configure the releases its members can claim, connect a tracker adapter it maintains, and upgrade the core while keeping its adapter, settings, and history. The primary member workflow is to find a title, declare work in progress, and have the claim cleared automatically when the matching release appears.
 
-**Status.** Milestones 0–4, the design pass and the work scoped in `docs/scope/` are done. The first release, `v0.1.0`, is the current state of the repository and is not tagged yet. The product is named **Enc0re**. The codebase is fully group-agnostic. It contains no group names, group-specific tracker code, or group-specific imports.
+**Status.** Milestones 0–4, the design pass and the work scoped in `docs/scope/` are done. The first release, `0.1.0`, is the current state of the repository and is not tagged yet. The product is named **Enc0re**. The codebase is fully group-agnostic. It contains no group names, group-specific tracker code, or group-specific imports.
 
 **How to read this plan.** Items in the decision tables are settled unless they appear under [Open questions](#open-questions). Do not build anything listed under [Not in the first release](#not-in-the-first-release). When a requirement is unclear, stop and add it to Open questions instead of choosing silently.
 
@@ -99,7 +99,7 @@ Groups can enable these independently. Keep membership, permissions, and navigat
 | News | Authorized staff draft, preview, and publish announcements. Display published posts on the site with author and timestamp. | A draft stays private until publication. A group can disable News without affecting claims. |
 | Basic forum | Categories, topics, replies, and moderation permissions. Include locking and pinning topics. | Members can discuss a release and moderators can lock a topic. Permissions apply to both the page and API. |
 
-**Owner, 2026-12-03:** News is folded into the forum (a news category there) rather than a module of its own; Tools comes first (gap G7, `docs/scope/tools.md`).
+**Owner, 2026-12-03:** News is folded into the forum (a news category there) rather than a module of its own; Tools comes first (`docs/scope/tools.md`).
 
 Use Tools and News to learn which module interfaces actually need to be public. Document stable interfaces before asking third parties to rely on them. An initial tracker extension API does not imply that every internal screen or database table is supported for extension use.
 
@@ -148,7 +148,7 @@ None open (2026-12-02).
 | Chronology tolerance window. | 0 by default. Sources send timestamps with an offset (UTC is easiest), so a release published after the claim completes it at once. Managers can widen it in Settings for a source with unreliable clocks. |
 | What happens before a manager sets the group's release tags (`matching.group_tags`)? | Every sighting goes to review; nothing completes automatically until the site is set up. |
 | Do sightings from an enabled but untrusted source count as an existing release (Browse, Suggestions, claim form)? | No. They wait in the review queue until a manager confirms them (or, later, another confirmation path such as an API). A confirmed sighting is matched as if its source were trusted. Marking a source trusted re-matches its waiting sightings. |
-| Do sightings from an observe-only source count as an existing release? (2026-12-03, G2) | Yes. They pass the same group and identity checks; they never complete a claim and never go to review. |
+| Do sightings from an observe-only source count as an existing release? (2026-12-03) | Yes. They pass the same group and identity checks; they never complete a claim and never go to review. |
 | A trusted sighting published before the claim (earlier than creation minus the tolerance). | Recorded as a release; the claim stays open, no review item. |
 
 **Next implementation task:** run milestone 0. Exercise the query "show seasons in this genre that still need an unclaimed 1080p release" against a representative catalog. The result determines the data boundary before the team commits to the scaffold and a full browse UI.

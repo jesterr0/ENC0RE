@@ -10,8 +10,8 @@ Differences from this note, as built:
 - `GET /api/session` also has `tools_acknowledgments`, and every session response (login, setup, invite, reset) now carries the module flags.
 
 Owner's shape (2026-12-03):
-- G7 is a streamlined **Tools** module. It does the same job as the tool directories groups run today, with less to build.
-- **News moves to the forum.** The forum gets its own scope note later, so News is not part of G7.
+- This is a streamlined **Tools** module. It does the same job as the tool directories groups run today, with less to build.
+- **News moves to the forum.** The forum gets its own scope note later, so News is not part of Tools.
 - Announcements go out as **events to extensions**, not through a webhook in core.
 - **Only managers** write.
 
@@ -81,7 +81,7 @@ The newest release is the latest one created. Version strings are never compared
 
 **Events (consumer contract 1.2).**
 - A new release publishes `tool.released` through the outbox, in the same transaction as the release.
-- Consumers opt in by naming the type in `events`, as G11's types work.
+- Consumers opt in by naming the type in `events`, as the claim lifecycle event types work.
 - A chat announcer (Matrix, Discord or other) can be implemented as an extension.
 - Payload, version 1:
 

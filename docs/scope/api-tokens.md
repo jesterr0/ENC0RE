@@ -3,7 +3,7 @@
 Status: **built** 2026-12-03 (approved in outline by the owner). Contract: `docs/contracts/read-api.md`.
 
 **What differed from the proposal below:**
-- `GET /api/v1/releases` is **not** in 1.0: the members' releases list it returns arrives with G2 (observe-only sources), and the endpoint is added then as read API 1.1. Likewise labels (G10) and contribution standing are not on `/me` yet; each module adds its field as a minor version.
+- `GET /api/v1/releases` is **not** in 1.0: the members' releases list it returns arrives with observe-only sources, and the endpoint is added then as read API 1.1. Likewise member labels and contribution standing are not on `/me` yet; each module adds its field as a minor version.
 - `/me` returns `id`, `username`, `role`, `member_since` and `group.name`.
 - `/titles/...` returns `works`: one entry per season and variant with `state` (`open` / `claimed` / `released`, released winning as on Browse), `released`, and the active `claim`; plus `seasons`, `variants`, `releases`. Claim history and events stay on the browser's title page.
 - Revoking deletes the token's row, so reactivating a deactivated member does not bring tokens back. `last_used_at` is written at most once a minute.
@@ -28,9 +28,9 @@ Members' own tools (an uploader plugin, scripts) need to check that the person r
 
 | Endpoint | Returns |
 | --- | --- |
-| `GET /api/v1/me` | `200` with username, role, labels (G10, when present), contribution standing (when the module is on); `401` for a missing, revoked or deactivated token. This is the "is this a member" check. |
+| `GET /api/v1/me` | `200` with username, role, member labels (when present), contribution standing (when the module is on); `401` for a missing, revoked or deactivated token. This is the "is this a member" check. |
 | `GET /api/v1/claims` | The token owner's claims, filter by state; paginated. |
-| `GET /api/v1/releases` | The members' releases list (G2) with the same filters. |
+| `GET /api/v1/releases` | The members' releases list (observe-only sources) with the same filters. |
 | `GET /api/v1/titles/{media_type}/{tmdb_id}` | Title, seasons, variants with availability and active claims (what the title page shows). |
 
 ## Out of scope

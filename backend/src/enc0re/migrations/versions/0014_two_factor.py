@@ -1,4 +1,4 @@
-"""Two-factor login (docs/scope/two-factor.md, gap G16).
+"""Two-factor login (docs/scope/two-factor.md).
 
 Revision ID: 0014
 Revises: 0013

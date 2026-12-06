@@ -1,4 +1,4 @@
-"""Withdrawn sightings (docs/scope/withdrawn-sightings.md, gap G17).
+"""Withdrawn sightings (docs/scope/withdrawn-sightings.md).
 
 Revision ID: 0015
 Revises: 0014

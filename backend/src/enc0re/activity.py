@@ -1,4 +1,4 @@
-"""Manager activity log (docs/scope/activity-log.md, gap G14).
+"""Manager activity log (docs/scope/activity-log.md).
 
 `record()` adds an entry in the caller's transaction, so an action that rolls
 back leaves none. Every action key is listed in `ACTIONS` with its area and a

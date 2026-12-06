@@ -36,7 +36,7 @@ A group has no view of its own output. Members and managers can page through `/h
 1. **Who sees what:** every member sees the whole page, including per-member completion counts; contribution points per member are managers only (members already see only their own points). *(Recommended.)* Claims and their owners are already visible to members, so the counts reveal nothing new, and a visible tally is the point of the page. Alternative: the per-member table for managers only.
 2. **What "releases" means:** the group's `release` rows only. *(Recommended.)* Other groups' releases are not stored as releases at all (a sighting without the group's tag stays a sighting), so there is nothing else to count.
 3. **Completions unit:** show movies, seasons and episodes side by side, sort by completions (movies + seasons). *(Recommended.)* Alternative: a single "items" number, or episodes as the main measure; a season of 22 episodes and a movie are not the same amount of work, which is why both stay visible.
-4. **Month boundaries:** UTC. *(Recommended.)* The core has no group time zone setting; adding one only for this would move a few completions near midnight on the last day of a month. Alternative: a `group.timezone` setting used here (and later by G13).
+4. **Month boundaries:** UTC. *(Recommended.)* The core has no group time zone setting; adding one only for this would move a few completions near midnight on the last day of a month. Alternative: a `group.timezone` setting used here (and later by notifications).
 5. **Storage:** none; compute on each request. *(Recommended.)* The tables are small (a group completes hundreds of claims a year, not millions). A monthly rollup table can come later if the page gets slow.
 
 ## Out of scope

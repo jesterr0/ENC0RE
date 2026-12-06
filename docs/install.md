@@ -10,10 +10,10 @@ You need:
 
 ## 1. Get the files
 
-Make a directory for the installation and put the repository's files for the release you want in it, at its tag, e.g. `v0.1.0`. Only `compose.yaml`, `.env.example` and `deploy/` are needed to run a published image; the whole tree is needed to build one.
+Make a directory for the installation and put the repository's files for the release you want in it, at its tag, e.g. `0.1.0`. Only `compose.yaml`, `.env.example` and `deploy/` are needed to run a published image; the whole tree is needed to build one.
 
 ```sh
-git clone --branch v0.1.0 <repository URL> enc0re
+git clone --branch 0.1.0 <repository URL> enc0re
 cd enc0re
 ```
 
@@ -197,7 +197,7 @@ docker compose exec web enc0re reset-two-factor <name>
 
 1. Read [CHANGELOG.md](../CHANGELOG.md) from your version up to the new one.
 2. Make a backup (see [Backups](#backups)).
-3. Update the files from step 1 to the new tag (`git fetch --tags && git checkout vX.Y.Z`) and set the new `ENC0RE_IMAGE` tag in `.env`.
+3. Update the files from step 1 to the new tag (`git fetch --tags && git checkout X.Y.Z`) and set the new `ENC0RE_IMAGE` tag in `.env`.
 4. `docker compose pull && docker compose up -d`. Migrations run on start. When you build the image yourself, `docker compose build && docker compose up -d` instead; with extensions in a derived image, change its base too ([extensions.md](extensions.md#installing-into-an-installation)).
 
 Going back to an older version after its migrations ran is not supported; restore the backup instead.

@@ -58,7 +58,7 @@ The member's row on Members gets an "Activity" link that opens `/activity?target
 - Worker actions (expiry, automatic completion, catalog refresh).
 - Events for extensions (`activity.*`) and read API access.
 - Export (CSV) and pruning.
-- Notifications about entries (G13).
+- Notifications about entries.
 
 ## Tests
 

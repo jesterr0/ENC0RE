@@ -1,4 +1,4 @@
-"""Manager activity log (docs/scope/activity-log.md, gap G14).
+"""Manager activity log (docs/scope/activity-log.md).
 
 Revision ID: 0013
 Revises: 0011

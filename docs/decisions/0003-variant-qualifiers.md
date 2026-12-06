@@ -1,6 +1,6 @@
 # 0003: Variant qualifiers (cuts and extras)
 
-Status: **accepted** (owner approved the scope in outline, 2026-12-03; built 2026-12-03). Scope: `docs/scope/variant-qualifiers.md` (gap G1).
+Status: **accepted** (owner approved the scope in outline, 2026-12-03; built 2026-12-03). Scope: `docs/scope/variant-qualifiers.md`.
 
 ## Decision
 

@@ -1,4 +1,4 @@
-"""G1: variant qualifiers (cuts, extras) outside the enumerated variants.
+"""Variant qualifiers (cuts, extras) outside the enumerated variants.
 
 docs/scope/variant-qualifiers.md, docs/decisions/0003-variant-qualifiers.md.
 """

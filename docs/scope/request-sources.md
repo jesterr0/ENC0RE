@@ -16,7 +16,7 @@ Trackers let users ask for a release ("requests"), often with a reward in the tr
   - `status`: `open`, `pending` (a fill submitted, waiting for the tracker's approval) or `filled`, as the tracker says (decision 2)
   - optional `claimed_on_tracker` (bool), `reward` `{"amount": 125000, "unit": "BON"}`
   - Nothing about the requester (no username, no description): Enc0re doesn't need it and shouldn't store it.
-- `GET /api/ingest/v1/request-items` and `POST /api/ingest/v1/request-withdrawals`: the same diff-and-withdraw pair as G17 for sightings, for requests deleted on the tracker or no longer aimed at the group (decision 6).
+- `GET /api/ingest/v1/request-items` and `POST /api/ingest/v1/request-withdrawals`: the same diff-and-withdraw pair as withdrawn sightings use, for requests deleted on the tracker or no longer aimed at the group (decision 6).
 - The adapter decides which requests are the group's (e.g. a tracker filter on the internal group). Requests carry no release group tag; the core's group-tag check doesn't apply.
 
 **Matching (worker).** A request goes through the same steps as a sighting up to the variant: media identity (TMDb ID, else IMDb ID through the catalog), scope, then the variant (decision 3):
@@ -25,7 +25,7 @@ Trackers let users ask for a release ("requests"), often with a reward in the tr
 - an episode request counts for its season, marked with the episode;
 - no catalog title, conflicting IDs, several seasons, or a scope the group doesn't claim → **review** (decision 5).
 
-**Fulfilled.** A request is done when the tracker says `filled`, or when a release that counts (G17) is recorded on its unit (its variant, if it has one) and was published after the request, minus the matching tolerance. Enc0re records the first such release on the request once (`fulfilled_release_id`, `fulfilled_at`); if that release stops counting (withdrawn), the mark is cleared and the next matching release can set it again. `pending` is not open: someone has already filled it. So a request is **open** while the tracker says `open` and Enc0re has found no release for it.
+**Fulfilled.** A request is done when the tracker says `filled`, or when a release that counts (see withdrawn sightings) is recorded on its unit (its variant, if it has one) and was published after the request, minus the matching tolerance. Enc0re records the first such release on the request once (`fulfilled_release_id`, `fulfilled_at`); if that release stops counting (withdrawn), the mark is cleared and the next matching release can set it again. `pending` is not open: someone has already filled it. So a request is **open** while the tracker says `open` and Enc0re has found no release for it.
 
 **Where members see it** (decision 4):
 - **Requests** page for every member: open requests first, highest reward then oldest; filters status (open, pending, filled), source, type; each row links to the tracker, the title page and the variant, and shows "claimed on tracker", the reward, its age and, if someone in the group has an active claim on that unit, the claimer. The nav link shows the open count.
@@ -60,7 +60,7 @@ Trackers let users ask for a release ("requests"), often with a reward in the tr
 - Filling a request from Enc0re, or claiming on the tracker. Enc0re only reads.
 - Requests creating claims or reserving a variant.
 - A request adapter for any specific tracker in this repo; the reference adapter gets a synthetic request feed for the tests, as PROJECT_PLAN asks.
-- Notifications to members (G13).
+- Notifications to members.
 
 ## Tests
 

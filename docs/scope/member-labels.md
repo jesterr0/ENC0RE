@@ -62,7 +62,7 @@ Each label gets an optional contribution setting, editable in Settings → Membe
 - Permissions by label.
 - Members choosing their own labels.
 - Automatic labels (from points, join date or claim counts).
-- `member.*` events for consumers: the outbox is per claim. If a consumer needs label changes, add them with G7's event work.
+- `member.*` events for consumers: the outbox is per claim. If a consumer needs label changes, add them with the Tools module's event work.
 - Labels in claim event payloads.
 
 ## Tests

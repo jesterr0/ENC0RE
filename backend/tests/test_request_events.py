@@ -1,5 +1,5 @@
 # ruff: noqa: F811
-"""G9 slice 4: `request.opened` (completion consumer 1.5) and `GET /api/v1/requests` (read API 1.7)."""
+"""Tracker requests: `request.opened` (completion consumer 1.5) and `GET /api/v1/requests` (read API 1.7)."""
 
 from __future__ import annotations
 

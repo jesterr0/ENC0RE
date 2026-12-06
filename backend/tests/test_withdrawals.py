@@ -1,4 +1,4 @@
-"""G17: withdrawn sightings (docs/scope/withdrawn-sightings.md, release source contract 1.3)."""
+"""Withdrawn sightings (docs/scope/withdrawn-sightings.md, release source contract 1.3)."""
 
 from __future__ import annotations
 

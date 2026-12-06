@@ -314,7 +314,7 @@ def test_drafts_stay_private_until_published(boss, db, catalog):  # noqa: F811
         2
     ]
     assert session(boss)["forum_unread"] == 1
-    # Publishing sends forum.topic_published once (G12).
+    # Publishing sends forum.topic_published once.
     (event,) = db.scalars(select(OutboxEvent)).all()
     assert event.type == "forum.topic_published"
     assert event.payload["topic"]["id"] == draft["id"]
@@ -540,7 +540,7 @@ def test_preview_any_member(boss):
     assert r.status_code == 200 and "<strong>hi</strong>" in r.json()["html"]
 
 
-# ---------------------------------------------------------------- events (G12)
+# ---------------------------------------------------------------- events
 
 
 def test_publishing_sends_forum_topic_published(boss, db):

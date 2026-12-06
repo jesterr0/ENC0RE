@@ -1,4 +1,4 @@
-"""Manager activity log (docs/scope/activity-log.md, gap G14)."""
+"""Manager activity log (docs/scope/activity-log.md)."""
 
 import re
 from datetime import UTC, datetime, timedelta

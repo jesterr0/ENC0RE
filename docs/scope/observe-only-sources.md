@@ -3,7 +3,7 @@
 Status: **built** (2026-12-03).
 
 **What differed from the draft:**
-- The read API endpoint shipped here as read API 1.1, not in G5.
+- The read API endpoint shipped here as read API 1.1, not in read API 1.0 (personal API tokens).
 - Release source contract 1.1: `GET /api/ingest/v1/source` adds `mode` and keeps `trusted` (true only in `trusted` mode). A batch's response now carries the batch's own contract version.
 - A sighting a manager dismissed is not a "seen on" badge and doesn't count for the seen-on filters.
 - Changing a source's mode re-matches only its sightings waiting for confirmation (when leaving `review`); settled sightings keep their outcome. A manager can still confirm or "Complete claim…" an `observed_only` sighting by hand.
@@ -32,7 +32,7 @@ A source is trusted (its sightings can complete claims) or untrusted (every sigh
 
 - The group's recorded releases, newest first: title, season, variant, release name, and a badge per source it was seen on (link to each sighting's URL).
 - Search by title or name; filter by media type, variant, **seen on** source, and **not seen on** source (the "on X but not on Y yet" view).
-- Read API counterpart in G5 (`GET /api/v1/releases` with the same filters).
+- Read API counterpart with personal API tokens (`GET /api/v1/releases` with the same filters).
 
 ## Decided
 

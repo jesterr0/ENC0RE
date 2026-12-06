@@ -48,7 +48,7 @@ Where managers do it:
 - Blocking by rule (genre, year, company) or in bulk.
 - Expiring blocks.
 - Blocking titles not in the catalog.
-- Events for consumers: the outbox is per claim. Add `title.blocked` with G7's event work if a consumer needs it.
+- Events for consumers: the outbox is per claim. Add `title.blocked` with the Tools module's event work if a consumer needs it.
 - A history of past blocks (unblocking deletes the row).
 
 ## Tests

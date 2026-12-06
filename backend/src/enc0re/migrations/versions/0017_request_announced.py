@@ -1,4 +1,4 @@
-"""When a request's current opening was announced (request.opened, gap G9).
+"""When a request's current opening was announced (request.opened).
 
 Revision ID: 0017
 Revises: 0016

@@ -411,7 +411,7 @@ def test_deactivated_members_are_left_out(db, world):
     assert db.scalar(select(func.count()).select_from(User)) == 1
 
 
-# ---------------------------------------------------------------- member labels (G10 part 2)
+# ---------------------------------------------------------------- member labels
 
 
 def label(db, member, name, *, min_points=None, exempt=False, visible=True):
