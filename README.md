@@ -2,7 +2,7 @@
 
 Self-hosted release claims for encoding groups. Members find a movie or season, claim the variant they're working on, and the claim clears automatically when the matching release appears.
 
-Status: milestones 0–3 done (catalog, member workflow, release automation); milestone 4 (distribution and upgrades) in progress. Scope and roadmap: [PROJECT_PLAN.md](PROJECT_PLAN.md). Progress log: [docs/HANDOFF.md](docs/HANDOFF.md). Changes per version: [CHANGELOG.md](CHANGELOG.md).
+Scope and roadmap: [PROJECT_PLAN.md](PROJECT_PLAN.md). Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Layout
 
