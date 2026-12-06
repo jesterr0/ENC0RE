@@ -17,6 +17,7 @@ First release.
 - Claims per title and variant: variant profiles, claim limits, lifetimes and renewals, the existing-release rule and history. Seasons TMDB doesn't list can be claimed after confirming them (decision 0002).
 - Variant qualifiers (decision 0003): cuts and extras such as "2160p · Director's Cut", claimed, matched and completed separately from the base variant.
 - Suggestions, Browse with posters, and title pages with history, TMDB's other season orders, blocks, requests and forum topics.
+- Unclaimed, unreleased work carries no label on Browse, Suggestions or title pages, only a Claim button; claimed and released work still shows. A group's catalogue is only what it has recorded, so "nothing recorded" can't be told apart from "needs work". Browse's **Show** filter reads **Available** instead of **Needs work**, and the `.state-open` class is gone from the theming hooks.
 - Blocked titles: managers block new claims on a title or season, with a reason members see.
 
 ### Release automation
