@@ -48,7 +48,20 @@ export interface SessionInfo {
 	requests_open: number;
 	/** Browse shows the strip of the top open requests. */
 	requests_strip: boolean;
+	/** Header links a manager hid from members (the header ignores it for managers). */
+	nav_hidden: NavItem[];
 }
+
+/** Header links a manager can hide from members (Settings → Navigation). */
+export type NavItem =
+	| 'suggestions'
+	| 'requests'
+	| 'history'
+	| 'contribution'
+	| 'releases'
+	| 'stats'
+	| 'forum'
+	| 'tools';
 
 /** The password was right; the member has two-factor on and must send a code. */
 export interface TwoFactorChallenge {
@@ -652,6 +665,7 @@ export interface Group {
 	tolerance_hours: number;
 	catalog_refresh_hours: number;
 	require_two_factor: TwoFactorLevel;
+	nav_hidden: NavItem[];
 	profile: {
 		version: number;
 		definition: ProfileDef;
@@ -1363,6 +1377,7 @@ export const api = {
 		tolerance_hours?: number;
 		catalog_refresh_hours?: number;
 		require_two_factor?: TwoFactorLevel;
+		nav_hidden?: NavItem[];
 	}) =>
 		request<Group>('PATCH', '/group', patch),
 	previewProfile: (def: ProfileDef) =>

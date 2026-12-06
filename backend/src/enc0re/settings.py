@@ -73,6 +73,9 @@ DEFAULTS: dict[str, Any] = {
     # Tracker requests (docs/scope/request-sources.md): the strip of the top open requests
     # above Browse.
     "requests.strip": True,
+    # Header links hidden from members (managers see them all). Keys from
+    # NAV_ITEMS; Browse and My claims always show. A hidden page still opens by URL.
+    "nav.hidden": [],
     # Who must use two-factor login (docs/scope/two-factor.md): "off", "managers", "everyone".
     "auth.require_two_factor": "off",
 }
@@ -100,6 +103,23 @@ def set_setting(db: Session, key: str, value: Any, actor_id: int | None = None) 
             },
         )
     )
+
+
+# Header links a manager can hide from members ("nav.hidden").
+NAV_ITEMS = (
+    "suggestions",
+    "requests",
+    "history",
+    "contribution",
+    "releases",
+    "stats",
+    "forum",
+    "tools",
+)
+
+
+def nav_hidden(db: Session) -> list[str]:
+    return [k for k in get_setting(db, "nav.hidden") if k in NAV_ITEMS]
 
 
 SCOPES = ("movie", "season")

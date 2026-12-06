@@ -105,6 +105,8 @@ body[data-page='browse'] main {
 | Selector | What it is |
 | --- | --- |
 | `.site-header`, `.site-brand`, `.site-nav` | The header, the site name and logo, the main navigation |
+| `.site-nav-menu` | A drop-down menu of the main navigation (Browse, Claims, Releases, Manage) and its submenus, in the portal |
+| `.site-menu-button`, `.site-drawer` | Below 64rem: the menu button that replaces `.site-nav`, and the side drawer it opens with the same links |
 | `.site-scheme` | The sun and moon button that switches dark and light |
 | `.site-account`, `.site-account-menu` | The avatar and name button in the header, and the menu it opens (Account, Sign out) |
 | `.site-footer` | The footer with the TMDB notice (the notice itself must stay visible) |
@@ -130,7 +132,7 @@ body[data-page='browse'] main {
 | `.title-head` | The poster header on a title page |
 | `.title-blocks`, `.title-blocked-badge`, `.title-blocked` | A title page's list of blocks on new claims; the "Blocked" badge on Browse, Suggestions and a title page's season; the block reason in the claim dialog |
 | `.block-dialog` | The managers' dialog that blocks a title or edits a block |
-| `.nav-count`, `.nav-count.important` | The count on a nav link: Tools the member hasn't confirmed (`.important` while one of them is an important release), Forum topics with new posts |
+| `.nav-count`, `.nav-count.important` | The count on a nav link or menu button (a menu button adds up the counts inside it): open Requests, Tools the member hasn't confirmed (`.important` while one of them is an important release), Forum topics with new posts |
 | `.markdown` | Text written in Markdown and rendered by the server (tool descriptions, changelogs, forum posts, the editor's preview) |
 | `.tools-page`, `.tool[data-tool]`, `.tool.outdated` | The Tools page; a tool's card (`data-tool` is its id, and `id="tool-<id>"` is its link target); a tool whose newest release the member hasn't confirmed |
 | `.tools-important`, `.tool-important-badge` | The "Important updates" list at the top of Tools; the "Important" badge on a release |

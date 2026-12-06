@@ -22,7 +22,7 @@ from enc0re.auth.totp import check_second_factor, create_challenge, find_challen
 from enc0re.avatars import avatar_url
 from enc0re.config import get_config
 from enc0re.models import User
-from enc0re.settings import get_setting, set_setting
+from enc0re.settings import get_setting, nav_hidden, set_setting
 from enc0re.theming import appearance
 from enc0re.tools import acknowledgments as tools_acknowledgments
 from enc0re.tools import enabled as tools_enabled
@@ -77,6 +77,8 @@ class MeOut(BaseModel):
     requests_enabled: bool = False
     requests_open: int = 0
     requests_strip: bool = False
+    # Header links a manager hid from members (the header ignores it for managers).
+    nav_hidden: list[str] = []
 
 
 class ChallengeOut(BaseModel):
@@ -161,6 +163,7 @@ def _modules(db: Db, user: User | None) -> dict:
         "requests_enabled": has_requests,
         "requests_open": open_requests,
         "requests_strip": bool(open_requests and get_setting(db, "requests.strip")),
+        "nav_hidden": nav_hidden(db) if user else [],
     }
 
 

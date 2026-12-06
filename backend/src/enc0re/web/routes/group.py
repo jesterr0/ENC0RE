@@ -1,6 +1,6 @@
 """Group configuration: name, claimable scopes, and the variant profile."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
@@ -10,7 +10,7 @@ from enc0re import activity
 from enc0re.auth import totp
 from enc0re.matching.queue import requeue
 from enc0re.models import Claim, User
-from enc0re.settings import enabled_scopes, get_setting, set_setting
+from enc0re.settings import NAV_ITEMS, enabled_scopes, get_setting, nav_hidden, set_setting
 from enc0re.variants import (
     QUALIFIER_PRESETS,
     ProfileChange,
@@ -43,6 +43,11 @@ class ProfileOut(BaseModel):
 
 ReleaseRule = Literal["warn", "block"]
 TwoFactorLevel = Literal["off", "managers", "everyone"]
+# Header links a manager can hide from members (enc0re.settings.NAV_ITEMS).
+NavItem = Literal[
+    "suggestions", "requests", "history", "contribution", "releases", "stats", "forum", "tools"
+]
+assert set(get_args(NavItem)) == set(NAV_ITEMS)
 
 
 class GroupOut(BaseModel):
@@ -57,6 +62,8 @@ class GroupOut(BaseModel):
     catalog_refresh_hours: int
     # Who must use two-factor login (docs/scope/two-factor.md).
     require_two_factor: TwoFactorLevel
+    # Header links members don't see.
+    nav_hidden: list[NavItem]
     profile: ProfileOut
 
 
@@ -77,6 +84,7 @@ class GroupPatch(BaseModel):
     tolerance_hours: float | None = Field(default=None, ge=0, le=168)
     catalog_refresh_hours: int | None = Field(default=None, ge=1, le=168)
     require_two_factor: TwoFactorLevel | None = None
+    nav_hidden: list[NavItem] | None = None
 
 
 class ReviewItemOut(BaseModel):
@@ -120,6 +128,7 @@ def _group_out(db: Db) -> GroupOut:
         tolerance_hours=get_setting(db, "matching.tolerance_hours"),
         catalog_refresh_hours=get_setting(db, "catalog.refresh_interval_hours"),
         require_two_factor=totp.required_level(db),
+        nav_hidden=nav_hidden(db),
         profile=_profile_out(db),
     )
 
@@ -187,6 +196,7 @@ GROUP_SETTING_KEYS = (
     "matching.tolerance_hours",
     "catalog.refresh_interval_hours",
     "auth.require_two_factor",
+    "nav.hidden",
 )
 
 
@@ -226,6 +236,9 @@ def _apply_group(body: GroupPatch, db: Db, manager: Manager) -> None:
                 status.HTTP_409_CONFLICT, "Turn on two-factor login for your own account first."
             )
         set_setting(db, "auth.require_two_factor", body.require_two_factor, actor_id=manager.id)
+    if body.nav_hidden is not None:
+        hidden = [k for k in NAV_ITEMS if k in body.nav_hidden]
+        set_setting(db, "nav.hidden", hidden, actor_id=manager.id)
 
 
 @router.post("/variant-profile/preview", response_model=ProfileChangeOut)

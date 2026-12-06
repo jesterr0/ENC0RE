@@ -19,6 +19,7 @@
 	import ToolsSettings from '#lib/ToolsSettings.svelte';
 	import ForumSettings from '#lib/ForumSettings.svelte';
 	import RequestSettings from '#lib/RequestSettings.svelte';
+	import NavigationSettings from '#lib/components/NavigationSettings.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { Feedback } from '#lib/feedback.svelte.ts';
@@ -406,6 +407,8 @@
 			<div><button type="submit">Save</button></div>
 			<FeedbackLine {feedback} at="sign-in" />
 		</form>
+
+		<NavigationSettings />
 
 		<ContributionSettings />
 

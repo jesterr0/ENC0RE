@@ -26,7 +26,7 @@
 		aria-label={`Account menu for ${username}`}
 	>
 		<Avatar url={avatarUrl} name={username} size={26} />
-		<span class={current ? 'text-(--text)' : ''}>{username}</span>
+		<span class={['max-w-40 truncate', current && 'text-(--text)']}>{username}</span>
 		<ChevronDown class="size-4 opacity-70" aria-hidden="true" />
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="end" class="site-account-menu min-w-48 *:whitespace-nowrap">
