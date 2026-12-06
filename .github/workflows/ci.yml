@@ -70,13 +70,17 @@ jobs:
     env:
       ENC0RE_TEST_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
       # The previous release tag: each release must upgrade from the one before.
-      UPGRADE_FROM: v0.2.0
+      # Empty until the first release (v0.1.0) is tagged; then set it to that tag.
+      UPGRADE_FROM: ""
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v7
-      - run: uv run --project backend python scripts/upgrade_check.py --from "$UPGRADE_FROM"
+      - if: env.UPGRADE_FROM == ''
+        run: echo "No earlier release to upgrade from yet; skipping the upgrade check."
+      - if: env.UPGRADE_FROM != ''
+        run: uv run --project backend python scripts/upgrade_check.py --from "$UPGRADE_FROM"
 
   frontend:
     runs-on: ubuntu-latest

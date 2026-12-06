@@ -251,11 +251,11 @@ Tracker requests that release sources sent, open ones first (highest reward, the
 
 | Version | Core | Change |
 | --- | --- | --- |
-| 1.0 | next release after 0.1.0 | First version: `/me`, `/claims`, `/titles/{media_type}/{tmdb_id}`. |
-| 1.1 | next release after 0.1.0 | `GET /api/v1/releases`. |
-| 1.2 | next release after 0.1.0 | Qualified variants (cuts, extras; decision 0003): `/titles` lists those with a claim or a release after the base variants, and the `variant_key` filter of `/releases` also finds a variant's qualified releases. Variant keys and labels may carry a qualifier anywhere (`/claims`, `/releases`). |
-| 1.3 | next release after 0.1.0 | `/me` adds `contribution` (decision 0004). |
-| 1.4 | next release after 0.1.0 | `/me` adds `labels` (member labels). |
-| 1.5 | next release after 0.1.0 | `/titles` adds `blocks` (blocked titles). |
-| 1.6 | next release after 0.1.0 | `GET /api/v1/tools` (Tools module). |
-| 1.7 | next release after 0.2.0-dev.1 | `GET /api/v1/requests` (tracker requests). |
+| 1.0 | 0.1.0 | First version: `/me`, `/claims`, `/titles/{media_type}/{tmdb_id}`. |
+| 1.1 | 0.1.0 | `GET /api/v1/releases`. |
+| 1.2 | 0.1.0 | Qualified variants (cuts, extras; decision 0003): `/titles` lists those with a claim or a release after the base variants, and the `variant_key` filter of `/releases` also finds a variant's qualified releases. Variant keys and labels may carry a qualifier anywhere (`/claims`, `/releases`). |
+| 1.3 | 0.1.0 | `/me` adds `contribution` (decision 0004). |
+| 1.4 | 0.1.0 | `/me` adds `labels` (member labels). |
+| 1.5 | 0.1.0 | `/titles` adds `blocks` (blocked titles). |
+| 1.6 | 0.1.0 | `GET /api/v1/tools` (Tools module). |
+| 1.7 | 0.1.0 | `GET /api/v1/requests` (tracker requests). |

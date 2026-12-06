@@ -14,10 +14,10 @@ A release source is a separately installed adapter that reads a tracker and tell
 | Version | Core | Change |
 | --- | --- | --- |
 | 1.0 | 0.1.0 | First version. |
-| 1.1 | next release after 0.1.0 | `GET /api/ingest/v1/source` adds `mode` (`trusted`, `review` or `observe`; see "Trust" below). `trusted` stays, and is `true` only in mode `trusted`. Batches are unchanged; a 1.0 adapter needs no change. |
-| 1.2 | next release after 0.1.0 | Evidence adds `extra` (fills the profile's `extra` qualifier, e.g. `imax`, `open-matte`). `cut` now usually fills a qualifier rather than an attribute (decision 0003); its values are the profile's. A 1.1 adapter needs no change. |
-| 1.3 | next release after 0.1.0 | Withdrawals: `POST /api/ingest/v1/withdrawals` marks items the tracker deleted, `GET /api/ingest/v1/items` lists the source's live items, and a batch that sends a withdrawn item restores it. See "Withdrawing items" below. A 1.2 adapter needs no change. |
-| 1.4 | next release after 0.2.0-dev.1 | Requests: `POST /api/ingest/v1/requests`, `POST /api/ingest/v1/request-withdrawals` and `GET /api/ingest/v1/request-items` for the tracker's request list. See "Requests" below. The `contract` of a `GET /items` page is the newest version the core speaks. A 1.3 adapter needs no change. |
+| 1.1 | 0.1.0 | `GET /api/ingest/v1/source` adds `mode` (`trusted`, `review` or `observe`; see "Trust" below). `trusted` stays, and is `true` only in mode `trusted`. Batches are unchanged; a 1.0 adapter needs no change. |
+| 1.2 | 0.1.0 | Evidence adds `extra` (fills the profile's `extra` qualifier, e.g. `imax`, `open-matte`). `cut` now usually fills a qualifier rather than an attribute (decision 0003); its values are the profile's. A 1.1 adapter needs no change. |
+| 1.3 | 0.1.0 | Withdrawals: `POST /api/ingest/v1/withdrawals` marks items the tracker deleted, `GET /api/ingest/v1/items` lists the source's live items, and a batch that sends a withdrawn item restores it. See "Withdrawing items" below. A 1.2 adapter needs no change. |
+| 1.4 | 0.1.0 | Requests: `POST /api/ingest/v1/requests`, `POST /api/ingest/v1/request-withdrawals` and `GET /api/ingest/v1/request-items` for the tracker's request list. See "Requests" below. The `contract` of a `GET /items` page is the newest version the core speaks. A 1.3 adapter needs no change. |
 
 ## Transport
 
