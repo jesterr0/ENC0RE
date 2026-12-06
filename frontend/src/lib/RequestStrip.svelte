@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The best open tracker requests above Browse (docs/scope/request-sources.md,
+	// The best open tracker requests on the home page (docs/scope/request-sources.md,
 	// decision 4): the top five, highest reward first. A manager can hide it in
 	// Settings → Requests; the Requests page has the whole list.
 	import { api, type TrackerRequest } from './api.ts';

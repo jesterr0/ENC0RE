@@ -61,7 +61,7 @@
 		document.body.dataset.page = page.route.id?.split('/')[1] || 'home';
 	});
 
-	// Route guard: setup first, then login, then the app.
+	// Route guard: setup first, then login, then the app (home).
 	$effect(() => {
 		if (!session.loaded || !session.info) return;
 		const path = page.url.pathname;
@@ -70,8 +70,8 @@
 			if (path !== '/setup') goto('/setup', { replace: true });
 		} else if (!session.info.user) {
 			if (path !== '/login') goto('/login', { replace: true });
-		} else if (PUBLIC_PATHS.includes(path) || path === '/') {
-			goto('/browse', { replace: true });
+		} else if (PUBLIC_PATHS.includes(path)) {
+			goto('/', { replace: true });
 		}
 	});
 

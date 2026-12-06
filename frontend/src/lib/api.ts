@@ -112,7 +112,7 @@ export interface ForumCategoryBrief {
 	/** "moderators": a staff room, hidden from members. */
 	visibility: ForumAudience;
 	replies_enabled: boolean;
-	/** Its newest topics show above Browse. */
+	/** Its newest topics show on the home page. */
 	is_news: boolean;
 	/** New topics are sent to announcers (forum.topic_published carries it). */
 	announce: boolean;

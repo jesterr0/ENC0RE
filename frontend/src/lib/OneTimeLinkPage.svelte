@@ -20,7 +20,7 @@
 
 	function signedIn(result: SessionInfo) {
 		applySession(result);
-		goto('/browse', { replace: true });
+		goto('/', { replace: true });
 	}
 
 	$effect(() => {

@@ -143,7 +143,7 @@
 		</div>
 		<div class="checks">
 			<label class="inline"><input type="checkbox" bind:checked={d.replies_enabled} /> Replies</label>
-			<label class="inline"><input type="checkbox" bind:checked={d.is_news} /> News (newest topics show above Browse)</label>
+			<label class="inline"><input type="checkbox" bind:checked={d.is_news} /> News (newest topics show on the home page)</label>
 			<label class="inline"><input type="checkbox" bind:checked={d.announce} /> Announce (new topics go to announcer extensions)</label>
 		</div>
 	</div>
@@ -153,7 +153,7 @@
 	<h2 id="forum-heading">Forum</h2>
 	<p class="muted">
 		Categories of topics and replies. Managers moderate, and so do members with a label that has "Forum
-		moderator" ticked (Settings → Member labels). A News category's newest topics show above Browse until a
+		moderator" ticked (Settings → Member labels). A News category's newest topics show on the home page until a
 		member dismisses them. With Announce ticked, an installed announcer extension (a chat bot, for example) posts
 		each new topic. Off: the forum is hidden and everything in it is kept.
 	</p>

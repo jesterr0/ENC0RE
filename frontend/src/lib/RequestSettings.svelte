@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Settings → Requests (docs/scope/request-sources.md): the strip of open requests
-	// above Browse. Requests arrive through a release source's token (Releases →
+	// on the home page. Requests arrive through a release source's token (Releases →
 	// Sources); unmatched ones are answered under Releases → Requests.
 	import { api } from './api.ts';
 	import { Feedback } from './feedback.svelte.ts';
@@ -41,7 +41,7 @@
 	{#if loaded}
 		<label class="inline">
 			<input type="checkbox" bind:checked={strip} />
-			Show the five best open requests above Browse
+			Show the five best open requests on the home page
 		</label>
 		<div><button type="submit">Save</button></div>
 		<FeedbackLine {feedback} />

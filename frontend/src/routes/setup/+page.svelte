@@ -25,7 +25,7 @@
 					String(form.get('setup_token'))
 				)
 			);
-			goto('/browse', { replace: true });
+			goto('/', { replace: true });
 		} catch (e) {
 			error = (e as Error).message;
 		} finally {

@@ -92,7 +92,7 @@ Text tokens should keep at least 4.5:1 contrast with the surfaces they sit on. T
 
 These stay stable between versions. A change to one is called out in the release notes.
 
-**Pages:** `<body data-page="…">` names the page: `browse`, `suggestions`, `claims`, `history`, `title`, `releases`, `members`, `settings`, `account`, `login`, `setup`, `join`, `reset`.
+**Pages:** `<body data-page="…">` names the page: `home` (the page after sign-in), `browse`, `suggestions`, `claims`, `history`, `title`, `releases`, `members`, `settings`, `account`, `login`, `setup`, `join`, `reset`.
 
 ```css
 body[data-page='browse'] main {
@@ -104,7 +104,8 @@ body[data-page='browse'] main {
 
 | Selector | What it is |
 | --- | --- |
-| `.site-header`, `.site-brand`, `.site-nav` | The header, the site name and logo, the main navigation |
+| `.site-header`, `.site-brand`, `.site-nav` | The header, the site name and logo (it links home), the main navigation |
+| `.home`, `.home-columns`, `.home-status`, `.home-activity`, `.home-suggestions` | The home page, its two columns, and its My status, Recent activity and Suggestions sections (News and open requests use `.forum-news` and `.request-strip`) |
 | `.site-nav-menu` | A drop-down menu of the main navigation (Browse, Claims, Releases, Manage) and its submenus, in the portal |
 | `.site-menu-button`, `.site-drawer` | Below 64rem: the menu button that replaces `.site-nav`, and the side drawer it opens with the same links |
 | `.site-scheme` | The sun and moon button that switches dark and light |
@@ -143,7 +144,7 @@ body[data-page='browse'] main {
 | `.forum-topic-page`, `.forum-post[data-post]`, `.forum-post.new-post`, `.forum-post.removed` | A topic's page; a post (`data-post` is its id, `id="post-<id>"` its link target); posts the member hadn't seen; a removed post's placeholder |
 | `.forum-tag[data-tag]` | A forum tag: `pinned`, `locked`, `draft`, `new`, `staff` (moderators only), `news` |
 | `.forum-new-page`, `.forum-search-page`, `.forum-search-hit` | Starting a topic; forum search and one result (matches are in `<mark>`) |
-| `.forum-news`, `.forum-news-item` | The News topics above Browse |
+| `.forum-news`, `.forum-news-item` | The News topics on the home page |
 | `.title-discussion` | A title page's forum topics |
 | `.pager` | Page links under a paged list (`aria-current="page"` on the current one) |
 

@@ -13,7 +13,7 @@
 
 	function signedIn(info: SessionInfo) {
 		applySession(info);
-		goto('/browse', { replace: true });
+		goto('/', { replace: true });
 	}
 
 	async function submit(event: SubmitEvent) {

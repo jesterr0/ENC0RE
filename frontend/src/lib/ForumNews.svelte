@@ -1,5 +1,5 @@
 <script lang="ts">
-	// News above Browse (docs/scope/forum.md, decision 3): the newest topics of
+	// News on the home page (docs/scope/forum.md, decision 3): the newest topics of
 	// the forum's News categories, each dismissable. A dismissed one stays gone
 	// and doesn't make room for an older one.
 	import { api, type ForumNewsItem } from './api.ts';

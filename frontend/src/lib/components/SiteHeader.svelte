@@ -206,7 +206,7 @@
 <header
 	class="site-header sticky top-0 z-20 flex items-center gap-x-(--space-4) gap-y-(--space-2) border-b border-(--border) bg-(--surface) px-(--space-5) py-(--space-3) max-sm:px-(--space-4)"
 >
-	<a class="site-brand flex min-w-0 items-center gap-2 font-semibold text-(--text) no-underline" href="/browse">
+	<a class="site-brand flex min-w-0 items-center gap-2 font-semibold text-(--text) no-underline" href="/">
 		{#if brand.info?.logo_url}<img
 				src={brand.info.logo_url}
 				alt=""

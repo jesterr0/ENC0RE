@@ -284,7 +284,7 @@ A topic became visible in the forum: posted straight away, or a draft published.
 
 - `category.announce` is the category's "Announce" setting (Settings → Forum). An announcer skips topics with `false`; other consumers may still act on them.
 - `category.visibility` is `members`, or `moderators` for a staff room that members can't see. An announcer that posts to a members' channel must skip `moderators`, even with `announce` on.
-- `category.news` is true for a category whose newest topics show above Browse.
+- `category.news` is true for a category whose newest topics show on the home page.
 - `topic.path` is relative to the site, as `tool.path` is: an announcer adds its own base URL.
 - `topic.body` is the first post's Markdown source as it was when published. Later edits send nothing.
 - `topic.author` is the author's username, or `null` if the account is gone. For a draft, it is the author, not the moderator who published it.

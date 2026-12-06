@@ -35,6 +35,7 @@ First release.
 - Branding, themes, site and personal CSS.
 - A grouped header: Browse, Claims, Releases and Manage menus beside Forum and Tools, with counts carried onto each menu's button. Below 64rem a menu button opens the same links in a side drawer, so the header never scrolls sideways.
 - **Settings → Navigation**: managers choose which header links members see (`nav.hidden`). Browse and My claims always show; managers see every link; a hidden page still opens by URL.
+- A home page after sign-in: News, My status (active claims, contribution standing, tools to confirm), open requests, recent releases and claims, and a few suggestions. Sections hide when their module is off or their page is hidden from members. Browse is now just the title list; the logo links home.
 
 ### Installation and security
 - Docker Compose install, catalog setups, HTTPS, upgrading and backups (`docs/install.md`); every environment variable and setting in `docs/configuration.md`; extensions in `docs/extensions.md`.

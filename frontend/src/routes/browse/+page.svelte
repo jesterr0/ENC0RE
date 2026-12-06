@@ -10,8 +10,6 @@
 		type Variant
 	} from '#lib/api.ts';
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
-	import ForumNews from '#lib/ForumNews.svelte';
-	import RequestStrip from '#lib/RequestStrip.svelte';
 	import WorkTable from '#lib/WorkTable.svelte';
 	import { session } from '#lib/session.svelte.ts';
 	import Select from '#lib/components/Select.svelte';
@@ -115,8 +113,6 @@
 </script>
 
 <main>
-	<ForumNews />
-	<RequestStrip />
 	<h1>Browse</h1>
 
 	{#if status && (!status.configured || !status.last_success_at)}
