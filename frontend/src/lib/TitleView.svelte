@@ -335,7 +335,7 @@
 		{/if}
 		<section aria-labelledby="work-heading">
 			<div class="work-head">
-				<h2 id="work-heading">Claim</h2>
+				<h2 id="work-heading">Claims</h2>
 				{#if mediaType === 'tv' && visibleRows.length}
 					<Select
 						class="season-pick"
@@ -347,18 +347,16 @@
 					{#if season !== null && unlisted.has(season)}<NotOnTmdb />{/if}
 					{#if season !== null && blockOf(season) && !wholeBlock}<BlockedBadge reason={blockOf(season)?.reason ?? ''} />{/if}
 				{/if}
+				{#if claimable && data.in_catalog && variants.length && !wholeBlock}
+					<!-- The dialog picks the season, including one TMDB doesn't list. -->
+					<button type="button" class="claim-button" onclick={() => openClaim(season)}>Claim</button>
+				{/if}
 			</div>
 			{#if mediaType === 'tv' && !visibleRows.length}
 				<p class="muted">No seasons in the catalog.</p>
 			{:else}
-				{@const blocked = blockOf(season)}
-				{#if claimable && !blocked && data.in_catalog && variants.length}
-					<p class="claim-cta">
-						<button type="button" onclick={() => openClaim(season)}
-							>{mediaType === 'movie' ? 'Claim this movie…' : `Claim ${scope(season)}…`}</button
-						>
-						{#if mediaType === 'tv'}<span class="subtle">Any season, including one TMDB doesn't list.</span>{/if}
-					</p>
+				{#if !taken.length && !released.length}
+					<p class="muted">Nothing claimed or released{mediaType === 'tv' ? ' for this season' : ''} yet.</p>
 				{/if}
 				{#if taken.length || released.length}
 					<div class="taken">
@@ -592,15 +590,8 @@
 		margin: 0;
 		padding: 0;
 	}
-	.claim-cta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
-		align-items: center;
-		margin: 0 0 var(--space-3);
-	}
-	.claim-cta .subtle {
-		font-size: var(--text-sm);
+	.claim-button {
+		margin-inline-start: auto;
 	}
 	.season-orders {
 		margin-block-start: var(--space-4);
