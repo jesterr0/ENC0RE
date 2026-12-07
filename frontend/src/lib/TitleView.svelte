@@ -1,11 +1,11 @@
 <script lang="ts">
-	// One title: its details, a season picker with the claim table (ClaimTable),
-	// what is claimed and released there, then the full claim history with each
-	// claim's events. Owners edit and delete their claims here; managers anyone's.
+	// One title: its details, a season picker with what is claimed and released
+	// there and a Claim button (claims always go through ClaimDialog), then the
+	// full claim history with each claim's events. Owners edit and delete their
+	// claims here; managers anyone's.
 	import {
 		api,
 		type EpisodeGroup,
-		type Group,
 		type GroupPart,
 		type Qualifier,
 		type ClaimInfo,
@@ -16,7 +16,6 @@
 	import BlockedBadge from './BlockedBadge.svelte';
 	import ClaimDeleteDialog from './ClaimDeleteDialog.svelte';
 	import ClaimDialog from './ClaimDialog.svelte';
-	import ClaimTable from './ClaimTable.svelte';
 	import CompletionNote from './CompletionNote.svelte';
 	import Poster from './Poster.svelte';
 	import { imdbPage, tmdbPage } from './tmdb.ts';
@@ -31,7 +30,6 @@
 
 	let data = $state<TitleHistory | null>(null);
 	let variants = $state<Variant[]>([]);
-	let profile = $state<Group['profile'] | null>(null);
 	let qualifiers = $state<Qualifier[]>([]);
 	let error = $state<string | null>(null);
 	// The group may claim only movies or only seasons; hide Claim where disabled.
@@ -54,7 +52,6 @@
 				api.qualifiers()
 			]);
 			[data, variants, qualifiers] = [history, vs, qs];
-			profile = group.profile;
 			claimable = group.scopes.includes(mediaType === 'movie' ? 'movie' : 'season');
 		} catch (e) {
 			error = (e as Error).message;
@@ -152,18 +149,23 @@
 		return [...keys].sort().map((key) => ({ key, label: splitKey(key).label, ...cell(season, key) }));
 	}
 
-	// Claim a season by number, e.g. one TMDB doesn't list (decision 0002). The
-	// dialog shows what TMDB lists and asks for a confirmation.
-	let otherSeason = $state<number | null>(null);
-	// Set when a part of a TMDB episode group filled in the number; cleared on edit.
-	let otherFrom = $state<string | null>(null);
-	let seasonInput = $state<HTMLInputElement>();
-	function claimOther(event: SubmitEvent) {
-		event.preventDefault();
-		if (otherSeason === null) return;
+	// Every claim goes through the dialog. For a series it can switch season,
+	// including to a number TMDB doesn't list (decision 0002), which it confirms.
+	function openClaim(seasonNumber: number | null, source: string | null = null) {
 		claimDialog.open(
-			{ media_type: 'tv', tmdb_id: tmdbId, season_number: otherSeason, variant_key: '' },
-			otherFrom ? `${scope(otherSeason)} (${otherFrom})` : scope(otherSeason)
+			{ media_type: mediaType, tmdb_id: tmdbId, season_number: seasonNumber, variant_key: '' },
+			null,
+			{
+				seasons: visibleRows
+					.filter((n): n is number => n !== null)
+					.map((n) => ({
+						season_number: n,
+						label: scope(n),
+						detail: seasonOption(n).label.split(' · ').slice(1).join(' · ') || undefined
+					})),
+				source,
+				taken: (s, key) => cell(s, key).state === 'claimed'
+			}
 		);
 	}
 
@@ -187,10 +189,10 @@
 	}
 	function usePart(group: EpisodeGroup, part: GroupPart) {
 		if (part.part_order === null) return;
-		otherSeason = part.part_order;
-		otherFrom = `TMDB “${group.name ?? 'episode group'}”: ${part.name ?? ''} ${episodeRange(part)}`.trim();
-		seasonInput?.focus();
-		seasonInput?.scrollIntoView({ block: 'center' });
+		openClaim(
+			part.part_order,
+			`TMDB “${group.name ?? 'episode group'}”: ${part.name ?? ''} ${episodeRange(part)}`.trim()
+		);
 	}
 
 	// Managers' blocks on new claims (docs/scope/blocked-titles.md). A whole-title
@@ -350,17 +352,13 @@
 				<p class="muted">No seasons in the catalog.</p>
 			{:else}
 				{@const blocked = blockOf(season)}
-				{#if claimable && !blocked && profile}
-					<!-- A new season starts a fresh set of rows. -->
-					{#key season}
-						<ClaimTable
-							{profile}
-							work={{ media_type: mediaType, tmdb_id: tmdbId, season_number: season }}
-							scope={scope(season)}
-							taken={(key) => cell(season, key).state === 'claimed'}
-							onsaved={reload}
-						/>
-					{/key}
+				{#if claimable && !blocked && data.in_catalog && variants.length}
+					<p class="claim-cta">
+						<button type="button" onclick={() => openClaim(season)}
+							>{mediaType === 'movie' ? 'Claim this movie…' : `Claim ${scope(season)}…`}</button
+						>
+						{#if mediaType === 'tv'}<span class="subtle">Any season, including one TMDB doesn't list.</span>{/if}
+					</p>
 				{/if}
 				{#if taken.length || released.length}
 					<div class="taken">
@@ -384,28 +382,12 @@
 					</div>
 				{/if}
 			{/if}
-			{#if mediaType === 'tv' && claimable && data.in_catalog && variants.length && !wholeBlock}
-				<form class="other-season" onsubmit={claimOther} aria-labelledby="other-heading">
-					<h3 id="other-heading">Claim another season</h3>
-					<div class="field">
-						<label for="other-season">Season</label>
-						<input id="other-season" type="number" inputmode="numeric" min="0" max="9999" required
-							bind:value={otherSeason} bind:this={seasonInput} oninput={() => (otherFrom = null)}
-							aria-describedby="other-hint" />
-					</div>
-					<button type="submit" class="secondary">Claim…</button>
-					<p id="other-hint" class="subtle">
-						{#if otherFrom}From {otherFrom}.{:else}For a season TMDB doesn't list, numbered the way releases
-							number it (S02 of a show TMDB has as one long season). You confirm it in the next step.{/if}
-					</p>
-				</form>
-			{/if}
 			{#if mediaType === 'tv' && data.episode_groups.length}
 				<details class="season-orders">
 					<summary>Other season orders on TMDB ({data.episode_groups.length})</summary>
 					<p class="subtle">
 						TMDB's episode groups split this series in other ways. Releases often follow one of them.
-						{#if claimable && data.in_catalog}Pick a part to fill in the season number above.{/if}
+						{#if claimable && data.in_catalog && !wholeBlock}Pick a part to claim it under that season number.{/if}
 					</p>
 					{#each data.episode_groups as g (g.id)}
 						<h3>{g.name ?? 'Unnamed group'}{#if g.type && GROUP_TYPES[g.type]}<span class="muted"> · {GROUP_TYPES[g.type]}</span>{/if}</h3>
@@ -414,10 +396,10 @@
 								<li>
 									<span>{p.name ?? `Part ${p.part_order ?? i + 1}`}</span>
 									<span class="muted">· {episodeRange(p)}{#if p.episode_count} · {p.episode_count} ep{/if}{#if p.air_date} · {p.air_date.slice(0, 4)}{/if}</span>
-									{#if claimable && data.in_catalog && variants.length && p.part_order !== null}
+									{#if claimable && data.in_catalog && variants.length && !wholeBlock && p.part_order !== null}
 										<button type="button" class="small secondary" onclick={() => usePart(g, p)}
-											aria-label={`Use ${g.name ?? 'group'}, ${p.name ?? 'part'} as season ${p.part_order}`}
-											>Season {p.part_order}</button>
+											aria-label={`Claim ${g.name ?? 'group'}, ${p.name ?? 'part'} as season ${p.part_order}`}
+											>Claim as Season {p.part_order}…</button>
 									{/if}
 								</li>
 							{/each}
@@ -610,24 +592,14 @@
 		margin: 0;
 		padding: 0;
 	}
-	.other-season {
+	.claim-cta {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-3);
-		align-items: end;
-		margin-block-start: var(--space-4);
+		align-items: center;
+		margin: 0 0 var(--space-3);
 	}
-	.other-season h3 {
-		flex-basis: 100%;
-		margin: 0;
-		font-size: var(--text-base);
-	}
-	.other-season input {
-		width: 7rem;
-	}
-	.other-season p {
-		flex-basis: 100%;
-		margin: 0;
+	.claim-cta .subtle {
 		font-size: var(--text-sm);
 	}
 	.season-orders {
