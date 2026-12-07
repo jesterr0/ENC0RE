@@ -20,6 +20,7 @@ from enc0re.variants import (
     ProfileChange,
     ProfileDef,
     QualifierDef,
+    ValueDef,
     apply_profile,
     current_profile,
     parse_key,
@@ -40,7 +41,11 @@ class VariantOut(BaseModel):
 
 class ProfileOut(BaseModel):
     version: int
+    # What a manager edits and saves: without the custom values.
     definition: ProfileDef
+    # Values members typed in when claiming, by qualifier key. The claim form
+    # offers them next to the definition's own.
+    custom_values: dict[str, list[ValueDef]] = {}
     variants: list[VariantOut]
     # Attributes (resolution, dynamic range) and qualifier lists (cuts, extras) a
     # manager can start from.
@@ -116,7 +121,12 @@ def _profile_out(db: Db) -> ProfileOut:
     p = current_profile(db)
     return ProfileOut(
         version=p.version,
-        definition=p.definition,
+        definition=p.base_definition(),
+        custom_values={
+            q.key: [v for v in q.values if (q.key, v.key) in p.custom]
+            for q in p.definition.qualifiers
+            if any((q.key, v.key) in p.custom for v in q.values)
+        },
         variants=[
             VariantOut(key=v.key, label=v.label, assignment=v.assignment) for v in p.variants
         ],

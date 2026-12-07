@@ -14,7 +14,16 @@
 	//   plus its season for a series.
 	import CircleMinus from '@lucide/svelte/icons/circle-minus';
 	import CirclePlus from '@lucide/svelte/icons/circle-plus';
-	import { api, ApiError, type ClaimInfo, type Eligibility, type Group, type WorkRef } from './api.ts';
+	import {
+		api,
+		ApiError,
+		type ClaimInfo,
+		type Eligibility,
+		type Group,
+		type ValueDef,
+		type WorkRef
+	} from './api.ts';
+	import Combobox from './components/Combobox.svelte';
 	import Select from './components/Select.svelte';
 	import { reward } from './requests.ts';
 
@@ -63,7 +72,16 @@
 	} = $props();
 
 	const attributes = $derived(profile.definition.attributes);
-	const qualifiers = $derived(profile.definition.qualifiers);
+	// Cuts members typed in: the profile's own, plus any added since it loaded.
+	let addedValues = $state<Record<string, ValueDef[]>>({});
+	const qualifiers = $derived(
+		profile.definition.qualifiers.map((q) => {
+			const custom = new Map<string, ValueDef>();
+			for (const v of [...(profile.custom_values?.[q.key] ?? []), ...(addedValues[q.key] ?? [])])
+				custom.set(v.key, v);
+			return { ...q, values: [...q.values, ...custom.values()], custom: new Set(custom.keys()) };
+		})
+	);
 	const variants = $derived(profile.variants);
 	const columns = $derived(attributes.length + qualifiers.length + (editing ? 0 : 1));
 
@@ -184,6 +202,17 @@
 	function setQual(row: Row, key: string, value: string) {
 		row.quals = { ...row.quals, [key]: value };
 		check(row);
+	}
+
+	/** Make a cut from typed text (or find the listed one it names); returns its key. */
+	async function createValue(qualifier: string, label: string) {
+		const value = await api.addQualifierValue(qualifier, label);
+		if (value.custom)
+			addedValues[qualifier] = [
+				...(addedValues[qualifier] ?? []),
+				{ key: value.key, label: value.label, aliases: value.aliases }
+			];
+		return value.key;
 	}
 
 	function setSeason(value: string) {
@@ -327,14 +356,15 @@
 						{/each}
 						{#each qualifiers as q (q.key)}
 							<td data-label={q.label}>
-								<Select
-									class="w-full"
+								<Combobox
 									aria-label={`${q.label}${n}`}
 									value={row.quals[q.key] ?? ''}
-									options={[{ value: '', label: '–' }, ...q.values.map((v) => ({ value: v.key, label: v.label }))]}
+									options={q.values.map((v) => ({ value: v.key, label: v.label, note: q.custom.has(v.key) ? 'custom' : undefined }))}
+									placeholder="None"
+									noneLabel="None"
 									onchange={(v) => setQual(row, q.key, v)}
-								/>
-							</td>
+									oncreate={(label) => createValue(q.key, label)}
+								/>							</td>
 						{/each}
 						{#if !editing}
 							<td class="remove-col">

@@ -3,8 +3,8 @@
 from datetime import UTC, date, datetime
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query, status
-from pydantic import BaseModel
+from fastapi import APIRouter, HTTPException, Query, Response, status
+from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
 from enc0re import activity
@@ -14,7 +14,7 @@ from enc0re.catalog.search import search_titles
 from enc0re.config import get_config
 from enc0re.models import CatalogGenre, CatalogSyncState
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes
-from enc0re.variants import current_profile
+from enc0re.variants import MAX_ALIASES, CustomValueError, add_custom_value, current_profile
 from enc0re.web.deps import CurrentUser, Db, Manager
 
 router = APIRouter(tags=["catalog"])
@@ -168,6 +168,9 @@ def list_variants(db: Db, _user: CurrentUser) -> list[VariantOut]:
 class QualifierValueOut(BaseModel):
     key: str
     label: str
+    aliases: list[str] = []
+    # Typed in by a member rather than listed by a manager.
+    custom: bool = False
 
 
 class QualifierOut(BaseModel):
@@ -179,14 +182,53 @@ class QualifierOut(BaseModel):
 @router.get("/qualifiers", response_model=list[QualifierOut])
 def list_qualifiers(db: Db, _user: CurrentUser) -> list[QualifierOut]:
     """Optional qualifiers (cuts, extras) any variant may carry when claimed."""
+    profile = current_profile(db)
     return [
         QualifierOut(
             key=q.key,
             label=q.label,
-            values=[QualifierValueOut(key=v.key, label=v.label) for v in q.values],
+            values=[
+                QualifierValueOut(
+                    key=v.key,
+                    label=v.label,
+                    aliases=v.aliases,
+                    custom=(q.key, v.key) in profile.custom,
+                )
+                for v in q.values
+            ],
         )
-        for q in current_profile(db).definition.qualifiers
+        for q in profile.definition.qualifiers
     ]
+
+
+class CustomValueIn(BaseModel):
+    label: str = Field(min_length=1, max_length=40)
+    # More spellings of the cut as release names write it; the label always counts.
+    aliases: list[str] = Field(default_factory=list, max_length=MAX_ALIASES)
+
+
+@router.post(
+    "/qualifiers/{qualifier_key}/values", response_model=QualifierValueOut, status_code=201
+)
+def add_qualifier_value(
+    qualifier_key: str, body: CustomValueIn, db: Db, user: CurrentUser, response: Response
+) -> QualifierValueOut:
+    """Add a cut (or other qualifier value) that is not on the list, then claim with it.
+
+    Matching finds the label and the aliases in release names, as for any value.
+    A label already on the list returns that value (200) instead of a new one."""
+    try:
+        value, created = add_custom_value(db, qualifier_key, body.label, body.aliases, user.id)
+    except CustomValueError as exc:
+        raise HTTPException(exc.status, exc.message) from None
+    if not created:
+        response.status_code = status.HTTP_200_OK
+    return QualifierValueOut(
+        key=value.key,
+        label=value.label,
+        aliases=value.aliases,
+        custom=(qualifier_key, value.key) in current_profile(db).custom,
+    )
 
 
 def _status(db: Db) -> CatalogStatusOut:

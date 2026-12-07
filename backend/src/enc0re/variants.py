@@ -25,22 +25,27 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import select, text, update
+from sqlalchemy import func, select, text, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from enc0re.models import Claim, Release, VariantProfile
+from enc0re.models import Claim, CustomQualifierValue, Release, VariantProfile
 
 # Profile changes take this lock exclusively; claim creation takes it shared.
 PROFILE_LOCK_ID = 7_340_004
 SLUG = r"^[a-z0-9][a-z0-9-]{0,31}$"
+SLUG_RE = re.compile(SLUG)
 MAX_ATTRIBUTES = 8
 MAX_VARIANTS = 64
 MAX_QUALIFIERS = 4
 MAX_QUALIFIER_VALUES = 64
 MAX_ALIASES = 16
+# Custom values (typed in by members) per qualifier.
+MAX_CUSTOM_VALUES = 100
 
 # ---------------------------------------------------------------- definition
 
@@ -278,11 +283,21 @@ class Variant:
 @dataclass(frozen=True)
 class Profile:
     version: int
+    # With the custom values merged in (see `custom`).
     definition: ProfileDef
     variants: tuple[Variant, ...] = field(default=())
+    # (qualifier key, value key) of the values members typed in. They live in
+    # their own table, outside the stored profile versions.
+    custom: frozenset[tuple[str, str]] = frozenset()
 
     @classmethod
-    def build(cls, version: int, definition: ProfileDef) -> Profile:
+    def build(
+        cls,
+        version: int,
+        definition: ProfileDef,
+        custom_values: Sequence[CustomQualifierValue] = (),
+    ) -> Profile:
+        definition, custom = merge_custom_values(definition, custom_values)
         labels = {a.key: {v.key: v.label for v in a.values} for a in definition.attributes}
         variants = tuple(
             Variant(
@@ -293,7 +308,24 @@ class Profile:
             )
             for v in definition.variants
         )
-        return cls(version=version, definition=definition, variants=variants)
+        return cls(version=version, definition=definition, variants=variants, custom=custom)
+
+    def base_definition(self) -> ProfileDef:
+        """The definition without the custom values: what a manager edits and saves."""
+        if not self.custom:
+            return self.definition
+        return self.definition.model_copy(
+            update={
+                "qualifiers": [
+                    q.model_copy(
+                        update={
+                            "values": [v for v in q.values if (q.key, v.key) not in self.custom]
+                        }
+                    )
+                    for q in self.definition.qualifiers
+                ]
+            }
+        )
 
     @property
     def keys(self) -> set[str]:
@@ -368,11 +400,117 @@ class Profile:
         return candidate if self.claimable(candidate) else None
 
 
+def merge_custom_values(
+    definition: ProfileDef, rows: Sequence[CustomQualifierValue]
+) -> tuple[ProfileDef, frozenset[tuple[str, str]]]:
+    """The definition with members' custom values added to their qualifiers.
+
+    A custom value is skipped when its qualifier is gone, or when the profile
+    has since taken its key or one of its spellings (a manager added the value
+    themselves). Claims on a skipped value fall into the existing review.
+    """
+    if not rows:
+        return definition, frozenset()
+    by_qualifier: dict[str, list[CustomQualifierValue]] = defaultdict(list)
+    for row in rows:
+        by_qualifier[row.qualifier_key].append(row)
+    qualifiers, merged = [], set()
+    for q in definition.qualifiers:
+        taken_keys = {v.key for v in q.values}
+        taken = {s for v in q.values for s in v.spellings()}
+        added = []
+        for row in sorted(by_qualifier.get(q.key, []), key=lambda r: r.id):
+            value = ValueDef(key=row.value_key, label=row.label, aliases=list(row.aliases or []))
+            if value.key in taken_keys or value.spellings() & taken:
+                continue
+            taken_keys.add(value.key)
+            taken |= value.spellings()
+            added.append(value)
+            merged.add((q.key, value.key))
+        # model_copy: the 64-value cap is the manager's; custom values have their own.
+        qualifiers.append(q.model_copy(update={"values": [*q.values, *added]}) if added else q)
+    return definition.model_copy(update={"qualifiers": qualifiers}), frozenset(merged)
+
+
+def custom_values(db: Session) -> list[CustomQualifierValue]:
+    return list(db.scalars(select(CustomQualifierValue).order_by(CustomQualifierValue.id)))
+
+
 def current_profile(db: Session) -> Profile:
     row = db.scalar(select(VariantProfile).order_by(VariantProfile.version.desc()).limit(1))
+    custom = custom_values(db)
     if row is None:  # migrations seed version 1; this only guards a broken install
-        return Profile.build(0, DEFAULT_PROFILE)
-    return Profile.build(row.version, ProfileDef.model_validate(row.definition))
+        return Profile.build(0, DEFAULT_PROFILE, custom)
+    return Profile.build(row.version, ProfileDef.model_validate(row.definition), custom)
+
+
+class CustomValueError(Exception):
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+
+
+def value_slug(label: str) -> str:
+    """A value key from its label: "Redux (2024)" -> "redux-2024"."""
+    words = alias_words(label).replace("+", "plus")
+    return re.sub(r"[^a-z0-9]+", "-", words).strip("-")[:32].strip("-")
+
+
+def add_custom_value(
+    db: Session,
+    qualifier_key: str,
+    label: str,
+    aliases: Sequence[str],
+    user_id: int | None,
+) -> tuple[ValueDef, bool]:
+    """Add a value a member typed in to a qualifier. Returns (value, created).
+
+    A label that already is a spelling of a value (custom or not) returns that
+    value instead, so two members who type "Redux" share one. Matching finds the
+    label and the aliases in release names like any value's.
+    """
+    profile = current_profile(db)
+    qualifier = profile.qualifiers.get(qualifier_key)
+    if qualifier is None:
+        raise CustomValueError(404, "Unknown qualifier.")
+    key = value_slug(label)
+    if not key or not SLUG_RE.match(key):
+        raise CustomValueError(422, "Use letters or digits in the name.")
+    try:
+        value = ValueDef(key=key, label=label.strip(), aliases=list(aliases))
+    except ValueError:
+        raise CustomValueError(422, "Use a name of 1 to 40 characters.") from None
+    owners = {s: v for v in qualifier.values for s in v.spellings()}
+    same = owners.get(alias_words(value.label))
+    if same is not None:
+        return same, False
+    for spelling in value.spellings():
+        if spelling in owners:
+            raise CustomValueError(
+                409, f"{spelling!r} is already a spelling of {owners[spelling].label!r}."
+            )
+    if any(v.key == key for v in qualifier.values):
+        raise CustomValueError(409, "Pick a different name; that one is too close to another.")
+    count = db.scalar(
+        select(func.count()).where(CustomQualifierValue.qualifier_key == qualifier_key)
+    )
+    if (count or 0) >= MAX_CUSTOM_VALUES:
+        raise CustomValueError(409, "This list has too many custom values. Ask a manager.")
+    try:
+        with db.begin_nested():
+            db.add(
+                CustomQualifierValue(
+                    qualifier_key=qualifier_key,
+                    value_key=key,
+                    label=value.label,
+                    aliases=value.aliases,
+                    created_by_id=user_id,
+                )
+            )
+    except IntegrityError:  # another member added the same key a moment ago
+        raise CustomValueError(409, "Pick a different name; that one is too close.") from None
+    return value, True
 
 
 # ---------------------------------------------------------------- changing the profile
@@ -403,7 +541,7 @@ def apply_profile(
     """
     db.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": PROFILE_LOCK_ID})
     current = current_profile(db)
-    new = Profile.build(current.version + 1, definition)
+    new = Profile.build(current.version + 1, definition, custom_values(db))
     change = ProfileChange(version=new.version)
 
     claims = db.execute(

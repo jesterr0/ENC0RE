@@ -36,7 +36,7 @@ from enc0re.models.forum import (
 from enc0re.models.labels import MemberLabel, MemberLabelAssignment
 from enc0re.models.links import LINK_KINDS, AccessLink
 from enc0re.models.requests import REQUEST_MATCH_STATUSES, REQUEST_STATUSES, TrackerRequest
-from enc0re.models.settings import InstanceSetting, VariantProfile
+from enc0re.models.settings import CustomQualifierValue, InstanceSetting, VariantProfile
 from enc0re.models.sources import MATCH_STATUSES, SOURCE_MODES, ReleaseSource, Sighting
 from enc0re.models.theming import Theme
 from enc0re.models.tools import Tool, ToolAck, ToolRelease
@@ -64,6 +64,7 @@ __all__ = [
     "STANDINGS",
     "ContributionEntry",
     "ContributionStanding",
+    "CustomQualifierValue",
     "LINK_KINDS",
     "MemberLabel",
     "MemberLabelAssignment",

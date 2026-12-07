@@ -499,7 +499,7 @@ export interface Variant {
 export interface Qualifier {
 	key: string;
 	label: string;
-	values: Variant[];
+	values: (Variant & { aliases: string[]; custom: boolean })[];
 }
 
 export interface CatalogStatus {
@@ -691,6 +691,8 @@ export interface Group {
 	profile: {
 		version: number;
 		definition: ProfileDef;
+		/** Cuts etc. members typed in while claiming, by qualifier key. */
+		custom_values: Record<string, ValueDef[]>;
 		variants: ProfileVariant[];
 		attribute_presets: AttributeDef[];
 		qualifier_presets: QualifierDef[];
@@ -1332,6 +1334,12 @@ export const api = {
 		request<Genre[]>('GET', `/genres?media_type=${encodeURIComponent(mediaType)}`),
 	variants: () => request<Variant[]>('GET', '/variants'),
 	qualifiers: () => request<Qualifier[]>('GET', '/qualifiers'),
+	/** Add a cut (or other value) that is not on the list; a name already there returns that value. */
+	addQualifierValue: (qualifier: string, label: string, aliases: string[] = []) =>
+		request<Qualifier['values'][number]>('POST', `/qualifiers/${encodeURIComponent(qualifier)}/values`, {
+			label,
+			aliases
+		}),
 
 	contributionSettings: () => request<ContributionSettings>('GET', '/contribution/settings'),
 	updateContributionSettings: (

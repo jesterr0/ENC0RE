@@ -9,13 +9,22 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from enc0re.ingest import hash_token
 from enc0re.matching.apply import process_sighting
 from enc0re.matching.match import Facts, decide
 from enc0re.matching.parser import parse
-from enc0re.models import CatalogSeason, CatalogTitle, Claim, Release, ReleaseSource, Sighting
+from enc0re.models import (
+    CatalogSeason,
+    CatalogTitle,
+    Claim,
+    CustomQualifierValue,
+    Release,
+    ReleaseSource,
+    Sighting,
+    VariantProfile,
+)
 from enc0re.settings import set_setting
 from enc0re.variants import (
     ATTRIBUTE_PRESETS,
@@ -394,7 +403,12 @@ def test_qualifiers_endpoint(client, db, world):
     r = client.get("/api/qualifiers")
     assert r.status_code == 200
     assert [q["key"] for q in r.json()] == ["cut", "extra"]
-    assert r.json()[0]["values"][0] == {"key": "directors", "label": "Director's Cut"}
+    assert r.json()[0]["values"][0] == {
+        "key": "directors",
+        "label": "Director's Cut",
+        "aliases": ["Directors Edition"],
+        "custom": False,
+    }
     # Browse availability stays on base variants.
     assert [v["key"] for v in client.get("/api/variants").json()] == ["res=1080p", "res=2160p"]
 
@@ -612,4 +626,107 @@ def test_release_list_qualifier_filters(client, db, world):
     # The qualifier lists come with the page, for the filter dropdowns.
     page = client.get("/api/releases").json()
     assert [q["key"] for q in page["qualifiers"]] == ["cut", "extra"]
-    assert page["qualifiers"][0]["values"][0] == {"key": "directors", "label": "Director's Cut"}
+    first = page["qualifiers"][0]["values"][0]
+    assert (first["key"], first["label"]) == ("directors", "Director's Cut")
+
+
+# ---------------------------------------------------------------- custom values
+
+
+def add_custom(client, label, aliases=(), qualifier="cut"):
+    return client.post(
+        f"/api/qualifiers/{qualifier}/values", json={"label": label, "aliases": list(aliases)}
+    )
+
+
+def test_a_member_adds_a_cut_and_claims_with_it(client, db, world):
+    login(client, "ann")
+    r = add_custom(client, "Redux", ["Redux Cut"])
+    assert r.status_code == 201, r.text
+    assert r.json() == {"key": "redux", "label": "Redux", "aliases": ["Redux Cut"], "custom": True}
+
+    # Everyone's list has it now, marked custom; the manager's definition does not.
+    cuts = next(q for q in client.get("/api/qualifiers").json() if q["key"] == "cut")
+    assert {"key": "redux", "label": "Redux", "aliases": ["Redux Cut"], "custom": True} in cuts[
+        "values"
+    ]
+    profile = client.get("/api/group").json()["profile"]
+    assert "redux" not in {
+        v["key"] for q in profile["definition"]["qualifiers"] for v in q["values"]
+    }
+    assert [v["key"] for v in profile["custom_values"]["cut"]] == ["redux"]
+
+    body = {"media_type": "movie", "tmdb_id": 603, "variant_key": "res=1080p"}
+    made = client.post("/api/claims", json={**body, "qualifiers": {"cut": "redux"}})
+    assert made.status_code == 201, made.text
+    assert made.json()["variant_key"] == "cut=redux|res=1080p"
+    assert made.json()["variant_label"] == "1080p · Redux"
+
+
+def test_a_custom_cut_completes_its_claim_by_name(db, client, world):
+    login(client, "ann")
+    assert add_custom(client, "Redux", ["Redux Cut"]).status_code == 201
+    redux = add_claim(db, world["ann"], "cut=redux|res=1080p")
+    plain = add_claim(db, world["ann"], "res=1080p")
+
+    d = decide(db, facts("Movie.1999.Redux.Cut.1080p.BluRay-GRP"))
+    assert (d.reason, d.claim_id) == ("completed", redux)
+    d = decide(db, facts("Movie.1999.1080p.BluRay-GRP"))
+    assert (d.reason, d.claim_id) == ("completed", plain)
+    # Adapters can name it by key.
+    d = decide(db, facts("Movie.1999.1080p-GRP", evidence={"cut": "redux"}))
+    assert d.unit.variant_key == "cut=redux|res=1080p"
+
+
+def test_custom_values_are_shared_and_never_duplicate_a_listed_cut(client, db, world):
+    make_user(db, "bob")
+    login(client, "ann")
+    assert add_custom(client, "Redux").status_code == 201
+    # Typing a name that is on the list returns that value instead.
+    same = add_custom(client, "redux!")
+    assert same.status_code == 200 and same.json()["key"] == "redux"
+    listed = add_custom(client, "Directors Cut")
+    assert listed.status_code == 200
+    assert listed.json()["key"] == "directors" and listed.json()["custom"] is False
+    client.cookies.clear()
+    login(client, "bob")
+    assert add_custom(client, "REDUX").json()["key"] == "redux"
+    assert db.scalar(select(func.count()).select_from(CustomQualifierValue)) == 1
+
+
+def test_bad_custom_values_are_refused(client, db, world):
+    login(client, "ann")
+    assert add_custom(client, "Redux", qualifier="nope").status_code == 404
+    assert add_custom(client, "!!!").status_code == 422
+    assert add_custom(client, "x" * 41).status_code == 422
+    assert add_custom(client, "Redux", [" "]).status_code == 422
+    # An alias that is another value's spelling is refused.
+    r = add_custom(client, "Redux", ["Extended Cut"])
+    assert r.status_code == 409 and "Extended" in r.json()["detail"]
+    assert db.scalar(select(func.count()).select_from(CustomQualifierValue)) == 0
+
+
+def test_applying_a_profile_keeps_custom_values_and_their_claims(client, db, world):
+    login(client, "ann")
+    assert add_custom(client, "Redux").status_code == 201
+    redux = add_claim(db, world["ann"], "cut=redux|res=1080p")
+    change = use(db, {**QUALIFIED, "attributes": [RES], "variants": [{"res": "1080p"}]})
+    assert change.review == []
+    assert db.get(Claim, redux).variant_key == "cut=redux|res=1080p"
+    # The stored version never holds the custom value.
+    stored = db.scalar(select(VariantProfile).order_by(VariantProfile.version.desc()))
+    assert "redux" not in str(stored.definition)
+    # Dropping the qualifier sends the claim to review like any value.
+    change = use(db, BASE)
+    assert [(i.claim_id, i.reason) for i in change.review] == [(redux, "not_in_profile")]
+
+
+def test_a_manager_adding_the_same_cut_takes_over(db, world):
+    db.add(CustomQualifierValue(qualifier_key="cut", value_key="redux", label="Redux", aliases=[]))
+    db.commit()
+    assert current_profile(db).custom == {("cut", "redux")}
+    taken = {**CUT, "values": [*CUT["values"], {"key": "redux", "label": "Redux"}]}
+    use(db, {**BASE, "qualifiers": [taken]})
+    p = current_profile(db)
+    assert p.custom == frozenset()
+    assert [v.key for v in p.qualifiers["cut"].values].count("redux") == 1
