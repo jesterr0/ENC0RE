@@ -53,7 +53,7 @@ REASONS: dict[str, str] = {
     "claim_closed": "Recorded the release; the claim was closed before it could complete.",
     "observed_only": "Recorded the release; the source only observes, so the claim stays open.",
     # unresolved (review)
-    "group_tags_unset": "The group's release tags are not set (Settings → Matching).",
+    "group_tags_unset": "The group's release tags are not set (Settings → Releases → Release matching).",
     "no_group": "The release name has no group tag.",
     "no_external_ids": "The source sent no TMDb or IMDb ID.",
     "unknown_title": "The IMDb ID is not in the catalog.",

@@ -176,16 +176,16 @@ For browser setup instead, generate a token with `openssl rand -hex 32`, set `EN
 
 ## 8. First catalog copy
 
-The worker copies the catalog in its first round after start (about 20 seconds for 1.2 million titles), then every 6 hours. The worker's log shows `catalog refreshed`. **Settings → Catalog** shows the last copy and its counts, has **Copy now**, and sets the interval. If the copy fails, the error is shown there and in the worker log, and the worker retries within 30 minutes.
+The worker copies the catalog in its first round after start (about 20 seconds for 1.2 million titles), then every 6 hours. The worker's log shows `catalog refreshed`. **Settings → Releases → Catalog** shows the last copy and its counts, has **Copy now**, and sets the interval. If the copy fails, the error is shown there and in the worker log, and the worker retries within 30 minutes.
 
 ## 9. Set up the group
 
 1. **Settings → Group**: what members can claim, claim limits and lifetime.
-2. **Settings → Release variants**: the variants your group releases (resolution, dynamic range…).
-3. **Settings → Release matching**: your group's release tags. Until they are set, every sighting waits in review.
+2. **Settings → Variants → Release variants**: the variants your group releases (resolution, dynamic range…).
+3. **Settings → Releases → Release matching**: your group's release tags. Until they are set, every sighting waits in review.
 4. **Members**: invite members.
 5. **Releases → Sources**: add a source per tracker and run its adapter with the token shown (see [extensions.md](extensions.md)).
-6. **Account → Two-factor login** for each manager, then **Settings → Sign-in** → "Require two-factor login: Managers" (or Everyone).
+6. **Account → Two-factor login** for each manager, then **Settings → Group → Sign-in** → "Require two-factor login: Managers" (or Everyone).
 
 **A lost authenticator device.** The member signs in with one of their recovery codes, or a manager uses **Reset 2FA…** on their row in **Members** (it turns two-factor off and signs them out). If the only manager is locked out:
 
@@ -247,7 +247,7 @@ The same steps restore into a new installation (another machine, or after `docke
    ```
 
 4. Start: `docker compose up -d`.
-5. Copy the catalog: **Settings → Catalog → Copy now**, or `docker compose exec worker enc0re catalog-refresh`. Until it finishes, Browse and title pages are empty; claims, history and settings are already back.
+5. Copy the catalog: **Settings → Releases → Catalog → Copy now**, or `docker compose exec worker enc0re catalog-refresh`. Until it finishes, Browse and title pages are empty; claims, history and settings are already back.
 
 Members stay logged in: their sessions are part of the backup.
 

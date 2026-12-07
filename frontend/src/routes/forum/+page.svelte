@@ -70,7 +70,7 @@
 		<p class="muted">Loading…</p>
 	{:else if data && !data.categories.length}
 		<p class="muted">
-			No categories yet.{#if manager}{' '}<a href="/settings#forum-heading">Add one in Settings → Forum.</a>{/if}
+			No categories yet.{#if manager}{' '}<a href="/settings/modules#forum-heading">Add one in Settings → Forum.</a>{/if}
 		</p>
 	{:else if data}
 		<ul class="categories" aria-label="Categories">
