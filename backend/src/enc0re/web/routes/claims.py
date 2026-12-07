@@ -562,6 +562,14 @@ class TitleHistoryOut(BaseModel):
     # Minutes, movies only; episodes, series only.
     runtime: int | None = None
     episode_count: int | None = None
+    popularity: float | None = None
+    # ISO 639-1 ("en").
+    original_language: str | None = None
+    # ISO 3166-1 codes ("US", "GB").
+    origin_countries: list[str] = []
+    # Series only: TMDB's type ("Scripted", "Miniseries", ...) and last air date.
+    series_type: str | None = None
+    last_air_date: date | None = None
     genres: list[str] = []
     # False once the title left the catalog.
     in_catalog: bool = True
@@ -665,6 +673,11 @@ def title_history(
         status=entry.status if entry else None,
         runtime=entry.runtime if entry else None,
         episode_count=entry.episode_count if entry else None,
+        popularity=entry.popularity if entry else None,
+        original_language=entry.original_language if entry else None,
+        origin_countries=[c for c in (entry.origin_country or "").split(",") if c] if entry else [],
+        series_type=entry.series_type if entry else None,
+        last_air_date=entry.last_air_date if entry else None,
         genres=genres,
         in_catalog=entry is not None,
         seasons=seasons,

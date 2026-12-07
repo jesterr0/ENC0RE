@@ -65,14 +65,15 @@ The worker reads these TMDB-Service tables and columns, read-only, with `COPY (S
 
 | Table | Columns |
 | --- | --- |
-| `movie` | `id, title, original_title, release_date, original_language, popularity, vote_count, imdb_id, poster_path` |
-| `series` | `id, name, original_name, first_air_date, original_language, popularity, vote_count, imdb_id, poster_path` |
+| `movie` | `id, title, original_title, release_date, original_language, popularity, vote_count, imdb_id, poster_path, overview, tagline, vote_average, status, runtime, origin_country` |
+| `series` | `id, name, original_name, first_air_date, original_language, popularity, vote_count, imdb_id, poster_path, overview, tagline, vote_average, status, number_of_episodes, origin_country, type, last_air_date` |
 | `series_seasons` | `series_id, season_number, air_date, episode_count, name` |
 | `movie_genres`, `series_genres` | `id, name` |
 | `movie_genres_assoc` | `movie_id, genre_id` |
 | `series_genres_assoc` | `series_id, genre_id` |
 
 - **Required TMDB-Service version:** 1.4.0 or later (these tables are unchanged since 1.2). 1.5.0 or later adds `series_episode_groups` and `series_episode_group_parts` (decision 0002); with an older version the catalog copy leaves the episode-group projection empty.
+- **Title search:** the claims database needs the `pg_trgm` and `unaccent` extensions (both trusted, so the database owner creates them; migration 0018 does). The projection's `search_key` column is generated on the claims side from `title` and `original_title`, so TMDB-Service needs no search support (`enc0re.catalog.search`).
 - **Connection:** the claims app takes a separate `CATALOG_DATABASE_URL`. Operators should give it a role that has `SELECT` on these tables and nothing else.
 - **Refresh logic:** in the claims app (`backend/src/claims/catalog/sync.py`), not in TMDB-Service.
 

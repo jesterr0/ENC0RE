@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	import {
 		api,
 		type ApiToken,
@@ -227,7 +228,7 @@
 						<th scope="col">Active claims</th>
 						<th scope="col">Last sign-in</th>
 						<th scope="col">API tokens</th>
-						<th scope="col"><abbr title="Two-factor login">2FA</abbr></th>
+						<th scope="col"><Hint text="Two-factor login"><abbr>2FA</abbr></Hint></th>
 						<th scope="col">Status</th>
 						<th scope="col"><span class="visually-hidden">Actions</span></th>
 					</tr>
@@ -253,14 +254,14 @@
 									{#each m.labels as a (a.label_id)}
 										{@const label = labelById.get(a.label_id)}
 										{#if label}
-											<span title={`Added by ${a.assigned_by ?? 'a former member'} on ${when(a.assigned_at)}`}
-												><LabelChip {label} /></span>
+											<Hint text={`Added by ${a.assigned_by ?? 'a former member'} on ${when(a.assigned_at)}`}
+												><LabelChip {label} /></Hint>
 										{/if}
 									{/each}
 									{#if labels.length}
 										<DropdownMenu.Root>
-											<DropdownMenu.Trigger class="label-edit" aria-label={`Labels for ${m.username}`}
-												title="Edit labels"><Tags class="size-4" aria-hidden="true" /></DropdownMenu.Trigger>
+											<Hint text="Edit labels">{#snippet trigger(props)}<DropdownMenu.Trigger {...props} class="label-edit" aria-label={`Labels for ${m.username}`}
+												><Tags class="size-4" aria-hidden="true" /></DropdownMenu.Trigger>{/snippet}</Hint>
 											<DropdownMenu.Content align="start" class="member-labels-menu min-w-48">
 												<DropdownMenu.Label class="text-(--muted)">Labels for {m.username}</DropdownMenu.Label>
 												{#each labels as label (label.id)}

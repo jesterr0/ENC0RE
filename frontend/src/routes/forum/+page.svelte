@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Forum (docs/scope/forum.md): the categories a member can see, with counts,
 	// the last post and how many topics have new posts.
 	import { goto } from '$app/navigation';
@@ -92,7 +93,7 @@
 							<a href={`/forum/${c.slug}/${c.last.topic_id}?unread=1`}>{c.last.topic_title}</a>
 							<span>
 								{#if c.last.author}<MemberName name={c.last.author} size={16} />{/if}
-								<time datetime={c.last.at} title={dateTime(c.last.at)}>{ago(c.last.at)}</time>
+								<Hint text={dateTime(c.last.at)}><time datetime={c.last.at}>{ago(c.last.at)}</time></Hint>
 							</span>
 						{:else}
 							No topics yet.

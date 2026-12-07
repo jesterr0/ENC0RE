@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Release sources: register an adapter, hand over its token once, trust or disable it.
 	import { api, type ReleaseSource, type ReleaseSourceCreated, type SourceMode } from '#lib/api.ts';
 	import Select from '#lib/components/Select.svelte';
@@ -163,8 +164,8 @@
 							{#each sources as s (s.id)}
 								<tr class:disabled={!s.enabled}>
 									<th scope="row">{s.label} <span class="muted">({s.name})</span></th>
-									<td data-label="Last update" title={dateTime(s.last_batch_at)}>
-										{ago(s.last_batch_at)}
+									<td data-label="Last update">
+										<Hint text={dateTime(s.last_batch_at)}>{ago(s.last_batch_at)}</Hint>
 										{#if s.last_batch_size !== null}<span class="muted">· {s.last_batch_size} items</span>{/if}
 									</td>
 									<td data-label="Sightings">

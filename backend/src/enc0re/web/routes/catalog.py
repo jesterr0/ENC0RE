@@ -1,4 +1,4 @@
-"""Browse, genres, variants, and catalog sync status."""
+"""Browse, title search, genres, variants, and catalog sync status."""
 
 from datetime import UTC, date, datetime
 from typing import Literal
@@ -9,6 +9,8 @@ from sqlalchemy import select, update
 
 from enc0re import activity
 from enc0re.catalog.browse import MAX_PAGE_SIZE, BrowseQuery, browse
+from enc0re.catalog.search import MAX_LIMIT as SEARCH_MAX_LIMIT
+from enc0re.catalog.search import search_titles
 from enc0re.config import get_config
 from enc0re.models import CatalogGenre, CatalogSyncState
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes
@@ -116,6 +118,35 @@ def browse_catalog(
         ),
     )
     return BrowseOut.model_validate(result, from_attributes=True)
+
+
+class SearchHitOut(BaseModel):
+    media_type: str
+    tmdb_id: int
+    title: str | None
+    original_title: str | None
+    release_date: date | None
+    poster_path: str | None
+    season_count: int | None
+    active_claims: int
+    releases: int
+    blocked: bool
+
+
+@router.get("/search", response_model=list[SearchHitOut])
+def search_catalog(
+    db: Db,
+    _user: CurrentUser,
+    q: str = Query(max_length=200),
+    limit: int = Query(default=10, ge=1, le=SEARCH_MAX_LIMIT),
+) -> list[SearchHitOut]:
+    """Titles by name, TMDB link or ID, or IMDb ID; only media types the group claims."""
+    scopes = enabled_scopes(db)
+    media_types = [mt for mt, scope in MEDIA_TYPE_SCOPE.items() if scope in scopes]
+    return [
+        SearchHitOut.model_validate(h, from_attributes=True)
+        for h in search_titles(db, q, media_types, limit)
+    ]
 
 
 @router.get("/genres", response_model=list[GenreOut])

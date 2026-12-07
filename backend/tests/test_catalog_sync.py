@@ -98,6 +98,29 @@ def seed_frieren_groups(conn: psycopg.Connection) -> None:
     conn.commit()
 
 
+def test_refresh_copies_title_details_and_builds_search_keys(source, db):
+    seed_source(source)
+    source.execute(
+        "UPDATE movie SET origin_country = '[''US'', ''GB'']', title = 'Amélie & Co.' WHERE id = 1"
+    )
+    source.execute(
+        "UPDATE series SET origin_country = 'JP', type = 'Scripted',"
+        " last_air_date = '2014-03-31 00:00' WHERE id = 1"
+    )
+    source.commit()
+    refresh_catalog()
+    rows = db.execute(
+        text(
+            "SELECT media_type, origin_country, series_type, last_air_date::text, search_key"
+            " FROM catalog_title WHERE tmdb_id = 1 ORDER BY media_type"
+        )
+    ).all()
+    assert [tuple(r) for r in rows] == [
+        ("movie", "US,GB", None, None, "amelieandco|movie1"),
+        ("tv", "JP", "Scripted", "2014-03-31", "series1|series1"),
+    ]
+
+
 def test_refresh_copies_episode_group_parts(source, db):
     seed_source(source)
     seed_frieren_groups(source)

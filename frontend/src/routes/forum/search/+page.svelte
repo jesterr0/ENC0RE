@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Forum search: posts whose text matches, or a topic's first post when its
 	// title does. ?q= and ?page= live in the URL.
 	import { goto } from '$app/navigation';
@@ -56,7 +57,7 @@
 					<p class="subtle meta">
 						{hit.category_name}
 						{#if hit.author}· <MemberName name={hit.author} size={16} />{/if}
-						· <time datetime={hit.created_at} title={dateTime(hit.created_at)}>{ago(hit.created_at)}</time>
+						· <Hint text={dateTime(hit.created_at)}><time datetime={hit.created_at}>{ago(hit.created_at)}</time></Hint>
 					</p>
 					<p class="snippet">{@html hit.snippet_html}</p>
 				</li>

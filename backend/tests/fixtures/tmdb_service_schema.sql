@@ -20,7 +20,8 @@ CREATE TABLE movie (
     tagline varchar,
     vote_average double precision,
     status varchar(64),
-    runtime integer
+    runtime integer,
+    origin_country varchar
 );
 
 CREATE TABLE movie_genres_assoc (
@@ -43,7 +44,10 @@ CREATE TABLE series (
     tagline varchar,
     vote_average double precision,
     status varchar(64),
-    number_of_episodes integer
+    number_of_episodes integer,
+    origin_country varchar,
+    type varchar,
+    last_air_date timestamp
 );
 
 CREATE TABLE series_genres_assoc (

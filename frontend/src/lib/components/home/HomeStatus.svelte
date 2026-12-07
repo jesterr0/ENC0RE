@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// "My status" on the home page: the member's active claims (soonest expiry
 	// first), their contribution standing when that module is on, and the tools
 	// they haven't confirmed. Stable hooks for custom CSS: .home-status.
@@ -75,16 +76,15 @@
 						<span class="text-(--muted)">· {c.variant_label}</span>
 					</span>
 					{#if c.expires_at}
-						<time
+						<Hint text={dateTime(c.expires_at)}><time
 							class={[
 								'text-(length:--text-sm)',
 								c.expiring_soon ? 'font-semibold text-(--danger)' : 'text-(--subtle)'
 							]}
 							datetime={c.expires_at}
-							title={dateTime(c.expires_at)}
 						>
 							{#if c.expiring_soon}<span class="visually-hidden">Expiring soon: </span>{/if}expires {ago(c.expires_at)}
-						</time>
+						</time></Hint>
 					{/if}
 				</li>
 			{/each}

@@ -13,6 +13,7 @@ from datetime import date, datetime
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Computed,
     Date,
     DateTime,
     Index,
@@ -51,6 +52,21 @@ class CatalogTitle(Base):
     runtime: Mapped[int | None] = mapped_column(Integer)
     # Series only.
     episode_count: Mapped[int | None] = mapped_column(Integer)
+    # ISO 3166-1 codes, comma-separated ("US,GB").
+    origin_country: Mapped[str | None] = mapped_column(String(64))
+    # Series only: TMDB's type ("Scripted", "Miniseries", "Reality", ...).
+    series_type: Mapped[str | None] = mapped_column(String(64))
+    # Series only.
+    last_air_date: Mapped[date | None] = mapped_column(Date)
+    # Folded title and original title, "title|original" (enc0re.catalog.search).
+    # Generated, so the sync's COPY fills it without a second pass.
+    search_key: Mapped[str | None] = mapped_column(
+        Text,
+        Computed(
+            "coalesce(enc0re_fold(title), '') || '|' || coalesce(enc0re_fold(original_title), '')",
+            persisted=True,
+        ),
+    )
 
     __table_args__ = (
         # Lets Browse walk titles in display order and stop after one page.
@@ -62,6 +78,13 @@ class CatalogTitle(Base):
         ),
         # Matching resolves sightings that only carry an IMDb ID.
         Index("ix_catalog_title_imdb_id", "imdb_id"),
+        # Title search: substring and prefix matches on the folded key.
+        Index(
+            "ix_catalog_title_search_key",
+            "search_key",
+            postgresql_using="gin",
+            postgresql_ops={"search_key": "gin_trgm_ops"},
+        ),
     )
 
 

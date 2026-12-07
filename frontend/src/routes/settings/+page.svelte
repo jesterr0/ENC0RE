@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	import {
 		api,
 		type AttributeDef,
@@ -412,8 +413,8 @@
 			{:else if catalog}
 				<p>
 					{#if catalog.last_success_at}
-						Last copy <time datetime={catalog.last_success_at} title={dateTime(catalog.last_success_at)}
-							>{ago(catalog.last_success_at)}</time
+						Last copy <Hint text={dateTime(catalog.last_success_at)}
+							><time datetime={catalog.last_success_at}>{ago(catalog.last_success_at)}</time></Hint
 						>: {catalog.title_count?.toLocaleString()} titles, {catalog.season_count?.toLocaleString()}
 						seasons.
 					{:else}

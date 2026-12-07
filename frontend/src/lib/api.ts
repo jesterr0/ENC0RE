@@ -772,6 +772,24 @@ export interface EpisodeGroup {
 	parts: GroupPart[];
 }
 
+/** One title search result (GET /search). */
+export interface SearchHit {
+	media_type: 'movie' | 'tv';
+	tmdb_id: number;
+	title: string | null;
+	original_title: string | null;
+	release_date: string | null;
+	poster_path: string | null;
+	/** Series only: TMDB's seasons, specials not counted. */
+	season_count: number | null;
+	/** Active claims on the title, any season or variant. */
+	active_claims: number;
+	/** Releases that count, any season or variant. */
+	releases: number;
+	/** A manager blocked new claims on the whole title. */
+	blocked: boolean;
+}
+
 export interface TitleHistory {
 	media_type: 'movie' | 'tv';
 	tmdb_id: number;
@@ -791,6 +809,14 @@ export interface TitleHistory {
 	runtime: number | null;
 	/** Series only. */
 	episode_count: number | null;
+	popularity: number | null;
+	/** ISO 639-1, e.g. "en". */
+	original_language: string | null;
+	/** ISO 3166-1 codes, e.g. ["US", "GB"]. */
+	origin_countries: string[];
+	/** Series only: TMDB's type ("Scripted", "Miniseries", …) and last air date. */
+	series_type: string | null;
+	last_air_date: string | null;
 	genres: string[];
 	/** False once the title left the catalog. */
 	in_catalog: boolean;
@@ -1247,7 +1273,12 @@ async function uploadAsset(file: File): Promise<Asset> {
 	return res.json();
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(
+	method: string,
+	path: string,
+	body?: unknown,
+	signal?: AbortSignal
+): Promise<T> {
 	const headers: Record<string, string> = { Accept: 'application/json' };
 	if (method !== 'GET') headers['X-CSRF-Token'] = csrfToken ?? 'anonymous';
 	if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -1256,7 +1287,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 		method,
 		headers,
 		body: body === undefined ? undefined : JSON.stringify(body),
-		credentials: 'same-origin'
+		credentials: 'same-origin',
+		signal
 	});
 	if (res.status === 204) return undefined as T;
 	const data = await res.json().catch(() => null);
@@ -1470,6 +1502,9 @@ export const api = {
 	cancelClaim: (id: number, reason?: string) =>
 		request<ClaimInfo>('POST', `/claims/${id}/cancel`, { reason: reason || null }),
 	history: (q: URLSearchParams) => request<HistoryPage>('GET', `/claims/history?${q}`),
+	/** Titles by name, TMDB link or ID, or IMDb ID, best first. */
+	search: (q: string, limit = 10, signal?: AbortSignal) =>
+		request<SearchHit[]>('GET', `/search?${new URLSearchParams({ q, limit: String(limit) })}`, undefined, signal),
 	titleHistory: (mediaType: string, tmdbId: number) =>
 		request<TitleHistory>('GET', `/titles/${mediaType}/${tmdbId}/history`),
 	blocks: (page = 1, pageSize = 50) =>

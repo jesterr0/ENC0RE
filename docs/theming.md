@@ -92,7 +92,7 @@ Text tokens should keep at least 4.5:1 contrast with the surfaces they sit on. T
 
 These stay stable between versions. A change to one is called out in the release notes.
 
-**Pages:** `<body data-page="…">` names the page: `home` (the page after sign-in), `browse`, `suggestions`, `claims`, `history`, `title`, `releases`, `members`, `settings`, `account`, `login`, `setup`, `join`, `reset`.
+**Pages:** `<body data-page="…">` names the page: `home` (the page after sign-in), `browse`, `search`, `suggestions`, `claims`, `history`, `title`, `releases`, `members`, `settings`, `account`, `login`, `setup`, `join`, `reset`.
 
 ```css
 body[data-page='browse'] main {
@@ -108,6 +108,9 @@ body[data-page='browse'] main {
 | `.home`, `.home-columns`, `.home-status`, `.home-activity`, `.home-suggestions` | The home page, its two columns, and its My status, Recent activity and Suggestions sections (News and open requests use `.forum-news` and `.request-strip`) |
 | `.site-nav-menu` | A drop-down menu of the main navigation (Browse, Claims, Releases, Manage) and its submenus, in the portal |
 | `.site-menu-button`, `.site-drawer` | Below 64rem: the menu button that replaces `.site-nav`, and the side drawer it opens with the same links |
+| `.site-search`, `.site-search-list` | The header's title search box, and its list of suggestions (`[role='option'][aria-selected='true']` is the highlighted one) |
+| `.site-search-link` | Below 40rem: the search button that replaces `.site-search` and opens the search page |
+| `.search-page`, `.search-hit` | The search page (`/search`) and one result |
 | `.site-scheme` | The sun and moon button that switches dark and light |
 | `.site-account`, `.site-account-menu` | The avatar and name button in the header, and the menu it opens (Account, Sign out) |
 | `.site-footer` | The footer with the TMDB notice (the notice itself must stay visible) |
@@ -130,7 +133,9 @@ body[data-page='browse'] main {
 | `.poster` | A poster image or its placeholder |
 | `.state`, `.state-claimed`, `.state-released` | A work's claim state |
 | `.season-unlisted` | The "not on TMDB" marker on a season TMDB doesn't list (it has a claim or a release) |
-| `.title-head` | The poster header on a title page |
+| `.title-head`, `.facts` | The poster header on a title page; its list of details (dates, status, language, rating, …) |
+| `.copy-button` | A button that copies text (a title with its year, a TMDB or IMDb ID); `[data-copied]` or `[data-failed]` for two seconds after a click |
+| `.external-id[data-site]` | A title page's TMDB or IMDb pill (`data-site` is `tmdb` or `imdb`): the label opens the site, the `.copy-button` beside it copies the ID |
 | `.title-blocks`, `.title-blocked-badge`, `.title-blocked` | A title page's list of blocks on new claims; the "Blocked" badge on Browse, Suggestions and a title page's season; the block reason in the claim dialog |
 | `.block-dialog` | The managers' dialog that blocks a title or edits a block |
 | `.nav-count`, `.nav-count.important` | The count on a nav link or menu button (a menu button adds up the counts inside it): open Requests, Tools the member hasn't confirmed (`.important` while one of them is an important release), Forum topics with new posts |

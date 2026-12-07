@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// A forum topic: its posts 25 a page, the reply box, and the author's and
 	// moderators' controls. Every control here is also checked by the server.
 	import { tick } from 'svelte';
@@ -300,11 +301,11 @@
 					class:new-post={data.first_unread_post_id !== null && post.id >= data.first_unread_post_id}>
 					<div class="post-head">
 						{#if post.author}<MemberName name={post.author} size={28} />{:else}<span class="muted">Deleted member</span>{/if}
-						<a class="subtle when" href={`?post=${post.id}#post-${post.id}`} title={dateTime(post.created_at)}
-							><time datetime={post.created_at}>{ago(post.created_at)}</time></a>
+						<Hint text={dateTime(post.created_at)}>{#snippet trigger(props)}<a {...props} class="subtle when" href={`?post=${post.id}#post-${post.id}`}
+							><time datetime={post.created_at}>{ago(post.created_at)}</time></a>{/snippet}</Hint>
 						{#if post.edited_at}
-							<span class="subtle" title={dateTime(post.edited_at)}
-								>edited{post.edited_by && post.edited_by !== post.author ? ` by ${post.edited_by}` : ''}</span>
+							<Hint text={dateTime(post.edited_at)}><span class="subtle"
+								>edited{post.edited_by && post.edited_by !== post.author ? ` by ${post.edited_by}` : ''}</span></Hint>
 						{/if}
 					</div>
 

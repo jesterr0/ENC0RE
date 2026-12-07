@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Review of tracker requests the matcher could not place (docs/scope/request-sources.md,
 	// decision 5): a manager sets the title (and season) or dismisses the request. A
 	// dismissed request stays hidden until the tracker changes it.
@@ -112,7 +113,7 @@
 								{/if}
 							</dd>
 							<dt>Asked</dt>
-							<dd><time datetime={r.requested_at} title={dateTime(r.requested_at)}>{ago(r.requested_at)}</time></dd>
+							<dd><Hint text={dateTime(r.requested_at)}><time datetime={r.requested_at}>{ago(r.requested_at)}</time></Hint></dd>
 							{#if bounty}<dt>Reward</dt><dd>{bounty}</dd>{/if}
 						</dl>
 						<div class="actions">

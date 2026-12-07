@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Settings → Forum (docs/scope/forum.md): the module switch and the
 	// categories. The switch is reachable while the module is off; categories
 	// need it on (their endpoints answer 404 while it's off).
@@ -182,9 +183,8 @@
 								aria-label={`Move ${c.name} up`}>Up</button>
 							<button type="button" class="secondary small" onclick={() => move(i, 1)}
 								disabled={i === categories.length - 1} aria-label={`Move ${c.name} down`}>Down</button>
-							<button type="button" class="secondary small danger" onclick={() => confirmDelete(c)}
-								disabled={c.topic_count > 0}
-								title={c.topic_count > 0 ? 'Move or delete its topics first' : undefined}>Delete</button>
+							<Hint text={c.topic_count > 0 ? 'Move or delete its topics first' : undefined}><button type="button" class="secondary small danger" onclick={() => confirmDelete(c)}
+								disabled={c.topic_count > 0}>Delete</button></Hint>
 						</div>
 						<FeedbackLine {feedback} at={`category-${c.id}`} />
 					</fieldset>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// A title page's forum topics (docs/scope/forum.md, decision 5), and a link to
 	// start one about this title. Shown only while the forum is on.
 	import { api, type ForumTopicRow } from './api.ts';
@@ -44,7 +45,7 @@
 					<span class="subtle">
 						· {t.category.name} · {t.reply_count} repl{t.reply_count === 1 ? 'y' : 'ies'} ·
 						{#if t.last_author}<MemberName name={t.last_author} size={16} />{/if}
-						<time datetime={t.last_post_at} title={dateTime(t.last_post_at)}>{ago(t.last_post_at)}</time>
+						<Hint text={dateTime(t.last_post_at)}><time datetime={t.last_post_at}>{ago(t.last_post_at)}</time></Hint>
 					</span>
 				</li>
 			{/each}

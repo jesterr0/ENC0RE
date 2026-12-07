@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Managers' activity log (docs/scope/activity-log.md): who changed what, and
 	// when. Filters live in the URL so a view can be shared or bookmarked.
 	import { goto } from '$app/navigation';
@@ -170,12 +171,13 @@
 					<li class="entry" data-action={e.action}>
 						<div class="line">
 							<span class="who">{#if e.actor_id !== null}<MemberName name={e.actor_name} />{:else}{e.actor_name}{' '}<span class="muted">(former member)</span>{/if}</span>
-							<span class="what">{before}{#if e.target_label}{#if e.target_id !== null}<a
+							<span class="what">{before}{#if e.target_label}{#if e.target_id !== null}<Hint text="Only entries about this">{#snippet trigger(props)}<a
+										{...props}
 										href={withParams({ target: `${e.target_type}:${e.target_id}` })}
-										title="Only entries about this">{e.target_label}</a
-									>{:else}<strong>{e.target_label}</strong>{/if}{/if}{after}</span>
+										>{e.target_label}</a
+									>{/snippet}</Hint>{:else}<strong>{e.target_label}</strong>{/if}{/if}{after}</span>
 							{#if open}<a class="open small" href={open}>Open</a>{/if}
-							<time class="muted small" datetime={e.at} title={dateTime(e.at)}>{ago(e.at)}</time>
+							<Hint text={dateTime(e.at)}><time class="muted small" datetime={e.at}>{ago(e.at)}</time></Hint>
 						</div>
 						{#if changes.length || more.length}
 							<dl class="details small">

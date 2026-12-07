@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// One title: its details, what is claimed and released (every season), a
 	// Claim button (claims always go through ClaimDialog, the only place a season
 	// is picked), then the full claim history with each claim's events. Owners
@@ -15,6 +16,8 @@
 	import ClaimDeleteDialog from './ClaimDeleteDialog.svelte';
 	import ClaimDialog from './ClaimDialog.svelte';
 	import CompletionNote from './CompletionNote.svelte';
+	import CopyButton from './CopyButton.svelte';
+	import ExternalId from './ExternalId.svelte';
 	import Poster from './Poster.svelte';
 	import { imdbPage, tmdbPage } from './tmdb.ts';
 	import MemberName from './MemberName.svelte';
@@ -164,6 +167,59 @@
 	const duration = (minutes: number) =>
 		minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ''}`;
 	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '');
+	/** A calendar date ("2011-09-20") in the reader's format, without a time-zone shift. */
+	function day(v: string | null) {
+		if (!v) return null;
+		const [y, m, d] = v.split('-').map(Number);
+		return new Date(y, m - 1, d).toLocaleDateString(undefined, { dateStyle: 'medium' });
+	}
+	/** "en" → "English", "US" → "United States"; the code itself if the browser doesn't know it. */
+	function displayName(code: string, type: 'language' | 'region') {
+		try {
+			return new Intl.DisplayNames(undefined, { type }).of(type === 'region' ? code.toUpperCase() : code) ?? code;
+		} catch {
+			return code;
+		}
+	}
+
+	const year = $derived(data?.release_date?.slice(0, 4) ?? '');
+	// What the copy button next to the title copies: "New Girl (2011)".
+	const nameWithYear = $derived(`${data?.title ?? ''}${year ? ` (${year})` : ''}`);
+	// Series: the years it ran ("2011–2018"), or "2011–" while it still airs.
+	const span = $derived.by(() => {
+		if (!data || mediaType === 'movie' || !year) return null;
+		const last = data.last_air_date?.slice(0, 4);
+		const ongoing = data.status === 'Returning Series' || data.status === 'In Production';
+		if (ongoing) return `${year}–`;
+		return last && last !== year ? `${year}–${last}` : year;
+	});
+	// The details list under the overview: [term, value], only what's known.
+	const facts = $derived.by((): [string, string][] => {
+		if (!data) return [];
+		const tv = mediaType === 'tv';
+		const rows: [string, string | null][] = [
+			[tv ? 'First aired' : 'Released', day(data.release_date)],
+			[tv ? 'Last aired' : '', tv ? day(data.last_air_date) : null],
+			['Status', data.status],
+			[tv ? 'Type' : '', tv ? data.series_type : null],
+			['Language', data.original_language ? displayName(data.original_language, 'language') : null],
+			[
+				data.origin_countries.length > 1 ? 'Countries' : 'Country',
+				data.origin_countries.map((c) => displayName(c, 'region')).join(', ') || null
+			],
+			['Seasons', tv && listedCount ? String(listedCount) : null],
+			['Episodes', data.episode_count ? data.episode_count.toLocaleString() : null],
+			['Runtime', data.runtime ? duration(data.runtime) : null],
+			[
+				'TMDB rating',
+				data.vote_average && data.vote_count
+					? `${Math.round(data.vote_average * 10)}% · ${data.vote_count.toLocaleString()} votes`
+					: null
+			],
+			['Popularity', data.popularity ? Math.round(data.popularity).toLocaleString() : null]
+		];
+		return rows.filter((r): r is [string, string] => Boolean(r[0] && r[1]));
+	});
 	const scope = (season: number | null) =>
 		season === null ? 'Movie' : season === 0 ? 'Specials' : `Season ${season}`;
 </script>
@@ -179,29 +235,27 @@
 				<Poster path={data.poster_path} sizes="(max-width: 36rem) 8rem, 12rem" priority="high" />
 			</div>
 			<div class="title-info">
-				<h1>{data.title}</h1>
+				<div class="title-line">
+					<h1>{data.title}{#if year}{' '}<span class="year">({year})</span>{/if}</h1>
+					<CopyButton text={nameWithYear} label={`Copy “${nameWithYear}”`} />
+				</div>
 				{#if data.original_title && data.original_title !== data.title}
-					<p class="original" lang="">{data.original_title}</p>
+					<p class="original" lang={data.original_language ?? ''}>{data.original_title}</p>
 				{/if}
 				<p class="muted meta">
 					{[
-						mediaType === 'movie' ? 'Movie' : 'Series',
-						data.release_date?.slice(0, 4),
+						mediaType === 'movie' ? 'Movie' : (data.series_type ?? 'Series'),
+						span,
 						data.runtime ? duration(data.runtime) : null,
-						mediaType === 'tv' && listedCount
-							? `${listedCount} season${listedCount === 1 ? '' : 's'}`
-							: null,
-						data.episode_count ? `${data.episode_count} episodes` : null,
-						data.status,
 						data.in_catalog ? null : 'not in the catalog any more'
 					]
 						.filter(Boolean)
 						.join(' · ')}
 					{#if data.vote_average && data.vote_count}
-						<span class="rating" title={`${data.vote_count.toLocaleString()} votes on TMDB`}
+						<Hint text={`${data.vote_count.toLocaleString()} votes on TMDB`}><span class="rating"
 							>· <span aria-hidden="true">★</span> {data.vote_average.toFixed(1)}<span class="visually-hidden">
 								out of 10 on TMDB</span
-							></span
+							></span></Hint
 						>
 					{/if}
 				</p>
@@ -212,15 +266,22 @@
 				{/if}
 				{#if data.tagline}<p class="tagline">{data.tagline}</p>{/if}
 				{#if data.overview}<p class="overview">{data.overview}</p>{/if}
-				<p class="links">
-					<a href={tmdbPage(mediaType, tmdbId)} rel="noopener noreferrer" target="_blank">TMDB</a>
+				{#if facts.length}
+					<dl class="facts">
+						{#each facts as [term, value] (term)}
+							<div><dt>{term}</dt><dd>{value}</dd></div>
+						{/each}
+					</dl>
+				{/if}
+				<div class="links">
+					<ExternalId site="TMDB" href={tmdbPage(mediaType, tmdbId)} id={String(tmdbId)} />
 					{#if data.imdb_id}
-						<a href={imdbPage(data.imdb_id)} rel="noopener noreferrer" target="_blank">IMDb</a>
+						<ExternalId site="IMDb" href={imdbPage(data.imdb_id)} id={data.imdb_id} />
 					{/if}
 					{#if isManager && data.in_catalog}
 						<button type="button" class="small secondary" onclick={() => openBlock()}>Block claims…</button>
 					{/if}
-				</p>
+				</div>
 			</div>
 		</header>
 
@@ -427,11 +488,44 @@
 		color: var(--muted);
 		font-style: italic;
 	}
+	.title-line {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin-block-end: var(--space-1);
+	}
+	.title-line h1 {
+		margin: 0;
+	}
+	.year {
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		gap: var(--space-2) var(--space-4);
+		margin: var(--space-3) 0;
+		padding-block: var(--space-3);
+		border-block: 1px solid var(--border);
+		font-size: var(--text-sm);
+	}
+	.facts dt {
+		color: var(--subtle);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	.facts dd {
+		margin: 0;
+	}
 	.links {
 		display: flex;
-		gap: var(--space-3);
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-4);
 		font-size: var(--text-sm);
-		font-weight: 600;
 	}
 	main {
 		max-width: 60rem;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Completion consumers and their deliveries: what reached them and what failed.
 	import { api, type ConsumerInfo, type Delivery } from '#lib/api.ts';
 	import { ago, dateTime } from '#lib/format.ts';
@@ -70,7 +71,7 @@
 								{:else}<span class="badge">ok</span>{/if}
 							</div>
 							<p class="muted small">
-								Last success <span title={dateTime(c.last_success_at)}>{ago(c.last_success_at)}</span>
+								Last success <Hint text={dateTime(c.last_success_at)}>{ago(c.last_success_at)}</Hint>
 								· {c.delivered} delivered · {c.pending} waiting · {c.failed} failed
 							</p>
 							{#if c.last_error}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// The claim form: one table row per claim, one column per attribute of the
 	// group's variant profile (resolution, dynamic range, ...) and per optional
 	// qualifier (cut, extra; decision 0003). Managers define both in Settings →
@@ -337,9 +338,9 @@
 						{/each}
 						{#if !editing}
 							<td class="remove-col">
-								<button type="button" class="icon-button danger" disabled={rows.length < 2}
-									aria-label={`Remove claim ${i + 1}`} title="Remove this row"
-									onclick={() => removeRow(row)}><CircleMinus aria-hidden="true" /></button>
+								<Hint text="Remove this row"><button type="button" class="icon-button danger" disabled={rows.length < 2}
+									aria-label={`Remove claim ${i + 1}`}
+									onclick={() => removeRow(row)}><CircleMinus aria-hidden="true" /></button></Hint>
 							</td>
 						{/if}
 					</tr>

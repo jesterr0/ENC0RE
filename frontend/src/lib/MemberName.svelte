@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// A member's username with their avatar in front (or their initial), then the
 	// icons of their labels. The first label (by position) that "colours the name"
 	// colours it. Stable hooks for custom CSS: .member-name with
@@ -16,9 +17,9 @@
 
 <span class="member-name" data-labels={labels.length ? labels.map((l) => l.slug).join(' ') : undefined}
 	><Avatar url={avatarFor(name)} {name} {size} /><span class="member-name-text" style:color>{name}</span
-	>{#each iconed as label (label.id)}{@const Icon = LABEL_ICONS[label.icon!]}<span
-			class="member-name-icon" data-label={label.slug} style:color={label.color} title={label.name}
-			role="img" aria-label={label.name}><Icon size="0.95em" aria-hidden="true" /></span
+	>{#each iconed as label (label.id)}{@const Icon = LABEL_ICONS[label.icon!]}<Hint text={label.name}><span
+			class="member-name-icon" data-label={label.slug} style:color={label.color}
+			role="img" aria-label={label.name}><Icon size="0.95em" aria-hidden="true" /></span></Hint
 		>{/each}</span>
 
 <style>

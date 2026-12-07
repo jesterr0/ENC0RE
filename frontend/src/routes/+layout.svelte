@@ -3,6 +3,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import tmdbLogo from '#lib/assets/tmdb-logo.svg';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
@@ -86,6 +87,9 @@
 	<title>{brand.info?.site_name ?? session.info?.group_name ?? 'Enc0re'}</title>
 </svelte:head>
 
+<!-- Every hover hint (Hint.svelte) shares this provider: one delay, and moving
+     between hints shows the next at once. -->
+<Tooltip.Provider delayDuration={300}>
 {#if loadError}
 	<main class="center">
 		<p class="error">Could not reach the server: {loadError}</p>
@@ -123,6 +127,7 @@
 	{/if}
 	{@render children()}
 {/if}
+</Tooltip.Provider>
 
 <!-- TMDB's terms require this notice wherever its data or images appear. -->
 <footer class="site-footer" aria-label="Credits">

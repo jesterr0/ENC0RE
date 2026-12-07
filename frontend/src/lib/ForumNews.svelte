@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// News on the home page (docs/scope/forum.md, decision 3): the newest topics of
 	// the forum's News categories, each dismissable. A dismissed one stays gone
 	// and doesn't make room for an older one.
@@ -34,8 +35,8 @@
 				</div>
 				<p class="subtle meta">
 					{item.category.name}{#if item.author}{` · ${item.author}`}{/if}
-					{#if item.published_at}· <time datetime={item.published_at} title={dateTime(item.published_at)}
-							>{ago(item.published_at)}</time>{/if}
+					{#if item.published_at}· <Hint text={dateTime(item.published_at)}><time datetime={item.published_at}
+							>{ago(item.published_at)}</time></Hint>{/if}
 				</p>
 				<div class="markdown excerpt">{@html item.excerpt_html}</div>
 			</article>

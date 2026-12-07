@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// "Recent activity" on the home page: the newest releases, or the group's newest
 	// claims (everyone's, as History shows them). A tab hides when its page is hidden
 	// from members in Settings → Navigation. Stable hooks: .home-activity.
@@ -70,12 +71,12 @@
 									<a href={`/title/${r.media_type}/${r.tmdb_id}`}>{r.title}{season(r.season_number)}</a>
 									<span class="text-(--muted)">· {r.variant_label}</span>
 								</span>
-								<time class="text-(length:--text-sm) text-(--subtle)" datetime={when} title={dateTime(when)}>
+								<Hint text={dateTime(when)}><time class="text-(length:--text-sm) text-(--subtle)" datetime={when}>
 									{ago(when)}
-								</time>
+								</time></Hint>
 							</div>
 							{#if r.name}
-								<span class="truncate text-(length:--text-xs) text-(--subtle)" title={r.name}>{r.name}</span>
+								<Hint text={r.name} class="truncate text-(length:--text-xs) text-(--subtle)">{r.name}</Hint>
 							{/if}
 						</li>
 					{/each}
@@ -97,9 +98,9 @@
 							<a href={`/title/${c.media_type}/${c.tmdb_id}`}>{c.title}{season(c.season_number)}</a>
 							<span class="text-(--muted)">· {c.variant_label}</span>
 						</span>
-						<time class="text-(length:--text-sm) text-(--subtle)" datetime={when} title={dateTime(when)}>
+						<Hint text={dateTime(when)}><time class="text-(length:--text-sm) text-(--subtle)" datetime={when}>
 							{ago(when)}
-						</time>
+						</time></Hint>
 					</li>
 				{/each}
 			</ul>

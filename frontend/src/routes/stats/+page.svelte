@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Group stats (docs/scope/stats.md): releases and completions per month and
 	// per member. The range lives in the URL (?range=2025, ?range=all).
 	import { goto } from '$app/navigation';
@@ -325,7 +326,7 @@
 								<td class="num">{n(m.movies)}</td>
 								<td class="num">{n(m.seasons)}</td>
 								<td class="num">{n(m.episodes)}</td>
-								<td>{#if m.last_completed_at}<time datetime={m.last_completed_at} title={dateTime(m.last_completed_at)}>{ago(m.last_completed_at)}</time>{:else}<span class="muted">never</span>{/if}</td>
+								<td>{#if m.last_completed_at}<Hint text={dateTime(m.last_completed_at)}><time datetime={m.last_completed_at}>{ago(m.last_completed_at)}</time></Hint>{:else}<span class="muted">never</span>{/if}</td>
 								{#if result.points}
 									<td class="num">{points(m.points)}</td>
 									<td class="num">{points(m.points_all_time)}</td>

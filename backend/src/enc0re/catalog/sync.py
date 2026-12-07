@@ -49,21 +49,26 @@ class ProjectionTable:
     optional_sources: tuple[str, ...] = ()
 
 
+_COUNTRIES = "left(nullif(regexp_replace(upper(origin_country), '[^A-Z,]', '', 'g'), ''), 64)"
+
 PROJECTION_TABLES: tuple[ProjectionTable, ...] = (
     ProjectionTable(
         name="catalog_title",
         columns="media_type, tmdb_id, title, original_title, release_date, original_language, "
         "popularity, vote_count, imdb_id, poster_path, overview, tagline, vote_average, status, "
-        "runtime, episode_count",
-        source_sql="""
+        "runtime, episode_count, origin_country, series_type, last_air_date",
+        # origin_country arrives as "US" or "['US', 'GB']"; keep "US,GB".
+        # search_key is generated on our side (enc0re.catalog.search).
+        source_sql=f"""
             SELECT 'movie', id, title, original_title, release_date::date, original_language,
                    popularity, vote_count, imdb_id, poster_path, overview, tagline, vote_average,
-                   status, runtime, NULL::integer
+                   status, runtime, NULL::integer, {_COUNTRIES}, NULL, NULL::date
             FROM movie
             UNION ALL
             SELECT 'tv', id, name, original_name, first_air_date::date, original_language,
                    popularity, vote_count, imdb_id, poster_path, overview, tagline, vote_average,
-                   status, NULL::integer, number_of_episodes
+                   status, NULL::integer, number_of_episodes, {_COUNTRIES}, left(type, 64),
+                   last_air_date::date
             FROM series""",
         primary_key=("pk_catalog_title", "(media_type, tmdb_id)"),
         indexes=(
@@ -73,6 +78,8 @@ PROJECTION_TABLES: tuple[ProjectionTable, ...] = (
             ),
             # Matching resolves sightings that only carry an IMDb ID.
             ("ix_catalog_title_imdb_id", "(imdb_id)"),
+            # Title search (enc0re.catalog.search).
+            ("ix_catalog_title_search_key", "USING gin (search_key gin_trgm_ops)"),
         ),
     ),
     ProjectionTable(
@@ -210,7 +217,11 @@ def _refresh(dst: psycopg.Connection, catalog_url: str) -> dict:
         src.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
         for t in PROJECTION_TABLES:
             # UNLOGGED while loading (fast), switched to LOGGED before the swap.
-            dst.execute(f"CREATE UNLOGGED TABLE {t.name}_new (LIKE {t.name} INCLUDING DEFAULTS)")
+            # INCLUDING GENERATED: catalog_title.search_key is computed as rows load.
+            dst.execute(
+                f"CREATE UNLOGGED TABLE {t.name}_new"
+                f" (LIKE {t.name} INCLUDING DEFAULTS INCLUDING GENERATED)"
+            )
             missing = [
                 s
                 for s in t.optional_sources

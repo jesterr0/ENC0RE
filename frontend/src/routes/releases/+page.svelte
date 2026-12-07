@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// The group's releases, for every member: where each one was seen, and
 	// "on X but not on Y yet". Filters live in the URL so a view can be shared.
 	import { goto } from '$app/navigation';
@@ -163,17 +164,17 @@
 						</div>
 						{#if r.name}<code class="name">{r.name}</code>{/if}
 						<div class="seen small">
-							<span class="muted" title={dateTime(r.published_at ?? r.first_seen_at)}>
+							<Hint text={dateTime(r.published_at ?? r.first_seen_at)}><span class="muted">
 								{ago(r.published_at ?? r.first_seen_at)}
-							</span>
+							</span></Hint>
 							{#each bySource(r) as s (s.source)}
 								{#if s.urls.length}
-									<a class="badge" class:withdrawn={s.withdrawn} href={s.urls[0]} rel="noopener noreferrer"
-										target="_blank" title={badgeTitle(s)}
-										>{s.label}{#if s.count > 1} ×{s.count}{/if}{#if s.withdrawn}<span class="visually-hidden"> (withdrawn)</span>{/if}</a>
+									<Hint text={badgeTitle(s)}>{#snippet trigger(props)}<a {...props} class="badge" class:withdrawn={s.withdrawn} href={s.urls[0]} rel="noopener noreferrer"
+										target="_blank"
+										>{s.label}{#if s.count > 1} ×{s.count}{/if}{#if s.withdrawn}<span class="visually-hidden"> (withdrawn)</span>{/if}</a>{/snippet}</Hint>
 								{:else}
-									<span class="badge" class:withdrawn={s.withdrawn} title={badgeTitle(s)}
-										>{s.label}{#if s.count > 1} ×{s.count}{/if}{#if s.withdrawn}<span class="visually-hidden"> (withdrawn)</span>{/if}</span>
+									<Hint text={badgeTitle(s)}><span class="badge" class:withdrawn={s.withdrawn}
+										>{s.label}{#if s.count > 1} ×{s.count}{/if}{#if s.withdrawn}<span class="visually-hidden"> (withdrawn)</span>{/if}</span></Hint>
 								{/if}
 							{/each}
 						</div>

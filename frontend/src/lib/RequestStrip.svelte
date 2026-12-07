@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// The best open tracker requests on the home page (docs/scope/request-sources.md,
 	// decision 4): the top five, highest reward first. A manager can hide it in
 	// Settings → Requests; the Requests page has the whole list.
@@ -44,7 +45,7 @@
 					</span>
 					<span class="meta subtle">
 						{#if bounty}<strong>{bounty}</strong> ·{/if}
-						<time datetime={r.requested_at} title={dateTime(r.requested_at)}>{ago(r.requested_at)}</time>
+						<Hint text={dateTime(r.requested_at)}><time datetime={r.requested_at}>{ago(r.requested_at)}</time></Hint>
 						{#if r.url}· <a href={r.url} rel="noopener noreferrer" target="_blank"
 								>{r.source_label}<span class="visually-hidden"> (opens the tracker)</span></a
 							>{/if}

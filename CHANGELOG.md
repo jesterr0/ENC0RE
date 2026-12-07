@@ -22,6 +22,9 @@ First release.
 - A title that a card cuts off at two lines shows its full name in a tooltip on hover or keyboard focus. Short titles get none.
 - A long season name in a card's picker is cut with an ellipsis instead of widening that card and its poster.
 - Blocked titles: managers block new claims on a title or season, with a reason members see.
+- Title search: a search box in the header suggests titles as you type (arrow keys and Enter, `/` to focus it), and `/search` lists up to 50 results with their claim state and a Claim button. It ignores case, accents, punctuation and spaces ("spiderman", "amelie", "fast and furious"), matches original titles in any script, ranks by how well a title matches and how popular it is, narrows by a trailing year ("Dune 2021"), and opens a title from a TMDB link, `tmdb:ID`, `tv/ID` or an IMDb ID. Needs the `pg_trgm` and `unaccent` extensions, which migration 0018 creates; the migration rewrites the catalog table once (about 25 seconds for 1.5 million titles).
+- Title pages show the title with its year and a button that copies "Title (Year)", a details list (first and last air dates or release date, status, series type, language, countries, seasons, episodes, runtime, TMDB rating and votes, popularity), and the TMDB and IMDb IDs with copy buttons. The catalog now also copies `origin_country`, and for series `type` and `last_air_date`, from TMDB-Service.
+- Hover hints everywhere (full dates behind "2 days ago", badges, icon buttons) use the site's tooltip instead of the browser's `title` popup, so they match the theme and appear sooner. Buttons and links show theirs on keyboard focus too.
 
 ### Release automation
 - Release sources over HTTP (`docs/contracts/release-source.md`, contract 1.0–1.4): sightings, checkpoints, withdrawals of deleted items, and tracker requests. Each source is **trusted**, **review** or **observe only**.

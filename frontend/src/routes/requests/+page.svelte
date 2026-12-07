@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Tracker requests (docs/scope/request-sources.md): what members asked for on the
 	// trackers, open ones first. Each row links to the tracker, the title page and
 	// shows who in the group has claimed the unit. Filters live in the URL.
@@ -126,7 +127,7 @@
 								{#if r.title && r.media_type}
 									<a href={`/title/${r.media_type}/${r.tmdb_id}`}>{r.title}</a>
 								{:else}
-									<span title={r.message ?? undefined}>{r.name}</span>
+									<Hint text={r.message}>{r.name}</Hint>
 								{/if}
 								{#if r.url}
 									<a class="tracker" href={r.url} rel="noopener noreferrer" target="_blank"
@@ -135,9 +136,9 @@
 								{/if}
 							</th>
 							<td data-label="Asks for">
-								{#if r.media_type}{askText(r)}{:else}<span class="muted" title={r.message ?? undefined}
+								{#if r.media_type}{askText(r)}{:else}<Hint text={r.message}><span class="muted"
 										>no title yet</span
-									>{/if}
+									></Hint>{/if}
 							</td>
 							<td data-label="Reward">{bounty ?? '—'}</td>
 							<td data-label="Status">
@@ -147,7 +148,7 @@
 								{#if r.claimed_on_tracker}<span class="muted"> · claimed on the tracker</span>{/if}
 							</td>
 							<td data-label="Asked"
-								><time datetime={r.requested_at} title={dateTime(r.requested_at)}>{ago(r.requested_at)}</time></td
+								><Hint text={dateTime(r.requested_at)}><time datetime={r.requested_at}>{ago(r.requested_at)}</time></Hint></td
 							>
 						</tr>
 					{:else}

@@ -1,10 +1,12 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// The signed-in header: brand, the main navigation grouped into menus, the
 	// scheme switch and the account menu. From 64rem the groups are drop-down
 	// menus in one row; below that a menu button opens them in a side drawer, so
 	// the header never scrolls sideways.
 	// Stable hooks for custom CSS (docs/theming.md): .site-header, .site-brand,
-	// .site-nav, .site-nav-menu, .site-menu-button, .site-drawer, .site-scheme, .nav-count.
+	// .site-nav, .site-nav-menu, .site-menu-button, .site-drawer, .site-scheme, .nav-count,
+	// .site-search (TitleSearch), .site-search-link (phones).
 	import AccountMenu from '#lib/components/AccountMenu.svelte';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
@@ -12,6 +14,8 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Menu from '@lucide/svelte/icons/menu';
 	import Moon from '@lucide/svelte/icons/moon';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import TitleSearch from '#lib/components/TitleSearch.svelte';
 	import Sun from '@lucide/svelte/icons/sun';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -73,7 +77,7 @@
 			{
 				kind: 'group',
 				label: 'Browse',
-				alsoCurrent: path.startsWith('/title/'),
+				alsoCurrent: path.startsWith('/title/') || path === '/search',
 				links: [
 					link('/browse', 'Titles'),
 					...(shown('suggestions') ? [link('/suggestions', 'Suggestions')] : []),
@@ -176,13 +180,13 @@
 </script>
 
 {#snippet badge(c: Count)}
-	<span
+	<Hint text={c.title}><span
 		class={[
 			'nav-count inline-block min-w-[1.3em] rounded-full px-[0.35em] text-center text-xs leading-normal font-semibold',
 			c.important ? 'important bg-(--danger) text-(--bg)' : 'bg-(--row) text-(--text) ring-1 ring-(--border) ring-inset'
 		]}
-		title={c.title}><span aria-hidden="true">{c.n}</span><span class="visually-hidden">, {c.sr}</span></span
-	>
+		><span aria-hidden="true">{c.n}</span><span class="visually-hidden">, {c.sr}</span></span
+	></Hint>
 {/snippet}
 
 {#snippet menuLink(l: NavLink)}
@@ -250,6 +254,12 @@
 	</nav>
 
 	<div class="ms-auto flex shrink-0 items-center gap-1">
+		<!-- Phones get a link to the search page; the box needs the room. -->
+		<div class="me-1 hidden sm:block"><TitleSearch /></div>
+		<a href="/search" class={['site-search-link sm:hidden', iconButton]}
+			aria-current={page.url.pathname === '/search' ? 'page' : undefined}
+			><SearchIcon aria-hidden="true" /><span class="visually-hidden">Search titles</span></a
+		>
 		<Tooltip.Provider delayDuration={300}>
 			<Tooltip.Root>
 				<Tooltip.Trigger>

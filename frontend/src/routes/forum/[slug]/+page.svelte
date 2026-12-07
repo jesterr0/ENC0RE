@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// A forum category's topics: pinned first, then by last activity, 30 a page.
 	import { page } from '$app/state';
 	import { api, type ForumTopics } from '#lib/api.ts';
@@ -93,15 +94,15 @@
 									</div>
 									<div class="subtle meta">
 										{#if t.author}<MemberName name={t.author} size={16} />{/if}
-										<time datetime={t.created_at} title={dateTime(t.created_at)}>{ago(t.published_at ?? t.created_at)}</time>
+										<Hint text={dateTime(t.created_at)}><time datetime={t.created_at}>{ago(t.published_at ?? t.created_at)}</time></Hint>
 										{#if t.link}· <a href={titleHref(t.link)}>{linkLabel(t.link)}</a>{/if}
 									</div>
 								</td>
 								<td class="num">{t.reply_count}</td>
 								<td class="subtle last">
 									{#if t.last_author}<MemberName name={t.last_author} size={16} />{/if}
-									<a href={topicHref(t, t.last_post_id ? `post=${t.last_post_id}` : '')}
-										title={dateTime(t.last_post_at)}>{ago(t.last_post_at)}</a>
+									<Hint text={dateTime(t.last_post_at)}>{#snippet trigger(props)}<a {...props} href={topicHref(t, t.last_post_id ? `post=${t.last_post_id}` : '')}
+										>{ago(t.last_post_at)}</a>{/snippet}</Hint>
 								</td>
 							</tr>
 						{/each}

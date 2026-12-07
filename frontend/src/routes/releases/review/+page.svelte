@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hint from '#lib/components/Hint.svelte';
 	// Operator review: sightings the matcher could not settle on its own.
 	import {
 		api,
@@ -195,7 +196,7 @@
 							<code class="name">{s.raw_name}</code>
 							<span class="badge status-{s.status}">{s.status}</span>
 							{#if s.withdrawn_at}
-								<span class="badge" title={`Withdrawn by its source ${dateTime(s.withdrawn_at)}`}>withdrawn</span>
+								<Hint text={`Withdrawn by its source ${dateTime(s.withdrawn_at)}`}><span class="badge">withdrawn</span></Hint>
 							{/if}
 						</div>
 						{#if s.message}
@@ -220,7 +221,7 @@
 								{/if}
 							</dd>
 							<dt>Published</dt>
-							<dd title={dateTime(s.published_at)}>{ago(s.published_at)}</dd>
+							<dd><Hint text={dateTime(s.published_at)}>{ago(s.published_at)}</Hint></dd>
 							<dt>Identity</dt>
 							<dd>{ids(s)}</dd>
 							{#if scopeText(s)}
