@@ -41,25 +41,27 @@
 {/if}
 
 <style>
-	.pager {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem;
-		align-items: center;
-	}
-	.pager a {
-		min-inline-size: 2rem;
-		padding: 0.15rem 0.5rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		text-align: center;
-		text-decoration: none;
-	}
-	.pager a[aria-current='page'] {
-		border-color: var(--accent);
-		font-weight: 600;
-	}
-	.gap {
-		color: var(--muted);
+	@layer components {
+		.pager {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.25rem;
+			align-items: center;
+		}
+		.pager a {
+			min-inline-size: 2rem;
+			padding: 0.15rem 0.5rem;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-md);
+			text-align: center;
+			text-decoration: none;
+		}
+		.pager a[aria-current='page'] {
+			border-color: var(--accent);
+			font-weight: 600;
+		}
+		.gap {
+			color: var(--muted);
+		}
 	}
 </style>

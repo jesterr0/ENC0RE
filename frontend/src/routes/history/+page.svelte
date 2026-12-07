@@ -120,52 +120,54 @@
 </main>
 
 <style>
-	main {
-		--page-width: 56rem;
-	}
-	.notes {
-		white-space: pre-line;
-	}
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.9rem;
-		align-items: end;
-		padding: 1rem;
-		margin-block-end: 1rem;
-	}
-	.list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.5rem;
-	}
-	.list li.card {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1rem;
-	}
-	.small {
-		font-size: var(--text-sm);
-	}
-	.badge {
-		font-size: var(--text-xs);
-		padding: 0.1rem 0.55rem;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		white-space: nowrap;
-	}
-	.state-active {
-		color: var(--accent);
-		border-color: var(--accent);
-	}
-	.pager {
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-		justify-content: center;
-		margin-block: 1rem;
+	@layer components {
+		main {
+			--page-width: 56rem;
+		}
+		.notes {
+			white-space: pre-line;
+		}
+		.filters {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.9rem;
+			align-items: end;
+			padding: 1rem;
+			margin-block-end: 1rem;
+		}
+		.list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: 0.5rem;
+		}
+		.list li.card {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1rem;
+		}
+		.small {
+			font-size: var(--text-sm);
+		}
+		.badge {
+			font-size: var(--text-xs);
+			padding: 0.1rem 0.55rem;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			white-space: nowrap;
+		}
+		.state-active {
+			color: var(--accent);
+			border-color: var(--accent);
+		}
+		.pager {
+			display: flex;
+			gap: 1rem;
+			align-items: center;
+			justify-content: center;
+			margin-block: 1rem;
+		}
 	}
 </style>

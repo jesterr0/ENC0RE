@@ -153,35 +153,37 @@
 </main>
 
 <style>
-	main {
-		--page-width: 60rem;
-		gap: 1.5rem;
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	.who {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1rem;
-		align-items: end;
-		justify-content: space-between;
-	}
-	.detail {
-		scroll-margin-top: 5rem;
-	}
-	tr[aria-current] {
-		background: var(--surface-raised, transparent);
-	}
-	.needs {
-		color: var(--danger);
-		font-size: var(--text-sm);
+	@layer components {
+		main {
+			--page-width: 60rem;
+			gap: 1.5rem;
+		}
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
+		}
+		.who {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		.head {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1rem;
+			align-items: end;
+			justify-content: space-between;
+		}
+		.detail {
+			scroll-margin-top: 5rem;
+		}
+		tr[aria-current] {
+			background: var(--surface-raised, transparent);
+		}
+		.needs {
+			color: var(--danger);
+			font-size: var(--text-sm);
+		}
 	}
 </style>

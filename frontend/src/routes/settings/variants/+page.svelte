@@ -470,66 +470,68 @@
 </div>
 
 <style>
-	.tab {
-		display: grid;
-		gap: 1.5rem;
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	h3 {
-		margin: 0;
-		font-size: var(--text-base);
-	}
-	details summary {
-		cursor: pointer;
-		margin-block-end: 0.4rem;
-	}
-	fieldset {
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		padding: 0.75rem 1rem;
-		display: grid;
-		gap: 0.6rem;
-	}
-	.grow {
-		flex: 1;
-		min-width: 14rem;
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-		align-items: end;
-	}
-	.values {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.4rem;
-	}
-	.combos {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-		gap: 0.4rem 1rem;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	.mono {
-		font-family: ui-monospace, monospace;
-		width: 9rem;
-	}
-	button.small {
-		padding: 0.2rem 0.6rem;
-		font-size: var(--text-sm);
-	}
-	.preview {
-		border-left: 4px solid var(--accent);
-		padding-left: 0.75rem;
+	@layer components {
+		.tab {
+			display: grid;
+			gap: 1.5rem;
+		}
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
+		}
+		h3 {
+			margin: 0;
+			font-size: var(--text-base);
+		}
+		details summary {
+			cursor: pointer;
+			margin-block-end: 0.4rem;
+		}
+		fieldset {
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 0.75rem 1rem;
+			display: grid;
+			gap: 0.6rem;
+		}
+		.grow {
+			flex: 1;
+			min-width: 14rem;
+		}
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.6rem;
+			align-items: end;
+		}
+		.values {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: 0.4rem;
+		}
+		.combos {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+			gap: 0.4rem 1rem;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		.mono {
+			font-family: ui-monospace, monospace;
+			width: 9rem;
+		}
+		button.small {
+			padding: 0.2rem 0.6rem;
+			font-size: var(--text-sm);
+		}
+		.preview {
+			border-left: 4px solid var(--accent);
+			padding-left: 0.75rem;
+		}
 	}
 </style>

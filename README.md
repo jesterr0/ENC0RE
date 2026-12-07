@@ -43,6 +43,8 @@ pnpm install
 pnpm dev                           # proxies /api to :8080
 ```
 
+A component's `<style>` rules go inside `@layer components { … }`, so that site, theme and personal CSS win over them (see [docs/theming.md](docs/theming.md#writing-styles-inside-the-app)).
+
 From the backend directory, run `uv run enc0re create-manager admin`, then sign in at the dev server URL. For optional browser setup, see [the install guide](docs/install.md#7-first-run-setup).
 
 To feed releases in, add a source under **Releases → Sources**, set the group's release tags under **Settings → Releases → Release matching**, and run the reference adapter (see [adapters/reference/README.md](adapters/reference/README.md)).

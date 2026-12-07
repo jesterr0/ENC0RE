@@ -18,43 +18,45 @@
 </span>
 
 <style>
-	.external-id {
-		display: inline-flex;
-		align-items: stretch;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		font-size: var(--text-sm);
-	}
-	a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		padding: 0.15rem 0.55rem 0.15rem 0.6rem;
-		border-start-start-radius: 999px;
-		border-end-start-radius: 999px;
-		color: var(--text);
-		font-weight: 600;
-		text-decoration: none;
-	}
-	a:hover,
-	a:focus-visible {
-		background: var(--row);
-	}
-	a :global(svg) {
-		inline-size: 0.85rem;
-		block-size: 0.85rem;
-		color: var(--muted);
-	}
-	.external-id :global(.copy) {
-		border-inline-start: 1px solid var(--border);
-	}
-	.external-id :global(.copy-button) {
-		border: 0;
-		border-radius: 0 999px 999px 0;
-		padding-inline: 0.45rem 0.55rem;
-	}
-	.external-id :global(.copy-button:hover),
-	.external-id :global(.copy-button:focus-visible) {
-		background: var(--row);
+	@layer components {
+		.external-id {
+			display: inline-flex;
+			align-items: stretch;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			font-size: var(--text-sm);
+		}
+		a {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
+			padding: 0.15rem 0.55rem 0.15rem 0.6rem;
+			border-start-start-radius: 999px;
+			border-end-start-radius: 999px;
+			color: var(--text);
+			font-weight: 600;
+			text-decoration: none;
+		}
+		a:hover,
+		a:focus-visible {
+			background: var(--row);
+		}
+		a :global(svg) {
+			inline-size: 0.85rem;
+			block-size: 0.85rem;
+			color: var(--muted);
+		}
+		.external-id :global(.copy) {
+			border-inline-start: 1px solid var(--border);
+		}
+		.external-id :global(.copy-button) {
+			border: 0;
+			border-radius: 0 999px 999px 0;
+			padding-inline: 0.45rem 0.55rem;
+		}
+		.external-id :global(.copy-button:hover),
+		.external-id :global(.copy-button:focus-visible) {
+			background: var(--row);
+		}
 	}
 </style>

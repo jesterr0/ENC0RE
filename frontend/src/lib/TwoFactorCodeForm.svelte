@@ -84,15 +84,17 @@
 </form>
 
 <style>
-	p {
-		margin: 0;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-	}
-	.small {
-		font-size: var(--text-sm);
+	@layer components {
+		p {
+			margin: 0;
+		}
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-2);
+		}
+		.small {
+			font-size: var(--text-sm);
+		}
 	}
 </style>

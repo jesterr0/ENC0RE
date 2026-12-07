@@ -127,9 +127,11 @@
 </main>
 
 <style>
-	.narrow {
-		max-width: 26rem;
-		margin: 3rem auto;
-		padding: 0 1rem;
+	@layer components {
+		.narrow {
+			max-width: 26rem;
+			margin: 3rem auto;
+			padding: 0 1rem;
+		}
 	}
 </style>

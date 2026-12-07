@@ -17,9 +17,9 @@ Dark and light are a separate choice from the theme. Every palette has a value f
 
 ### Why custom CSS wins
 
-The built-in global styles sit in CSS cascade layers (`@layer base`, `@layer utilities` and so on). Site, theme and personal CSS are not layered, and unlayered CSS beats layered CSS whatever the selector. So `button { border-radius: 0 }` in site CSS restyles every native button, with no need for `!important`.
+All the built-in styles sit in CSS cascade layers: the global ones in `base`, each component's own in `components`, and the utility classes on menus, dialogs and drop-down lists in `utilities` (under them, Tailwind's `properties` and `theme`). Site, theme and personal CSS are not layered, and unlayered CSS beats layered CSS whatever the selector. So `button { border-radius: 0 }` in site CSS restyles every native button, and `.work-card { border-radius: 0 }` restyles every work card, with no need for `!important` or a more specific selector.
 
-Styles written inside a component are the exception; see [Specificity of component styles](#specificity-of-component-styles).
+A few things still win over your CSS; see [When a rule still loses](#when-a-rule-still-loses).
 
 ## Limits
 
@@ -157,12 +157,29 @@ Anything not listed here may change in any version. That includes the generated 
 
 **Menus, drop-down lists, dialogs and tooltips open at the end of the page**, outside the element that opened them. A selector such as `.site-header .site-account-menu` finds nothing; use the menu's own class (`.site-account-menu`).
 
-## Specificity of component styles
+## When a rule still loses
 
-Styles written inside components carry one extra class of specificity (`.work-card.svelte-abc123`), so `.work-card { … }` in custom CSS loses to them. Prefer changing a token, which reaches every component. To restyle a component's own rule, repeat the class once, or add `!important`:
+Your CSS beats every built-in rule on its own. These are the exceptions:
 
-```css
-.work-card.work-card {
-	border-radius: 0;
-}
+- **Values computed per item and set inline**, which beat any stylesheet: the colour of a member's name and label icon, an avatar's size, the position of a pop-up (the Stats chart's tooltip, a combo box's list). Add `!important` to override one.
+- **`[hidden]` elements** stay hidden, whatever display your CSS gives them.
+- **Your own sheets against each other.** Site CSS comes first, then the theme, then personal CSS; a later sheet wins a tie, and inside one sheet the usual specificity applies.
+- **A layer of your own.** Don't wrap your CSS in `@layer`. A layer named `base`, `components` or `utilities` joins the built-in one and competes with it on specificity instead of beating it.
+
+Prefer changing a token where one exists; it reaches every component at once.
+
+### Writing styles inside the app
+
+Contributors: put each component's `<style>` rules inside `@layer components { … }`, so that custom CSS keeps winning over them.
+
+```svelte
+<style>
+	@layer components {
+		.work-card {
+			border-radius: var(--radius-lg);
+		}
+	}
+</style>
 ```
+
+The layer order is declared at the top of `<head>` in `frontend/src/app.html`, ahead of every stylesheet. Without it, a component's stylesheet that loads before `app.css` would put `components` first, below `base`.

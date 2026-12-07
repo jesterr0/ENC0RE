@@ -195,78 +195,80 @@
 </main>
 
 <style>
-	main {
-		display: grid;
-		gap: 1rem;
-	}
-	h1 {
-		margin-block-end: 0;
-	}
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.9rem;
-		align-items: end;
-		padding: 1rem;
-	}
-	.grow {
-		flex: 1;
-		min-width: 14rem;
-	}
-	.list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.5rem;
-	}
-	.release {
-		display: flex;
-		gap: 0.9rem;
-		align-items: start;
-	}
-	.thumb {
-		flex: none;
-		width: 3rem;
-	}
-	.body {
-		display: grid;
-		gap: 0.3rem;
-		min-width: 0;
-	}
-	.name {
-		font-size: var(--text-sm);
-		overflow-wrap: anywhere;
-	}
-	.small {
-		font-size: var(--text-sm);
-	}
-	.seen {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	.badge {
-		font-size: var(--text-xs);
-		padding: 0.05rem 0.55rem;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		white-space: nowrap;
-		text-decoration: none;
-	}
-	a.badge:hover {
-		border-color: var(--accent);
-	}
-	.badge.withdrawn {
-		text-decoration: line-through;
-		color: var(--muted, inherit);
-		border-style: dashed;
-	}
-	.pager {
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-		justify-content: center;
+	@layer components {
+		main {
+			display: grid;
+			gap: 1rem;
+		}
+		h1 {
+			margin-block-end: 0;
+		}
+		.filters {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.9rem;
+			align-items: end;
+			padding: 1rem;
+		}
+		.grow {
+			flex: 1;
+			min-width: 14rem;
+		}
+		.list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: 0.5rem;
+		}
+		.release {
+			display: flex;
+			gap: 0.9rem;
+			align-items: start;
+		}
+		.thumb {
+			flex: none;
+			width: 3rem;
+		}
+		.body {
+			display: grid;
+			gap: 0.3rem;
+			min-width: 0;
+		}
+		.name {
+			font-size: var(--text-sm);
+			overflow-wrap: anywhere;
+		}
+		.small {
+			font-size: var(--text-sm);
+		}
+		.seen {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		.badge {
+			font-size: var(--text-xs);
+			padding: 0.05rem 0.55rem;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			white-space: nowrap;
+			text-decoration: none;
+		}
+		a.badge:hover {
+			border-color: var(--accent);
+		}
+		.badge.withdrawn {
+			text-decoration: line-through;
+			color: var(--muted, inherit);
+			border-style: dashed;
+		}
+		.pager {
+			display: flex;
+			gap: 1rem;
+			align-items: center;
+			justify-content: center;
+		}
 	}
 </style>

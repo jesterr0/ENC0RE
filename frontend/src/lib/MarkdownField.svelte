@@ -65,41 +65,43 @@
 </div>
 
 <style>
-	.md-head {
-		display: flex;
-		align-items: end;
-		justify-content: space-between;
-		gap: 0.5rem;
-	}
-	.md-tabs {
-		display: flex;
-		gap: 0.25rem;
-	}
-	.md-tabs button[aria-pressed='true'] {
-		border-color: var(--accent);
-	}
-	button.small {
-		padding: 0.1rem 0.55rem;
-		font-size: var(--text-xs);
-	}
-	textarea {
-		width: 100%;
-		resize: vertical;
-		font-family: ui-monospace, monospace;
-		/* Grows with the text where supported; elsewhere `rows` and the resize handle. */
-		field-sizing: content;
-		min-block-size: 6lh;
-		max-block-size: 30lh;
-	}
-	.md-preview {
-		min-block-size: 6rem;
-		padding: 0.5rem 0.75rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		background: var(--input);
-	}
-	.hint {
-		margin: 0;
-		font-size: var(--text-xs);
+	@layer components {
+		.md-head {
+			display: flex;
+			align-items: end;
+			justify-content: space-between;
+			gap: 0.5rem;
+		}
+		.md-tabs {
+			display: flex;
+			gap: 0.25rem;
+		}
+		.md-tabs button[aria-pressed='true'] {
+			border-color: var(--accent);
+		}
+		button.small {
+			padding: 0.1rem 0.55rem;
+			font-size: var(--text-xs);
+		}
+		textarea {
+			width: 100%;
+			resize: vertical;
+			font-family: ui-monospace, monospace;
+			/* Grows with the text where supported; elsewhere `rows` and the resize handle. */
+			field-sizing: content;
+			min-block-size: 6lh;
+			max-block-size: 30lh;
+		}
+		.md-preview {
+			min-block-size: 6rem;
+			padding: 0.5rem 0.75rem;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-md);
+			background: var(--input);
+		}
+		.hint {
+			margin: 0;
+			font-size: var(--text-xs);
+		}
 	}
 </style>

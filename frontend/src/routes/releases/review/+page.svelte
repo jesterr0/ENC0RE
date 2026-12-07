@@ -301,99 +301,101 @@
 </Modal>
 
 <style>
-	main {
-		display: grid;
-		gap: 1rem;
-	}
-	h1 {
-		margin-block-end: 0;
-	}
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.9rem;
-		align-items: end;
-	}
-	.grow {
-		flex: 1;
-		min-width: 14rem;
-	}
-	.list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.75rem;
-	}
-	.head {
-		display: flex;
-		justify-content: space-between;
-		align-items: start;
-		gap: 0.75rem;
-	}
-	.name {
-		font-size: var(--text-sm);
-		overflow-wrap: anywhere;
-	}
-	.reason {
-		margin: 0;
-		display: grid;
-		gap: 0.15rem;
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 0.2rem 0.9rem;
-		margin: 0;
-		font-size: var(--text-sm);
-	}
-	.facts dt {
-		color: var(--muted);
-	}
-	.facts dd {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-	.actions {
-		display: flex;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-	}
-	.badge {
-		font-size: var(--text-xs);
-		padding: 0.05rem 0.5rem;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		white-space: nowrap;
-	}
-	.status-unresolved {
-		border-color: var(--danger);
-		color: var(--danger);
-	}
-	.status-matched {
-		border-color: var(--accent);
-	}
-	.small {
-		font-size: var(--text-sm);
-		margin: 0;
-	}
-	button.link {
-		background: none;
-		border: 0;
-		padding: 0;
-		color: var(--accent);
-		text-decoration: underline;
-		cursor: pointer;
-	}
-	.pager {
-		display: flex;
-		gap: 0.75rem;
-		align-items: center;
-		justify-content: center;
-	}
-	@media (width < 520px) {
+	@layer components {
+		main {
+			display: grid;
+			gap: 1rem;
+		}
+		h1 {
+			margin-block-end: 0;
+		}
+		.filters {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.9rem;
+			align-items: end;
+		}
+		.grow {
+			flex: 1;
+			min-width: 14rem;
+		}
+		.list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: 0.75rem;
+		}
+		.head {
+			display: flex;
+			justify-content: space-between;
+			align-items: start;
+			gap: 0.75rem;
+		}
+		.name {
+			font-size: var(--text-sm);
+			overflow-wrap: anywhere;
+		}
+		.reason {
+			margin: 0;
+			display: grid;
+			gap: 0.15rem;
+		}
 		.facts {
-			grid-template-columns: 1fr;
+			display: grid;
+			grid-template-columns: max-content 1fr;
+			gap: 0.2rem 0.9rem;
+			margin: 0;
+			font-size: var(--text-sm);
+		}
+		.facts dt {
+			color: var(--muted);
+		}
+		.facts dd {
+			margin: 0;
+			overflow-wrap: anywhere;
+		}
+		.actions {
+			display: flex;
+			gap: 0.5rem;
+			flex-wrap: wrap;
+		}
+		.badge {
+			font-size: var(--text-xs);
+			padding: 0.05rem 0.5rem;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			white-space: nowrap;
+		}
+		.status-unresolved {
+			border-color: var(--danger);
+			color: var(--danger);
+		}
+		.status-matched {
+			border-color: var(--accent);
+		}
+		.small {
+			font-size: var(--text-sm);
+			margin: 0;
+		}
+		button.link {
+			background: none;
+			border: 0;
+			padding: 0;
+			color: var(--accent);
+			text-decoration: underline;
+			cursor: pointer;
+		}
+		.pager {
+			display: flex;
+			gap: 0.75rem;
+			align-items: center;
+			justify-content: center;
+		}
+		@media (width < 520px) {
+			.facts {
+				grid-template-columns: 1fr;
+			}
 		}
 	}
 </style>

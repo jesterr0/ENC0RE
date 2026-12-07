@@ -471,219 +471,221 @@
 {/snippet}
 
 <style>
-	.title-head {
-		display: grid;
-		grid-template-columns: clamp(7rem, 22vw, 12rem) 1fr;
-		gap: var(--space-5);
-		align-items: start;
-		margin-block: var(--space-3) var(--space-5);
-	}
-	.title-info h1 {
-		margin-block: 0 var(--space-1);
-	}
-	.title-info p {
-		margin: 0 0 var(--space-1);
-	}
-	.original {
-		color: var(--muted);
-		font-style: italic;
-	}
-	.title-line {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		margin-block-end: var(--space-1);
-	}
-	.title-line h1 {
-		margin: 0;
-	}
-	.year {
-		font-weight: 400;
-		color: var(--muted);
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-		gap: var(--space-2) var(--space-4);
-		margin: var(--space-3) 0;
-		padding-block: var(--space-3);
-		border-block: 1px solid var(--border);
-		font-size: var(--text-sm);
-	}
-	.facts dt {
-		color: var(--subtle);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-	}
-	.facts dd {
-		margin: 0;
-	}
-	.links {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2) var(--space-4);
-		font-size: var(--text-sm);
-	}
-	main {
-		max-width: 60rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
-		display: grid;
-		gap: 1rem;
-	}
-	h1 {
-		margin-block-end: 0;
-	}
-	h2 {
-		font-size: var(--text-lg);
-	}
-	.meta,
-	.genres,
-	.tagline,
-	.overview {
-		margin: 0 0 var(--space-2);
-	}
-	.genres {
-		list-style: none;
-		padding: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1);
-		font-size: var(--text-sm);
-	}
-	.genres li {
-		padding: 0.05rem 0.55rem;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-	}
-	.tagline {
-		font-style: italic;
-		color: var(--muted);
-	}
-	.overview {
-		max-width: 65ch;
-		line-height: 1.5;
-	}
-	.work-head {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
-		align-items: center;
-		margin-block-end: var(--space-2);
-	}
-	.work-head h2 {
-		margin: 0;
-	}
-	.taken {
-		display: grid;
-		gap: var(--space-2);
-	}
-	.taken h3 {
-		margin: 0;
-		font-size: var(--text-base);
-	}
-	.taken ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.claim-button {
-		margin-inline-start: auto;
-	}
-	.season-orders {
-		margin-block-start: var(--space-4);
-	}
-	.season-orders summary {
-		cursor: pointer;
-		font-weight: 600;
-	}
-	.season-orders h3 {
-		margin: var(--space-3) 0 var(--space-1);
-		font-size: var(--text-base);
-	}
-	.season-orders ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 0.25rem;
-	}
-	.season-orders li {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		align-items: center;
-	}
-	.season-orders button.small {
-		padding: 0.1rem 0.5rem;
-		font-size: var(--text-sm);
-	}
-	.req-open {
-		color: var(--accent);
-		font-weight: 600;
-	}
-	.req-filled {
-		color: var(--muted);
-	}
-	.title-blocks {
-		padding: var(--space-3) var(--space-4);
-		border-left: 3px solid var(--danger);
-		background: var(--surface);
-	}
-	.title-blocks ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: var(--space-2);
-	}
-	.block-actions {
-		display: inline-flex;
-		gap: var(--space-2);
-		margin-inline-start: var(--space-2);
-	}
-	.links button.small,
-	.block-actions button.small {
-		padding: 0.1rem 0.5rem;
-		font-size: var(--text-sm);
-		font-weight: normal;
-	}
-	.qualified {
-		font-size: var(--text-sm);
-		margin-block-start: 0.2rem;
-	}
-	.state-released {
-		color: var(--muted);
-	}
-	.list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.5rem;
-	}
-	summary {
-		cursor: pointer;
-	}
-	.claim-actions {
-		display: inline-flex;
-		gap: var(--space-2);
-		margin-inline-start: var(--space-2);
-	}
-	.claim-actions button.small {
-		padding: 0.1rem 0.5rem;
-		font-size: var(--text-sm);
-	}
-	.notes {
-		margin: 0.5rem 0 0;
-		white-space: pre-line;
-	}
-	.events {
-		margin: 0.5rem 0 0;
-		padding-left: 1.25rem;
-		font-size: var(--text-sm);
+	@layer components {
+		.title-head {
+			display: grid;
+			grid-template-columns: clamp(7rem, 22vw, 12rem) 1fr;
+			gap: var(--space-5);
+			align-items: start;
+			margin-block: var(--space-3) var(--space-5);
+		}
+		.title-info h1 {
+			margin-block: 0 var(--space-1);
+		}
+		.title-info p {
+			margin: 0 0 var(--space-1);
+		}
+		.original {
+			color: var(--muted);
+			font-style: italic;
+		}
+		.title-line {
+			display: flex;
+			align-items: center;
+			gap: var(--space-2);
+			margin-block-end: var(--space-1);
+		}
+		.title-line h1 {
+			margin: 0;
+		}
+		.year {
+			font-weight: 400;
+			color: var(--muted);
+		}
+		.facts {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+			gap: var(--space-2) var(--space-4);
+			margin: var(--space-3) 0;
+			padding-block: var(--space-3);
+			border-block: 1px solid var(--border);
+			font-size: var(--text-sm);
+		}
+		.facts dt {
+			color: var(--subtle);
+			font-size: var(--text-xs);
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+		}
+		.facts dd {
+			margin: 0;
+		}
+		.links {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--space-2) var(--space-4);
+			font-size: var(--text-sm);
+		}
+		main {
+			max-width: 60rem;
+			margin: 0 auto;
+			padding: 1rem 1.5rem 3rem;
+			display: grid;
+			gap: 1rem;
+		}
+		h1 {
+			margin-block-end: 0;
+		}
+		h2 {
+			font-size: var(--text-lg);
+		}
+		.meta,
+		.genres,
+		.tagline,
+		.overview {
+			margin: 0 0 var(--space-2);
+		}
+		.genres {
+			list-style: none;
+			padding: 0;
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-1);
+			font-size: var(--text-sm);
+		}
+		.genres li {
+			padding: 0.05rem 0.55rem;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+		}
+		.tagline {
+			font-style: italic;
+			color: var(--muted);
+		}
+		.overview {
+			max-width: 65ch;
+			line-height: 1.5;
+		}
+		.work-head {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-3);
+			align-items: center;
+			margin-block-end: var(--space-2);
+		}
+		.work-head h2 {
+			margin: 0;
+		}
+		.taken {
+			display: grid;
+			gap: var(--space-2);
+		}
+		.taken h3 {
+			margin: 0;
+			font-size: var(--text-base);
+		}
+		.taken ul {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+		}
+		.claim-button {
+			margin-inline-start: auto;
+		}
+		.season-orders {
+			margin-block-start: var(--space-4);
+		}
+		.season-orders summary {
+			cursor: pointer;
+			font-weight: 600;
+		}
+		.season-orders h3 {
+			margin: var(--space-3) 0 var(--space-1);
+			font-size: var(--text-base);
+		}
+		.season-orders ul {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			display: grid;
+			gap: 0.25rem;
+		}
+		.season-orders li {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.35rem;
+			align-items: center;
+		}
+		.season-orders button.small {
+			padding: 0.1rem 0.5rem;
+			font-size: var(--text-sm);
+		}
+		.req-open {
+			color: var(--accent);
+			font-weight: 600;
+		}
+		.req-filled {
+			color: var(--muted);
+		}
+		.title-blocks {
+			padding: var(--space-3) var(--space-4);
+			border-left: 3px solid var(--danger);
+			background: var(--surface);
+		}
+		.title-blocks ul {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			display: grid;
+			gap: var(--space-2);
+		}
+		.block-actions {
+			display: inline-flex;
+			gap: var(--space-2);
+			margin-inline-start: var(--space-2);
+		}
+		.links button.small,
+		.block-actions button.small {
+			padding: 0.1rem 0.5rem;
+			font-size: var(--text-sm);
+			font-weight: normal;
+		}
+		.qualified {
+			font-size: var(--text-sm);
+			margin-block-start: 0.2rem;
+		}
+		.state-released {
+			color: var(--muted);
+		}
+		.list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: 0.5rem;
+		}
+		summary {
+			cursor: pointer;
+		}
+		.claim-actions {
+			display: inline-flex;
+			gap: var(--space-2);
+			margin-inline-start: var(--space-2);
+		}
+		.claim-actions button.small {
+			padding: 0.1rem 0.5rem;
+			font-size: var(--text-sm);
+		}
+		.notes {
+			margin: 0.5rem 0 0;
+			white-space: pre-line;
+		}
+		.events {
+			margin: 0.5rem 0 0;
+			padding-left: 1.25rem;
+			font-size: var(--text-sm);
+		}
 	}
 </style>

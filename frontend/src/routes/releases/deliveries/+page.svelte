@@ -114,51 +114,53 @@
 </main>
 
 <style>
-	main {
-		display: grid;
-		gap: 1.25rem;
-	}
-	h1 {
-		margin-block-end: 0;
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	p {
-		margin: 0;
-	}
-	.list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.6rem;
-	}
-	.head {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-	.small {
-		font-size: var(--text-sm);
-		margin-block-start: 0.25rem;
-		overflow-wrap: anywhere;
-	}
-	.badge {
-		font-size: var(--text-xs);
-		padding: 0.05rem 0.5rem;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-	}
-	.badge.bad {
-		border-color: var(--danger);
-		color: var(--danger);
-	}
-	button.small {
-		padding: 0.2rem 0.6rem;
-		font-size: var(--text-sm);
+	@layer components {
+		main {
+			display: grid;
+			gap: 1.25rem;
+		}
+		h1 {
+			margin-block-end: 0;
+		}
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
+		}
+		p {
+			margin: 0;
+		}
+		.list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: 0.6rem;
+		}
+		.head {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 0.75rem;
+			flex-wrap: wrap;
+		}
+		.small {
+			font-size: var(--text-sm);
+			margin-block-start: 0.25rem;
+			overflow-wrap: anywhere;
+		}
+		.badge {
+			font-size: var(--text-xs);
+			padding: 0.05rem 0.5rem;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+		}
+		.badge.bad {
+			border-color: var(--danger);
+			color: var(--danger);
+		}
+		button.small {
+			padding: 0.2rem 0.6rem;
+			font-size: var(--text-sm);
+		}
 	}
 </style>

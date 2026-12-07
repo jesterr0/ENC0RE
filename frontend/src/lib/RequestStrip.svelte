@@ -58,36 +58,38 @@
 {/if}
 
 <style>
-	.request-strip {
-		display: grid;
-		gap: 0.4rem;
-		margin-block-end: 1rem;
-		border-inline-start: 4px solid var(--accent);
-	}
-	.head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.75rem;
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--text-base);
-	}
-	ul {
-		display: grid;
-		gap: 0.3rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	li {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 0.2rem 1rem;
-	}
-	.meta {
-		font-size: var(--text-sm);
+	@layer components {
+		.request-strip {
+			display: grid;
+			gap: 0.4rem;
+			margin-block-end: 1rem;
+			border-inline-start: 4px solid var(--accent);
+		}
+		.head {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 0.75rem;
+		}
+		h2 {
+			margin: 0;
+			font-size: var(--text-base);
+		}
+		ul {
+			display: grid;
+			gap: 0.3rem;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		li {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			gap: 0.2rem 1rem;
+		}
+		.meta {
+			font-size: var(--text-sm);
+		}
 	}
 </style>

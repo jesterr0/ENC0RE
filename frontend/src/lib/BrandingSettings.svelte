@@ -91,33 +91,35 @@
 </section>
 
 <style>
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	.images {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1.5rem;
-	}
-	.image {
-		display: grid;
-		gap: 0.35rem;
-		max-inline-size: 22rem;
-	}
-	.preview {
-		block-size: 48px;
-		display: flex;
-		align-items: center;
-	}
-	.preview img {
-		max-block-size: 48px;
-		max-inline-size: 12rem;
-		object-fit: contain;
-	}
-	button.small {
-		justify-self: start;
-		padding: 0.15rem 0.6rem;
-		font-size: var(--text-sm);
+	@layer components {
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
+		}
+		.images {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1.5rem;
+		}
+		.image {
+			display: grid;
+			gap: 0.35rem;
+			max-inline-size: 22rem;
+		}
+		.preview {
+			block-size: 48px;
+			display: flex;
+			align-items: center;
+		}
+		.preview img {
+			max-block-size: 48px;
+			max-inline-size: 12rem;
+			object-fit: contain;
+		}
+		button.small {
+			justify-self: start;
+			padding: 0.15rem 0.6rem;
+			font-size: var(--text-sm);
+		}
 	}
 </style>

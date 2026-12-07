@@ -82,16 +82,18 @@
 </Modal>
 
 <style>
-	input:not([type='checkbox']) {
-		width: 100%;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	.note {
-		margin: 0;
-		font-size: var(--text-sm);
+	@layer components {
+		input:not([type='checkbox']) {
+			width: 100%;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		.note {
+			margin: 0;
+			font-size: var(--text-sm);
+		}
 	}
 </style>

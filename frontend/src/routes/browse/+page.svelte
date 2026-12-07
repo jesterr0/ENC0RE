@@ -214,35 +214,37 @@
 </main>
 
 <style>
-	.notice {
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--border);
-		border-left: 4px solid var(--accent);
-		border-radius: 6px;
-		background: var(--surface);
-	}
-	.filters .check {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		padding-block: 0.45rem;
-	}
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.9rem;
-		align-items: end;
-		padding: 1rem;
-		margin-block-end: 1rem;
-	}
-	.filters input[type='number'] {
-		width: 7rem;
-	}
-	.sync {
-		margin-block-start: 2rem;
-	}
-	.sync h2 {
-		margin-block-start: 0;
-		font-size: var(--text-lg);
+	@layer components {
+		.notice {
+			padding: 0.75rem 1rem;
+			border: 1px solid var(--border);
+			border-left: 4px solid var(--accent);
+			border-radius: 6px;
+			background: var(--surface);
+		}
+		.filters .check {
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+			padding-block: 0.45rem;
+		}
+		.filters {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.9rem;
+			align-items: end;
+			padding: 1rem;
+			margin-block-end: 1rem;
+		}
+		.filters input[type='number'] {
+			width: 7rem;
+		}
+		.sync {
+			margin-block-start: 2rem;
+		}
+		.sync h2 {
+			margin-block-start: 0;
+			font-size: var(--text-lg);
+		}
 	}
 </style>

@@ -25,7 +25,9 @@
 </span>
 
 <style>
-	code {
-		overflow-wrap: anywhere;
+	@layer components {
+		code {
+			overflow-wrap: anywhere;
+		}
 	}
 </style>

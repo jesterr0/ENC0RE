@@ -51,16 +51,18 @@
 </form>
 
 <style>
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	p {
-		margin: 0;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
+	@layer components {
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
+		}
+		p {
+			margin: 0;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
 	}
 </style>

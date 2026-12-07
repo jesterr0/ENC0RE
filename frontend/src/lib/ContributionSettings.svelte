@@ -169,52 +169,54 @@
 </form>
 
 <style>
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	fieldset {
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		padding: 0.75rem 1rem;
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-		align-items: end;
-	}
-	.grow {
-		flex: 1;
-		min-width: 10rem;
-	}
-	/* Labels at the top, so a hint under one field doesn't lift its label. */
-	.row.top {
-		align-items: start;
-	}
-	/* A grid, so every rule's columns line up with the default rule's, which has
-	   no Remove button. */
-	.rule {
-		display: grid;
-		grid-template-columns: minmax(8rem, 12rem) minmax(10rem, 1fr) 7rem 7rem 5.5rem;
-		gap: 0.6rem;
-		align-items: end;
-	}
-	@media (max-width: 40rem) {
-		.rule {
-			grid-template-columns: 1fr 1fr;
+	@layer components {
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
 		}
-	}
-	.mono {
-		font-family: ui-monospace, monospace;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	button.small {
-		padding: 0.2rem 0.6rem;
-		font-size: var(--text-sm);
+		fieldset {
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 0.75rem 1rem;
+		}
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.6rem;
+			align-items: end;
+		}
+		.grow {
+			flex: 1;
+			min-width: 10rem;
+		}
+		/* Labels at the top, so a hint under one field doesn't lift its label. */
+		.row.top {
+			align-items: start;
+		}
+		/* A grid, so every rule's columns line up with the default rule's, which has
+		   no Remove button. */
+		.rule {
+			display: grid;
+			grid-template-columns: minmax(8rem, 12rem) minmax(10rem, 1fr) 7rem 7rem 5.5rem;
+			gap: 0.6rem;
+			align-items: end;
+		}
+		@media (max-width: 40rem) {
+			.rule {
+				grid-template-columns: 1fr 1fr;
+			}
+		}
+		.mono {
+			font-family: ui-monospace, monospace;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		button.small {
+			padding: 0.2rem 0.6rem;
+			font-size: var(--text-sm);
+		}
 	}
 </style>

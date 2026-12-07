@@ -192,54 +192,56 @@
 </div>
 
 <style>
-	.totals {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1.5rem;
-		margin: 0;
-	}
-	.totals dt {
-		color: var(--muted);
-		font-size: var(--text-sm);
-	}
-	.totals dd {
-		margin: 0;
-		font-size: var(--text-lg);
-		font-weight: 600;
-	}
-	h3 {
-		margin: 0;
-		font-size: var(--text-base);
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-		align-items: end;
-		justify-content: space-between;
-	}
-	form.row {
-		justify-content: start;
-	}
-	.grow {
-		flex: 1;
-		min-width: 12rem;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	tr.inactive {
-		opacity: 0.6;
-	}
-	.needs {
-		color: var(--danger, #c33);
-		font-weight: 600;
-	}
-	button.small {
-		padding: 0.1rem 0.5rem;
-		font-size: var(--text-sm);
-		margin-inline-start: 0.4rem;
+	@layer components {
+		.totals {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1.5rem;
+			margin: 0;
+		}
+		.totals dt {
+			color: var(--muted);
+			font-size: var(--text-sm);
+		}
+		.totals dd {
+			margin: 0;
+			font-size: var(--text-lg);
+			font-weight: 600;
+		}
+		h3 {
+			margin: 0;
+			font-size: var(--text-base);
+		}
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.6rem;
+			align-items: end;
+			justify-content: space-between;
+		}
+		form.row {
+			justify-content: start;
+		}
+		.grow {
+			flex: 1;
+			min-width: 12rem;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		tr.inactive {
+			opacity: 0.6;
+		}
+		.needs {
+			color: var(--danger, #c33);
+			font-weight: 600;
+		}
+		button.small {
+			padding: 0.1rem 0.5rem;
+			font-size: var(--text-sm);
+			margin-inline-start: 0.4rem;
+		}
 	}
 </style>

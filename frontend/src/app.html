@@ -27,6 +27,14 @@
 			})(document.querySelector('meta[name="color-scheme"]'));
 		</script>
 		<title>Enc0re</title>
+		<style>
+			/* The cascade layers, in order, before any stylesheet link. The built-in
+			   styles (app.css and each component's <style>) live in these layers, so
+			   site, theme and personal CSS, which are unlayered, win without !important.
+			   Declared here because the order is fixed by whichever sheet names a layer
+			   first, and component sheets can load before app.css's. */
+			@layer properties, theme, base, components, utilities;
+		</style>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

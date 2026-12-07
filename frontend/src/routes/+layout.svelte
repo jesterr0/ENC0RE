@@ -143,55 +143,57 @@
 </footer>
 
 <style>
-	.two-factor-gate {
-		max-width: 32rem;
-		margin: 3rem auto;
-		padding: 0 1rem;
-	}
-	.two-factor-gate h1,
-	.two-factor-gate > p {
-		margin: 0;
-	}
-	.contribution-notice {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		align-items: center;
-		justify-content: space-between;
-		max-width: var(--page-width, 60rem);
-		margin: 0.75rem auto 0;
-		padding: 0.5rem 1rem;
-		border-left: 4px solid var(--danger);
-		background: var(--surface);
-	}
-	.contribution-notice p {
-		margin: 0;
-	}
-	.contribution-notice button {
-		padding: 0.15rem 0.6rem;
-		font-size: var(--text-sm);
-	}
-	.site-footer {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: var(--space-2) var(--space-4);
-		padding: var(--space-4) var(--space-5);
-		border-top: 1px solid var(--border);
-		font-size: var(--text-xs);
-		color: var(--subtle);
-	}
-	.site-footer p {
-		margin: 0;
-		max-inline-size: 60ch;
-	}
-	.tmdb {
-		display: inline-flex;
-		line-height: 0;
-	}
-	.center {
-		display: grid;
-		place-items: center;
-		min-height: 60vh;
+	@layer components {
+		.two-factor-gate {
+			max-width: 32rem;
+			margin: 3rem auto;
+			padding: 0 1rem;
+		}
+		.two-factor-gate h1,
+		.two-factor-gate > p {
+			margin: 0;
+		}
+		.contribution-notice {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.75rem;
+			align-items: center;
+			justify-content: space-between;
+			max-width: var(--page-width, 60rem);
+			margin: 0.75rem auto 0;
+			padding: 0.5rem 1rem;
+			border-left: 4px solid var(--danger);
+			background: var(--surface);
+		}
+		.contribution-notice p {
+			margin: 0;
+		}
+		.contribution-notice button {
+			padding: 0.15rem 0.6rem;
+			font-size: var(--text-sm);
+		}
+		.site-footer {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: var(--space-2) var(--space-4);
+			padding: var(--space-4) var(--space-5);
+			border-top: 1px solid var(--border);
+			font-size: var(--text-xs);
+			color: var(--subtle);
+		}
+		.site-footer p {
+			margin: 0;
+			max-inline-size: 60ch;
+		}
+		.tmdb {
+			display: inline-flex;
+			line-height: 0;
+		}
+		.center {
+			display: grid;
+			place-items: center;
+			min-height: 60vh;
+		}
 	}
 </style>

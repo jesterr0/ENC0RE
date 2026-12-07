@@ -100,25 +100,27 @@
 </main>
 
 <style>
-	h1,
-	p {
-		margin: 0;
-	}
-	.field input {
-		width: 100%;
-	}
-	.linked,
-	.inline {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	.secondary-link {
-		align-self: center;
-	}
-	button.small {
-		padding: 0.1rem 0.55rem;
-		font-size: var(--text-xs);
+	@layer components {
+		h1,
+		p {
+			margin: 0;
+		}
+		.field input {
+			width: 100%;
+		}
+		.linked,
+		.inline {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		.secondary-link {
+			align-self: center;
+		}
+		button.small {
+			padding: 0.1rem 0.55rem;
+			font-size: var(--text-xs);
+		}
 	}
 </style>

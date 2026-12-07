@@ -54,22 +54,24 @@
 </section>
 
 <style>
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1rem;
-		align-items: baseline;
-	}
-	ul {
-		display: grid;
-		gap: 0.35rem;
-		margin: 0;
-		padding-inline-start: 1.2rem;
-	}
-	li .subtle {
-		font-size: var(--text-sm);
-	}
-	p {
-		margin: 0;
+	@layer components {
+		.head {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem 1rem;
+			align-items: baseline;
+		}
+		ul {
+			display: grid;
+			gap: 0.35rem;
+			margin: 0;
+			padding-inline-start: 1.2rem;
+		}
+		li .subtle {
+			font-size: var(--text-sm);
+		}
+		p {
+			margin: 0;
+		}
 	}
 </style>

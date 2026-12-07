@@ -45,40 +45,42 @@
 {/if}
 
 <style>
-	.forum-news {
-		display: grid;
-		gap: 0.5rem;
-		margin-block-end: 1rem;
-	}
-	.forum-news-item {
-		display: grid;
-		gap: 0.3rem;
-		border-inline-start: 4px solid var(--accent);
-	}
-	.head {
-		display: flex;
-		gap: 0.75rem;
-		align-items: start;
-		justify-content: space-between;
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--text-base);
-	}
-	.meta {
-		margin: 0;
-		font-size: var(--text-sm);
-	}
-	.excerpt {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-		overflow: hidden;
-	}
-	button.small {
-		flex: none;
-		padding: 0.1rem 0.55rem;
-		font-size: var(--text-xs);
+	@layer components {
+		.forum-news {
+			display: grid;
+			gap: 0.5rem;
+			margin-block-end: 1rem;
+		}
+		.forum-news-item {
+			display: grid;
+			gap: 0.3rem;
+			border-inline-start: 4px solid var(--accent);
+		}
+		.head {
+			display: flex;
+			gap: 0.75rem;
+			align-items: start;
+			justify-content: space-between;
+		}
+		h2 {
+			margin: 0;
+			font-size: var(--text-base);
+		}
+		.meta {
+			margin: 0;
+			font-size: var(--text-sm);
+		}
+		.excerpt {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 3;
+			line-clamp: 3;
+			overflow: hidden;
+		}
+		button.small {
+			flex: none;
+			padding: 0.1rem 0.55rem;
+			font-size: var(--text-xs);
+		}
 	}
 </style>

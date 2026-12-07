@@ -222,48 +222,50 @@
 </div>
 
 <style>
-	p {
-		margin: 0;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-		align-items: center;
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
-		align-items: end;
-	}
-	.issued {
-		border-left: 4px solid var(--accent);
-		padding-inline-start: var(--space-3);
-		display: grid;
-		gap: var(--space-2);
-	}
-	.codes {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-		gap: var(--space-1) var(--space-4);
-		margin: 0;
-		padding-inline-start: 1.5rem;
-		font-family: var(--font-mono);
-	}
-	/* QR codes need dark on light to scan, whatever the theme. */
-	.qr {
-		background: #fff;
-		padding: var(--space-2);
-		border-radius: var(--radius-lg);
-		inline-size: 200px;
-		block-size: auto;
-	}
-	.secret {
-		display: inline-block;
-		margin-block-start: var(--space-1);
-		font-family: var(--font-mono);
-		user-select: all;
-		word-break: break-all;
+	@layer components {
+		p {
+			margin: 0;
+		}
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-2);
+			align-items: center;
+		}
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-3);
+			align-items: end;
+		}
+		.issued {
+			border-left: 4px solid var(--accent);
+			padding-inline-start: var(--space-3);
+			display: grid;
+			gap: var(--space-2);
+		}
+		.codes {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+			gap: var(--space-1) var(--space-4);
+			margin: 0;
+			padding-inline-start: 1.5rem;
+			font-family: var(--font-mono);
+		}
+		/* QR codes need dark on light to scan, whatever the theme. */
+		.qr {
+			background: #fff;
+			padding: var(--space-2);
+			border-radius: var(--radius-lg);
+			inline-size: 200px;
+			block-size: auto;
+		}
+		.secret {
+			display: inline-block;
+			margin-block-start: var(--space-1);
+			font-family: var(--font-mono);
+			user-select: all;
+			word-break: break-all;
+		}
 	}
 </style>

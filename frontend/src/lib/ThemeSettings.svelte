@@ -347,79 +347,81 @@
 </section>
 
 <style>
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	h3 {
-		margin: 0;
-		font-size: var(--text-base);
-	}
-	.themes,
-	.assets {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: var(--space-1);
-	}
-	.themes li,
-	.assets li {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-3);
-		padding: var(--space-2) var(--space-3);
-		background: var(--row);
-		border-radius: var(--radius-sm);
-	}
-	.themes li > span:first-child,
-	.assets .label {
-		flex: 1;
-		min-inline-size: 8rem;
-	}
-	.themes [aria-pressed='true'] {
-		border-color: var(--accent);
-	}
-	.add {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2);
-	}
-	.editor {
-		border: 1px solid var(--accent);
-		border-radius: var(--radius-md);
-		padding: var(--space-4);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-	}
-	textarea.code {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		inline-size: 100%;
-		/* Grows with its content between these limits where field-sizing is supported. */
-		field-sizing: content;
-		block-size: auto;
-		min-block-size: 6lh;
-		max-block-size: 24lh;
-		tab-size: 2;
-	}
-	.check {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-	}
-	button.small {
-		padding: 0.15rem 0.6rem;
-		font-size: var(--text-sm);
-	}
-	button.danger {
-		background: var(--danger);
-		border-color: var(--danger);
-		color: var(--bg);
+	@layer components {
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
+		}
+		h3 {
+			margin: 0;
+			font-size: var(--text-base);
+		}
+		.themes,
+		.assets {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			display: grid;
+			gap: var(--space-1);
+		}
+		.themes li,
+		.assets li {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--space-3);
+			padding: var(--space-2) var(--space-3);
+			background: var(--row);
+			border-radius: var(--radius-sm);
+		}
+		.themes li > span:first-child,
+		.assets .label {
+			flex: 1;
+			min-inline-size: 8rem;
+		}
+		.themes [aria-pressed='true'] {
+			border-color: var(--accent);
+		}
+		.add {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--space-2);
+		}
+		.editor {
+			border: 1px solid var(--accent);
+			border-radius: var(--radius-md);
+			padding: var(--space-4);
+		}
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-2);
+		}
+		textarea.code {
+			font-family: var(--font-mono);
+			font-size: var(--text-sm);
+			inline-size: 100%;
+			/* Grows with its content between these limits where field-sizing is supported. */
+			field-sizing: content;
+			block-size: auto;
+			min-block-size: 6lh;
+			max-block-size: 24lh;
+			tab-size: 2;
+		}
+		.check {
+			display: flex;
+			align-items: center;
+			gap: var(--space-2);
+		}
+		button.small {
+			padding: 0.15rem 0.6rem;
+			font-size: var(--text-sm);
+		}
+		button.danger {
+			background: var(--danger);
+			border-color: var(--danger);
+			color: var(--bg);
+		}
 	}
 </style>

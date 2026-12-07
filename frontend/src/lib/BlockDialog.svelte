@@ -108,14 +108,16 @@
 </Modal>
 
 <style>
-	p {
-		margin: 0;
-	}
-	textarea {
-		width: 100%;
-		resize: vertical;
-	}
-	.subtle {
-		font-size: var(--text-sm);
+	@layer components {
+		p {
+			margin: 0;
+		}
+		textarea {
+			width: 100%;
+			resize: vertical;
+		}
+		.subtle {
+			font-size: var(--text-sm);
+		}
 	}
 </style>

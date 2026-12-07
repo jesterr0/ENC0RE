@@ -250,36 +250,38 @@
 </main>
 
 <style>
-	.filters .check {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		padding-block: 0.45rem;
-	}
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.9rem;
-		align-items: end;
-		padding: 1rem;
-		margin-block-end: 1rem;
-	}
-	.undo {
-		display: flex;
-		gap: 0.75rem;
-		align-items: center;
-	}
-	.hidden {
-		margin-block-start: 2rem;
-	}
-	.hidden ul {
-		padding-left: 1.25rem;
-		display: grid;
-		gap: 0.3rem;
-	}
-	button.small {
-		padding: 0.15rem 0.6rem;
-		font-size: var(--text-sm);
-		margin-inline-start: 0.5rem;
+	@layer components {
+		.filters .check {
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+			padding-block: 0.45rem;
+		}
+		.filters {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.9rem;
+			align-items: end;
+			padding: 1rem;
+			margin-block-end: 1rem;
+		}
+		.undo {
+			display: flex;
+			gap: 0.75rem;
+			align-items: center;
+		}
+		.hidden {
+			margin-block-start: 2rem;
+		}
+		.hidden ul {
+			padding-left: 1.25rem;
+			display: grid;
+			gap: 0.3rem;
+		}
+		button.small {
+			padding: 0.15rem 0.6rem;
+			font-size: var(--text-sm);
+			margin-inline-start: 0.5rem;
+		}
 	}
 </style>

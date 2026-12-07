@@ -106,70 +106,72 @@
 </main>
 
 <style>
-	h1,
-	h2,
-	p {
-		margin: 0;
-	}
-	.page-head,
-	.actions,
-	.search {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 0.75rem;
-		align-items: center;
-	}
-	.page-head {
-		justify-content: space-between;
-	}
-	.search input {
-		flex: 1;
-		min-inline-size: 14rem;
-	}
-	.categories {
-		display: grid;
-		gap: 0.75rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.forum-category {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto minmax(0, 16rem);
-		gap: 0.5rem 1.25rem;
-		align-items: center;
-	}
-	.forum-category.unread {
-		border-inline-start: 4px solid var(--accent);
-	}
-	@media (width < 48rem) {
-		.forum-category {
-			grid-template-columns: minmax(0, 1fr);
+	@layer components {
+		h1,
+		h2,
+		p {
+			margin: 0;
 		}
-	}
-	h2 {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		align-items: center;
-		font-size: var(--text-lg);
-	}
-	.counts,
-	.last {
-		font-size: var(--text-sm);
-	}
-	.last {
-		display: grid;
-		gap: 0.15rem;
-	}
-	.last a {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.last span {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
+		.page-head,
+		.actions,
+		.search {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem 0.75rem;
+			align-items: center;
+		}
+		.page-head {
+			justify-content: space-between;
+		}
+		.search input {
+			flex: 1;
+			min-inline-size: 14rem;
+		}
+		.categories {
+			display: grid;
+			gap: 0.75rem;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		.forum-category {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto minmax(0, 16rem);
+			gap: 0.5rem 1.25rem;
+			align-items: center;
+		}
+		.forum-category.unread {
+			border-inline-start: 4px solid var(--accent);
+		}
+		@media (width < 48rem) {
+			.forum-category {
+				grid-template-columns: minmax(0, 1fr);
+			}
+		}
+		h2 {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+			align-items: center;
+			font-size: var(--text-lg);
+		}
+		.counts,
+		.last {
+			font-size: var(--text-sm);
+		}
+		.last {
+			display: grid;
+			gap: 0.15rem;
+		}
+		.last a {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.last span {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
 	}
 </style>

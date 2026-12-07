@@ -127,109 +127,111 @@
 {/if}
 
 <style>
-	/*
-	 * Every card spans three rows of the grid (poster, title and meta, body) and
-	 * hands them to its children as a subgrid, so the cards in a row share row
-	 * heights: a long title or a wrapped meta line pushes the same row down in
-	 * every card beside it, and the bodies start on one line. The cards' own gap
-	 * lives inside the subgrid; the space between card rows is each item's margin.
-	 */
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
-		column-gap: var(--space-4);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.cards > li {
-		display: grid;
-		/* minmax(0, 1fr), not the default auto column: a long nowrap label must not widen the card. */
-		grid-template-columns: minmax(0, 1fr);
-		grid-row: span 3;
-		grid-template-rows: subgrid;
-		margin-block-end: var(--space-4);
-	}
-	.work-card {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		grid-row: 1 / -1;
-		grid-template-rows: subgrid;
-		row-gap: var(--space-2);
-		padding: var(--space-2);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		background: var(--surface);
-	}
-	/* Only the poster and the title link to the title page; the rest of the card is for its controls. */
-	.title-link {
-		color: inherit;
-		text-decoration: none;
-	}
-	.title-link:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-	}
-	.poster-link {
-		display: block;
-		border-radius: var(--radius-sm);
-	}
-	.poster-link:hover {
-		filter: brightness(1.1);
-	}
-	header {
-		display: grid;
-		gap: 0.1rem;
-		padding-inline: var(--space-1);
-	}
-	h3 {
-		margin: 0;
-		font-size: var(--text-base);
-		line-height: 1.3;
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		overflow: hidden;
-		text-wrap: balance;
-	}
-	.meta,
-	.status,
-	.summary {
-		margin: 0;
-		font-size: var(--text-sm);
-	}
-	.meta {
-		color: var(--subtle);
-	}
-	/* The card's third row: the unit of work, with its actions pinned to the bottom. */
-	.body {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-		padding-inline: var(--space-1);
-	}
-	.requested {
-		color: var(--accent);
-		font-weight: 600;
-	}
-	footer {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-		margin-block-start: auto;
-		padding: 0 0 var(--space-1);
-	}
-	.state {
-		font-weight: 600;
-	}
-	.state-released {
-		color: var(--muted);
-	}
-	button.small {
-		padding: 0.15rem 0.6rem;
-		font-size: var(--text-sm);
-		/* A fast second click would otherwise select the label. */
-		user-select: none;
+	@layer components {
+		/*
+		 * Every card spans three rows of the grid (poster, title and meta, body) and
+		 * hands them to its children as a subgrid, so the cards in a row share row
+		 * heights: a long title or a wrapped meta line pushes the same row down in
+		 * every card beside it, and the bodies start on one line. The cards' own gap
+		 * lives inside the subgrid; the space between card rows is each item's margin.
+		 */
+		.cards {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+			column-gap: var(--space-4);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		.cards > li {
+			display: grid;
+			/* minmax(0, 1fr), not the default auto column: a long nowrap label must not widen the card. */
+			grid-template-columns: minmax(0, 1fr);
+			grid-row: span 3;
+			grid-template-rows: subgrid;
+			margin-block-end: var(--space-4);
+		}
+		.work-card {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			grid-row: 1 / -1;
+			grid-template-rows: subgrid;
+			row-gap: var(--space-2);
+			padding: var(--space-2);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-md);
+			background: var(--surface);
+		}
+		/* Only the poster and the title link to the title page; the rest of the card is for its controls. */
+		.title-link {
+			color: inherit;
+			text-decoration: none;
+		}
+		.title-link:hover {
+			text-decoration: underline;
+			text-underline-offset: 0.15em;
+		}
+		.poster-link {
+			display: block;
+			border-radius: var(--radius-sm);
+		}
+		.poster-link:hover {
+			filter: brightness(1.1);
+		}
+		header {
+			display: grid;
+			gap: 0.1rem;
+			padding-inline: var(--space-1);
+		}
+		h3 {
+			margin: 0;
+			font-size: var(--text-base);
+			line-height: 1.3;
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+			overflow: hidden;
+			text-wrap: balance;
+		}
+		.meta,
+		.status,
+		.summary {
+			margin: 0;
+			font-size: var(--text-sm);
+		}
+		.meta {
+			color: var(--subtle);
+		}
+		/* The card's third row: the unit of work, with its actions pinned to the bottom. */
+		.body {
+			display: flex;
+			flex-direction: column;
+			gap: var(--space-2);
+			padding-inline: var(--space-1);
+		}
+		.requested {
+			color: var(--accent);
+			font-weight: 600;
+		}
+		footer {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-2);
+			margin-block-start: auto;
+			padding: 0 0 var(--space-1);
+		}
+		.state {
+			font-weight: 600;
+		}
+		.state-released {
+			color: var(--muted);
+		}
+		button.small {
+			padding: 0.15rem 0.6rem;
+			font-size: var(--text-sm);
+			/* A fast second click would otherwise select the label. */
+			user-select: none;
+		}
 	}
 </style>

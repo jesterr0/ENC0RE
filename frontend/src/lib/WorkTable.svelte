@@ -139,78 +139,80 @@
 </nav>
 
 <style>
-	tbody th {
-		font-weight: 550;
-	}
-	tbody th a {
-		color: inherit;
-	}
-	.row-action {
-		text-align: end;
-		white-space: nowrap;
-	}
-	.row-action :global(button) {
-		user-select: none;
-		padding: 0.2rem 0.7rem;
-		font-size: var(--text-sm);
-		margin-inline-start: 0.3rem;
-	}
-	.toolbar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-4);
-		margin-block: var(--space-4) var(--space-3);
-	}
-	.toolbar p {
-		margin: 0;
-	}
-	.state {
-		font-weight: 600;
-	}
-	.requested-count {
-		color: var(--accent);
-		font-weight: 600;
-	}
-	.state-released {
-		color: var(--muted);
-	}
-	.pager {
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-		justify-content: center;
-		margin-block: 1rem;
-	}
-
-	/* Narrow containers: stack each row into a card with inline labels. */
-	@container (width < 600px) {
-		table,
-		thead,
-		tbody,
-		tr,
-		th,
-		td {
-			display: block;
+	@layer components {
+		tbody th {
+			font-weight: 550;
 		}
-		thead {
-			display: none;
-		}
-		tr {
-			border-bottom: 1px solid var(--border);
-			padding-block: 0.4rem;
-		}
-		th,
-		td {
-			border: 0;
-			padding-block: 0.15rem;
-		}
-		td[data-label]::before {
-			content: attr(data-label) ': ';
-			color: var(--muted);
+		tbody th a {
+			color: inherit;
 		}
 		.row-action {
-			text-align: start;
+			text-align: end;
+			white-space: nowrap;
+		}
+		.row-action :global(button) {
+			user-select: none;
+			padding: 0.2rem 0.7rem;
+			font-size: var(--text-sm);
+			margin-inline-start: 0.3rem;
+		}
+		.toolbar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--space-4);
+			margin-block: var(--space-4) var(--space-3);
+		}
+		.toolbar p {
+			margin: 0;
+		}
+		.state {
+			font-weight: 600;
+		}
+		.requested-count {
+			color: var(--accent);
+			font-weight: 600;
+		}
+		.state-released {
+			color: var(--muted);
+		}
+		.pager {
+			display: flex;
+			gap: 1rem;
+			align-items: center;
+			justify-content: center;
+			margin-block: 1rem;
+		}
+
+		/* Narrow containers: stack each row into a card with inline labels. */
+		@container (width < 600px) {
+			table,
+			thead,
+			tbody,
+			tr,
+			th,
+			td {
+				display: block;
+			}
+			thead {
+				display: none;
+			}
+			tr {
+				border-bottom: 1px solid var(--border);
+				padding-block: 0.4rem;
+			}
+			th,
+			td {
+				border: 0;
+				padding-block: 0.15rem;
+			}
+			td[data-label]::before {
+				content: attr(data-label) ': ';
+				color: var(--muted);
+			}
+			.row-action {
+				text-align: start;
+			}
 		}
 	}
 </style>

@@ -61,12 +61,14 @@
 </Modal>
 
 <style>
-	p {
-		margin: 0;
-	}
-	.row-end {
-		display: flex;
-		gap: 0.5rem;
-		justify-content: end;
+	@layer components {
+		p {
+			margin: 0;
+		}
+		.row-end {
+			display: flex;
+			gap: 0.5rem;
+			justify-content: end;
+		}
 	}
 </style>

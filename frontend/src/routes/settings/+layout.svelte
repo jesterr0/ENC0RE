@@ -20,9 +20,11 @@
 </main>
 
 <style>
-	main {
-		--page-width: 60rem;
-		display: grid;
-		gap: 1.5rem;
+	@layer components {
+		main {
+			--page-width: 60rem;
+			display: grid;
+			gap: 1.5rem;
+		}
 	}
 </style>

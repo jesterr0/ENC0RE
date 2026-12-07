@@ -202,72 +202,74 @@
 </main>
 
 <style>
-	main {
-		display: grid;
-		gap: 1rem;
-	}
-	h1 {
-		margin-block-end: 0;
-	}
-	.intro {
-		margin: 0;
-	}
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.9rem;
-		align-items: end;
-		padding: 1rem;
-	}
-	.target-filter {
-		margin: 0;
-		display: flex;
-		gap: 0.75rem;
-		align-items: baseline;
-	}
-	.list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		border-block-start: 1px solid var(--border);
-	}
-	.entry {
-		display: grid;
-		gap: 0.35rem;
-		padding-block: 0.6rem;
-		border-block-end: 1px solid var(--border);
-	}
-	.line {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		align-items: baseline;
-	}
-	.what {
-		flex: 1;
-		min-width: 12rem;
-		overflow-wrap: anywhere;
-	}
-	.small {
-		font-size: var(--text-sm);
-	}
-	.details {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 0.15rem 0.75rem;
-		margin: 0;
-		padding-inline-start: 1.6rem;
-	}
-	.details dt {
-		color: var(--muted);
-	}
-	.details dd {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-	.before {
-		text-decoration: line-through;
-		color: var(--muted);
+	@layer components {
+		main {
+			display: grid;
+			gap: 1rem;
+		}
+		h1 {
+			margin-block-end: 0;
+		}
+		.intro {
+			margin: 0;
+		}
+		.filters {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.9rem;
+			align-items: end;
+			padding: 1rem;
+		}
+		.target-filter {
+			margin: 0;
+			display: flex;
+			gap: 0.75rem;
+			align-items: baseline;
+		}
+		.list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			border-block-start: 1px solid var(--border);
+		}
+		.entry {
+			display: grid;
+			gap: 0.35rem;
+			padding-block: 0.6rem;
+			border-block-end: 1px solid var(--border);
+		}
+		.line {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+			align-items: baseline;
+		}
+		.what {
+			flex: 1;
+			min-width: 12rem;
+			overflow-wrap: anywhere;
+		}
+		.small {
+			font-size: var(--text-sm);
+		}
+		.details {
+			display: grid;
+			grid-template-columns: max-content 1fr;
+			gap: 0.15rem 0.75rem;
+			margin: 0;
+			padding-inline-start: 1.6rem;
+		}
+		.details dt {
+			color: var(--muted);
+		}
+		.details dd {
+			margin: 0;
+			overflow-wrap: anywhere;
+		}
+		.before {
+			text-decoration: line-through;
+			color: var(--muted);
+		}
 	}
 </style>

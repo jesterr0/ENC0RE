@@ -214,70 +214,72 @@
 </Modal>
 
 <style>
-	h2,
-	h3,
-	p {
-		margin: 0;
-	}
-	h2 {
-		font-size: var(--text-lg);
-	}
-	h3 {
-		font-size: var(--text-base);
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-		gap: 0.5rem 0.75rem;
-		align-items: end;
-	}
-	.wide {
-		grid-column: span 2;
-	}
-	@media (width < 40rem) {
-		.wide {
-			grid-column: auto;
+	@layer components {
+		h2,
+		h3,
+		p {
+			margin: 0;
 		}
-	}
-	.field input {
-		width: 100%;
-	}
-	.checks {
-		display: grid;
-		gap: 0.25rem;
-	}
-	.category-row {
-		display: grid;
-		gap: 0.6rem;
-		margin: 0;
-		padding: 0.75rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-	}
-	legend {
-		display: flex;
-		gap: 0.5rem;
-		padding-inline: 0.3rem;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	button.small {
-		padding: 0.1rem 0.55rem;
-		font-size: var(--text-xs);
-	}
-	button.danger:not(.secondary) {
-		background: var(--danger);
-		color: var(--bg);
-	}
-	button.secondary.danger {
-		color: var(--danger);
+		h2 {
+			font-size: var(--text-lg);
+		}
+		h3 {
+			font-size: var(--text-base);
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+			gap: 0.5rem 0.75rem;
+			align-items: end;
+		}
+		.wide {
+			grid-column: span 2;
+		}
+		@media (width < 40rem) {
+			.wide {
+				grid-column: auto;
+			}
+		}
+		.field input {
+			width: 100%;
+		}
+		.checks {
+			display: grid;
+			gap: 0.25rem;
+		}
+		.category-row {
+			display: grid;
+			gap: 0.6rem;
+			margin: 0;
+			padding: 0.75rem;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-md);
+		}
+		legend {
+			display: flex;
+			gap: 0.5rem;
+			padding-inline: 0.3rem;
+		}
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+		}
+		button.small {
+			padding: 0.1rem 0.55rem;
+			font-size: var(--text-xs);
+		}
+		button.danger:not(.secondary) {
+			background: var(--danger);
+			color: var(--bg);
+		}
+		button.secondary.danger {
+			color: var(--danger);
+		}
 	}
 </style>

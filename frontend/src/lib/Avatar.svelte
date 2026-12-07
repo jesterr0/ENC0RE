@@ -13,21 +13,23 @@
 {/if}
 
 <style>
-	.avatar {
-		inline-size: var(--avatar-size);
-		block-size: var(--avatar-size);
-		flex: none;
-		border-radius: 50%;
-		object-fit: cover;
-		vertical-align: middle;
-	}
-	.avatar-initial {
-		display: inline-grid;
-		place-items: center;
-		background: color-mix(in srgb, var(--accent) 22%, var(--surface));
-		color: var(--text);
-		font-size: calc(var(--avatar-size) * 0.45);
-		font-weight: 650;
-		line-height: 1;
+	@layer components {
+		.avatar {
+			inline-size: var(--avatar-size);
+			block-size: var(--avatar-size);
+			flex: none;
+			border-radius: 50%;
+			object-fit: cover;
+			vertical-align: middle;
+		}
+		.avatar-initial {
+			display: inline-grid;
+			place-items: center;
+			background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+			color: var(--text);
+			font-size: calc(var(--avatar-size) * 0.45);
+			font-weight: 650;
+			line-height: 1;
+		}
 	}
 </style>

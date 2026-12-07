@@ -71,48 +71,50 @@
 {/if}
 
 <style>
-	fieldset {
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		padding: var(--space-3) var(--space-4);
-	}
-	.palette {
-		display: grid;
-		gap: 0.3rem;
-	}
-	.palette [role='row'] {
-		display: grid;
-		grid-template-columns: minmax(10rem, 1fr) 8rem 8rem;
-		align-items: center;
-		gap: var(--space-3);
-	}
-	.palette .head {
-		color: var(--muted);
-		font-size: var(--text-sm);
-	}
-	.swatch {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-	}
-	.swatch input[type='color'] {
-		inline-size: 2.75rem;
-		block-size: 2rem;
-		padding: 0;
-	}
-	button.link {
-		background: none;
-		border: 0;
-		padding: 0;
-		color: var(--accent);
-		text-decoration: underline;
-		font-size: var(--text-sm);
-	}
-	.warning {
-		border-left: 4px solid var(--danger);
-		padding-left: var(--space-3);
-	}
-	.warning ul {
-		margin: var(--space-1) 0 0;
+	@layer components {
+		fieldset {
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			padding: var(--space-3) var(--space-4);
+		}
+		.palette {
+			display: grid;
+			gap: 0.3rem;
+		}
+		.palette [role='row'] {
+			display: grid;
+			grid-template-columns: minmax(10rem, 1fr) 8rem 8rem;
+			align-items: center;
+			gap: var(--space-3);
+		}
+		.palette .head {
+			color: var(--muted);
+			font-size: var(--text-sm);
+		}
+		.swatch {
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+		}
+		.swatch input[type='color'] {
+			inline-size: 2.75rem;
+			block-size: 2rem;
+			padding: 0;
+		}
+		button.link {
+			background: none;
+			border: 0;
+			padding: 0;
+			color: var(--accent);
+			text-decoration: underline;
+			font-size: var(--text-sm);
+		}
+		.warning {
+			border-left: 4px solid var(--danger);
+			padding-left: var(--space-3);
+		}
+		.warning ul {
+			margin: var(--space-1) 0 0;
+		}
 	}
 </style>

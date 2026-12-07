@@ -58,56 +58,58 @@
 </span>
 
 <style>
-	.copy {
-		position: relative;
-		display: inline-flex;
-		vertical-align: middle;
-	}
-	.copy-button {
-		display: inline-grid;
-		place-items: center;
-		min-inline-size: 1.75rem;
-		min-block-size: 1.75rem;
-		padding: 0.2rem;
-		border: 1px solid transparent;
-		border-radius: var(--radius-sm);
-		background: transparent;
-		color: var(--muted);
-		cursor: pointer;
-	}
-	.copy-button:hover,
-	.copy-button:focus-visible {
-		border-color: var(--border);
-		color: var(--text);
-	}
-	.copy-button[data-copied] {
-		color: var(--accent);
-	}
-	.copy-button[data-failed] {
-		color: var(--danger);
-	}
-	.copy-button :global(svg) {
-		inline-size: 1rem;
-		block-size: 1rem;
-	}
-	.tip {
-		position: absolute;
-		inset-block-end: calc(100% + 0.25rem);
-		inset-inline-start: 50%;
-		translate: -50% 0;
-		padding: 0.1rem 0.45rem;
-		border-radius: var(--radius-sm);
-		background: var(--raised, var(--surface));
-		border: 1px solid var(--border);
-		color: var(--text);
-		font-size: var(--text-xs);
-		font-weight: 500;
-		white-space: nowrap;
-		pointer-events: none;
-		opacity: 0;
-		transition: opacity 0.15s;
-	}
-	.tip[data-shown] {
-		opacity: 1;
+	@layer components {
+		.copy {
+			position: relative;
+			display: inline-flex;
+			vertical-align: middle;
+		}
+		.copy-button {
+			display: inline-grid;
+			place-items: center;
+			min-inline-size: 1.75rem;
+			min-block-size: 1.75rem;
+			padding: 0.2rem;
+			border: 1px solid transparent;
+			border-radius: var(--radius-sm);
+			background: transparent;
+			color: var(--muted);
+			cursor: pointer;
+		}
+		.copy-button:hover,
+		.copy-button:focus-visible {
+			border-color: var(--border);
+			color: var(--text);
+		}
+		.copy-button[data-copied] {
+			color: var(--accent);
+		}
+		.copy-button[data-failed] {
+			color: var(--danger);
+		}
+		.copy-button :global(svg) {
+			inline-size: 1rem;
+			block-size: 1rem;
+		}
+		.tip {
+			position: absolute;
+			inset-block-end: calc(100% + 0.25rem);
+			inset-inline-start: 50%;
+			translate: -50% 0;
+			padding: 0.1rem 0.45rem;
+			border-radius: var(--radius-sm);
+			background: var(--raised, var(--surface));
+			border: 1px solid var(--border);
+			color: var(--text);
+			font-size: var(--text-xs);
+			font-weight: 500;
+			white-space: nowrap;
+			pointer-events: none;
+			opacity: 0;
+			transition: opacity 0.15s;
+		}
+		.tip[data-shown] {
+			opacity: 1;
+		}
 	}
 </style>

@@ -115,49 +115,51 @@
 </main>
 
 <style>
-	h1,
-	p {
-		margin: 0;
-	}
-	h1 {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		align-items: center;
-	}
-	.page-head,
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 0.75rem;
-		align-items: center;
-	}
-	.page-head {
-		justify-content: space-between;
-	}
-	.topic-title {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		align-items: center;
-		font-weight: 500;
-	}
-	.forum-topic-row.unread .topic-title > a:not(.forum-tag) {
-		font-weight: 700;
-	}
-	.meta,
-	.last {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		align-items: center;
-		font-size: var(--text-sm);
-	}
-	.num {
-		text-align: end;
-		font-variant-numeric: tabular-nums;
-	}
-	a.forum-tag {
-		text-decoration: none;
+	@layer components {
+		h1,
+		p {
+			margin: 0;
+		}
+		h1 {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+			align-items: center;
+		}
+		.page-head,
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem 0.75rem;
+			align-items: center;
+		}
+		.page-head {
+			justify-content: space-between;
+		}
+		.topic-title {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+			align-items: center;
+			font-weight: 500;
+		}
+		.forum-topic-row.unread .topic-title > a:not(.forum-tag) {
+			font-weight: 700;
+		}
+		.meta,
+		.last {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+			align-items: center;
+			font-size: var(--text-sm);
+		}
+		.num {
+			text-align: end;
+			font-variant-numeric: tabular-nums;
+		}
+		a.forum-tag {
+			text-decoration: none;
+		}
 	}
 </style>

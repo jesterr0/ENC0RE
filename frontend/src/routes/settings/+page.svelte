@@ -149,31 +149,33 @@
 </div>
 
 <style>
-	.tab {
-		display: grid;
-		gap: 1.5rem;
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	fieldset {
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		padding: 0.75rem 1rem;
-		display: grid;
-		gap: 0.6rem;
-	}
-	/* Fields side by side, equal width, tops aligned: a hint under one must not push its neighbours down. */
-	.fields {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-		gap: 0.6rem 1rem;
-		align-items: start;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
+	@layer components {
+		.tab {
+			display: grid;
+			gap: 1.5rem;
+		}
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
+		}
+		fieldset {
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 0.75rem 1rem;
+			display: grid;
+			gap: 0.6rem;
+		}
+		/* Fields side by side, equal width, tops aligned: a hint under one must not push its neighbours down. */
+		.fields {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+			gap: 0.6rem 1rem;
+			align-items: start;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
 	}
 </style>

@@ -75,25 +75,27 @@
 </main>
 
 <style>
-	.logo {
-		display: block;
-		max-block-size: 64px;
-		max-inline-size: 12rem;
-		margin-block-end: 0.5rem;
-	}
-	.narrow {
-		max-width: 26rem;
-		margin: 3rem auto;
-		padding: 0 1rem;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-		font-size: var(--text-sm);
-	}
-	.small {
-		font-size: var(--text-sm);
-		margin: 0;
+	@layer components {
+		.logo {
+			display: block;
+			max-block-size: 64px;
+			max-inline-size: 12rem;
+			margin-block-end: 0.5rem;
+		}
+		.narrow {
+			max-width: 26rem;
+			margin: 3rem auto;
+			padding: 0 1rem;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+			font-size: var(--text-sm);
+		}
+		.small {
+			font-size: var(--text-sm);
+			margin: 0;
+		}
 	}
 </style>

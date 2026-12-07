@@ -345,185 +345,187 @@
 </main>
 
 <style>
-	main {
-		display: grid;
-		gap: 1.25rem;
-		/* Categorical slots 1 and 2 of the validated chart palette, light and dark steps. */
-		--series-releases: light-dark(#257de0, #338ced);
-		--series-completions: light-dark(#f47230, #e76624);
-	}
-	.heading {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1rem;
-		align-items: end;
-		justify-content: space-between;
-	}
-	h1 {
-		margin-block-end: 0;
-	}
-	h2 {
-		margin-block: 0 0.5rem;
-		font-size: var(--text-lg, 1.1rem);
-	}
-	.range {
-		min-inline-size: 12rem;
-	}
-	.intro {
-		margin: 0;
-	}
-	.small {
-		font-size: var(--text-sm);
-	}
-	.tiles {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-		gap: 0.75rem;
-		margin: 0;
-	}
-	.tile {
-		padding: 0.8rem 1rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		background: var(--surface);
-	}
-	.tile dt {
-		font-size: var(--text-sm);
-		color: var(--muted);
-	}
-	.tile dd {
-		margin: 0.15rem 0 0;
-		font-size: 1.75rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-	}
-	.tile p {
-		margin: 0;
-	}
-	.chart-card {
-		padding: 1rem;
-		display: grid;
-		gap: 0.5rem;
-	}
-	.chart-card h2 {
-		margin: 0;
-	}
-	.legend {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem 1.25rem;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		font-size: var(--text-sm);
-		color: var(--muted);
-	}
-	.legend li {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-	}
-	.swatch {
-		display: inline-block;
-		inline-size: 0.75rem;
-		block-size: 0.75rem;
-		border-radius: 3px;
-		margin-inline-end: 0.35rem;
-		vertical-align: -0.05em;
-	}
-	.legend .swatch {
-		margin-inline-end: 0;
-	}
-	.swatch.releases,
-	.bar.releases {
-		background: var(--series-releases);
-		fill: var(--series-releases);
-	}
-	.swatch.completions,
-	.bar.completions {
-		background: var(--series-completions);
-		fill: var(--series-completions);
-	}
-	.chart {
-		position: relative;
-		inline-size: 100%;
-	}
-	.chart svg {
-		display: block;
-		overflow: visible;
-	}
-	.grid {
-		stroke: var(--border);
-		stroke-width: 1;
-	}
-	.baseline {
-		stroke: var(--subtle);
-		stroke-width: 1;
-	}
-	.axis {
-		fill: var(--subtle);
-		font-size: 11px;
-		font-variant-numeric: tabular-nums;
-	}
-	.band {
-		fill: var(--row);
-	}
-	.hit {
-		fill: transparent;
-	}
-	.tooltip {
-		position: absolute;
-		top: 0;
-		transform: translateX(12px);
-		display: grid;
-		gap: 0.15rem;
-		padding: 0.5rem 0.7rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		background: var(--raised);
-		color: var(--text);
-		font-size: var(--text-sm);
-		white-space: nowrap;
-		pointer-events: none;
-		box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
-		z-index: 2;
-	}
-	.tooltip.flip {
-		transform: translateX(calc(-100% - 12px));
-	}
-	details summary {
-		cursor: pointer;
-		font-size: var(--text-sm);
-		color: var(--muted);
-	}
-	details .table-wrapper {
-		margin-block-start: 0.5rem;
-	}
-	.num {
-		text-align: end;
-		font-variant-numeric: tabular-nums;
-	}
-	.table-wrapper :global(th.num),
-	.table-wrapper :global(td.num) {
-		text-align: end;
-	}
-	tbody th {
-		font-weight: normal;
-	}
-	.sort {
-		all: unset;
-		cursor: pointer;
-		font: inherit;
-		text-transform: inherit;
-		letter-spacing: inherit;
-		color: inherit;
-	}
-	.sort:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-		border-radius: 2px;
-	}
-	tr.inactive {
-		color: var(--muted);
+	@layer components {
+		main {
+			display: grid;
+			gap: 1.25rem;
+			/* Categorical slots 1 and 2 of the validated chart palette, light and dark steps. */
+			--series-releases: light-dark(#257de0, #338ced);
+			--series-completions: light-dark(#f47230, #e76624);
+		}
+		.heading {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1rem;
+			align-items: end;
+			justify-content: space-between;
+		}
+		h1 {
+			margin-block-end: 0;
+		}
+		h2 {
+			margin-block: 0 0.5rem;
+			font-size: var(--text-lg, 1.1rem);
+		}
+		.range {
+			min-inline-size: 12rem;
+		}
+		.intro {
+			margin: 0;
+		}
+		.small {
+			font-size: var(--text-sm);
+		}
+		.tiles {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+			gap: 0.75rem;
+			margin: 0;
+		}
+		.tile {
+			padding: 0.8rem 1rem;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-md);
+			background: var(--surface);
+		}
+		.tile dt {
+			font-size: var(--text-sm);
+			color: var(--muted);
+		}
+		.tile dd {
+			margin: 0.15rem 0 0;
+			font-size: 1.75rem;
+			font-weight: 600;
+			font-variant-numeric: tabular-nums;
+		}
+		.tile p {
+			margin: 0;
+		}
+		.chart-card {
+			padding: 1rem;
+			display: grid;
+			gap: 0.5rem;
+		}
+		.chart-card h2 {
+			margin: 0;
+		}
+		.legend {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem 1.25rem;
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			font-size: var(--text-sm);
+			color: var(--muted);
+		}
+		.legend li {
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+		}
+		.swatch {
+			display: inline-block;
+			inline-size: 0.75rem;
+			block-size: 0.75rem;
+			border-radius: 3px;
+			margin-inline-end: 0.35rem;
+			vertical-align: -0.05em;
+		}
+		.legend .swatch {
+			margin-inline-end: 0;
+		}
+		.swatch.releases,
+		.bar.releases {
+			background: var(--series-releases);
+			fill: var(--series-releases);
+		}
+		.swatch.completions,
+		.bar.completions {
+			background: var(--series-completions);
+			fill: var(--series-completions);
+		}
+		.chart {
+			position: relative;
+			inline-size: 100%;
+		}
+		.chart svg {
+			display: block;
+			overflow: visible;
+		}
+		.grid {
+			stroke: var(--border);
+			stroke-width: 1;
+		}
+		.baseline {
+			stroke: var(--subtle);
+			stroke-width: 1;
+		}
+		.axis {
+			fill: var(--subtle);
+			font-size: 11px;
+			font-variant-numeric: tabular-nums;
+		}
+		.band {
+			fill: var(--row);
+		}
+		.hit {
+			fill: transparent;
+		}
+		.tooltip {
+			position: absolute;
+			top: 0;
+			transform: translateX(12px);
+			display: grid;
+			gap: 0.15rem;
+			padding: 0.5rem 0.7rem;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-md);
+			background: var(--raised);
+			color: var(--text);
+			font-size: var(--text-sm);
+			white-space: nowrap;
+			pointer-events: none;
+			box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+			z-index: 2;
+		}
+		.tooltip.flip {
+			transform: translateX(calc(-100% - 12px));
+		}
+		details summary {
+			cursor: pointer;
+			font-size: var(--text-sm);
+			color: var(--muted);
+		}
+		details .table-wrapper {
+			margin-block-start: 0.5rem;
+		}
+		.num {
+			text-align: end;
+			font-variant-numeric: tabular-nums;
+		}
+		.table-wrapper :global(th.num),
+		.table-wrapper :global(td.num) {
+			text-align: end;
+		}
+		tbody th {
+			font-weight: normal;
+		}
+		.sort {
+			all: unset;
+			cursor: pointer;
+			font: inherit;
+			text-transform: inherit;
+			letter-spacing: inherit;
+			color: inherit;
+		}
+		.sort:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px;
+			border-radius: 2px;
+		}
+		tr.inactive {
+			color: var(--muted);
+		}
 	}
 </style>

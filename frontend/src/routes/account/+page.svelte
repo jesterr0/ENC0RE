@@ -292,97 +292,99 @@
 </main>
 
 <style>
-	main {
-		--page-width: 48rem;
-		display: grid;
-		gap: var(--space-5);
-		align-content: start;
-	}
-	h1,
-	p {
-		margin: 0;
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	.avatar-row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-5);
-	}
-	.avatar-row .field {
-		flex: 1 1 16rem;
-	}
-	button.small {
-		padding: 0.15rem 0.6rem;
-		font-size: var(--text-sm);
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-4);
-	}
-	.row .field {
-		flex: 1 1 14rem;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-	}
-	.issued {
-		border-left: 4px solid var(--accent);
-		padding-inline-start: var(--space-3);
-	}
-	.issued p {
-		margin-block-end: var(--space-2);
-	}
-	input.token {
-		flex: 1 1 20rem;
-		font-family: var(--font-mono);
-	}
-	.tokens {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: var(--space-2);
-	}
-	.tokens li {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-3);
-	}
-	.tokens .name {
-		font-weight: 600;
-	}
-	.tokens button {
-		margin-inline-start: auto;
-	}
-	.grow {
-		flex: 1 1 16rem;
-	}
-	form.actions {
-		align-items: end;
-	}
-	textarea.code {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		inline-size: 100%;
-		/* Grows with its content between these limits where field-sizing is supported. */
-		field-sizing: content;
-		block-size: auto;
-		min-block-size: 6lh;
-		max-block-size: 24lh;
-		tab-size: 2;
-	}
-	.my-labels {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem;
-		margin: 0;
+	@layer components {
+		main {
+			--page-width: 48rem;
+			display: grid;
+			gap: var(--space-5);
+			align-content: start;
+		}
+		h1,
+		p {
+			margin: 0;
+		}
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
+		}
+		.avatar-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--space-5);
+		}
+		.avatar-row .field {
+			flex: 1 1 16rem;
+		}
+		button.small {
+			padding: 0.15rem 0.6rem;
+			font-size: var(--text-sm);
+		}
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-4);
+		}
+		.row .field {
+			flex: 1 1 14rem;
+		}
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-2);
+		}
+		.issued {
+			border-left: 4px solid var(--accent);
+			padding-inline-start: var(--space-3);
+		}
+		.issued p {
+			margin-block-end: var(--space-2);
+		}
+		input.token {
+			flex: 1 1 20rem;
+			font-family: var(--font-mono);
+		}
+		.tokens {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: var(--space-2);
+		}
+		.tokens li {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--space-3);
+		}
+		.tokens .name {
+			font-weight: 600;
+		}
+		.tokens button {
+			margin-inline-start: auto;
+		}
+		.grow {
+			flex: 1 1 16rem;
+		}
+		form.actions {
+			align-items: end;
+		}
+		textarea.code {
+			font-family: var(--font-mono);
+			font-size: var(--text-sm);
+			inline-size: 100%;
+			/* Grows with its content between these limits where field-sizing is supported. */
+			field-sizing: content;
+			block-size: auto;
+			min-block-size: 6lh;
+			max-block-size: 24lh;
+			tab-size: 2;
+		}
+		.my-labels {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.3rem;
+			margin: 0;
+		}
 	}
 </style>

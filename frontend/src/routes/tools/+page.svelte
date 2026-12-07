@@ -289,116 +289,118 @@
 </Modal>
 
 <style>
-	h1,
-	h2,
-	p {
-		margin: 0;
-	}
-	.page-head,
-	.toolbar,
-	.tool-head,
-	.tool-foot,
-	.manage {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 0.75rem;
-		align-items: center;
-	}
-	.page-head {
-		justify-content: space-between;
-	}
-	.search {
-		flex: 1;
-		min-width: 14rem;
-	}
-	.search input {
-		width: 100%;
-	}
-	.tool-head h2 {
-		font-size: var(--text-lg);
-	}
-	.version {
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.spacer {
-		flex: 1;
-	}
-	.download {
-		padding: 0.3rem 0.75rem;
-		border-radius: var(--radius-lg);
-		background: var(--button);
-		color: var(--button-text);
-		font-size: var(--text-sm);
-		font-weight: 500;
-		text-decoration: none;
-	}
-	.tool.outdated {
-		border-inline-start: 4px solid var(--accent);
-	}
-	.tool-important-badge {
-		display: inline-block;
-		padding: 0 0.45em;
-		border: 1px solid var(--danger);
-		border-radius: 999px;
-		color: var(--danger);
-		font-size: var(--text-xs);
-		white-space: nowrap;
-	}
-	.release {
-		display: grid;
-		gap: 0.35rem;
-	}
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		align-items: center;
-		font-size: var(--text-sm);
-	}
-	.history summary {
-		cursor: pointer;
-		color: var(--muted);
-	}
-	.history .release {
-		margin-block-start: 0.75rem;
-		padding-block-start: 0.75rem;
-		border-top: 1px solid var(--border);
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	.tools-important {
-		border-inline-start: 4px solid var(--danger);
-	}
-	.tools-important h2 {
-		font-size: var(--text-base);
-		margin-block-end: 0.4rem;
-	}
-	.tools-important ul {
-		display: grid;
-		gap: 0.4rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.tools-important li {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		align-items: center;
-	}
-	button.small {
-		padding: 0.1rem 0.55rem;
-		font-size: var(--text-xs);
-	}
-	button.danger:not(.secondary) {
-		background: var(--danger);
-		color: var(--bg);
-	}
-	button.secondary.danger {
-		color: var(--danger);
+	@layer components {
+		h1,
+		h2,
+		p {
+			margin: 0;
+		}
+		.page-head,
+		.toolbar,
+		.tool-head,
+		.tool-foot,
+		.manage {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem 0.75rem;
+			align-items: center;
+		}
+		.page-head {
+			justify-content: space-between;
+		}
+		.search {
+			flex: 1;
+			min-width: 14rem;
+		}
+		.search input {
+			width: 100%;
+		}
+		.tool-head h2 {
+			font-size: var(--text-lg);
+		}
+		.version {
+			color: var(--muted);
+			font-variant-numeric: tabular-nums;
+		}
+		.spacer {
+			flex: 1;
+		}
+		.download {
+			padding: 0.3rem 0.75rem;
+			border-radius: var(--radius-lg);
+			background: var(--button);
+			color: var(--button-text);
+			font-size: var(--text-sm);
+			font-weight: 500;
+			text-decoration: none;
+		}
+		.tool.outdated {
+			border-inline-start: 4px solid var(--accent);
+		}
+		.tool-important-badge {
+			display: inline-block;
+			padding: 0 0.45em;
+			border: 1px solid var(--danger);
+			border-radius: 999px;
+			color: var(--danger);
+			font-size: var(--text-xs);
+			white-space: nowrap;
+		}
+		.release {
+			display: grid;
+			gap: 0.35rem;
+		}
+		.meta {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.35rem;
+			align-items: center;
+			font-size: var(--text-sm);
+		}
+		.history summary {
+			cursor: pointer;
+			color: var(--muted);
+		}
+		.history .release {
+			margin-block-start: 0.75rem;
+			padding-block-start: 0.75rem;
+			border-top: 1px solid var(--border);
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		.tools-important {
+			border-inline-start: 4px solid var(--danger);
+		}
+		.tools-important h2 {
+			font-size: var(--text-base);
+			margin-block-end: 0.4rem;
+		}
+		.tools-important ul {
+			display: grid;
+			gap: 0.4rem;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		.tools-important li {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+			align-items: center;
+		}
+		button.small {
+			padding: 0.1rem 0.55rem;
+			font-size: var(--text-xs);
+		}
+		button.danger:not(.secondary) {
+			background: var(--danger);
+			color: var(--bg);
+		}
+		button.secondary.danger {
+			color: var(--danger);
+		}
 	}
 </style>

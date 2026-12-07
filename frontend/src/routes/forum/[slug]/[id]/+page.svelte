@@ -386,87 +386,89 @@
 </Modal>
 
 <style>
-	h1,
-	h2,
-	p {
-		margin: 0;
-	}
-	h1 {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		align-items: center;
-		overflow-wrap: anywhere;
-	}
-	h2 {
-		font-size: var(--text-base);
-	}
-	.topic-head {
-		gap: 0.5rem;
-	}
-	.title-form,
-	.controls,
-	.move,
-	.post-head,
-	.post-actions,
-	.draft-note {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem 0.6rem;
-		align-items: center;
-	}
-	.title-form input {
-		flex: 1;
-		min-inline-size: 16rem;
-	}
-	.draft-note {
-		padding: 0.5rem 0.75rem;
-		border: 1px dashed var(--border);
-		border-radius: var(--radius-md);
-	}
-	.posts {
-		display: grid;
-		gap: 0.75rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.forum-post {
-		display: grid;
-		gap: 0.6rem;
-		scroll-margin-block-start: 1rem;
-	}
-	.forum-post.new-post {
-		border-inline-start: 4px solid var(--accent);
-	}
-	.forum-post:target {
-		outline: 2px solid var(--accent);
-	}
-	.when {
-		font-size: var(--text-sm);
-		text-decoration: none;
-	}
-	.post-head .subtle {
-		font-size: var(--text-sm);
-	}
-	.markdown {
-		overflow-wrap: anywhere;
-	}
-	.dimmed {
-		opacity: 0.6;
-	}
-	.removed-note {
-		font-style: italic;
-	}
-	button.small {
-		padding: 0.1rem 0.55rem;
-		font-size: var(--text-xs);
-	}
-	button.danger:not(.secondary) {
-		background: var(--danger);
-		color: var(--bg);
-	}
-	button.secondary.danger {
-		color: var(--danger);
+	@layer components {
+		h1,
+		h2,
+		p {
+			margin: 0;
+		}
+		h1 {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+			align-items: center;
+			overflow-wrap: anywhere;
+		}
+		h2 {
+			font-size: var(--text-base);
+		}
+		.topic-head {
+			gap: 0.5rem;
+		}
+		.title-form,
+		.controls,
+		.move,
+		.post-head,
+		.post-actions,
+		.draft-note {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem 0.6rem;
+			align-items: center;
+		}
+		.title-form input {
+			flex: 1;
+			min-inline-size: 16rem;
+		}
+		.draft-note {
+			padding: 0.5rem 0.75rem;
+			border: 1px dashed var(--border);
+			border-radius: var(--radius-md);
+		}
+		.posts {
+			display: grid;
+			gap: 0.75rem;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		.forum-post {
+			display: grid;
+			gap: 0.6rem;
+			scroll-margin-block-start: 1rem;
+		}
+		.forum-post.new-post {
+			border-inline-start: 4px solid var(--accent);
+		}
+		.forum-post:target {
+			outline: 2px solid var(--accent);
+		}
+		.when {
+			font-size: var(--text-sm);
+			text-decoration: none;
+		}
+		.post-head .subtle {
+			font-size: var(--text-sm);
+		}
+		.markdown {
+			overflow-wrap: anywhere;
+		}
+		.dimmed {
+			opacity: 0.6;
+		}
+		.removed-note {
+			font-style: italic;
+		}
+		button.small {
+			padding: 0.1rem 0.55rem;
+			font-size: var(--text-xs);
+		}
+		button.danger:not(.secondary) {
+			background: var(--danger);
+			color: var(--bg);
+		}
+		button.secondary.danger {
+			color: var(--danger);
+		}
 	}
 </style>

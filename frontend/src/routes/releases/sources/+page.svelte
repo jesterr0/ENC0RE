@@ -196,82 +196,84 @@
 </main>
 
 <style>
-	main {
-		display: grid;
-		gap: 1.25rem;
-	}
-	h1 {
-		margin-block-end: 0;
-	}
-	h2 {
-		margin-block: 0 0.5rem;
-		font-size: var(--text-lg);
-	}
-	p {
-		margin: 0;
-	}
-	.issued {
-		border-left: 4px solid var(--accent);
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		align-items: end;
-	}
-	.row input[readonly] {
-		flex: 1;
-		min-width: 18rem;
-		font-family: ui-monospace, monospace;
-	}
-	.grow {
-		flex: 1;
-		min-width: 14rem;
-	}
-	.modes {
-		margin: 0;
-		padding-inline-start: 1.2rem;
-		display: grid;
-		gap: 0.2rem;
-	}
-	tr.disabled th,
-	tr.disabled td[data-label] {
-		color: var(--muted);
-	}
-	.actions {
-		text-align: end;
-	}
-	button.small {
-		padding: 0.2rem 0.6rem;
-		font-size: var(--text-sm);
-	}
-	@container (width < 640px) {
-		table,
-		thead,
-		tbody,
-		tr,
-		th,
-		td {
-			display: block;
+	@layer components {
+		main {
+			display: grid;
+			gap: 1.25rem;
 		}
-		thead {
-			display: none;
+		h1 {
+			margin-block-end: 0;
 		}
-		tr {
-			padding-block: 0.4rem;
-			border-bottom: 1px solid var(--border);
+		h2 {
+			margin-block: 0 0.5rem;
+			font-size: var(--text-lg);
 		}
-		th,
-		td {
-			border: 0;
-			padding-block: 0.15rem;
+		p {
+			margin: 0;
 		}
-		td[data-label]::before {
-			content: attr(data-label) ': ';
+		.issued {
+			border-left: 4px solid var(--accent);
+		}
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.75rem;
+			align-items: end;
+		}
+		.row input[readonly] {
+			flex: 1;
+			min-width: 18rem;
+			font-family: ui-monospace, monospace;
+		}
+		.grow {
+			flex: 1;
+			min-width: 14rem;
+		}
+		.modes {
+			margin: 0;
+			padding-inline-start: 1.2rem;
+			display: grid;
+			gap: 0.2rem;
+		}
+		tr.disabled th,
+		tr.disabled td[data-label] {
 			color: var(--muted);
 		}
 		.actions {
-			text-align: start;
+			text-align: end;
+		}
+		button.small {
+			padding: 0.2rem 0.6rem;
+			font-size: var(--text-sm);
+		}
+		@container (width < 640px) {
+			table,
+			thead,
+			tbody,
+			tr,
+			th,
+			td {
+				display: block;
+			}
+			thead {
+				display: none;
+			}
+			tr {
+				padding-block: 0.4rem;
+				border-bottom: 1px solid var(--border);
+			}
+			th,
+			td {
+				border: 0;
+				padding-block: 0.15rem;
+			}
+			td[data-label]::before {
+				content: attr(data-label) ': ';
+				color: var(--muted);
+			}
+			.actions {
+				text-align: start;
+			}
 		}
 	}
 </style>

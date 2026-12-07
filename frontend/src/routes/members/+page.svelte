@@ -343,152 +343,154 @@
 </Modal>
 
 <style>
-	.who {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-	}
-	main {
-		display: grid;
-		gap: 1.5rem;
-	}
-	h2 {
-		margin-block: 0 0.75rem;
-		font-size: var(--text-lg);
-	}
-	h3 {
-		margin: 0;
-		font-size: var(--text-base);
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.9rem;
-		align-items: end;
-	}
-	.grow {
-		flex: 1;
-		min-width: 14rem;
-	}
-	.invites-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-block: 1.25rem 0.5rem;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-		font-size: var(--text-sm);
-	}
-	.invites {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.4rem;
-	}
-	.invites li {
-		display: flex;
-		gap: 0.75rem;
-		align-items: center;
-		flex-wrap: wrap;
-	}
-	.tokens {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.5rem;
-	}
-	.tokens li {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		align-items: center;
-	}
-	.tokens button {
-		margin-inline-start: auto;
-	}
-	button.link {
-		background: none;
-		border: 0;
-		padding: 0;
-		color: var(--accent);
-		text-decoration: underline;
-		cursor: pointer;
-		font: inherit;
-	}
-	.badge {
-		font-size: var(--text-xs);
-		padding: 0.05rem 0.5rem;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-	}
-	button.small {
-		padding: 0.2rem 0.6rem;
-		font-size: var(--text-sm);
-	}
-	.actions {
-		display: flex;
-		gap: 0.4rem;
-		justify-content: end;
-		flex-wrap: wrap;
-	}
-	.labels {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem;
-		align-items: center;
-	}
-	.labels :global(.label-edit) {
-		display: inline-grid;
-		place-items: center;
-		padding: 0.2rem;
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		background: none;
-		color: var(--muted);
-		cursor: pointer;
-	}
-	.labels :global(.label-edit:hover),
-	.labels :global(.label-edit[data-state='open']) {
-		color: var(--text);
-	}
-	tr.inactive th,
-	tr.inactive td[data-label] {
-		color: var(--muted);
-	}
-	@container (width < 640px) {
-		table,
-		thead,
-		tbody,
-		tr,
-		th,
-		td {
-			display: block;
+	@layer components {
+		.who {
+			display: inline-flex;
+			align-items: center;
+			gap: var(--space-2);
 		}
-		thead {
-			display: none;
+		main {
+			display: grid;
+			gap: 1.5rem;
 		}
-		tr {
-			padding-block: 0.4rem;
-			border-bottom: 1px solid var(--border);
+		h2 {
+			margin-block: 0 0.75rem;
+			font-size: var(--text-lg);
 		}
-		th,
-		td {
+		h3 {
+			margin: 0;
+			font-size: var(--text-base);
+		}
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.9rem;
+			align-items: end;
+		}
+		.grow {
+			flex: 1;
+			min-width: 14rem;
+		}
+		.invites-head {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+			margin-block: 1.25rem 0.5rem;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+			font-size: var(--text-sm);
+		}
+		.invites {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: 0.4rem;
+		}
+		.invites li {
+			display: flex;
+			gap: 0.75rem;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+		.tokens {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: 0.5rem;
+		}
+		.tokens li {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.75rem;
+			align-items: center;
+		}
+		.tokens button {
+			margin-inline-start: auto;
+		}
+		button.link {
+			background: none;
 			border: 0;
-			padding-block: 0.15rem;
+			padding: 0;
+			color: var(--accent);
+			text-decoration: underline;
+			cursor: pointer;
+			font: inherit;
 		}
-		td[data-label]::before {
-			content: attr(data-label) ': ';
-			color: var(--muted);
+		.badge {
+			font-size: var(--text-xs);
+			padding: 0.05rem 0.5rem;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+		}
+		button.small {
+			padding: 0.2rem 0.6rem;
+			font-size: var(--text-sm);
 		}
 		.actions {
-			justify-content: start;
+			display: flex;
+			gap: 0.4rem;
+			justify-content: end;
+			flex-wrap: wrap;
+		}
+		.labels {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.3rem;
+			align-items: center;
+		}
+		.labels :global(.label-edit) {
+			display: inline-grid;
+			place-items: center;
+			padding: 0.2rem;
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			background: none;
+			color: var(--muted);
+			cursor: pointer;
+		}
+		.labels :global(.label-edit:hover),
+		.labels :global(.label-edit[data-state='open']) {
+			color: var(--text);
+		}
+		tr.inactive th,
+		tr.inactive td[data-label] {
+			color: var(--muted);
+		}
+		@container (width < 640px) {
+			table,
+			thead,
+			tbody,
+			tr,
+			th,
+			td {
+				display: block;
+			}
+			thead {
+				display: none;
+			}
+			tr {
+				padding-block: 0.4rem;
+				border-bottom: 1px solid var(--border);
+			}
+			th,
+			td {
+				border: 0;
+				padding-block: 0.15rem;
+			}
+			td[data-label]::before {
+				content: attr(data-label) ': ';
+				color: var(--muted);
+			}
+			.actions {
+				justify-content: start;
+			}
 		}
 	}
 </style>

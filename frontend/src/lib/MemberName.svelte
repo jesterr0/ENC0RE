@@ -23,19 +23,21 @@
 		>{/each}</span>
 
 <style>
-	.member-name {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3em;
-		vertical-align: bottom;
-		max-inline-size: 100%;
-	}
-	.member-name-text {
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.member-name-icon {
-		display: inline-flex;
-		flex: none;
+	@layer components {
+		.member-name {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3em;
+			vertical-align: bottom;
+			max-inline-size: 100%;
+		}
+		.member-name-text {
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.member-name-icon {
+			display: inline-flex;
+			flex: none;
+		}
 	}
 </style>

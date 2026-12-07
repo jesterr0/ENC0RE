@@ -41,23 +41,25 @@
 {/if}
 
 <style>
-	.poster {
-		display: block;
-		inline-size: 100%;
-		block-size: auto;
-		aspect-ratio: 2 / 3;
-		object-fit: cover;
-		border-radius: var(--radius-sm);
-		background: var(--row);
-	}
-	.placeholder {
-		fill: none;
-		stroke: var(--subtle);
-		stroke-width: 0.6;
-		stroke-linejoin: round;
-	}
-	.placeholder path {
-		fill: var(--subtle);
-		stroke: none;
+	@layer components {
+		.poster {
+			display: block;
+			inline-size: 100%;
+			block-size: auto;
+			aspect-ratio: 2 / 3;
+			object-fit: cover;
+			border-radius: var(--radius-sm);
+			background: var(--row);
+		}
+		.placeholder {
+			fill: none;
+			stroke: var(--subtle);
+			stroke-width: 0.6;
+			stroke-linejoin: round;
+		}
+		.placeholder path {
+			fill: var(--subtle);
+			stroke: none;
+		}
 	}
 </style>

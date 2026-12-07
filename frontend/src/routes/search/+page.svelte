@@ -130,79 +130,81 @@
 </main>
 
 <style>
-	main {
-		max-width: 48rem;
-		margin: 0 auto;
-		padding: 1rem 1.5rem 3rem;
-		display: grid;
-		gap: var(--space-3);
-	}
-	h1 {
-		margin: 0;
-	}
-	form {
-		display: flex;
-		gap: var(--space-2);
-	}
-	form input {
-		flex: 1;
-		min-inline-size: 0;
-	}
-	.hint,
-	.count {
-		margin: 0;
-		font-size: var(--text-sm);
-	}
-	.results {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: var(--space-2);
-	}
-	.search-hit {
-		display: grid;
-		grid-template-columns: 3.5rem 1fr auto;
-		gap: var(--space-3);
-		align-items: center;
-		padding: var(--space-2);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--surface);
-	}
-	.poster {
-		display: block;
-	}
-	.body {
-		display: grid;
-		gap: 0.1rem;
-		min-inline-size: 0;
-	}
-	.name {
-		font-weight: 600;
-	}
-	.original {
-		color: var(--muted);
-		font-style: italic;
-		font-size: var(--text-sm);
-	}
-	.meta,
-	.state {
-		font-size: var(--text-sm);
-	}
-	.state {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--space-2);
-		color: var(--muted);
-	}
-	.state:empty {
-		display: none;
-	}
-	.blocked {
-		color: var(--danger);
-	}
-	.claim {
-		padding: 0.2rem 0.75rem;
+	@layer components {
+		main {
+			max-width: 48rem;
+			margin: 0 auto;
+			padding: 1rem 1.5rem 3rem;
+			display: grid;
+			gap: var(--space-3);
+		}
+		h1 {
+			margin: 0;
+		}
+		form {
+			display: flex;
+			gap: var(--space-2);
+		}
+		form input {
+			flex: 1;
+			min-inline-size: 0;
+		}
+		.hint,
+		.count {
+			margin: 0;
+			font-size: var(--text-sm);
+		}
+		.results {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			display: grid;
+			gap: var(--space-2);
+		}
+		.search-hit {
+			display: grid;
+			grid-template-columns: 3.5rem 1fr auto;
+			gap: var(--space-3);
+			align-items: center;
+			padding: var(--space-2);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			background: var(--surface);
+		}
+		.poster {
+			display: block;
+		}
+		.body {
+			display: grid;
+			gap: 0.1rem;
+			min-inline-size: 0;
+		}
+		.name {
+			font-weight: 600;
+		}
+		.original {
+			color: var(--muted);
+			font-style: italic;
+			font-size: var(--text-sm);
+		}
+		.meta,
+		.state {
+			font-size: var(--text-sm);
+		}
+		.state {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 var(--space-2);
+			color: var(--muted);
+		}
+		.state:empty {
+			display: none;
+		}
+		.blocked {
+			color: var(--danger);
+		}
+		.claim {
+			padding: 0.2rem 0.75rem;
+		}
 	}
 </style>

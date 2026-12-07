@@ -68,7 +68,9 @@
 </Modal>
 
 <style>
-	input {
-		width: 100%;
+	@layer components {
+		input {
+			width: 100%;
+		}
 	}
 </style>

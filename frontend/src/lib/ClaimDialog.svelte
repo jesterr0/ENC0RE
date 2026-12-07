@@ -208,28 +208,30 @@
 </Modal>
 
 <style>
-	.lead {
-		margin: 0;
-	}
-	.season-row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
-		align-items: end;
-	}
-	.field {
-		display: grid;
-		gap: var(--space-1);
-	}
-	.field label {
-		font-size: var(--text-sm);
-		font-weight: 600;
-	}
-	.season-row input {
-		width: 8rem;
-	}
-	.hint {
-		margin: 0;
-		font-size: var(--text-sm);
+	@layer components {
+		.lead {
+			margin: 0;
+		}
+		.season-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-3);
+			align-items: end;
+		}
+		.field {
+			display: grid;
+			gap: var(--space-1);
+		}
+		.field label {
+			font-size: var(--text-sm);
+			font-weight: 600;
+		}
+		.season-row input {
+			width: 8rem;
+		}
+		.hint {
+			margin: 0;
+			font-size: var(--text-sm);
+		}
 	}
 </style>

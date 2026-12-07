@@ -467,147 +467,149 @@
 </form>
 
 <style>
-	.claim-form {
-		display: grid;
-		gap: var(--space-3);
-	}
-	.table-wrap {
-		border: 1px solid var(--border);
-		border-radius: var(--radius, 0.5rem);
-		background: var(--surface);
-		overflow-x: auto;
-	}
-	.claim-table {
-		width: 100%;
-		border-collapse: collapse;
-	}
-	.claim-table th {
-		padding: var(--space-2) var(--space-3);
-		text-align: left;
-		font-size: var(--text-sm);
-		font-weight: 600;
-		color: var(--muted);
-		border-bottom: 1px solid var(--border);
-		white-space: nowrap;
-	}
-	.claim-table td {
-		padding: var(--space-2) var(--space-3) 0;
-		vertical-align: middle;
-		min-width: 8rem;
-	}
-	.claim-row + .claim-row {
-		border-top: 1px solid var(--border);
-	}
-	.claim-table .remove-col {
-		width: 1%;
-		min-width: 0;
-		text-align: center;
-	}
-	.status-row td {
-		padding-block: var(--space-1) var(--space-2);
-	}
-	.status {
-		margin: 0;
-		font-size: var(--text-sm);
-	}
-	.icon-button {
-		display: inline-grid;
-		place-items: center;
-		padding: 0.3rem;
-		background: none;
-		border: none;
-		color: var(--danger);
-		cursor: pointer;
-	}
-	.icon-button:disabled {
-		color: var(--muted);
-		opacity: 0.4;
-		cursor: default;
-	}
-	.add-row {
-		justify-self: start;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-	}
-	.add-row :global(svg),
-	.icon-button :global(svg) {
-		width: 1.2em;
-		height: 1.2em;
-	}
-	.field {
-		display: grid;
-		gap: var(--space-1);
-	}
-	.field label {
-		font-size: var(--text-sm);
-		font-weight: 600;
-	}
-	.season input {
-		width: 7rem;
-	}
-	.notes textarea {
-		width: 100%;
-		resize: vertical;
-	}
-	.notes small {
-		color: var(--muted);
-	}
-	.notes small.error {
-		color: var(--danger);
-	}
-	.warn {
-		margin: var(--space-2) 0 0;
-		padding: var(--space-2) var(--space-3);
-		border-left: 3px solid var(--danger);
-		font-size: var(--text-sm);
-	}
-	.warn p,
-	.warn ul {
-		margin: 0;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-		margin-block-start: var(--space-2);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: end;
-		gap: var(--space-3);
-	}
-
-	/* Narrow screens: each row becomes a card with labelled fields. */
-	@media (max-width: 40rem) {
-		.claim-table thead {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
+	@layer components {
+		.claim-form {
+			display: grid;
+			gap: var(--space-3);
 		}
-		.claim-table,
-		.claim-table tbody,
-		.claim-table tr,
-		.claim-table td {
-			display: block;
-			width: auto;
+		.table-wrap {
+			border: 1px solid var(--border);
+			border-radius: var(--radius, 0.5rem);
+			background: var(--surface);
+			overflow-x: auto;
 		}
-		.claim-table td {
-			padding: var(--space-2) var(--space-3) 0;
+		.claim-table {
+			width: 100%;
+			border-collapse: collapse;
 		}
-		.claim-table td[data-label]::before {
-			content: attr(data-label);
-			display: block;
-			margin-block-end: var(--space-1);
+		.claim-table th {
+			padding: var(--space-2) var(--space-3);
+			text-align: left;
 			font-size: var(--text-sm);
 			font-weight: 600;
 			color: var(--muted);
+			border-bottom: 1px solid var(--border);
+			white-space: nowrap;
+		}
+		.claim-table td {
+			padding: var(--space-2) var(--space-3) 0;
+			vertical-align: middle;
+			min-width: 8rem;
+		}
+		.claim-row + .claim-row {
+			border-top: 1px solid var(--border);
 		}
 		.claim-table .remove-col {
-			text-align: end;
+			width: 1%;
+			min-width: 0;
+			text-align: center;
+		}
+		.status-row td {
+			padding-block: var(--space-1) var(--space-2);
+		}
+		.status {
+			margin: 0;
+			font-size: var(--text-sm);
+		}
+		.icon-button {
+			display: inline-grid;
+			place-items: center;
+			padding: 0.3rem;
+			background: none;
+			border: none;
+			color: var(--danger);
+			cursor: pointer;
+		}
+		.icon-button:disabled {
+			color: var(--muted);
+			opacity: 0.4;
+			cursor: default;
+		}
+		.add-row {
+			justify-self: start;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.4rem;
+		}
+		.add-row :global(svg),
+		.icon-button :global(svg) {
+			width: 1.2em;
+			height: 1.2em;
+		}
+		.field {
+			display: grid;
+			gap: var(--space-1);
+		}
+		.field label {
+			font-size: var(--text-sm);
+			font-weight: 600;
+		}
+		.season input {
+			width: 7rem;
+		}
+		.notes textarea {
+			width: 100%;
+			resize: vertical;
+		}
+		.notes small {
+			color: var(--muted);
+		}
+		.notes small.error {
+			color: var(--danger);
+		}
+		.warn {
+			margin: var(--space-2) 0 0;
+			padding: var(--space-2) var(--space-3);
+			border-left: 3px solid var(--danger);
+			font-size: var(--text-sm);
+		}
+		.warn p,
+		.warn ul {
+			margin: 0;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+			margin-block-start: var(--space-2);
+		}
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: end;
+			gap: var(--space-3);
+		}
+
+		/* Narrow screens: each row becomes a card with labelled fields. */
+		@media (max-width: 40rem) {
+			.claim-table thead {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+			}
+			.claim-table,
+			.claim-table tbody,
+			.claim-table tr,
+			.claim-table td {
+				display: block;
+				width: auto;
+			}
+			.claim-table td {
+				padding: var(--space-2) var(--space-3) 0;
+			}
+			.claim-table td[data-label]::before {
+				content: attr(data-label);
+				display: block;
+				margin-block-end: var(--space-1);
+				font-size: var(--text-sm);
+				font-weight: 600;
+				color: var(--muted);
+			}
+			.claim-table .remove-col {
+				text-align: end;
+			}
 		}
 	}
 </style>

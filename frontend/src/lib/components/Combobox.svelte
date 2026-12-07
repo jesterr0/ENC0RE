@@ -262,68 +262,70 @@
 </div>
 
 <style>
-	.app-combobox {
-		position: relative;
-		inline-size: 100%;
-	}
-	input {
-		inline-size: 100%;
-		min-inline-size: 7rem;
-		padding: 0.4rem 0.6rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--input);
-		color: var(--text);
-		font: inherit;
-		font-size: var(--text-sm);
-	}
-	.app-combobox-list {
-		position: fixed;
-		inset: auto;
-		margin: 0;
-		max-block-size: min(18rem, 50vh);
-		overflow-y: auto;
-		padding: 0.25rem;
-		list-style: none;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md, 0.5rem);
-		background: var(--surface);
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
-	}
-	[role='option'] {
-		padding: 0.3rem 0.45rem;
-		border-radius: var(--radius-sm);
-		font-size: var(--text-sm);
-		cursor: pointer;
-	}
-	[role='option'][aria-selected='true'] {
-		background: var(--row);
-		box-shadow: inset 2px 0 0 var(--accent);
-	}
-	[role='option'][data-current='true'] {
-		font-weight: 600;
-	}
-	.none {
-		color: var(--muted);
-	}
-	.add {
-		color: var(--accent);
-	}
-	.note {
-		margin-inline-start: 0.4rem;
-		color: var(--muted);
-		font-size: var(--text-xs);
-		font-weight: 400;
-	}
-	.error,
-	.empty {
-		padding: 0.4rem 0.45rem;
-		font-size: var(--text-sm);
-	}
-	.error {
-		color: var(--danger);
-	}
-	.empty {
-		color: var(--muted);
+	@layer components {
+		.app-combobox {
+			position: relative;
+			inline-size: 100%;
+		}
+		input {
+			inline-size: 100%;
+			min-inline-size: 7rem;
+			padding: 0.4rem 0.6rem;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			background: var(--input);
+			color: var(--text);
+			font: inherit;
+			font-size: var(--text-sm);
+		}
+		.app-combobox-list {
+			position: fixed;
+			inset: auto;
+			margin: 0;
+			max-block-size: min(18rem, 50vh);
+			overflow-y: auto;
+			padding: 0.25rem;
+			list-style: none;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-md, 0.5rem);
+			background: var(--surface);
+			box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+		}
+		[role='option'] {
+			padding: 0.3rem 0.45rem;
+			border-radius: var(--radius-sm);
+			font-size: var(--text-sm);
+			cursor: pointer;
+		}
+		[role='option'][aria-selected='true'] {
+			background: var(--row);
+			box-shadow: inset 2px 0 0 var(--accent);
+		}
+		[role='option'][data-current='true'] {
+			font-weight: 600;
+		}
+		.none {
+			color: var(--muted);
+		}
+		.add {
+			color: var(--accent);
+		}
+		.note {
+			margin-inline-start: 0.4rem;
+			color: var(--muted);
+			font-size: var(--text-xs);
+			font-weight: 400;
+		}
+		.error,
+		.empty {
+			padding: 0.4rem 0.45rem;
+			font-size: var(--text-sm);
+		}
+		.error {
+			color: var(--danger);
+		}
+		.empty {
+			color: var(--muted);
+		}
 	}
 </style>

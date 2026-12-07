@@ -180,57 +180,59 @@
 </Modal>
 
 <style>
-	.list {
-		display: grid;
-		gap: 0.75rem;
-		margin: 1rem 0;
-		padding: 0;
-		list-style: none;
-	}
-	.head {
-		display: flex;
-		justify-content: space-between;
-		align-items: start;
-		gap: 0.75rem;
-	}
-	.name {
-		overflow-wrap: anywhere;
-		font-weight: 600;
-	}
-	.reason {
-		margin: 0;
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 0.2rem 0.9rem;
-		margin: 0;
-		font-size: var(--text-sm);
-	}
-	.facts dt {
-		color: var(--muted);
-	}
-	.facts dd {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-	.actions {
-		display: flex;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-	}
-	.badge {
-		font-size: var(--text-xs);
-		padding: 0.05rem 0.5rem;
-		border: 1px solid var(--danger);
-		color: var(--danger);
-		border-radius: 999px;
-		white-space: nowrap;
-	}
-	.pager {
-		display: flex;
-		gap: 0.75rem;
-		align-items: center;
-		justify-content: center;
+	@layer components {
+		.list {
+			display: grid;
+			gap: 0.75rem;
+			margin: 1rem 0;
+			padding: 0;
+			list-style: none;
+		}
+		.head {
+			display: flex;
+			justify-content: space-between;
+			align-items: start;
+			gap: 0.75rem;
+		}
+		.name {
+			overflow-wrap: anywhere;
+			font-weight: 600;
+		}
+		.reason {
+			margin: 0;
+		}
+		.facts {
+			display: grid;
+			grid-template-columns: max-content 1fr;
+			gap: 0.2rem 0.9rem;
+			margin: 0;
+			font-size: var(--text-sm);
+		}
+		.facts dt {
+			color: var(--muted);
+		}
+		.facts dd {
+			margin: 0;
+			overflow-wrap: anywhere;
+		}
+		.actions {
+			display: flex;
+			gap: 0.5rem;
+			flex-wrap: wrap;
+		}
+		.badge {
+			font-size: var(--text-xs);
+			padding: 0.05rem 0.5rem;
+			border: 1px solid var(--danger);
+			color: var(--danger);
+			border-radius: 999px;
+			white-space: nowrap;
+		}
+		.pager {
+			display: flex;
+			gap: 0.75rem;
+			align-items: center;
+			justify-content: center;
+		}
 	}
 </style>

@@ -162,29 +162,31 @@
 </main>
 
 <style>
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.9rem;
-		align-items: end;
-		padding: 1rem;
-		margin-block-end: 1rem;
-	}
-	tbody th {
-		font-weight: 550;
-	}
-	.tracker {
-		display: block;
-		font-weight: 400;
-		font-size: var(--text-sm);
-	}
-	.state {
-		font-weight: 600;
-	}
-	.state-open {
-		color: var(--accent);
-	}
-	.state-filled {
-		color: var(--muted);
+	@layer components {
+		.filters {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.9rem;
+			align-items: end;
+			padding: 1rem;
+			margin-block-end: 1rem;
+		}
+		tbody th {
+			font-weight: 550;
+		}
+		.tracker {
+			display: block;
+			font-weight: 400;
+			font-size: var(--text-sm);
+		}
+		.state {
+			font-weight: 600;
+		}
+		.state-open {
+			color: var(--accent);
+		}
+		.state-filled {
+			color: var(--muted);
+		}
 	}
 </style>

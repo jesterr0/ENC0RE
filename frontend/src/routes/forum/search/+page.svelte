@@ -69,44 +69,46 @@
 </main>
 
 <style>
-	h1,
-	p {
-		margin: 0;
-	}
-	.search,
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem 0.6rem;
-		align-items: center;
-	}
-	.search input {
-		flex: 1;
-		min-inline-size: 14rem;
-	}
-	.hint,
-	.meta {
-		font-size: var(--text-sm);
-	}
-	.results {
-		display: grid;
-		gap: 0.6rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.forum-search-hit {
-		display: grid;
-		gap: 0.3rem;
-	}
-	.hit-title {
-		font-weight: 600;
-	}
-	.snippet {
-		overflow-wrap: anywhere;
-	}
-	.snippet :global(mark) {
-		padding: 0 0.1em;
-		border-radius: 2px;
+	@layer components {
+		h1,
+		p {
+			margin: 0;
+		}
+		.search,
+		.meta {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem 0.6rem;
+			align-items: center;
+		}
+		.search input {
+			flex: 1;
+			min-inline-size: 14rem;
+		}
+		.hint,
+		.meta {
+			font-size: var(--text-sm);
+		}
+		.results {
+			display: grid;
+			gap: 0.6rem;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		.forum-search-hit {
+			display: grid;
+			gap: 0.3rem;
+		}
+		.hit-title {
+			font-weight: 600;
+		}
+		.snippet {
+			overflow-wrap: anywhere;
+		}
+		.snippet :global(mark) {
+			padding: 0 0.1em;
+			border-radius: 2px;
+		}
 	}
 </style>

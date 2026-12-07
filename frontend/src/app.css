@@ -1,8 +1,11 @@
 /* Cascade layers, lowest to highest. Tailwind's theme and utilities (used by the
    shadcn-svelte controls in lib/components/ui) live in layers, and so do this
-   file's element and helper styles (base). Unlayered CSS beats every layer: the
-   design tokens below, components' own scoped styles, and the site, theme and
-   personal stylesheets (lib/sheets.ts), so custom CSS always wins over Tailwind.
+   file's element and helper styles (base) and every component's own <style> rules
+   (components: write them inside `@layer components { … }`). Unlayered CSS beats
+   every layer: the design tokens below and the site, theme and personal
+   stylesheets (lib/sheets.ts), so custom CSS always wins over the built-in
+   styles. The order is also declared in app.html, ahead of every stylesheet,
+   because whichever sheet names a layer first fixes its place.
    Tailwind's preflight reset is left out on purpose: it would restyle every
    existing page. shadcn controls get a small reset of their own instead. */
 @layer theme, base, components, utilities;

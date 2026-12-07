@@ -21,22 +21,24 @@
 </nav>
 
 <style>
-	.subnav {
-		display: flex;
-		gap: 0.25rem;
-		flex-wrap: wrap;
-		border-bottom: 1px solid var(--border);
-	}
-	.subnav a {
-		padding: 0.4rem 0.8rem;
-		text-decoration: none;
-		color: var(--muted);
-		border-bottom: 2px solid transparent;
-		margin-bottom: -1px;
-	}
-	.subnav a[aria-current='page'] {
-		color: var(--text);
-		font-weight: 600;
-		border-bottom-color: var(--accent);
+	@layer components {
+		.subnav {
+			display: flex;
+			gap: 0.25rem;
+			flex-wrap: wrap;
+			border-bottom: 1px solid var(--border);
+		}
+		.subnav a {
+			padding: 0.4rem 0.8rem;
+			text-decoration: none;
+			color: var(--muted);
+			border-bottom: 2px solid transparent;
+			margin-bottom: -1px;
+		}
+		.subnav a[aria-current='page'] {
+			color: var(--text);
+			font-weight: 600;
+			border-bottom-color: var(--accent);
+		}
 	}
 </style>

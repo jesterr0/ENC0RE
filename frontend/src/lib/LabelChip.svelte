@@ -16,17 +16,19 @@
 	>{#if Icon}<Icon size="0.95em" aria-hidden="true" />{/if}<span>{label.name}</span></span></Hint>
 
 <style>
-	.member-label {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25em;
-		padding: 0.05rem 0.5rem;
-		border-radius: 999px;
-		background: var(--label-color);
-		color: var(--label-text);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		line-height: 1.5;
-		white-space: nowrap;
+	@layer components {
+		.member-label {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.25em;
+			padding: 0.05rem 0.5rem;
+			border-radius: 999px;
+			background: var(--label-color);
+			color: var(--label-text);
+			font-size: var(--text-xs);
+			font-weight: 600;
+			line-height: 1.5;
+			white-space: nowrap;
+		}
 	}
 </style>

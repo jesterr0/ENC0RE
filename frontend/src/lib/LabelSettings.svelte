@@ -256,73 +256,75 @@
 </Modal>
 
 <style>
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	h3 {
-		margin: 0;
-		font-size: var(--text-base);
-	}
-	fieldset {
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		padding: 0.5rem 1rem 0.75rem;
-		display: grid;
-		gap: 0.6rem;
-	}
-	legend {
-		display: flex;
-		gap: 0.5rem;
-		align-items: center;
-		padding-inline: 0.25rem;
-	}
-	.grid {
-		display: grid;
-		grid-template-columns: minmax(10rem, 14rem) 5rem minmax(10rem, 14rem) 1fr;
-		gap: 0.6rem;
-		align-items: end;
-	}
-	@media (max-width: 40rem) {
-		.grid {
-			grid-template-columns: 1fr 1fr;
+	@layer components {
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
 		}
-	}
-	.checks {
-		display: grid;
-		gap: 0.2rem;
-	}
-	.inline {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	input[type='color'] {
-		inline-size: 100%;
-		block-size: 2.2rem;
-		padding: 0.1rem;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		align-items: center;
-	}
-	.warning {
-		margin: 0;
-		color: var(--danger);
-		font-size: var(--text-sm);
-	}
-	button.small {
-		padding: 0.2rem 0.6rem;
-		font-size: var(--text-sm);
-	}
-	button.danger:not(.secondary) {
-		background: var(--danger);
-		border-color: var(--danger);
-		color: var(--bg);
-	}
-	button.secondary.danger {
-		color: var(--danger);
+		h3 {
+			margin: 0;
+			font-size: var(--text-base);
+		}
+		fieldset {
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 0.5rem 1rem 0.75rem;
+			display: grid;
+			gap: 0.6rem;
+		}
+		legend {
+			display: flex;
+			gap: 0.5rem;
+			align-items: center;
+			padding-inline: 0.25rem;
+		}
+		.grid {
+			display: grid;
+			grid-template-columns: minmax(10rem, 14rem) 5rem minmax(10rem, 14rem) 1fr;
+			gap: 0.6rem;
+			align-items: end;
+		}
+		@media (max-width: 40rem) {
+			.grid {
+				grid-template-columns: 1fr 1fr;
+			}
+		}
+		.checks {
+			display: grid;
+			gap: 0.2rem;
+		}
+		.inline {
+			display: flex;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		input[type='color'] {
+			inline-size: 100%;
+			block-size: 2.2rem;
+			padding: 0.1rem;
+		}
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+			align-items: center;
+		}
+		.warning {
+			margin: 0;
+			color: var(--danger);
+			font-size: var(--text-sm);
+		}
+		button.small {
+			padding: 0.2rem 0.6rem;
+			font-size: var(--text-sm);
+		}
+		button.danger:not(.secondary) {
+			background: var(--danger);
+			border-color: var(--danger);
+			color: var(--bg);
+		}
+		button.secondary.danger {
+			color: var(--danger);
+		}
 	}
 </style>

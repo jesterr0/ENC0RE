@@ -150,25 +150,27 @@
 </div>
 
 <style>
-	.tab {
-		display: grid;
-		gap: 1.5rem;
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--text-lg);
-	}
-	/* Fields side by side, equal width, tops aligned: a hint under one must not push its neighbours down. */
-	.fields {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-		gap: 0.6rem 1rem;
-		align-items: start;
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-		align-items: end;
+	@layer components {
+		.tab {
+			display: grid;
+			gap: 1.5rem;
+		}
+		h2 {
+			margin: 0;
+			font-size: var(--text-lg);
+		}
+		/* Fields side by side, equal width, tops aligned: a hint under one must not push its neighbours down. */
+		.fields {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+			gap: 0.6rem 1rem;
+			align-items: start;
+		}
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.6rem;
+			align-items: end;
+		}
 	}
 </style>

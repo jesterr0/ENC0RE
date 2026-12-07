@@ -139,23 +139,25 @@
 <BlockDialog bind:this={dialog} onsaved={saved} />
 
 <style>
-	.reason {
-		max-width: 24rem;
-		overflow-wrap: anywhere;
-	}
-	.actions {
-		white-space: nowrap;
-	}
-	.actions button.small {
-		padding: 0.1rem 0.5rem;
-		font-size: var(--text-sm);
-	}
-	.actions button + button {
-		margin-inline-start: var(--space-2);
-	}
-	.pager {
-		display: flex;
-		gap: var(--space-3);
-		align-items: center;
+	@layer components {
+		.reason {
+			max-width: 24rem;
+			overflow-wrap: anywhere;
+		}
+		.actions {
+			white-space: nowrap;
+		}
+		.actions button.small {
+			padding: 0.1rem 0.5rem;
+			font-size: var(--text-sm);
+		}
+		.actions button + button {
+			margin-inline-start: var(--space-2);
+		}
+		.pager {
+			display: flex;
+			gap: var(--space-3);
+			align-items: center;
+		}
 	}
 </style>

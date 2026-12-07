@@ -13,11 +13,13 @@
 </div>
 
 <style>
-	.feedback p {
-		margin: 0;
-	}
-	/* Out of the flow while empty, so it adds no gap; still in the accessibility tree. */
-	.idle {
-		position: absolute;
+	@layer components {
+		.feedback p {
+			margin: 0;
+		}
+		/* Out of the flow while empty, so it adds no gap; still in the accessibility tree. */
+		.idle {
+			position: absolute;
+		}
 	}
 </style>

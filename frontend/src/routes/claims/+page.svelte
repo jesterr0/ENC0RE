@@ -176,49 +176,51 @@
 </Modal>
 
 <style>
-	main {
-		--page-width: 48rem;
-	}
-	.tabs {
-		margin-bottom: 1rem;
-	}
-	.list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.6rem;
-	}
-	.list li {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-	}
-	.list li.soon {
-		border-left: 4px solid var(--danger);
-	}
-	.actions,
-	.row-end {
-		display: flex;
-		gap: 0.5rem;
-		justify-content: end;
-	}
-	.notes {
-		margin: 0.25rem 0 0;
-		white-space: pre-line;
-	}
-	.small {
-		font-size: var(--text-sm);
-	}
-	.due {
-		color: var(--danger);
-		font-weight: 600;
-	}
-	.warning {
-		border-left: 4px solid var(--danger);
-		padding: 0.5rem 0.75rem;
-		background: var(--surface);
+	@layer components {
+		main {
+			--page-width: 48rem;
+		}
+		.tabs {
+			margin-bottom: 1rem;
+		}
+		.list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: grid;
+			gap: 0.6rem;
+		}
+		.list li {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 0.75rem;
+		}
+		.list li.soon {
+			border-left: 4px solid var(--danger);
+		}
+		.actions,
+		.row-end {
+			display: flex;
+			gap: 0.5rem;
+			justify-content: end;
+		}
+		.notes {
+			margin: 0.25rem 0 0;
+			white-space: pre-line;
+		}
+		.small {
+			font-size: var(--text-sm);
+		}
+		.due {
+			color: var(--danger);
+			font-weight: 600;
+		}
+		.warning {
+			border-left: 4px solid var(--danger);
+			padding: 0.5rem 0.75rem;
+			background: var(--surface);
+		}
 	}
 </style>
