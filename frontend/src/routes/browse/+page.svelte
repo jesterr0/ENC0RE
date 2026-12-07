@@ -183,18 +183,15 @@
 			{mediaType}
 			{pageSize}
 			{loading}
-			caption={mediaType === 'tv' ? 'Seasons' : 'Movies'}
+			caption={mediaType === 'tv' ? 'Series' : 'Movies'}
 			onpage={gotoPage}
 			onclaim={(item) =>
-				claimDialog.open(
-					{
-						media_type: item.media_type,
-						tmdb_id: item.tmdb_id,
-						season_number: item.season_number,
-						variant_key: variant
-					},
-					item.season_name
-				)}
+				claimDialog.open({
+					media_type: item.media_type,
+					tmdb_id: item.tmdb_id,
+					season_number: item.season_number,
+					variant_key: variant
+				})}
 		/>
 	{/if}
 

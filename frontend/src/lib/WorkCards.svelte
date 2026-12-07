@@ -1,25 +1,17 @@
 <script lang="ts">
-	// Poster cards for Browse and Suggestions: one card per movie or series. A series
-	// with several seasons on this page gets a season picker, so every card has the
-	// same shape: poster, title, then one unit of work with its own Claim button.
+	// Poster cards for Browse and Suggestions: one card per movie or series, with
+	// no season anywhere. A series' seasons on this page are summed up ("2 claimed ·
+	// 1 released"); Claim opens the claim dialog, where the season is picked,
+	// starting from the first one here still open to claim.
 	import BlockedBadge from './BlockedBadge.svelte';
 	import MemberName from './MemberName.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import RequestedBadge from './RequestedBadge.svelte';
-	import Select from './components/Select.svelte';
 	import * as Tooltip from './components/ui/tooltip/index.ts';
 	import type { Snippet } from 'svelte';
 	import type { BrowseItem } from './api.ts';
 	import Poster from './Poster.svelte';
-	import {
-		STATE_LABEL,
-		itemName,
-		itemYear,
-		seasonLabel,
-		summary,
-		yearRange,
-		type WorkGroup
-	} from './work.ts';
+	import { STATE_LABEL, claimTarget, itemYear, summary, yearRange, type WorkGroup } from './work.ts';
 
 	let {
 		groups,
@@ -32,11 +24,8 @@
 		mediaType: 'movie' | 'tv';
 		empty: string;
 		onclaim: (item: BrowseItem) => void;
-		extra?: Snippet<[BrowseItem]>;
+		extra?: Snippet<[BrowseItem[]]>;
 	} = $props();
-
-	// The season picked in each card, by group key (a season number as a string).
-	let picked = $state<Record<string, string>>({});
 
 	// Cards whose title is cut off by the two-line clamp, by group key. Only those
 	// get a tooltip with the full title.
@@ -51,28 +40,9 @@
 		document.fonts?.ready.then(check);
 		return { destroy: () => observer.disconnect() };
 	}
-
-	/** The picked season, else the first one still open to claim, else the first. */
-	function current(group: WorkGroup) {
-		return (
-			group.items.find((i) => String(i.season_number) === picked[group.key]) ??
-			group.items.find((i) => i.state === 'open' && !i.blocked_reason) ??
-			group.items[0]
-		);
-	}
-
-	/** "Season 3 · 2025 · claimed": enough in the list to choose without opening each. */
-	function optionLabel(item: BrowseItem) {
-		const label = seasonLabel(item);
-		const parts = [label];
-		if (!label.includes(itemYear(item))) parts.push(itemYear(item));
-		if (item.state !== 'open') parts.push(STATE_LABEL[item.state].toLowerCase());
-		else if (item.blocked_reason) parts.push('blocked');
-		return parts.join(' · ');
-	}
 </script>
 
-{#snippet unit(item: BrowseItem)}
+{#snippet status(item: BrowseItem)}
 	{#if item.state !== 'open' || item.blocked_reason || item.request || item.listed === false}
 		<p class="status">
 			{#if item.state !== 'open'}<span class="state state-{item.state}">{STATE_LABEL[item.state]}</span>{/if}
@@ -82,13 +52,6 @@
 			{#if item.request}<RequestedBadge request={item.request} />{/if}
 		</p>
 	{/if}
-	<footer>
-		{#if item.state !== 'claimed' && !item.blocked_reason}
-			<button type="button" class="small" aria-label={`Claim ${itemName(item)}`}
-				onclick={() => onclaim(item)}>Claim</button>
-		{/if}
-		{@render extra?.(item)}
-	</footer>
 {/snippet}
 
 {#if groups.length === 0}
@@ -99,6 +62,7 @@
 		{#each groups as group, index (group.key)}
 			{@const head = group.items[0]}
 			{@const title = head.title ?? `TMDb ${head.tmdb_id}`}
+			{@const target = claimTarget(group.items)}
 			<li>
 				<article class="work-card">
 					<!-- The first card is the likely LCP image; the first row loads eagerly. -->
@@ -123,37 +87,38 @@
 						</h3>
 						<p class="meta">
 							{#if mediaType === 'tv'}
-								{group.items.length === 1 ? seasonLabel(head) : `${group.items.length} seasons`} ·
-								{yearRange(group.items)}
+								Series · {yearRange(group.items)}
 							{:else}
 								Movie · {itemYear(head)}
 							{/if}
 						</p>
 					</header>
-					{#if mediaType === 'movie' || group.items.length === 1}
-						<div class="body">{@render unit(head)}</div>
-					{:else}
-						{@const item = current(group)}
-						<div class="body">
-							{#if summary(group.items).length}
+					<div class="body">
+						{#if group.items.length === 1}
+							{@render status(head)}
+						{:else}
+							{@const requested = group.items.filter((i) => i.request).length}
+							{#if summary(group.items).length || requested}
 								<p class="summary">
 									{#each summary(group.items) as [state, n], i (state)}
 										{#if i > 0}<span class="subtle"> · </span>{/if}<span class="state state-{state}"
 											>{n} {STATE_LABEL[state].toLowerCase()}</span
 										>
 									{/each}
+									{#if requested}{#if summary(group.items).length}<span class="subtle"> · </span>{/if}<span
+											class="requested">{requested} requested</span
+										>{/if}
 								</p>
 							{/if}
-							<Select
-								class="season-pick"
-								aria-label={`Season of ${title}`}
-								value={String(item.season_number)}
-								options={group.items.map((i) => ({ value: String(i.season_number), label: optionLabel(i) }))}
-								onchange={(v) => (picked[group.key] = v)}
-							/>
-							{@render unit(item)}
-						</div>
-					{/if}
+						{/if}
+						<footer>
+							{#if target}
+								<button type="button" class="small" aria-label={`Claim ${title}`}
+									onclick={() => onclaim(target)}>Claim</button>
+							{/if}
+							{@render extra?.(group.items)}
+						</footer>
+					</div>
 				</article>
 			</li>
 		{/each}
@@ -244,17 +209,9 @@
 		gap: var(--space-2);
 		padding-inline: var(--space-1);
 	}
-	.body :global(.season-pick) {
-		inline-size: 100%;
-		min-inline-size: 0;
-	}
-	/* A long season label is cut with an ellipsis; the open list shows it whole. */
-	.body :global(.season-pick [data-slot='select-value']) {
-		display: block;
-		min-inline-size: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+	.requested {
+		color: var(--accent);
+		font-weight: 600;
 	}
 	footer {
 		display: flex;

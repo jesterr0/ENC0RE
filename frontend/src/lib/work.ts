@@ -44,14 +44,9 @@ export function summary(items: BrowseItem[]) {
 		.filter(([, n]) => n > 0);
 }
 
-export function itemName(item: BrowseItem) {
-	const title = item.title ?? `TMDb ${item.tmdb_id}`;
-	return item.season_number !== null ? `${title}, season ${item.season_number}` : title;
-}
-
-export function seasonLabel(item: BrowseItem) {
-	if (item.season_number === 0) return 'Specials';
-	return item.season_name && !/^season \d+$/i.test(item.season_name)
-		? `S${item.season_number} · ${item.season_name}`
-		: `Season ${item.season_number}`;
+/** What Claim opens the claim dialog on: the first unit here still open to
+ * claim (not claimed, not blocked); null when there is none. The dialog can
+ * still switch to any season. */
+export function claimTarget(items: BrowseItem[]) {
+	return items.find((i) => i.state !== 'claimed' && !i.blocked_reason) ?? null;
 }

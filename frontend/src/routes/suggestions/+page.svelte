@@ -28,7 +28,8 @@
 	let claimDialog: ClaimDialog;
 
 	// The last hidden unit, for Undo.
-	let lastHidden = $state<{ work: WorkRef; name: string } | null>(null);
+	// The last Hide, for Undo: a series hides every season shown for it.
+	let lastHidden = $state<{ works: WorkRef[]; name: string } | null>(null);
 	let hiddenList = $state<HiddenWork[] | null>(null);
 
 	const mediaType = $derived.by(() => {
@@ -120,12 +121,12 @@
 		return season !== null ? `${t}, season ${season}` : t;
 	}
 
-	async function hide(item: BrowseItem) {
+	async function hide(items: BrowseItem[]) {
 		error = null;
 		try {
-			const work = workOf(item);
-			await api.hideSuggestion(work);
-			lastHidden = { work, name: label(item.title, item.tmdb_id, item.season_number) };
+			const works = items.map(workOf);
+			for (const work of works) await api.hideSuggestion(work);
+			lastHidden = { works, name: items[0].title ?? `TMDb ${items[0].tmdb_id}` };
 			hiddenList = null;
 			reloadTick++;
 		} catch (e) {
@@ -133,11 +134,17 @@
 		}
 	}
 
+	async function undoHide() {
+		const works = lastHidden?.works ?? [];
+		for (const work of works) await unhide(work);
+		lastHidden = null;
+	}
+
 	async function unhide(work: WorkRef) {
 		error = null;
 		try {
 			await api.unhideSuggestion(work);
-			if (lastHidden?.work === work) lastHidden = null;
+			if (lastHidden?.works.includes(work)) lastHidden = null;
 			if (hiddenList) hiddenList = await api.hiddenSuggestions();
 			reloadTick++;
 		} catch (e) {
@@ -196,7 +203,7 @@
 	{#if lastHidden}
 		<p class="undo" role="status">
 			Hid {lastHidden.name}.
-			<button type="button" class="secondary" onclick={() => lastHidden && unhide(lastHidden.work)}>Undo</button>
+			<button type="button" class="secondary" onclick={undoHide}>Undo</button>
 		</p>
 	{/if}
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -210,12 +217,12 @@
 			caption="Suggestions"
 			empty="No suggestions with these filters."
 			onpage={gotoPage}
-			onclaim={(item) => claimDialog.open(workOf(item), item.season_name)}
+			onclaim={(item) => claimDialog.open(workOf(item))}
 		>
-			{#snippet extra(item)}
+			{#snippet extra(items)}
 				<button type="button" class="secondary"
-					aria-label={`Hide ${label(item.title, item.tmdb_id, item.season_number)} from suggestions`}
-					onclick={() => hide(item)}>Hide</button>
+					aria-label={`Hide ${items[0].title ?? `TMDb ${items[0].tmdb_id}`} from suggestions`}
+					onclick={() => hide(items)}>Hide</button>
 			{/snippet}
 		</WorkTable>
 	{/if}

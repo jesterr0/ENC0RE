@@ -1,19 +1,17 @@
 <script lang="ts">
-	// One title: its details, a season picker with what is claimed and released
-	// there and a Claim button (claims always go through ClaimDialog), then the
-	// full claim history with each claim's events. Owners edit and delete their
-	// claims here; managers anyone's.
+	// One title: its details, what is claimed and released (every season), a
+	// Claim button (claims always go through ClaimDialog, the only place a season
+	// is picked), then the full claim history with each claim's events. Owners
+	// edit and delete their claims here; managers anyone's.
 	import {
 		api,
 		type EpisodeGroup,
 		type GroupPart,
-		type Qualifier,
 		type ClaimInfo,
 		type TitleHistory,
 		type Variant
 	} from './api.ts';
 	import BlockDialog from './BlockDialog.svelte';
-	import BlockedBadge from './BlockedBadge.svelte';
 	import ClaimDeleteDialog from './ClaimDeleteDialog.svelte';
 	import ClaimDialog from './ClaimDialog.svelte';
 	import CompletionNote from './CompletionNote.svelte';
@@ -23,14 +21,12 @@
 	import { reward, STATE_NAME } from './requests.ts';
 	import TitleDiscussion from './TitleDiscussion.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
-	import Select from './components/Select.svelte';
 	import { session } from './session.svelte.ts';
 
 	let { mediaType, tmdbId }: { mediaType: 'movie' | 'tv'; tmdbId: number } = $props();
 
 	let data = $state<TitleHistory | null>(null);
 	let variants = $state<Variant[]>([]);
-	let qualifiers = $state<Qualifier[]>([]);
 	let error = $state<string | null>(null);
 	// The group may claim only movies or only seasons; hide Claim where disabled.
 	let claimable = $state(true);
@@ -45,13 +41,12 @@
 
 	async function reload() {
 		try {
-			const [history, vs, group, qs] = await Promise.all([
+			const [history, vs, group] = await Promise.all([
 				api.titleHistory(mediaType, tmdbId),
 				api.variants(),
-				api.group(),
-				api.qualifiers()
+				api.group()
 			]);
-			[data, variants, qualifiers] = [history, vs, qs];
+			[data, variants] = [history, vs];
 			claimable = group.scopes.includes(mediaType === 'movie' ? 'movie' : 'season');
 		} catch (e) {
 			error = (e as Error).message;
@@ -62,110 +57,39 @@
 		reload();
 	});
 
-	// Movies have one row (season null); series one row per season: TMDB's, plus
-	// season numbers TMDB doesn't list that have a claim or a release.
 	const seasonNumbers = $derived(data?.seasons.map((s) => s.season_number) ?? []);
+	const specials = $derived(mediaType === 'tv' && seasonNumbers.includes(0));
 	const unlisted = $derived(
 		new Set(data?.seasons.filter((s) => !s.listed).map((s) => s.season_number) ?? [])
 	);
 	const listedCount = $derived(
 		data?.seasons.filter((s) => s.listed && s.season_number > 0).length ?? 0
 	);
-	const rows = $derived<(number | null)[]>(
-		mediaType === 'movie' ? [null] : seasonNumbers.filter((n) => n > 0)
-	);
-	const specials = $derived(mediaType === 'tv' && seasonNumbers.includes(0));
-	// Specials come last in the picker, so they never need a toggle.
-	const visibleRows = $derived(specials ? [...rows, 0] : rows);
-
-	// One season at a time: the picked one, else the first still open to claim,
-	// else the first.
-	let pickedSeason = $state<number | null>(null);
-	const openCount = (season: number | null) =>
-		variants.filter((v) => cell(season, v.key).state !== 'claimed').length;
-	const season = $derived<number | null>(
-		mediaType === 'movie'
-			? null
-			: (visibleRows.find((n) => n === pickedSeason) ??
-					visibleRows.find((n) => openCount(n) > 0 && !blockOf(n)) ??
-					visibleRows[0] ??
-					null)
-	);
+	// No season picker on the page: the lists cover every season, in season order
+	// with specials last; the claim dialog is where a season is chosen.
+	const order = (n: number | null) => (n === null ? -1 : n === 0 ? 1e9 : n);
 	const taken = $derived(
-		data?.claims.filter((c) => c.state === 'active' && c.season_number === season) ?? []
+		(data?.claims ?? [])
+			.filter((c) => c.state === 'active')
+			.sort((a, b) => order(a.season_number) - order(b.season_number))
 	);
-	const released = $derived([
-		...new Map(
-			(data?.releases ?? [])
-				.filter((r) => r.season_number === season)
-				.map((r) => [r.variant_key, r.variant_label])
-		).values()
-	]);
-	function seasonOption(n: number | null) {
-		const parts = [scope(n)];
-		if (blockOf(n)) parts.push('blocked');
-		else if (variants.length && openCount(n) === 0) parts.push('all claimed');
-		else if (openCount(n) < variants.length) parts.push(`${variants.length - openCount(n)} claimed`);
-		return { value: String(n), label: parts.join(' · ') };
-	}
-
-	function cell(season: number | null, variantKey: string) {
-		const owner = data?.claims.find(
-			(c) => c.state === 'active' && c.season_number === season && c.variant_key === variantKey
-		);
-		if (owner) return { state: 'claimed' as const, by: owner.member };
-		const released = data?.releases.some(
-			(r) => r.season_number === season && r.variant_key === variantKey
-		);
-		return { state: released ? ('released' as const) : ('open' as const), by: null };
-	}
-
-	// Qualified units (cut, extra; decision 0003) sit under their base variant:
-	// a key minus its qualifier pairs is the base variant's key.
-	const qualifierLabels = $derived(
-		new Map(qualifiers.map((q) => [q.key, new Map(q.values.map((v) => [v.key, v.label]))]))
+	const released = $derived(
+		[
+			...new Map(
+				(data?.releases ?? []).map((r) => [
+					`${r.season_number}|${r.variant_key}`,
+					{ season_number: r.season_number, label: r.variant_label }
+				])
+			).values()
+		].sort((a, b) => order(a.season_number) - order(b.season_number))
 	);
-	function splitKey(key: string) {
-		const base: string[] = [];
-		const extra: string[] = [];
-		for (const pair of key.split('|')) {
-			const [attr, value] = pair.split('=');
-			const label = qualifierLabels.get(attr)?.get(value);
-			if (qualifierLabels.has(attr)) extra.push(label ?? value);
-			else base.push(pair);
-		}
-		return { base: base.join('|'), label: extra.join(' · ') };
-	}
-	function qualified(season: number | null, baseKey: string) {
-		const keys = new Set(
-			[
-				...(data?.claims.filter((c) => c.state === 'active') ?? []),
-				...(data?.releases ?? [])
-			]
-				.filter((x) => x.season_number === season && x.variant_key !== baseKey)
-				.map((x) => x.variant_key)
-				.filter((k) => splitKey(k).base === baseKey)
-		);
-		return [...keys].sort().map((key) => ({ key, label: splitKey(key).label, ...cell(season, key) }));
-	}
 
-	// Every claim goes through the dialog. For a series it can switch season,
-	// including to a number TMDB doesn't list (decision 0002), which it confirms.
-	function openClaim(seasonNumber: number | null, source: string | null = null) {
+	// Every claim goes through the dialog, which picks the season (including a
+	// number TMDB doesn't list, decision 0002). `seasonNumber` preselects one.
+	function openClaim(seasonNumber: number | null = null, source: string | null = null) {
 		claimDialog.open(
 			{ media_type: mediaType, tmdb_id: tmdbId, season_number: seasonNumber, variant_key: '' },
-			null,
-			{
-				seasons: visibleRows
-					.filter((n): n is number => n !== null)
-					.map((n) => ({
-						season_number: n,
-						label: scope(n),
-						detail: seasonOption(n).label.split(' · ').slice(1).join(' · ') || undefined
-					})),
-				source,
-				taken: (s, key) => cell(s, key).state === 'claimed'
-			}
+			{ source }
 		);
 	}
 
@@ -198,8 +122,6 @@
 	// Managers' blocks on new claims (docs/scope/blocked-titles.md). A whole-title
 	// block covers every season; the title page lists it first.
 	const wholeBlock = $derived(data?.blocks.find((b) => b.season_number === null) ?? null);
-	const blockOf = (season: number | null) =>
-		wholeBlock ?? data?.blocks.find((b) => b.season_number === season) ?? null;
 	let blockNotice = $state<string | null>(null);
 	let blockError = $state<string | null>(null);
 
@@ -336,49 +258,37 @@
 		<section aria-labelledby="work-heading">
 			<div class="work-head">
 				<h2 id="work-heading">Claims</h2>
-				{#if mediaType === 'tv' && visibleRows.length}
-					<Select
-						class="season-pick"
-						aria-label="Season"
-						value={String(season)}
-						options={visibleRows.map(seasonOption)}
-						onchange={(v) => (pickedSeason = Number(v))}
-					/>
-					{#if season !== null && unlisted.has(season)}<NotOnTmdb />{/if}
-					{#if season !== null && blockOf(season) && !wholeBlock}<BlockedBadge reason={blockOf(season)?.reason ?? ''} />{/if}
-				{/if}
 				{#if claimable && data.in_catalog && variants.length && !wholeBlock}
 					<!-- The dialog picks the season, including one TMDB doesn't list. -->
-					<button type="button" class="claim-button" onclick={() => openClaim(season)}>Claim</button>
+					<button type="button" class="claim-button" onclick={() => openClaim()}>Claim</button>
 				{/if}
 			</div>
-			{#if mediaType === 'tv' && !visibleRows.length}
-				<p class="muted">No seasons in the catalog.</p>
+			{#if !taken.length && !released.length}
+				<p class="muted">Nothing claimed or released yet.</p>
 			{:else}
-				{#if !taken.length && !released.length}
-					<p class="muted">Nothing claimed or released{mediaType === 'tv' ? ' for this season' : ''} yet.</p>
-				{/if}
-				{#if taken.length || released.length}
-					<div class="taken">
-						{#if taken.length}
-							<h3>Claimed</h3>
-							<ul>
-								{#each taken as c (c.id)}
-									<li>
-										{c.variant_label} <span class="muted">· <MemberName name={c.member} /></span>
-										{@render claimActions(c)}
-									</li>
-								{/each}
-							</ul>
-						{/if}
-						{#if released.length}
-							<h3>Already released</h3>
-							<ul>
-								{#each released as label (label)}<li>{label}</li>{/each}
-							</ul>
-						{/if}
-					</div>
-				{/if}
+				<div class="taken">
+					{#if taken.length}
+						<h3>Claimed</h3>
+						<ul>
+							{#each taken as c (c.id)}
+								<li>
+									{#if mediaType === 'tv'}{scope(c.season_number)}{#if c.season_number !== null && unlisted.has(c.season_number)}
+											<NotOnTmdb />{/if} · {/if}{c.variant_label}
+									<span class="muted">· <MemberName name={c.member} /></span>
+									{@render claimActions(c)}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					{#if released.length}
+						<h3>Already released</h3>
+						<ul>
+							{#each released as r (`${r.season_number}|${r.label}`)}
+								<li>{#if mediaType === 'tv'}{scope(r.season_number)} · {/if}{r.label}</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
 			{/if}
 			{#if mediaType === 'tv' && data.episode_groups.length}
 				<details class="season-orders">
@@ -573,11 +483,7 @@
 	.work-head h2 {
 		margin: 0;
 	}
-	.work-head :global(.season-pick) {
-		max-width: min(100%, 22rem);
-	}
 	.taken {
-		margin-block-start: var(--space-4);
 		display: grid;
 		gap: var(--space-2);
 	}

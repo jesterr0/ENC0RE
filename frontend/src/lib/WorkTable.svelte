@@ -1,7 +1,9 @@
 <script lang="ts">
 	// Results shared by Browse and Suggestions: a poster card grid or a table (the
 	// `view` URL parameter, cards by default), a Claim button per unit of work,
-	// optional extra actions, and a pager. A series' seasons group together.
+	// optional extra actions, and a pager. One entry per movie or series: a
+	// series' seasons on the page are summed up, and the season is picked in the
+	// claim dialog, never here.
 	import type { Snippet } from 'svelte';
 	import Segmented from './components/Segmented.svelte';
 	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
@@ -10,7 +12,7 @@
 	import { page } from '$app/state';
 	import type { BrowseItem, BrowsePage } from './api.ts';
 	import WorkCards from './WorkCards.svelte';
-	import { STATE_LABEL, groupWork, itemName, itemYear, summary, yearRange } from './work.ts';
+	import { STATE_LABEL, claimTarget, groupWork, summary, yearRange } from './work.ts';
 	import BlockedBadge from './BlockedBadge.svelte';
 	import MemberName from './MemberName.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
@@ -35,14 +37,13 @@
 		empty?: string;
 		onclaim: (item: BrowseItem) => void;
 		onpage: (page: number) => void;
-		extra?: Snippet<[BrowseItem]>;
+		extra?: Snippet<[BrowseItem[]]>;
 	} = $props();
 
 	const totalPages = $derived(Math.max(1, Math.ceil(result.total / pageSize)));
 	const captionId = $props.id();
 	const view = $derived(page.url.searchParams.get('view') === 'table' ? 'table' : 'cards');
 	const groups = $derived(groupWork(result.items, mediaType));
-	let expanded = $state<Record<string, boolean>>({});
 
 	function setView(next: 'cards' | 'table') {
 		const params = new URLSearchParams(page.url.searchParams.toString());
@@ -78,7 +79,6 @@
 		<thead>
 			<tr>
 				<th scope="col">Title</th>
-				{#if mediaType === 'tv'}<th scope="col">Season</th>{/if}
 				<th scope="col">Year</th>
 				<th scope="col">State</th>
 				<th scope="col"><span class="visually-hidden">Actions</span></th>
@@ -87,78 +87,41 @@
 		<tbody>
 			{#each groups as group (group.key)}
 				{@const head = group.items[0]}
-				{@const many = group.items.length > 1}
-				{@const open = !!expanded[group.key]}
-				{#if many}
-					<tr class="series">
-						<th scope="row">
-							<span class="series-title">
-							<button
-								type="button"
-								class="disclosure"
-								aria-expanded={open}
-								aria-controls={group.items.map((i) => `${captionId}-${i.tmdb_id}-${i.season_number}`).join(' ')}
-								onclick={() => (expanded[group.key] = !open)}
-							>
-								<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
-								<span class="visually-hidden">{open ? 'Hide' : 'Show'} seasons of</span>
-							</button>
-							<a href={`/title/tv/${head.tmdb_id}`}>{head.title ?? `TMDb ${head.tmdb_id}`}</a>
-							</span>
-						</th>
-						<td data-label="Seasons">{group.items.length} seasons</td>
-						<td data-label="Year">{yearRange(group.items)}</td>
-						<td data-label="State">
+				{@const target = claimTarget(group.items)}
+				{@const requested = group.items.filter((i) => i.request).length}
+				<tr>
+					<th scope="row">
+						<a href={`/title/${head.media_type}/${head.tmdb_id}`}>{head.title ?? `TMDb ${head.tmdb_id}`}</a>
+					</th>
+					<td data-label="Year">{yearRange(group.items)}</td>
+					<td data-label="State">
+						{#if group.items.length === 1}
+							{#if head.state !== 'open'}<span class="state state-{head.state}">{STATE_LABEL[head.state]}</span>{/if}
+							{#if head.claimed_by}<span class="muted"> by <MemberName name={head.claimed_by} /></span>{/if}
+							{#if head.listed === false}<NotOnTmdb />{/if}
+							{#if head.blocked_reason}<BlockedBadge reason={head.blocked_reason} />{/if}
+							{#if head.request}<RequestedBadge request={head.request} />{/if}
+						{:else}
 							{#each summary(group.items) as [state, n], i (state)}
 								{#if i > 0}<span class="subtle"> · </span>{/if}<span class="state state-{state}"
 									>{n} {STATE_LABEL[state].toLowerCase()}</span
 								>
 							{/each}
-							{#if group.items.some((i) => i.request)}<span class="subtle"> · </span><span
-									class="requested-count">{group.items.filter((i) => i.request).length} requested</span
+							{#if requested}{#if summary(group.items).length}<span class="subtle"> · </span>{/if}<span
+									class="requested-count">{requested} requested</span
 								>{/if}
-						</td>
-						<td></td>
-					</tr>
-				{/if}
-				{#each group.items as item (`${item.tmdb_id}:${item.season_number}`)}
-				<tr
-					id={`${captionId}-${item.tmdb_id}-${item.season_number}`}
-					class:child={many}
-					hidden={many && !open}
-				>
-					<th scope="row">
-						{#if many}
-							<span class="visually-hidden">{item.title ?? `TMDb ${item.tmdb_id}`}</span>
-						{:else}
-							<a href={`/title/${item.media_type}/${item.tmdb_id}`}>{item.title ?? `TMDb ${item.tmdb_id}`}</a>
 						{/if}
-					</th>
-					{#if mediaType === 'tv'}
-						<td data-label="Season">
-							{item.season_name ?? `Season ${item.season_number}`}
-							{#if item.listed === false}<NotOnTmdb />{/if}
-							{#if item.episode_count}<span class="muted"> · {item.episode_count} ep</span>{/if}
-						</td>
-					{/if}
-					<td data-label="Year">{itemYear(item)}</td>
-					<td data-label="State">
-						{#if item.state !== 'open'}<span class="state state-{item.state}">{STATE_LABEL[item.state]}</span>{/if}
-						{#if item.claimed_by}<span class="muted"> by <MemberName name={item.claimed_by} /></span>{/if}
-						{#if item.blocked_reason}<BlockedBadge reason={item.blocked_reason} />{/if}
-						{#if item.request}<RequestedBadge request={item.request} />{/if}
 					</td>
 					<td class="row-action">
-						{#if item.state !== 'claimed' && !item.blocked_reason}
-							<button type="button" class="small" aria-label={`Claim ${itemName(item)}`}
-								onclick={() => onclaim(item)}>Claim</button>
+						{#if target}
+							<button type="button" class="small" aria-label={`Claim ${head.title ?? `TMDb ${head.tmdb_id}`}`}
+								onclick={() => onclaim(target)}>Claim</button>
 						{/if}
-						{@render extra?.(item)}
+						{@render extra?.(group.items)}
 					</td>
 				</tr>
-				{/each}
 			{:else}
-				<tr><td colspan="5" class="muted">{empty}</td></tr>
+				<tr><td colspan="4" class="muted">{empty}</td></tr>
 			{/each}
 		</tbody>
 	</table>
@@ -204,44 +167,6 @@
 	}
 	.state {
 		font-weight: 600;
-	}
-	.series-title {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-	}
-	.disclosure {
-		display: grid;
-		place-items: center;
-		padding: 0.15rem;
-		border: 0;
-		background: transparent;
-		color: var(--muted);
-	}
-	.disclosure svg {
-		inline-size: 1rem;
-		block-size: 1rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		transition: rotate 150ms;
-	}
-	.disclosure[aria-expanded='true'] svg {
-		rotate: 90deg;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.disclosure svg {
-			transition: none;
-		}
-	}
-	/* Seasons under an expanded series: indented, with a guide line. */
-	tr.child > th {
-		border-inline-start: 3px solid var(--border);
-	}
-	tr.child > td:first-of-type {
-		padding-inline-start: var(--space-5);
 	}
 	.requested-count {
 		color: var(--accent);
