@@ -23,6 +23,14 @@
 				<HomeActivity />
 			</div>
 		</div>
-		<div class="mt-4"><HomeSuggestions /></div>
+		<div class="suggestions-row"><HomeSuggestions /></div>
 	</main>
 {/if}
+
+<style>
+	/* Matches the gap-4 between the columns above. Tailwind only scans lib/components,
+	   so a utility class here (mt-4) would generate no CSS. */
+	.suggestions-row {
+		margin-block-start: 1rem;
+	}
+</style>
