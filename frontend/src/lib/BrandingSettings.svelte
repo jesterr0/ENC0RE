@@ -6,6 +6,7 @@
 	import { Feedback } from './feedback.svelte.ts';
 	import FeedbackLine from './FeedbackLine.svelte';
 	import FileButton from '#lib/components/FileButton.svelte';
+	import { Image, Pencil, Plus } from '@lucide/svelte';
 	import Select from '#lib/components/Select.svelte';
 
 	const SCHEMES: [Branding['default_scheme'], string][] = [
@@ -36,8 +37,8 @@
 		run(async () => applyBranding(await api.uploadBrandingImage(kind, file)), kind === 'logo' ? 'Logo updated.' : 'Favicon updated.');
 	}
 
-	function removeImage(kind: 'logo' | 'favicon') {
-		run(async () => applyBranding(await api.deleteBrandingImage(kind)), `${kind === 'logo' ? 'Logo' : 'Favicon'} removed.`);
+	function removeImage(kind: 'logo' | 'favicon', label: string) {
+		feedback.run(async () => applyBranding(await api.deleteBrandingImage(kind)), `${label} removed.`, kind);
 	}
 </script>
 
@@ -46,19 +47,37 @@
 	<FeedbackLine {feedback} at="top" />
 
 	<div class="images">
-		{#each [['logo', 'Logo', 'PNG, JPEG, WebP, GIF, or SVG, up to 512 KB. Shown in the header.'], ['favicon', 'Favicon', 'PNG, ICO, or SVG, up to 128 KB. Square works best.']] as const as [kind, label, hint] (kind)}
-			{@const url = kind === 'logo' ? brand.info?.logo_url : brand.info?.favicon_url}
+		{#each [
+			{ kind: 'logo', label: 'Logo', url: brand.info?.logo_url,
+				accept: 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml',
+				hint: 'PNG, JPEG, WebP, GIF, or SVG, up to 512 KB. Shown in the header.' },
+			{ kind: 'favicon', label: 'Favicon', url: brand.info?.favicon_url,
+				accept: 'image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml,.ico',
+				hint: 'PNG, ICO, or SVG, up to 128 KB. Square works best.' }
+		] as const as { kind, label, url, accept, hint } (kind)}
+			{@const action = url ? `Change ${kind}` : `Add ${kind}`}
 			<div class="field image" data-feedback={kind}>
-				<label id={`${kind}-label`} for={`${kind}-file`}>{label}</label>
-				<div class="preview">
-					{#if url}<img src={url} alt={`Current ${label.toLowerCase()}`} />{:else}<span class="muted">None</span>{/if}
+				<label for={`${kind}-file`}>{label}</label>
+				<div class="image-preview" class:favicon={kind === 'favicon'}>
+					<div class="image-frame">
+						{#if url}
+							<img src={url} alt={`Current ${kind}`} />
+						{:else}
+							<span role="img" aria-label={`No ${kind} uploaded`}><Image size={kind === 'logo' ? 34 : 24} aria-hidden="true" /></span>
+						{/if}
+					</div>
+					<FileButton id={`${kind}-file`} class="image-edit" label={action} title={action}
+						{accept} aria-describedby={`${kind}-hint`} onfile={(file) => upload(kind, file)}>
+						{#if url}
+							<Pencil size={18} aria-hidden="true" />
+						{:else}
+							<Plus size={20} aria-hidden="true" />
+						{/if}
+					</FileButton>
 				</div>
-				<FileButton id={`${kind}-file`} labelledby={`${kind}-label`} label={`Choose ${label.toLowerCase()}…`}
-					accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,image/svg+xml,.ico"
-					aria-describedby={`${kind}-hint`} onfile={(file) => upload(kind, file)} />
 				<small id={`${kind}-hint`} class="muted">{hint}</small>
 				{#if url}
-					<button type="button" class="secondary small" onclick={() => removeImage(kind)}>Remove {label.toLowerCase()}</button>
+					<button type="button" class="secondary small" onclick={() => removeImage(kind, label)}>Remove {kind}</button>
 				{/if}
 				<FeedbackLine {feedback} at={kind} />
 			</div>
@@ -95,6 +114,7 @@
 		.images {
 			display: flex;
 			flex-wrap: wrap;
+			align-items: flex-start;
 			gap: 1.5rem;
 		}
 		.image {
@@ -102,15 +122,40 @@
 			gap: 0.35rem;
 			max-inline-size: 22rem;
 		}
-		.preview {
-			block-size: 48px;
-			display: flex;
-			align-items: center;
+		.image-preview {
+			position: relative;
+			inline-size: 8rem;
+			margin-block: 0.25rem;
 		}
-		.preview img {
-			max-block-size: 48px;
-			max-inline-size: 12rem;
+		.image-frame {
+			display: grid;
+			place-items: center;
+			grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+			aspect-ratio: 1;
+			border: 2px solid var(--accent);
+			border-radius: 1.25rem;
+			color: var(--accent);
+		}
+		.image-frame img {
+			inline-size: 100%;
+			block-size: 100%;
+			min-block-size: 0;
+			padding: 0.45rem;
+			border-radius: inherit;
 			object-fit: contain;
+		}
+		.image-preview :global(.image-edit) {
+			position: absolute;
+			inset-inline-end: -0.25rem;
+			inset-block-end: -0.25rem;
+			display: grid;
+			place-items: center;
+			inline-size: 2.25rem;
+			block-size: 2.25rem;
+			padding: 0;
+		}
+		.image-preview.favicon {
+			inline-size: 4.5rem;
 		}
 		button.small {
 			justify-self: start;

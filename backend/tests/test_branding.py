@@ -84,11 +84,13 @@ def test_surface_tiers_and_default_scheme(client, db, manager):
     assert reset["default_scheme"] == "dark"
 
 
-def test_logo_upload_serve_replace_delete(client, db, manager, media):
-    r = upload(client, "logo", PNG)
+@pytest.mark.parametrize("kind", ["logo", "favicon"])
+def test_image_upload_serve_replace_delete(client, db, manager, media, kind):
+    url_key = f"{kind}_url"
+    r = upload(client, kind, PNG)
     assert r.status_code == 200, r.text
-    url = r.json()["logo_url"]
-    assert url.startswith("/media/logo-") and url.endswith(".png")
+    url = r.json()[url_key]
+    assert url.startswith(f"/media/{kind}-") and url.endswith(".png")
 
     served = client.get(url)
     assert served.status_code == 200 and served.content == PNG
@@ -96,12 +98,12 @@ def test_logo_upload_serve_replace_delete(client, db, manager, media):
     assert "sandbox" in served.headers["content-security-policy"]
     assert "immutable" in served.headers["cache-control"]
 
-    svg_url = upload(client, "logo", SVG).json()["logo_url"]
+    svg_url = upload(client, kind, SVG).json()[url_key]
     assert svg_url.endswith(".svg")
     assert client.get(url).status_code == 404  # old file removed
     assert client.get(svg_url).headers["content-type"].startswith("image/svg+xml")
 
-    assert client.delete("/api/branding/logo").json()["logo_url"] is None
+    assert client.delete(f"/api/branding/{kind}").json()[url_key] is None
     assert list(media.iterdir()) == []
 
 

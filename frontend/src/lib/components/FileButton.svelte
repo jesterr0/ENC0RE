@@ -10,12 +10,14 @@
 	// button's own. onfile gets the chosen file and the picker is emptied at
 	// once, so choosing the same file again fires it again.
 	// Stable hook for custom CSS: .file-button.
+	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 
 	let {
 		id,
 		label = 'Choose file…',
 		labelledby,
+		children,
 		accept,
 		disabled = false,
 		onfile,
@@ -25,6 +27,7 @@
 		id: string;
 		label?: string;
 		labelledby?: string;
+		children?: Snippet;
 		accept?: string;
 		disabled?: boolean;
 		onfile: (file: File) => void;
@@ -46,9 +49,10 @@
 	{id}
 	class={['file-button', 'secondary', className]}
 	{disabled}
+	aria-label={children ? label : undefined}
 	aria-labelledby={labelledby ? `${labelledby} ${id}` : undefined}
 	onclick={() => input.click()}
-	{...rest}>{label}</button
+	{...rest}>{#if children}{@render children()}{:else}{label}{/if}</button
 >
 
 <style>
