@@ -6,6 +6,7 @@
 		{ href: '/settings', label: 'Group' },
 		{ href: '/settings/variants', label: 'Variants' },
 		{ href: '/settings/releases', label: 'Releases' },
+		{ href: '/settings/jobs', label: 'Jobs' },
 		{ href: '/settings/modules', label: 'Modules' },
 		{ href: '/settings/moderation', label: 'Moderation' },
 		{ href: '/settings/appearance', label: 'Appearance' }

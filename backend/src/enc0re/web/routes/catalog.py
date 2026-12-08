@@ -5,13 +5,13 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 
 from enc0re import activity
 from enc0re.catalog.browse import MAX_PAGE_SIZE, BrowseQuery, browse
 from enc0re.catalog.search import MAX_LIMIT as SEARCH_MAX_LIMIT
 from enc0re.catalog.search import search_titles
-from enc0re.catalog.sync import catalog_next_run
+from enc0re.catalog.sync import SYNC_LOCK_ID, catalog_next_run
 from enc0re.config import get_config
 from enc0re.models import CatalogGenre, CatalogSyncState
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes
@@ -67,6 +67,7 @@ class VariantOut(BaseModel):
 
 class CatalogStatusOut(BaseModel):
     configured: bool
+    running: bool
     next_at: datetime | None
     requested_at: datetime | None
     last_started_at: datetime | None
@@ -236,8 +237,24 @@ def add_qualifier_value(
 def _status(db: Db) -> CatalogStatusOut:
     s = db.get(CatalogSyncState, 1)
     configured = bool(get_config().catalog_database_url)
+    # A refresh can be started by the worker or CLI. Postgres releases its
+    # session lock even if the runner stops before updating the status row.
+    running = configured and db.scalar(
+        text(
+            """
+            SELECT EXISTS (
+                SELECT 1 FROM pg_locks
+                WHERE locktype = 'advisory' AND granted
+                AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+                AND classid = :high AND objid = :low AND objsubid = 1
+            )
+            """
+        ),
+        {"high": SYNC_LOCK_ID >> 32, "low": SYNC_LOCK_ID & 0xFFFFFFFF},
+    )
     return CatalogStatusOut(
         configured=configured,
+        running=bool(running),
         next_at=catalog_next_run(db, s, datetime.now(UTC)) if configured else None,
         requested_at=s.requested_at,
         last_started_at=s.last_started_at,

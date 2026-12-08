@@ -1,21 +1,11 @@
-"""Background worker.
-
-Jobs, in order on every iteration:
-1. expire claims past their deadline (milestone 2),
-2. match pending sightings (enc0re.matching.queue),
-3. match pending requests and mark the ones a release covers
-   (enc0re.matching.requests),
-4. deliver completion events to consumers (enc0re.events),
-5. refresh the catalog projection when due or requested (milestone 1).
-Run several workers safely: catalog refresh takes an advisory lock; matching
-and delivery lock individual rows with SKIP LOCKED.
-"""
+"""Run the core tasks on each pass, then refresh the catalog if due."""
 
 from __future__ import annotations
 
 import logging
 import signal
 import threading
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 from enc0re.catalog.sync import CatalogNotConfigured, catalog_next_run, refresh_catalog
@@ -25,6 +15,7 @@ from enc0re.db import session_scope
 from enc0re.events import deliver_due, ensure_consumers
 from enc0re.matching.queue import process_pending
 from enc0re.models import CatalogSyncState
+from enc0re.worker.status import TaskResult, heartbeat_loop, record_pass
 
 log = logging.getLogger("enc0re.worker")
 
@@ -54,15 +45,16 @@ def refresh_contribution() -> None:
         log.info("contribution standings changed for %d members", len(changes))
 
 
-def match_sightings() -> None:
+def match_sightings() -> str | None:
     stats = process_pending()
     if stats.processed or stats.failed:
         log.info(
             "matched %d sightings (%d failed): %s", stats.processed, stats.failed, stats.reasons
         )
+    return f"Failed to match {stats.failed} sightings." if stats.failed else None
 
 
-def match_requests() -> None:
+def match_requests() -> str | None:
     from enc0re.matching.requests import (
         announce_opened,
         process_pending_requests,
@@ -80,27 +72,40 @@ def match_requests() -> None:
         sent, skipped = announce_opened(db)
     if sent or skipped:
         log.info("requests: %d announced, %d not announced", sent, skipped)
+    failed = reasons.get("failed", 0)
+    return f"Failed to match {failed} requests." if failed else None
 
 
-def deliver_events() -> None:
+def deliver_events() -> str | None:
     stats = deliver_due()
     if stats.delivered or stats.failed:
         log.info("delivered %d events, %d failed", stats.delivered, stats.failed)
+    return f"Failed to deliver {stats.failed} events." if stats.failed else None
+
+
+def core_tasks() -> tuple[tuple[str, str, Callable[[], object]], ...]:
+    """Tasks in execution order, with the labels shown in Settings."""
+    return (
+        ("consumers", "Sync event consumers", ensure_consumers),
+        ("claim-expiry", "Expire claims", expire_claims),
+        ("release-matching", "Match release sightings", match_sightings),
+        ("request-matching", "Match and update tracker requests", match_requests),
+        ("event-delivery", "Deliver events", deliver_events),
+        ("contribution", "Refresh contribution standings", refresh_contribution),
+    )
 
 
 def run_once() -> None:
-    for job in (
-        ensure_consumers,
-        expire_claims,
-        match_sightings,
-        match_requests,
-        deliver_events,
-        refresh_contribution,
-    ):
+    results: dict[str, TaskResult] = {}
+    for key, _, job in core_tasks():
         try:
-            job()
-        except Exception:
+            result = job()
+            error = result if isinstance(result, str) else None
+        except Exception as exc:
             log.exception("%s failed", job.__name__)
+            error = f"{type(exc).__name__}. See the worker log for details."
+        results[key] = TaskResult(finished_at=datetime.now(UTC), error=error)
+    record_pass(results)
     if not get_config().catalog_database_url:
         return
     if not catalog_refresh_due():
@@ -123,6 +128,9 @@ def run_forever() -> None:
     log.info("worker started (poll every %ss)", cfg.worker_poll_seconds)
     if not cfg.catalog_database_url:
         log.warning("ENC0RE_CATALOG_DATABASE_URL is not set; catalog refresh disabled")
+    threading.Thread(
+        target=heartbeat_loop, args=(stop,), name="worker-heartbeat", daemon=True
+    ).start()
     while not stop.is_set():
         try:
             run_once()

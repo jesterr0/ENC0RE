@@ -38,6 +38,7 @@ from enc0re.web.routes import (
     tokens,
     tools,
     two_factor,
+    worker_status,
 )
 from enc0re.web.routes import claims as claim_routes
 from enc0re.web.security import (
@@ -78,6 +79,7 @@ def create_app() -> FastAPI:
     api.include_router(branding.router)
     api.include_router(sources.router)
     api.include_router(source_jobs.router)
+    api.include_router(worker_status.router)
     api.include_router(releases.router)
     api.include_router(review.router)
     api.include_router(theming.router)

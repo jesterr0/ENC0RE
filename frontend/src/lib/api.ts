@@ -505,6 +505,7 @@ export interface Qualifier {
 export interface CatalogStatus {
 	next_at: string | null;
 	configured: boolean;
+	running: boolean;
 	requested_at: string | null;
 	last_started_at: string | null;
 	last_success_at: string | null;
@@ -513,6 +514,17 @@ export interface CatalogStatus {
 	title_count: number | null;
 	season_count: number | null;
 	duration_seconds: number | null;
+}
+
+export interface WorkerStatus {
+	online: boolean;
+	heartbeat_at: string | null;
+	last_pass_at: string | null;
+	tasks: {
+		key: string;
+		label: string;
+		last_run: { finished_at: string; error: string | null } | null;
+	}[];
 }
 
 export type Role = 'manager' | 'member';
@@ -1422,6 +1434,7 @@ export const api = {
 	previewForumMarkdown: (text: string) => request<{ html: string }>('POST', '/forum/preview', { text }),
 	catalogStatus: () => request<CatalogStatus>('GET', '/catalog/status'),
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
+	workerStatus: () => request<WorkerStatus>('GET', '/worker-status'),
 
 	members: () => request<Member[]>('GET', '/members'),
 	removeMemberAvatar: (id: number) => request<Member>('DELETE', `/members/${id}/avatar`),
@@ -1558,8 +1571,8 @@ export const api = {
 		request<ClaimInfo>('POST', `/claims/${id}/extend`, { days, reason }),
 
 	sources: () => request<ReleaseSource[]>('GET', '/sources'),
-	sourceJobs: () => request<SourceJob[]>("GET", "/source-jobs"),
-	queueSourceJob: (id: number, job: string) => request("POST", `/source-jobs/${id}/${job}`),
+	sourceJobs: () => request<SourceJob[]>('GET', '/source-jobs'),
+	queueSourceJob: (id: number, job: string) => request('POST', `/source-jobs/${id}/${job}`),
 	createSource: (name: string, label: string, mode: SourceMode) =>
 		request<ReleaseSourceCreated>('POST', '/sources', { name, label, mode }),
 	updateSource: (id: number, patch: { label?: string; mode?: SourceMode; enabled?: boolean }) =>
@@ -1612,11 +1625,11 @@ export interface SourceJob {
 	label: string;
 	enabled: boolean;
 	online: boolean;
-	queued?: { at: string };
-	result?: string;
-	started_at?: string;
-	finished_at?: string;
-	next_at?: string;
-	duration?: number;
-	error?: string;
+	queued?: { at: string } | null;
+	result?: 'running' | 'succeeded' | 'failed' | 'interrupted' | null;
+	started_at?: string | null;
+	finished_at?: string | null;
+	next_at?: string | null;
+	duration?: number | null;
+	error?: string | null;
 }

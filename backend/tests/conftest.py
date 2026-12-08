@@ -73,7 +73,7 @@ def _clear_caches() -> None:
 APP_TABLES = (
     "forum_news_dismissal, forum_read_mark, forum_read, forum_post, forum_topic, forum_category, "
     "tool_ack, tool_release, tool, title_block, member_label_assignment, member_label, api_token, outbox_delivery, outbox_event, consumer_subscription, consumer, sighting, release_source, hidden_suggestion, claim_event, access_link, user_session, instance_setting, claim, release, app_user, theme, "
-    "catalog_title, catalog_genre, catalog_title_genre, catalog_season, catalog_episode_group_part"
+    "catalog_title, catalog_genre, catalog_title_genre, catalog_season, catalog_episode_group_part, worker_status"
 )
 SOURCE_TABLES = (
     "movie_genres_assoc, series_genres_assoc, series_seasons, movie, series, "

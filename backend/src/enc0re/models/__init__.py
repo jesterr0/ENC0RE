@@ -57,6 +57,7 @@ from enc0re.models.work import (
     Release,
     TitleBlock,
 )
+from enc0re.models.worker import WorkerStatus
 
 __all__ = [
     "ActivityEntry",
@@ -115,4 +116,5 @@ __all__ = [
     "User",
     "VariantProfile",
     "UserSession",
+    "WorkerStatus",
 ]
