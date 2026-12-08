@@ -172,6 +172,26 @@ Create the first Admin from a terminal on the host. The command prompts for a pa
 docker compose exec web enc0re create-admin <name>
 ```
 
+To reset an active account's password, including an Admin's, run
+`docker compose exec web enc0re reset-password USERNAME`. For local development,
+run `uv run enc0re reset-password USERNAME` from `backend/` with the web
+server's database settings. Enter the new password twice at the hidden prompts.
+This signs the user out, revokes pending reset links and login challenges, and
+preserves their two-factor settings.
+
+To disable or re-enable an account, run one of these commands against the same installation:
+
+```bash
+docker compose exec web enc0re disable-user USERNAME
+docker compose exec web enc0re enable-user USERNAME
+```
+
+For local development, use `uv run enc0re` from `backend/` in place of
+`docker compose exec web enc0re`. Disabling preserves the user's role and history,
+signs them out, and revokes their API tokens and pending password reset links.
+Re-enabled users must sign in again and create new API tokens as needed.
+The group must keep at least one active Admin.
+
 For browser setup instead, generate a token with `openssl rand -hex 32`, set `ENC0RE_SETUP_TOKEN` in the private `.env` file and recreate the web container. Enter the token on the HTTPS setup page with the group name and Admin credentials. Once a user exists the setup endpoint closes. Clear the token and recreate the container after setup.
 
 After setup, use **Members** to promote an existing account to Admin. Invite links can create Members or Managers. Managers handle member onboarding, claims, releases, tools, and forum moderation, including categories. Admins control staff access, account recovery, instance settings, source credentials, and manual job runs.

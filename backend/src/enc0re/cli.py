@@ -8,6 +8,9 @@ enc0re web [--host H --port P] check extensions, migrate, run the web server
 enc0re worker                  check extensions, migrate, run the background worker
 enc0re create-admin NAME       create an Admin account (prompts for password)
 enc0re create-manager NAME     create a Manager, or the first Admin on an empty database
+enc0re disable-user NAME       deactivate an account and revoke access
+enc0re enable-user NAME        reactivate an account
+enc0re reset-password NAME     set a new password for an active account
 enc0re promote-admin NAME      promote an existing active account to Admin
 enc0re catalog-refresh         refresh the catalog projection now
 enc0re reparse [--unresolved]  match stored sightings again (after a parser fix)
@@ -148,6 +151,65 @@ def cmd_promote_admin(args) -> int:
     return 0
 
 
+def cmd_set_user_active(args) -> int:
+    from sqlalchemy import func, select
+
+    from enc0re import activity
+    from enc0re.auth.access import has_other_active_admin, lock_member_access, set_member_access
+    from enc0re.db import session_scope
+    from enc0re.models import User
+
+    active = args.command == "enable-user"
+    state = "enabled" if active else "disabled"
+    with session_scope() as db:
+        lock_member_access(db)
+        user = db.scalar(select(User).where(func.lower(User.username) == args.username.lower()))
+        if user is None:
+            print(f"no user {args.username!r}", file=sys.stderr)
+            return 1
+        if user.is_active == active:
+            print(f"{user.username!r} is already {state}")
+            return 0
+        if not active and user.is_admin and not has_other_active_admin(db, user):
+            print("The group must keep at least one active Admin.", file=sys.stderr)
+            return 1
+        action = "member.reactivated" if active else "member.deactivated"
+        activity.record(db, None, action, activity.member_target(user))
+        set_member_access(db, user, role=user.role, active=active)
+    print(f"{args.username!r} {state}")
+    return 0
+
+
+def cmd_reset_password(args) -> int:
+    from sqlalchemy import func, select
+
+    from enc0re import activity
+    from enc0re.auth.access import end_member_logins, lock_member_access
+    from enc0re.auth.passwords import hash_password, password_problem
+    from enc0re.db import session_scope
+    from enc0re.models import User
+
+    password = getpass.getpass("New password: ")
+    if problem := password_problem(password):
+        print(problem, file=sys.stderr)
+        return 2
+    if password != getpass.getpass("Confirm new password: "):
+        print("passwords do not match", file=sys.stderr)
+        return 2
+    password_hash = hash_password(password)
+    with session_scope() as db:
+        lock_member_access(db)
+        user = db.scalar(select(User).where(func.lower(User.username) == args.username.lower()))
+        if user is None or not user.is_active:
+            print(f"no active account {args.username!r}", file=sys.stderr)
+            return 1
+        user.password_hash = password_hash
+        end_member_logins(db, user)
+        activity.record(db, None, "member.password_reset", activity.member_target(user))
+    print(f"password reset for {args.username!r}")
+    return 0
+
+
 def cmd_reset_two_factor(args) -> int:
     """Recover an account when no Admin is available to reset it."""
     from sqlalchemy import func, select
@@ -264,9 +326,19 @@ def main(argv: list[str] | None = None) -> int:
         create = sub.add_parser(command)
         create.add_argument("username")
         create.set_defaults(func=cmd_create_user)
+    for command, help_text in (
+        ("disable-user", "deactivate an account and revoke access"),
+        ("enable-user", "reactivate an account"),
+    ):
+        status_parser = sub.add_parser(command, help=help_text)
+        status_parser.add_argument("username")
+        status_parser.set_defaults(func=cmd_set_user_active)
     promote = sub.add_parser("promote-admin")
     promote.add_argument("username")
     promote.set_defaults(func=cmd_promote_admin)
+    reset = sub.add_parser("reset-password", help="set a new password for an active account")
+    reset.add_argument("username")
+    reset.set_defaults(func=cmd_reset_password)
     r2 = sub.add_parser("reset-two-factor", help="turn off a member's two-factor login")
     r2.add_argument("username")
     r2.set_defaults(func=cmd_reset_two_factor)

@@ -34,13 +34,17 @@ def set_member_access(db: Session, user: User, *, role: Role, active: bool) -> N
             (AccessLink.kind == "password_reset") | (AccessLink.role == "manager"),
         )
     if user.role != role or not active:
-        end_all_sessions(db, user.id)
-        db.execute(delete(LoginChallenge).where(LoginChallenge.user_id == user.id))
-        _revoke_links(db, AccessLink.user_id == user.id, AccessLink.kind == "password_reset")
+        end_member_logins(db, user)
     if not active:
         revoke_all_tokens(db, user.id)
     user.role = role
     user.is_active = active
+
+
+def end_member_logins(db: Session, user: User) -> None:
+    end_all_sessions(db, user.id)
+    db.execute(delete(LoginChallenge).where(LoginChallenge.user_id == user.id))
+    _revoke_links(db, AccessLink.user_id == user.id, AccessLink.kind == "password_reset")
 
 
 def _revoke_links(db: Session, *criteria) -> None:

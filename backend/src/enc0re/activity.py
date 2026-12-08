@@ -76,6 +76,7 @@ ACTIONS: dict[str, Action] = {
     # Members
     "member.invited": Action("members", "created an invite link {target}"),
     "member.invite_revoked": Action("members", "revoked invite link {target}"),
+    "member.password_reset": Action("members", "reset the password for {target}"),
     "member.reset_link": Action("members", "issued a password reset link for {target}"),
     "member.admin_created": Action("members", "created Admin account {target}"),
     "member.role_changed": Action("members", "changed the role of {target}"),
