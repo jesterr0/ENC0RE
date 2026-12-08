@@ -21,6 +21,8 @@ export default defineConfig({
 	],
 	server: {
 		// `pnpm dev` talks to a backend started with `uv run enc0re web --port 8080`.
-		proxy: { '/api': 'http://localhost:8080' }
+		// /media is what the backend serves from its media directory: the logo, favicon,
+		// avatars, and the site, theme and personal CSS. Without it they 404 in dev.
+		proxy: { '/api': 'http://localhost:8080', '/media': 'http://localhost:8080' }
 	}
 });
