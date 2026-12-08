@@ -190,9 +190,7 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         where.append(f"{year_expr} < make_date(:year_to + 1, 1, 1)")
         params["year_to"] = q.year_to
 
-    def work_match(
-        alias: str, row: str, season_expr: str, variant: str | None = ":variant"
-    ) -> str:
+    def work_match(alias: str, row: str, season_expr: str, variant: str | None = ":variant") -> str:
         return (
             f"{alias}.media_type = {row}.media_type AND {alias}.tmdb_id = {row}.tmdb_id"
             f" AND coalesce({alias}.season_number, -1) = {season_expr}"
