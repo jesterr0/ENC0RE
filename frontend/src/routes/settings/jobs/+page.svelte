@@ -111,13 +111,13 @@
 		...(jobs ?? []).map(trackerJob)
 	]);
 
-	async function run(job: ScheduledJob) {
-		busy = job.key;
+	async function run(key: string, label: string, requestRun: () => Promise<unknown>) {
+		busy = key;
 		actionError = '';
 		notice = '';
 		try {
-			await job.requestRun();
-			notice = `Run requested for ${job.label}.`;
+			await requestRun();
+			notice = `Run requested for ${label}.`;
 			await pendingRefresh;
 			await refresh();
 		} catch (error) {
@@ -168,7 +168,7 @@
 									class="secondary small"
 									disabled={!!busy || !job.canRun}
 									aria-label={`Run now: ${job.label}`}
-									onclick={() => run(job)}
+									onclick={() => run(job.key, job.label, job.requestRun)}
 								>{busy === job.key ? 'Requesting…' : 'Run now'}</button>
 							</td>{/if}
 						</tr>
@@ -194,18 +194,28 @@
 				<thead>
 					<tr>
 						<th scope="col">Task</th>
-						<th scope="col">Last result</th>
+						<th scope="col">Status</th>
 						<th scope="col">Last finish</th>
 						<th scope="col">Error</th>
+						{#if admin}<th scope="col">Action</th>{/if}
 					</tr>
 				</thead>
 				<tbody>
 					{#each worker.tasks as task (task.key)}
+						{@const key = `core/${task.key}`}
 						<tr>
 							<th scope="row">{task.label}</th>
-							<td>{!task.last_run ? 'Awaiting first run' : task.last_run.error ? 'Failed' : 'Succeeded'}</td>
+							<td>{task.requested_at ? 'Queued' : !task.last_run ? 'Awaiting first run' : task.last_run.error ? 'Failed' : 'Succeeded'}</td>
 							<td>{time(task.last_run?.finished_at)}</td>
 							<td class="error-detail">{task.last_run?.error ?? '—'}</td>
+							{#if admin}<td>
+								<button
+									class="secondary small"
+									disabled={!!busy || !worker.online || !!task.requested_at}
+									aria-label={`Run now: ${task.label}`}
+									onclick={() => run(key, task.label, () => api.requestCoreTask(task.key))}
+								>{busy === key ? 'Requesting…' : 'Run now'}</button>
+							</td>{/if}
 						</tr>
 					{/each}
 				</tbody>

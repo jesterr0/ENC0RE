@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from threading import Event
 
 from pydantic import BaseModel
-from sqlalchemy import func, or_
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -47,23 +47,33 @@ def heartbeat_loop(stop: Event) -> None:
         stop.wait(HEARTBEAT_INTERVAL)
 
 
-def record_pass(tasks: dict[str, TaskResult]) -> None:
+def pending_requests() -> dict[str, str]:
+    with session_scope() as db:
+        return db.scalar(select(WorkerStatus.requests).where(WorkerStatus.id == 1)) or {}
+
+
+def record_results(
+    tasks: dict[str, TaskResult], requests: dict[str, str], *, core_pass: bool = False
+) -> None:
+    finished_at = datetime.now(UTC)
     try:
         with session_scope() as db:
-            stmt = insert(WorkerStatus).values(
-                id=1,
-                last_pass_at=datetime.now(UTC),
-                tasks={key: result.model_dump(mode="json") for key, result in tasks.items()},
-            )
-            db.execute(
-                stmt.on_conflict_do_update(
-                    index_elements=[WorkerStatus.id],
-                    set_={"last_pass_at": stmt.excluded.last_pass_at, "tasks": stmt.excluded.tasks},
-                    where=or_(
-                        WorkerStatus.last_pass_at.is_(None),
-                        WorkerStatus.last_pass_at < stmt.excluded.last_pass_at,
-                    ),
-                )
-            )
+            db.execute(insert(WorkerStatus).values(id=1).on_conflict_do_nothing())
+            status = db.get_one(WorkerStatus, 1, with_for_update=True)
+            results = status.tasks.copy()
+            pending = status.requests.copy()
+            for key, result in tasks.items():
+                previous = results.get(key)
+                if (
+                    previous is None
+                    or TaskResult.model_validate(previous).finished_at < result.finished_at
+                ):
+                    results[key] = result.model_dump(mode="json")
+                if key in requests and pending.get(key) == requests[key]:
+                    del pending[key]
+            status.tasks = results
+            status.requests = pending
+            if core_pass and (status.last_pass_at is None or status.last_pass_at < finished_at):
+                status.last_pass_at = finished_at
     except SQLAlchemyError:
-        log.exception("could not record core worker pass")
+        log.exception("could not record core worker results")

@@ -16,5 +16,6 @@ class WorkerStatus(Base):
     heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_pass_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     tasks: Mapped[dict] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
+    requests: Mapped[dict[str, str]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
 
     __table_args__ = (CheckConstraint("id = 1", name="singleton"),)

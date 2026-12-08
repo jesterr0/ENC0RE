@@ -567,6 +567,7 @@ export interface WorkerStatus {
 		key: string;
 		label: string;
 		last_run: { finished_at: string; error: string | null } | null;
+		requested_at: string | null;
 	}[];
 }
 
@@ -1536,6 +1537,7 @@ export const api = {
 	reviewQueues: () => request<ReviewQueues>('GET', '/settings/overview/review-queues'),
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
 	workerStatus: () => request<WorkerStatus>('GET', '/worker-status'),
+	requestCoreTask: (key: string) => request('POST', `/worker-status/tasks/${key}`),
 
 	members: () => request<Member[]>('GET', '/members'),
 	removeMemberAvatar: (id: number) => request<Member>('DELETE', `/members/${id}/avatar`),

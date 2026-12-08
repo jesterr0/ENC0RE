@@ -69,6 +69,7 @@ ACTIONS: dict[str, Action] = {
     "settings.asset_uploaded": Action("settings", "uploaded file {target}"),
     "settings.asset_deleted": Action("settings", "deleted file {target}"),
     "settings.catalog_refresh": Action("settings", "asked for a catalog refresh"),
+    "settings.core_task_requested": Action("settings", "requested a core worker task"),
     "settings.contribution": Action("settings", "changed the contribution settings"),
     "settings.tools": Action("settings", "changed the Tools settings"),
     "settings.forum": Action("settings", "changed the forum settings"),

@@ -7,6 +7,7 @@ import signal
 import threading
 from collections.abc import Callable
 from datetime import UTC, datetime
+from time import monotonic
 
 from enc0re.catalog.sync import CatalogNotConfigured, catalog_next_run, refresh_catalog
 from enc0re.claiming import expire_due_claims
@@ -15,7 +16,7 @@ from enc0re.db import session_scope
 from enc0re.events import deliver_due, ensure_consumers
 from enc0re.matching.queue import process_pending
 from enc0re.models import CatalogSyncState
-from enc0re.worker.status import TaskResult, heartbeat_loop, record_pass
+from enc0re.worker.status import TaskResult, heartbeat_loop, pending_requests, record_results
 
 log = logging.getLogger("enc0re.worker")
 
@@ -95,17 +96,31 @@ def core_tasks() -> tuple[tuple[str, str, Callable[[], object]], ...]:
     )
 
 
-def run_once() -> None:
-    results: dict[str, TaskResult] = {}
+def run_task(job: Callable[[], object]) -> TaskResult:
+    try:
+        result = job()
+        error = result if isinstance(result, str) else None
+    except Exception as exc:
+        log.exception("%s failed", job.__name__)
+        error = f"{type(exc).__name__}. See the worker log for details."
+    return TaskResult(finished_at=datetime.now(UTC), error=error)
+
+
+def run_requested_tasks(stop: threading.Event) -> None:
+    requests = pending_requests()
+    if not requests:
+        return
     for key, _, job in core_tasks():
-        try:
-            result = job()
-            error = result if isinstance(result, str) else None
-        except Exception as exc:
-            log.exception("%s failed", job.__name__)
-            error = f"{type(exc).__name__}. See the worker log for details."
-        results[key] = TaskResult(finished_at=datetime.now(UTC), error=error)
-    record_pass(results)
+        if stop.is_set():
+            break
+        if key in requests:
+            record_results({key: run_task(job)}, requests)
+
+
+def run_once() -> None:
+    requests = pending_requests()
+    results = {key: run_task(job) for key, _, job in core_tasks()}
+    record_results(results, requests, core_pass=True)
     if not get_config().catalog_database_url:
         return
     if not catalog_refresh_due():
@@ -136,5 +151,12 @@ def run_forever() -> None:
             run_once()
         except Exception:
             log.exception("worker iteration failed")
-        stop.wait(cfg.worker_poll_seconds)
+        next_pass = monotonic() + cfg.worker_poll_seconds
+        while (remaining := next_pass - monotonic()) > 0 and not stop.wait(min(1, remaining)):
+            if monotonic() >= next_pass:
+                break
+            try:
+                run_requested_tasks(stop)
+            except Exception:
+                log.exception("could not process core worker requests")
     log.info("worker stopped")
