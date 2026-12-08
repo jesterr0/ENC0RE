@@ -261,11 +261,12 @@
 		>
 			{#snippet extra(items)}
 				<DropdownMenu.Root>
-					<DropdownMenu.Trigger class="secondary small suggestion-actions"
+					<DropdownMenu.Trigger class="suggestion-actions"
 						aria-label={`More actions for ${items[0].title ?? `TMDb ${items[0].tmdb_id}`}`}>
 						<Ellipsis size={20} aria-hidden="true" />
 					</DropdownMenu.Trigger>
-					<DropdownMenu.Content align="end" class="min-w-56">
+					<DropdownMenu.Content align="end"
+						style="width: max-content; min-width: min(14rem, calc(100vw - 1rem)); max-width: calc(100vw - 1rem);">
 						<DropdownMenu.Item disabled={hiding} onSelect={() => hide(items)}>
 							Hide from my suggestions
 						</DropdownMenu.Item>
@@ -322,6 +323,23 @@
 
 <style>
 	@layer components {
+		:global(button.suggestion-actions) {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			min-width: 2.25rem;
+			min-height: 2.25rem;
+			padding: 0.3rem;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-lg);
+			background: var(--input);
+			color: var(--text);
+			cursor: pointer;
+		}
+		:global(button.suggestion-actions:hover),
+		:global(button.suggestion-actions[data-state='open']) {
+			background: var(--row);
+		}
 		.filters .check {
 			display: flex;
 			align-items: center;
