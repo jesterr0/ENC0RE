@@ -7,6 +7,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from enc0re.auth.access import lock_member_access
 from enc0re.auth.sessions import find_session
 from enc0re.auth.totp import setup_required
 from enc0re.config import get_config
@@ -91,9 +92,27 @@ CurrentUser = Annotated[User, Depends(require_user)]
 
 
 def require_manager(user: CurrentUser) -> User:
-    if not user.is_manager:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Manager permission required.")
+    if not user.is_staff:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Staff permission required.")
     return user
 
 
 Manager = Annotated[User, Depends(require_manager)]
+
+
+def require_admin(user: CurrentUser) -> User:
+    if not user.is_admin:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin permission required.")
+    return user
+
+
+Admin = Annotated[User, Depends(require_admin)]
+
+
+def lock_staff_access(db: Db, user: User) -> None:
+    """Recheck access after waiting for another account change to commit."""
+    lock_member_access(db)
+    db.refresh(user)
+    if not user.is_active:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
+    require_manager(user)

@@ -1,4 +1,4 @@
-"""Milestone 2.1: invites, manager-issued password resets, member management."""
+"""Milestone 2.1: invites, Admin-issued password resets, member management."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
@@ -12,8 +12,8 @@ ANON = {"X-CSRF-Token": "anonymous"}
 NEW_PASSWORD = "a brand new passphrase"
 
 
-def manager_client(client, db, name="boss") -> TestClient:
-    make_user(db, name, role="manager")
+def manager_client(client, db, name="boss", *, role="manager") -> TestClient:
+    make_user(db, name, role=role)
     login(client, name)
     return client
 
@@ -144,7 +144,7 @@ def test_revoked_and_expired_invites_are_rejected(client, db):
 
 
 def test_manager_invite_creates_manager(client, db):
-    manager_client(client, db)
+    manager_client(client, db, role="admin")
     token = token_of(client.post("/api/invites", json={"role": "manager"}).json()["path"])
     with fresh_client() as guest:
         r = guest.post(
@@ -168,7 +168,7 @@ def test_membership_endpoints_require_manager(client, db):
 
 
 def test_password_reset_flow(client, db):
-    manager_client(client, db)
+    manager_client(client, db, role="admin")
     member = make_user(db, "forgetful")
     with fresh_client() as old_device:
         login(old_device, "forgetful")
@@ -207,7 +207,7 @@ def test_password_reset_flow(client, db):
 
 
 def test_reset_link_cannot_be_used_as_invite(client, db):
-    manager_client(client, db)
+    manager_client(client, db, role="admin")
     member = make_user(db, "someone")
     path = client.post(f"/api/members/{member.id}/password-reset", json={}).json()["path"]
     with fresh_client() as guest:
@@ -222,22 +222,22 @@ def test_reset_link_cannot_be_used_as_invite(client, db):
 # ---------------------------------------------------------------- member management
 
 
-def test_last_active_manager_is_protected(client, db):
-    manager_client(client, db)
+def test_last_active_admin_is_protected(client, db):
+    manager_client(client, db, role="admin")
     me = client.get("/api/session").json()["user"]
     r = client.patch(f"/api/members/{me['id']}", json={"role": "member"})
     assert r.status_code == 409
     r = client.patch(f"/api/members/{me['id']}", json={"is_active": False})
     assert r.status_code == 409
 
-    make_user(db, "second", role="manager")
+    make_user(db, "second", role="admin")
     r = client.patch(f"/api/members/{me['id']}", json={"role": "member"})
     assert r.status_code == 200
     assert r.json()["role"] == "member"
 
 
 def test_deactivating_a_member_ends_their_sessions(client, db):
-    manager_client(client, db)
+    manager_client(client, db, role="admin")
     member = make_user(db, "leaver")
     with fresh_client() as theirs:
         login(theirs, "leaver")

@@ -10,7 +10,7 @@ from sqlalchemy import select, update
 
 from enc0re import activity
 from enc0re.models import ActivityEntry, User
-from enc0re.web.deps import require_manager
+from enc0re.web.deps import require_admin, require_manager
 from tests.conftest import login, make_user
 from tests.test_api_tokens import MOVIE, catalog  # noqa: F401
 from tests.test_tools import switch
@@ -21,7 +21,7 @@ SRC = Path(activity.__file__).parent
 
 @pytest.fixture
 def boss(client, db, catalog):  # noqa: F811
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     make_user(db, "ann")
     login(client, "boss")
     return client
@@ -50,15 +50,16 @@ def user_id(db, name: str) -> int:
 # Manager routes that change nothing, so log nothing.
 READ_ONLY = {
     ("POST", "/api/variant-profile/preview"),
+    ("POST", "/api/variant-profile/try"),
     ("POST", "/api/tools/preview"),
 }
 
 
-def _needs_manager(route: APIRoute) -> bool:
+def _needs_staff(route: APIRoute) -> bool:
     stack = list(route.dependant.dependencies)
     while stack:
         dep = stack.pop()
-        if dep.call is require_manager:
+        if dep.call in (require_admin, require_manager):
             return True
         stack.extend(dep.dependencies)
     return False
@@ -70,11 +71,11 @@ def _route_source(route: APIRoute) -> str:
     return inspect.getsource(route.endpoint)
 
 
-def test_every_manager_write_route_records_an_action(client):
-    """A new manager route must log something (or be listed as read-only above)."""
+def test_every_staff_write_route_records_an_action(client):
+    """A new staff route must log something (or be listed as read-only above)."""
     missing = []
     for route in client.app.routes:
-        if not isinstance(route, APIRoute) or not _needs_manager(route):
+        if not isinstance(route, APIRoute) or not _needs_staff(route):
             continue
         for method in route.methods - {"GET", "HEAD"}:
             if (method, route.path) in READ_ONLY:
@@ -169,7 +170,7 @@ def test_member_changes(boss, db):
 def test_refused_action_logs_nothing(boss, db):
     boss_id = user_id(db, "boss")
     r = boss.patch(f"/api/members/{boss_id}", json={"role": "member"})
-    assert r.status_code == 409  # the last manager
+    assert r.status_code == 409  # the last Admin
     assert entries(db) == []
 
 
@@ -330,7 +331,7 @@ def test_the_log_is_read_only(client):
 
 def test_list_filters_and_paging(boss, db):
     ann = user_id(db, "ann")
-    boss.patch(f"/api/members/{ann}", json={"role": "manager"})
+    boss.patch(f"/api/members/{ann}", json={"role": "admin"})
     boss.patch("/api/group", json={"name": "Encoders"})
     switch(boss, "ann")
     boss.patch("/api/group", json={"name": "Encoders 2"})

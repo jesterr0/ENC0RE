@@ -25,7 +25,7 @@ NEW_TYPES = ["claim.created", "claim.canceled", "claim.expired", "claim.renewed"
 def group(client, db):
     db.add(CatalogTitle(media_type="movie", tmdb_id=100, title="The Movie"))
     db.commit()
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     make_user(db, "ann")
     login(client, "boss")
     assert client.patch("/api/group", json={"lifetime_days": 10}).status_code == 200

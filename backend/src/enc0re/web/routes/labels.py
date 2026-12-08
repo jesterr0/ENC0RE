@@ -12,7 +12,9 @@ from enc0re.labels import (
     LabelError,
     assignments,
     create_label,
+    is_policy_label,
     labels,
+    lock_labels,
     member_counts,
     member_labels,
     reorder,
@@ -21,7 +23,7 @@ from enc0re.labels import (
     username_map,
 )
 from enc0re.models import MemberLabel, User
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.deps import CurrentUser, Db, Manager, lock_staff_access, require_admin
 from enc0re.web.routes.members import AssignmentOut
 
 router = APIRouter(tags=["labels"])
@@ -109,7 +111,7 @@ def label_out(label: MemberLabel, count: int = 0) -> LabelOut:
 def get_labels(db: Db, user: CurrentUser) -> LabelsOut:
     """Definitions plus username → label IDs, filtered to what the caller may see.
     Lists carry bare usernames, so the browser fetches this once, like avatars."""
-    manager = user.is_manager
+    manager = user.is_staff
     counts = member_counts(db) if manager else {}
     return LabelsOut(
         labels=[label_out(x, counts.get(x.id, 0)) for x in labels(db, include_hidden=manager)],
@@ -141,6 +143,9 @@ LABEL_FIELDS = (
 
 @router.post("/labels", response_model=LabelOut, status_code=status.HTTP_201_CREATED)
 def add_label(body: LabelIn, db: Db, manager: Manager) -> LabelOut:
+    if body.forum_moderator or body.exempt or body.min_points is not None:
+        lock_staff_access(db, manager)
+        require_admin(manager)
     try:
         label = create_label(db, **body.model_dump())
     except LabelError as exc:
@@ -153,11 +158,18 @@ def add_label(body: LabelIn, db: Db, manager: Manager) -> LabelOut:
 
 @router.patch("/labels/{label_id}", response_model=LabelOut)
 def edit_label(label_id: int, body: LabelPatch, db: Db, manager: Manager) -> LabelOut:
+    lock_staff_access(db, manager)
+    lock_labels(db)
     label = _get(db, label_id)
     before = {k: getattr(label, k) for k in LABEL_FIELDS}
     fields = body.model_dump(exclude_unset=True)
     # null clears only the nullable fields.
     fields = {k: v for k, v in fields.items() if v is not None or k in ("icon", "min_points")}
+    if is_policy_label(label) or any(
+        fields.get(key, before[key]) != before[key]
+        for key in ("forum_moderator", "exempt", "min_points")
+    ):
+        require_admin(manager)
     try:
         update_label(db, label, **fields)
     except LabelError as exc:
@@ -172,7 +184,11 @@ def edit_label(label_id: int, body: LabelPatch, db: Db, manager: Manager) -> Lab
 @router.delete("/labels/{label_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_label(label_id: int, db: Db, manager: Manager) -> None:
     """Removes the label from every member who has it."""
+    lock_staff_access(db, manager)
+    lock_labels(db)
     label = _get(db, label_id)
+    if is_policy_label(label):
+        require_admin(manager)
     activity.record(db, manager, "label.deleted", ("label", label.id, label.name))
     db.delete(label)
     db.commit()
@@ -192,10 +208,23 @@ def order_labels(body: OrderIn, db: Db, manager: Manager) -> None:
 def put_member_labels(
     user_id: int, body: MemberLabelsIn, db: Db, manager: Manager
 ) -> list[AssignmentOut]:
+    lock_staff_access(db, manager)
+    lock_labels(db)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
-    before = [lb.name for lb in member_labels(db, user.id, include_hidden=True)]
+    current = member_labels(db, user.id, include_hidden=True)
+    if not manager.is_admin:
+        if user.is_staff:
+            require_admin(manager)
+        changed = {label.id for label in current}.symmetric_difference(body.label_ids)
+        if any(
+            is_policy_label(label)
+            for label in labels(db, include_hidden=True)
+            if label.id in changed
+        ):
+            require_admin(manager)
+    before = [label.name for label in current]
     try:
         set_member_labels(db, user, body.label_ids, manager)
     except LabelError as exc:

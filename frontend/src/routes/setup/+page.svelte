@@ -36,7 +36,7 @@
 
 <main class="narrow">
 	<h1>Set up your group</h1>
-	<p class="muted">Enter the setup token configured by the server operator, or run <code>enc0re create-manager NAME</code> on the server.</p>
+	<p class="muted">Enter the setup token configured by the server operator, or run <code>enc0re create-admin NAME</code> on the server.</p>
 	<form class="card stack" onsubmit={submit}>
 		<div class="field">
 			<label for="setup_token">Operator setup token</label>
@@ -47,7 +47,7 @@
 			<input id="group_name" name="group_name" autocomplete="organization" required maxlength="100" />
 		</div>
 		<div class="field">
-			<label for="username">Manager username</label>
+			<label for="username">Admin username</label>
 			<input
 				id="username"
 				name="username"
@@ -75,7 +75,7 @@
 			<small id="password-hint" class="muted">At least 10 characters.</small>
 		</div>
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
-		<button type="submit" disabled={busy}>Create manager</button>
+		<button type="submit" disabled={busy}>Create Admin</button>
 	</form>
 </main>
 

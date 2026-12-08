@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	import { api, type ClaimInfo } from '#lib/api.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import ClaimDeleteDialog from '#lib/ClaimDeleteDialog.svelte';
@@ -9,7 +10,7 @@
 
 	type Action = { kind: 'release' | 'extend'; claim: ClaimInfo };
 
-	const isManager = $derived(session.info?.user?.role === 'manager');
+	const isManager = $derived(isStaff(session.info?.user?.role));
 	let view = $state<'mine' | 'all'>('mine');
 	let claims = $state<ClaimInfo[] | null>(null);
 	let error = $state<string | null>(null);

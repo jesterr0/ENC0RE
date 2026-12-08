@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// Managers' activity log (docs/scope/activity-log.md): who changed what, and
 	// when. Filters live in the URL so a view can be shared or bookmarked.
@@ -21,7 +22,7 @@
 	const totalPages = $derived(result ? Math.max(1, Math.ceil(result.total / result.page_size)) : 1);
 
 	$effect(() => {
-		if (session.info?.user?.role !== 'manager') return;
+		if (!isStaff(session.info?.user?.role)) return;
 		const q = new URLSearchParams({ page: String(pageNumber) });
 		for (const key of FILTERS) {
 			const value = params.get(key);
@@ -121,8 +122,8 @@
 
 <main>
 	<h1>Activity</h1>
-	{#if session.info?.user?.role !== 'manager'}
-		<p class="error">Managers only.</p>
+	{#if !isStaff(session.info?.user?.role)}
+		<p class="error">Staff only.</p>
 	{:else}
 		<p class="muted intro">What managers and forum moderators changed, newest first. Members' own claims and posts aren't listed here.</p>
 

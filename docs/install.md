@@ -166,13 +166,15 @@ Compose drops Linux capabilities and sets no-new-privileges for the web and work
 
 ## 7. First-run setup
 
-Create the first manager from a terminal on the host. The command prompts for a password:
+Create the first Admin from a terminal on the host. The command prompts for a password:
 
 ```sh
-docker compose exec web enc0re create-manager <name>
+docker compose exec web enc0re create-admin <name>
 ```
 
-For browser setup instead, generate a token with `openssl rand -hex 32`, set `ENC0RE_SETUP_TOKEN` in the private `.env` file and recreate the web container. Enter the token on the HTTPS setup page with the group name and manager credentials. Once a user exists the setup endpoint closes. Clear the token and recreate the container after setup.
+For browser setup instead, generate a token with `openssl rand -hex 32`, set `ENC0RE_SETUP_TOKEN` in the private `.env` file and recreate the web container. Enter the token on the HTTPS setup page with the group name and Admin credentials. Once a user exists the setup endpoint closes. Clear the token and recreate the container after setup.
+
+After setup, use **Members** to promote an existing account to Admin. Invite links can create Members or Managers. Managers handle member onboarding, claims, releases, tools, and forum moderation, including categories. Admins control staff access, account recovery, instance settings, source credentials, and manual job runs.
 
 ## 8. First catalog copy
 
@@ -185,9 +187,9 @@ The worker copies the catalog in its first round after start (about 20 seconds f
 3. **Settings → Releases → Release matching**: your group's release tags. Until they are set, every sighting waits in review.
 4. **Members**: invite members.
 5. **Releases → Sources**: add a source per tracker and run its adapter with the token shown (see [extensions.md](extensions.md)).
-6. **Account → Two-factor login** for each manager, then **Settings → Group → Sign-in** → "Require two-factor login: Managers" (or Everyone).
+6. **Account → Two-factor login** for each Admin and Manager, then **Settings → Group → Sign-in** → "Require two-factor login: Staff" (or Everyone).
 
-**A lost authenticator device.** The member signs in with one of their recovery codes, or a manager uses **Reset 2FA…** on their row in **Members** (it turns two-factor off and signs them out). If the only manager is locked out:
+**A lost authenticator device.** The member signs in with one of their recovery codes, or an Admin uses **Reset 2FA…** on their row in **Members** (it turns two-factor off and signs them out). If the only Admin is locked out, use the server command below.
 
 ```sh
 docker compose exec web enc0re reset-two-factor <name>
@@ -200,6 +202,14 @@ docker compose exec web enc0re reset-two-factor <name>
 3. Fetch tags with `git fetch --tags` and check out the exact release tag as shown on GitHub. Set `ENC0RE_IMAGE` in `.env` to the corresponding versioned GHCR image.
 4. Run `docker compose pull` to download the images ahead of the upgrade. For a source build, run `docker compose build`. If you install extensions in a derived image, update its base image and build the derived image ([extensions.md](extensions.md#installing-into-an-installation)).
 5. Run `docker compose up -d` when you’re ready to apply the upgrade. Migrations run on startup.
+
+**Upgrading from the two-role version.** Existing accounts keep their roles. After starting the new version, promote the account that will administer the instance.
+
+```sh
+docker compose exec web enc0re promote-admin <name>
+```
+
+Sign in again as that account. The upgrade revokes pending Manager invites and password-reset links. An Admin can issue replacements. For recovery, the server operator can create a new Admin with `enc0re create-admin`.
 
 Going back to an older version after its migrations ran is not supported; restore the backup instead.
 

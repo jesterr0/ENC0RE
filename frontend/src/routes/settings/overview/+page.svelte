@@ -2,6 +2,8 @@
 	import { api } from '#lib/api.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	import { ago, dateTime } from '#lib/format.ts';
+	import { isAdmin } from '#lib/permissions.ts';
+	import { session } from '#lib/session.svelte.ts';
 
 	const queues = [
 		{ key: 'sightings', label: 'Release sightings', href: '/releases/review', ageLabel: 'Oldest received' },
@@ -102,7 +104,9 @@
 			{/if}
 		</div>
 		<div class="card stack">
-			<h4><a href="/settings/releases#catalog-heading">Catalog sync</a></h4>
+			<h4><a href={isAdmin(session.info?.user?.role)
+				? '/settings/releases#catalog-heading'
+				: '/settings/jobs#scheduled-heading'}>Catalog sync</a></h4>
 			{#if catalog?.status === 'fulfilled'}
 				{@const status = catalog.value}
 				<p class="summary" class:error={status.configured && !status.running && !status.requested_at && !!status.last_error_at}>

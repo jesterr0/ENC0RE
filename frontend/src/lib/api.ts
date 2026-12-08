@@ -4,7 +4,7 @@
 export interface User {
 	id: number;
 	username: string;
-	role: 'manager' | 'member';
+	role: Role;
 	avatar_url: string | null;
 }
 
@@ -538,7 +538,8 @@ export interface WorkerStatus {
 	}[];
 }
 
-export type Role = 'manager' | 'member';
+export type Role = 'admin' | 'manager' | 'member';
+export type InviteRole = Exclude<Role, 'admin'>;
 
 export interface Member {
 	id: number;
@@ -617,7 +618,7 @@ export interface CreatedApiToken extends ApiToken {
 
 export interface Invite {
 	id: number;
-	role: Role;
+	role: InviteRole;
 	note: string | null;
 	status: 'pending' | 'used' | 'revoked' | 'expired';
 	created_at: string;
@@ -634,7 +635,7 @@ export interface IssuedLink {
 
 export interface LinkInfo {
 	kind: 'invite' | 'password_reset';
-	role: Role | null;
+	role: InviteRole | null;
 	username: string | null;
 	group_name: string;
 }
@@ -1467,7 +1468,7 @@ export const api = {
 	issuePasswordReset: (id: number, hours = 24) =>
 		request<IssuedLink>('POST', `/members/${id}/password-reset`, { hours }),
 	invites: () => request<Invite[]>('GET', '/invites'),
-	createInvite: (role: Role, days: number, note: string) =>
+	createInvite: (role: InviteRole, days: number, note: string) =>
 		request<IssuedLink>('POST', '/invites', { role, days, note: note || null }),
 	revokeInvite: (id: number) => request<void>('POST', `/invites/${id}/revoke`),
 	apiTokens: () => request<ApiToken[]>('GET', '/account/tokens'),

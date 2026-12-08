@@ -78,3 +78,42 @@ def test_no_revision_reuses_a_squashed_id():
 
     ids = {p.name[:4] for p in (MIGRATIONS_DIR / "versions").glob("0*.py")}
     assert ids.isdisjoint(SQUASHED)
+
+
+def test_admin_upgrade_preserves_accounts_and_revokes_only_pending_privileged_links():
+    name = "enc0re_test_admin_migration"
+    recreate_database(name)
+    url = db_url(name)
+    engine = create_engine(url)
+    try:
+        upgrade(url, "0021")
+        with engine.begin() as conn:
+            conn.exec_driver_sql(
+                "INSERT INTO app_user (id, username, password_hash, role) VALUES "
+                "(1, 'manager', 'hash', 'manager'), (2, 'member', 'hash', 'member')"
+            )
+            conn.exec_driver_sql(
+                "INSERT INTO access_link (kind, token_hash, role, user_id, expires_at, used_at) "
+                "VALUES ('invite','staff', 'manager', NULL, now() + interval '1 day', NULL), "
+                "('invite', 'member', 'member', NULL, now() + interval '1 day', NULL), "
+                "('password_reset', 'reset', NULL, 2, now() + interval '1 day', NULL), "
+                "('invite', 'used', 'manager', NULL, now() + interval '1 day', now()), "
+                "('invite', 'expired', 'manager', NULL, now() - interval '1 day', NULL)"
+            )
+        upgrade(url)
+        with engine.begin() as conn:
+            assert conn.exec_driver_sql(
+                "SELECT role FROM app_user ORDER BY id"
+            ).scalars().all() == [
+                "manager",
+                "member",
+            ]
+            revoked = conn.exec_driver_sql(
+                "SELECT token_hash FROM access_link WHERE revoked_at IS NOT NULL"
+            )
+            assert set(revoked.scalars()) == {"staff", "reset"}
+            conn.exec_driver_sql("UPDATE app_user SET role = 'admin' WHERE id = 1")
+    finally:
+        engine.dispose()
+        with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
+            admin.execute(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")

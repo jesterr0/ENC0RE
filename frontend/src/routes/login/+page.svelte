@@ -69,7 +69,7 @@
 		</div>
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
 		<button type="submit" disabled={busy}>Sign in</button>
-		<p class="muted small">Forgot your password? Ask a manager to reset it.</p>
+		<p class="muted small">Forgot your password? Ask an Admin to reset it.</p>
 	</form>
 	{/if}
 </main>

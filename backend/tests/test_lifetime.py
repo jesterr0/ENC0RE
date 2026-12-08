@@ -19,7 +19,7 @@ def catalog(db):
 
 
 def setup_group(client, db, **settings):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     make_user(db, "ann")
     login(client, "boss")
     if settings:

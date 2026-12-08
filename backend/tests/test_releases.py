@@ -164,7 +164,7 @@ def test_leaving_review_mode_matches_waiting_sightings(db, client, claim_id):  #
     src = add_source(db, "mirror", "review")
     sid = sighting(db, src)
     assert match(db, sid).reason == "untrusted_source"
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     r = client.patch(f"/api/sources/{src.id}", json={"mode": "observe"})
     assert r.status_code == 200 and r.json()["mode"] == "observe"
@@ -181,7 +181,7 @@ def test_leaving_review_mode_matches_waiting_sightings(db, client, claim_id):  #
 
 
 def test_create_source_with_a_mode(db, client):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     r = client.post("/api/sources", json={"name": "archive", "label": "Archive", "mode": "observe"})
     assert r.status_code == 201 and r.json()["mode"] == "observe"

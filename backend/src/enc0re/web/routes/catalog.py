@@ -16,7 +16,7 @@ from enc0re.config import get_config
 from enc0re.models import CatalogGenre, CatalogSyncState
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes
 from enc0re.variants import MAX_ALIASES, CustomValueError, add_custom_value, current_profile
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.deps import Admin, CurrentUser, Db
 
 router = APIRouter(tags=["catalog"])
 
@@ -275,7 +275,7 @@ def catalog_status(db: Db, _user: CurrentUser) -> CatalogStatusOut:
 @router.post(
     "/catalog/refresh", response_model=CatalogStatusOut, status_code=status.HTTP_202_ACCEPTED
 )
-def request_refresh(db: Db, manager: Manager) -> CatalogStatusOut:
+def request_refresh(db: Db, manager: Admin) -> CatalogStatusOut:
     """Ask the worker to refresh the catalog on its next poll."""
     db.execute(
         update(CatalogSyncState)

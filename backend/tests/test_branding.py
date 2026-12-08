@@ -25,7 +25,7 @@ def media(tmp_path, monkeypatch):
 
 @pytest.fixture
 def manager(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
 
 

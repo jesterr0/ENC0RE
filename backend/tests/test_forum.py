@@ -16,7 +16,7 @@ from tests.test_tools import switch
 
 @pytest.fixture
 def boss(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     make_user(db, "ann")
     make_user(db, "bob")
     make_user(db, "mod")
@@ -85,7 +85,7 @@ def backdate(db, user: str) -> None:
 
 
 def test_module_off_hides_everything_but_settings(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     assert session(client)["forum_enabled"] is False
     for method, path in [

@@ -14,7 +14,7 @@ from enc0re.auth.passwords import verify_password
 from enc0re.auth.sessions import end_all_sessions, end_other_sessions
 from enc0re.models import User
 from enc0re.settings import get_setting
-from enc0re.web.deps import CurrentSession, CurrentUser, Db, Manager
+from enc0re.web.deps import Admin, CurrentSession, CurrentUser, Db, lock_staff_access, require_admin
 
 router = APIRouter(tags=["two-factor"])
 
@@ -159,10 +159,12 @@ def turn_off_two_factor(
 
 
 @router.post("/members/{user_id}/two-factor/reset", status_code=status.HTTP_204_NO_CONTENT)
-def reset_member_two_factor(user_id: int, db: Db, manager: Manager) -> None:
+def reset_member_two_factor(user_id: int, db: Db, manager: Admin) -> None:
     """A lost device: turn the member's two-factor off and sign them out everywhere.
 
     They set it up again at their next login if the group requires it."""
+    lock_staff_access(db, manager)
+    require_admin(manager)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")

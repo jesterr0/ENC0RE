@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	// Tools (docs/scope/tools.md): the group's tools with downloads, versions and
 	// changelogs. Members tick "I'm up to date"; managers publish releases.
 	import { tick } from 'svelte';
@@ -10,7 +11,7 @@
 	import { dateTime } from '#lib/format.ts';
 	import { session } from '#lib/session.svelte.ts';
 
-	const manager = $derived(session.info?.user?.role === 'manager');
+	const manager = $derived(isStaff(session.info?.user?.role));
 	let data = $state<ToolsPage | null>(null);
 	let error = $state<string | null>(null);
 	let notice = $state<string | null>(null);

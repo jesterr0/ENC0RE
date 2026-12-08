@@ -8,6 +8,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+- **Admin** controls staff access, instance settings, and source credentials. Managers keep day-to-day operations and forum category management. Existing installations select an Admin with `enc0re promote-admin NAME` after upgrading.
 - **Manage → Overview** shows review queues and their oldest items, worker and catalog status, delivery failures, and release-source activity.
 
 ## [0.1.0] - not yet tagged

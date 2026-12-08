@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from enc0re import activity
 from enc0re.ingest import new_token
 from enc0re.models import ReleaseSource, Sighting
-from enc0re.web.deps import Db, Manager
+from enc0re.web.deps import Admin, Db, Manager
 
 router = APIRouter(tags=["sources"])
 
@@ -92,7 +92,7 @@ def list_sources(db: Db, _manager: Manager) -> list[SourceOut]:
 
 
 @router.post("/sources", response_model=SourceCreated, status_code=201)
-def create_source(body: SourceCreate, db: Db, manager: Manager) -> SourceCreated:
+def create_source(body: SourceCreate, db: Db, manager: Admin) -> SourceCreated:
     token, token_hash = new_token()
     source = ReleaseSource(
         name=body.name,
@@ -114,7 +114,7 @@ def create_source(body: SourceCreate, db: Db, manager: Manager) -> SourceCreated
 
 
 @router.patch("/sources/{source_id}", response_model=SourceOut)
-def update_source(source_id: int, body: SourcePatch, db: Db, manager: Manager) -> SourceOut:
+def update_source(source_id: int, body: SourcePatch, db: Db, manager: Admin) -> SourceOut:
     source = _get(db, source_id)
     was = source.mode
     before = {f: getattr(source, f) for f in ("label", "mode", "enabled")}
@@ -150,7 +150,7 @@ def update_source(source_id: int, body: SourcePatch, db: Db, manager: Manager) -
 
 
 @router.post("/sources/{source_id}/rotate-token", response_model=SourceCreated)
-def rotate_token(source_id: int, db: Db, manager: Manager) -> SourceCreated:
+def rotate_token(source_id: int, db: Db, manager: Admin) -> SourceCreated:
     source = _get(db, source_id)
     token, source.token_hash = new_token()
     activity.record(db, manager, "source.token_rotated", ("source", source.id, source.name))

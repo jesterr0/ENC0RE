@@ -8,11 +8,13 @@
 	import LabelChip from './LabelChip.svelte';
 	import { reloadLabels } from './labels.svelte.ts';
 	import { session } from './session.svelte.ts';
+	import { isAdmin, isPolicyLabel } from '#lib/permissions.ts';
 	import { contrast, effective, emptyPalette } from './palette.ts';
 	import Modal from './components/Modal.svelte';
 	import Select from './components/Select.svelte';
 
 	const feedback = new Feedback();
+	const admin = $derived(isAdmin(session.info?.user?.role));
 	let labels = $state<MemberLabel[]>([]);
 	// Working copies of each label's fields, by ID.
 	let drafts = $state<Record<number, LabelFields>>({});
@@ -122,11 +124,11 @@
 <section class="card stack" aria-labelledby="labels-heading" {@attach feedback.track}>
 	<h2 id="labels-heading">Member labels</h2>
 	<p class="muted">
-		Labels show next to usernames, like a tracker's user classes: "Encoder", "Trial", "Staff". They never
-		grant access; a member's role does. The one exception: a label can make its members forum moderators. Assign them on the Members page. The first label in this list that
+		Labels show next to usernames. Assign them on the Members page. Admins can use labels to grant forum
+		moderation or set contribution rules. The first label in this list that
 		colours names colours a member's username; icons show after it.
 	</p>
-	{#if contribution}
+	{#if admin && contribution}
 		<p class="muted">
 			Contribution: a member's minimum is the lowest minimum among their labels, or the site's when none sets
 			one. A member with an exempt label is always on track. The Contribution page shows a change at once;
@@ -140,7 +142,7 @@
 			{#each labels as l, i (l.id)}
 				{@const d = drafts[l.id]}
 				{@const weak = d.colors_name ? lowContrast(d.color) : []}
-				<fieldset class="label-row" data-feedback={`label-${l.id}`}>
+				<fieldset class="label-row" data-feedback={`label-${l.id}`} disabled={!admin && isPolicyLabel(l)}>
 					<legend><LabelChip label={{ ...l, ...d, icon: d.icon || null }} />
 						<span class="muted">{l.member_count} member{l.member_count === 1 ? '' : 's'}</span></legend>
 					<div class="grid">
@@ -160,12 +162,12 @@
 						<div class="checks">
 							<label class="inline"><input type="checkbox" bind:checked={d.colors_name} /> Colours the name</label>
 							<label class="inline"><input type="checkbox" bind:checked={d.visible} /> Members see it</label>
-							{#if forum || d.forum_moderator}
+							{#if (admin && forum) || d.forum_moderator}
 								<label class="inline"><input type="checkbox" bind:checked={d.forum_moderator} /> Forum moderator</label>
 							{/if}
 						</div>
 					</div>
-					{#if contribution}
+					{#if (admin && contribution) || d.min_points !== null || d.exempt}
 						<div class="grid contribution">
 							<div class="field">
 								<label for={`label-min-${l.id}`}>Contribution minimum</label>
@@ -215,12 +217,12 @@
 				<div class="checks">
 					<label class="inline"><input type="checkbox" bind:checked={fresh.colors_name} /> Colours the name</label>
 					<label class="inline"><input type="checkbox" bind:checked={fresh.visible} /> Members see it</label>
-					{#if forum}
+					{#if admin && forum}
 						<label class="inline"><input type="checkbox" bind:checked={fresh.forum_moderator} /> Forum moderator</label>
 					{/if}
 				</div>
 			</div>
-			{#if contribution}
+			{#if admin && contribution}
 				<div class="grid contribution">
 					<div class="field">
 						<label for="label-min-new">Contribution minimum</label>

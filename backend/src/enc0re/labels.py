@@ -213,6 +213,14 @@ def _min_points(value: Decimal | float | None) -> Decimal | None:
     return points.quantize(Decimal("0.01"))
 
 
+def lock_labels(db: Session) -> None:
+    db.execute(select(func.pg_advisory_xact_lock(0x6C61_6265)))
+
+
+def is_policy_label(label: MemberLabel) -> bool:
+    return label.forum_moderator or label.exempt or label.min_points is not None
+
+
 def create_label(
     db: Session,
     *,
@@ -226,7 +234,7 @@ def create_label(
     forum_moderator: bool = False,
 ) -> MemberLabel:
     # Serialise creates so two at once can't both pass the limit.
-    db.execute(select(func.pg_advisory_xact_lock(0x6C61_6265)))
+    lock_labels(db)
     if db.scalar(select(func.count()).select_from(MemberLabel)) >= MAX_LABELS:
         raise LabelError(409, f"A site has at most {MAX_LABELS} labels.")
     name = _name(db, name, None)

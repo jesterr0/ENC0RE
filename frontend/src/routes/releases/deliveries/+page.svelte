@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// Completion consumers and their deliveries: what reached them and what failed.
 	import { api, type ConsumerInfo, type Delivery } from '#lib/api.ts';
@@ -45,8 +46,8 @@
 	<h1>Releases</h1>
 	<ReleasesNav />
 
-	{#if session.info?.user?.role !== 'manager'}
-		<p class="error">Managers only.</p>
+	{#if !isStaff(session.info?.user?.role)}
+		<p class="error">Staff only.</p>
 	{:else}
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
 		{#if notice}<p class="ok" role="status">{notice}</p>{/if}

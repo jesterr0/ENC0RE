@@ -1,21 +1,11 @@
 <script lang="ts">
-	// Sub-navigation of the Settings pages (managers only; the layout shows it to no one else).
 	import { page } from '$app/state';
 
-	const LINKS = [
-		{ href: '/settings/overview', label: 'Overview' },
-		{ href: '/settings', label: 'Group' },
-		{ href: '/settings/variants', label: 'Variants' },
-		{ href: '/settings/releases', label: 'Releases' },
-		{ href: '/settings/jobs', label: 'Jobs' },
-		{ href: '/settings/modules', label: 'Modules' },
-		{ href: '/settings/moderation', label: 'Moderation' },
-		{ href: '/settings/appearance', label: 'Appearance' }
-	];
+	let { links }: { links: { href: string; label: string }[] } = $props();
 </script>
 
 <nav aria-label="Settings" class="subnav">
-	{#each LINKS as link (link.href)}
+	{#each links as link (link.href)}
 		<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}
 			>{link.label}</a
 		>

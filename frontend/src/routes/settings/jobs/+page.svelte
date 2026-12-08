@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { api, type CatalogStatus, type SourceJob, type WorkerStatus } from '#lib/api.ts';
 	import { dateTime } from '#lib/format.ts';
+	import { isAdmin } from '#lib/permissions.ts';
+	import { session } from '#lib/session.svelte.ts';
 
+	const admin = $derived(isAdmin(session.info?.user?.role));
 	let catalog = $state<CatalogStatus>();
 	let jobs = $state<SourceJob[]>();
 	let worker = $state<WorkerStatus>();
@@ -147,7 +150,7 @@
 						<th scope="col">Duration</th>
 						<th scope="col">Next run</th>
 						<th scope="col">Last error</th>
-						<th scope="col">Action</th>
+						{#if admin}<th scope="col">Action</th>{/if}
 					</tr>
 				</thead>
 				<tbody>
@@ -160,14 +163,14 @@
 							<td>{job.duration == null ? '—' : `${job.duration.toFixed(1)} s`}</td>
 							<td>{time(job.nextAt)}</td>
 							<td class="error-detail">{job.error ?? '—'}</td>
-							<td>
+							{#if admin}<td>
 								<button
 									class="secondary small"
 									disabled={!!busy || !job.canRun}
 									aria-label={`Run now: ${job.label}`}
 									onclick={() => run(job)}
 								>{busy === job.key ? 'Requesting…' : 'Run now'}</button>
-							</td>
+							</td>{/if}
 						</tr>
 					{/each}
 				</tbody>

@@ -1,4 +1,4 @@
-# Read API 1.7
+# Read API 1.8
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -7,7 +7,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 ## Tokens
 
 - A member creates a **personal API token** on **Account → API tokens**: a name (up to 64 characters), shown once. Up to 5 per member. The page shows when each was created and last used (updated at most once a minute), and revokes them.
-- Managers see each member's tokens (names and dates, never the token) under **Members** and can revoke them. Deactivating a member revokes all of their tokens; reactivating them does not bring the tokens back.
+- Admins see each member's tokens (names and dates, never the token) under **Members** and can revoke them. Deactivating a member revokes all of their tokens; reactivating them does not bring the tokens back.
 - A token looks like `pt_` followed by 43 characters. The core stores only its SHA-256.
 - Send it as `Authorization: Bearer pt_…`. It is accepted under `/api/v1/` and nowhere else: not by the browser API under `/api/`, not as a release source token. The read API in turn never accepts the browser's session cookie. There is no cookie, so there is no CSRF header.
 - Wrong tokens count toward the same per-address limit as failed logins (10 in 15 minutes). Past it, every request with a bearer token from that address gets `429` until the oldest failure leaves the window. A valid token does not reset the count.
@@ -37,6 +37,7 @@ The token's member. `200` means an active member; `401` means not (or no longer)
   "id": 12,
   "username": "ann",
   "role": "member",
+  "account_role": "member",
   "member_since": "2026-11-02T18:04:11.201Z",
   "group": { "name": "My Group" },
   "contribution": { "active_points": 12.5, "all_time_points": 140, "status": "on_track" },
@@ -44,7 +45,7 @@ The token's member. `200` means an active member; `401` means not (or no longer)
 }
 ```
 
-`role` is `member` or `manager`. `contribution` (1.3) is `null` while the group doesn't track contribution; otherwise the member's active points (within the group's window), all-time points and `status`: `on_track`, `at_risk` (below the minimum once points falling off soon are gone), `below`, or `new` (joined recently, so not yet held to the minimum).
+`role` is `member` or `manager`. Admins are reported as `manager` in this field for compatibility. `account_role` (1.8) is the current account role: `member`, `manager`, or `admin`. `contribution` (1.3) is `null` while the group doesn't track contribution; otherwise the member's active points (within the group's window), all-time points and `status`: `on_track`, `at_risk` (below the minimum once points falling off soon are gone), `below`, or `new` (joined recently, so not yet held to the minimum).
 
 `labels` (1.4) are the member's labels in the group's display order: name, colour (`#rrggbb`) and a [Lucide](https://lucide.dev) icon name or `null`. Only labels members can see are listed, even when the member is a manager. Empty when they have none.
 
@@ -259,3 +260,4 @@ Tracker requests that release sources sent, open ones first (highest reward, the
 | 1.5 | 0.1.0 | `/titles` adds `blocks` (blocked titles). |
 | 1.6 | 0.1.0 | `GET /api/v1/tools` (Tools module). |
 | 1.7 | 0.1.0 | `GET /api/v1/requests` (tracker requests). |
+| 1.8 | 0.1.0 | `/me` adds `account_role`. |

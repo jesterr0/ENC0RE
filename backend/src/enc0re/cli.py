@@ -6,7 +6,9 @@ enc0re extensions              list installed extensions and their compatibility
 enc0re migrate                 apply database migrations
 enc0re web [--host H --port P] check extensions, migrate, run the web server
 enc0re worker                  check extensions, migrate, run the background worker
-enc0re create-manager NAME     create a manager account (prompts for password)
+enc0re create-admin NAME       create an Admin account (prompts for password)
+enc0re create-manager NAME     create a Manager, or the first Admin on an empty database
+enc0re promote-admin NAME      promote an existing active account to Admin
 enc0re catalog-refresh         refresh the catalog projection now
 enc0re reparse [--unresolved]  match stored sightings again (after a parser fix)
 """
@@ -85,9 +87,11 @@ def cmd_worker(args) -> int:
     return 0
 
 
-def cmd_create_manager(args) -> int:
+def cmd_create_user(args) -> int:
     from sqlalchemy import func, select
 
+    from enc0re import activity
+    from enc0re.auth.access import lock_member_access
     from enc0re.auth.passwords import hash_password, password_problem
     from enc0re.db import session_scope
     from enc0re.models import User
@@ -96,28 +100,66 @@ def cmd_create_manager(args) -> int:
     if problem := password_problem(password):
         print(problem, file=sys.stderr)
         return 2
+    password_hash = hash_password(password)
     with session_scope() as db:
+        lock_member_access(db)
         exists = db.scalar(
             select(User.id).where(func.lower(User.username) == args.username.lower())
         )
         if exists:
             print(f"user {args.username!r} already exists", file=sys.stderr)
             return 1
-        db.add(User(username=args.username, password_hash=hash_password(password), role="manager"))
-    print(f"manager {args.username!r} created")
+        empty = db.scalar(select(User.id).limit(1)) is None
+        role = "admin" if empty or args.command == "create-admin" else "manager"
+        user = User(username=args.username, password_hash=password_hash, role=role)
+        db.add(user)
+        if user.is_admin:
+            db.flush()
+            activity.record(db, None, "member.admin_created", activity.member_target(user))
+    print(f"{role} {args.username!r} created")
+    return 0
+
+
+def cmd_promote_admin(args) -> int:
+    from sqlalchemy import func, select
+
+    from enc0re import activity
+    from enc0re.auth.access import lock_member_access, set_member_access
+    from enc0re.db import session_scope
+    from enc0re.models import User
+
+    with session_scope() as db:
+        lock_member_access(db)
+        user = db.scalar(select(User).where(func.lower(User.username) == args.username.lower()))
+        if user is None or not user.is_active:
+            print(f"no active account {args.username!r}", file=sys.stderr)
+            return 1
+        if not user.is_admin:
+            activity.record(
+                db,
+                None,
+                "member.role_changed",
+                activity.member_target(user),
+                changes={"role": [user.role, "admin"]},
+            )
+            set_member_access(db, user, role="admin", active=True)
+        username = user.username
+    print(f"{username!r} is an Admin")
     return 0
 
 
 def cmd_reset_two_factor(args) -> int:
-    """For a manager who lost their device with nobody else to reset it."""
+    """Recover an account when no Admin is available to reset it."""
     from sqlalchemy import func, select
 
+    from enc0re.auth.access import lock_member_access
     from enc0re.auth.sessions import end_all_sessions
     from enc0re.auth.totp import turn_off
     from enc0re.db import session_scope
     from enc0re.models import User
 
     with session_scope() as db:
+        lock_member_access(db)
         user = db.scalar(select(User).where(func.lower(User.username) == args.username.lower()))
         if user is None:
             print(f"no user {args.username!r}", file=sys.stderr)
@@ -218,9 +260,13 @@ def main(argv: list[str] | None = None) -> int:
         )
     web.set_defaults(func=cmd_web)
     worker.set_defaults(func=cmd_worker)
-    cm = sub.add_parser("create-manager")
-    cm.add_argument("username")
-    cm.set_defaults(func=cmd_create_manager)
+    for command in ("create-admin", "create-manager"):
+        create = sub.add_parser(command)
+        create.add_argument("username")
+        create.set_defaults(func=cmd_create_user)
+    promote = sub.add_parser("promote-admin")
+    promote.add_argument("username")
+    promote.set_defaults(func=cmd_promote_admin)
     r2 = sub.add_parser("reset-two-factor", help="turn off a member's two-factor login")
     r2.add_argument("username")
     r2.set_defaults(func=cmd_reset_two_factor)

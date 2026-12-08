@@ -6,10 +6,11 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from enc0re import forum
+from enc0re import activity, forum
+from enc0re.auth.access import lock_member_access
 from enc0re.auth.links import consume_link, find_usable_link
 from enc0re.auth.passwords import (
     hash_password,
@@ -22,6 +23,7 @@ from enc0re.auth.totp import check_second_factor, create_challenge, find_challen
 from enc0re.avatars import avatar_url
 from enc0re.config import get_config
 from enc0re.models import User
+from enc0re.models.users import InviteRole, Role
 from enc0re.settings import get_setting, nav_hidden, set_setting
 from enc0re.theming import appearance
 from enc0re.tools import acknowledgments as tools_acknowledgments
@@ -32,14 +34,13 @@ from enc0re.web.deps import CurrentSession, CurrentUser, Db
 
 router = APIRouter(tags=["auth"])
 
-SETUP_LOCK_ID = 7_340_002
 USERNAME_PATTERN = r"^[A-Za-z0-9_.-]{2,64}$"
 
 
 class UserOut(BaseModel):
     id: int
     username: str
-    role: str
+    role: Role
     avatar_url: str | None = None
 
 
@@ -198,9 +199,9 @@ def _check_limit(limiter, key: str) -> None:
 
 @router.post("/setup", response_model=MeOut, status_code=status.HTTP_201_CREATED)
 def first_run_setup(body: SetupIn, db: Db, response: Response) -> MeOut:
-    """Create the first manager. Disabled once any user exists."""
+    """Create the first Admin. Disabled once any user exists."""
     # Serialize concurrent setup attempts; the loser sees needs_setup == False.
-    db.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": SETUP_LOCK_ID})
+    lock_member_access(db)
     if not _needs_setup(db):
         raise HTTPException(status.HTTP_409_CONFLICT, "Setup has already been completed.")
     expected = get_config().setup_token
@@ -210,9 +211,10 @@ def first_run_setup(body: SetupIn, db: Db, response: Response) -> MeOut:
         )
     if problem := password_problem(body.password):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
-    user = User(username=body.username, password_hash=hash_password(body.password), role="manager")
+    user = User(username=body.username, password_hash=hash_password(body.password), role="admin")
     db.add(user)
     db.flush()
+    activity.record(db, None, "member.admin_created", activity.member_target(user))
     set_setting(db, "group.name", body.group_name.strip(), actor_id=user.id)
     token, session = create_session(db, user, get_config().session_days)
     db.commit()
@@ -235,9 +237,14 @@ def login(body: LoginIn, request: Request, db: Db, response: Response) -> MeOut 
     address = _client(request)
     _check_limit(limiter, address)
     user = db.scalar(select(User).where(func.lower(User.username) == body.username.lower()))
-    ok = verify_password(user.password_hash if user else None, body.password)
+    verified_hash = user.password_hash if user else None
+    ok = verify_password(verified_hash, body.password)
     if not ok or user is None or not user.is_active:
         limiter.fail(address)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username or password.")
+    lock_member_access(db)
+    db.refresh(user)
+    if user.password_hash != verified_hash or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username or password.")
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
@@ -259,6 +266,7 @@ def login_two_factor(body: TwoFactorLoginIn, request: Request, db: Db, response:
     limiter = request.app.state.login_limiter
     address = _client(request)
     _check_limit(limiter, address)
+    lock_member_access(db)
     challenge = find_challenge(db, body.challenge)
     if challenge is None:
         db.commit()  # keep the deletion of a spent or expired challenge
@@ -290,12 +298,12 @@ def logout(db: Db, session: CurrentSession, _user: CurrentUser, response: Respon
 
 # ---------------------------------------------------------------- one-time links
 
-LINK_GONE = "This link is invalid, already used, or expired. Ask a manager for a new one."
+LINK_GONE = "This link is invalid, already used, or expired. Ask staff for a new one."
 
 
 class LinkInfoOut(BaseModel):
     kind: str
-    role: str | None
+    role: InviteRole | None
     username: str | None
     group_name: str
 
@@ -325,6 +333,7 @@ def link_info(token: str, db: Db) -> LinkInfoOut:
 def accept_invite(token: str, body: AcceptInviteIn, db: Db, response: Response) -> MeOut:
     if problem := password_problem(body.password):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
+    lock_member_access(db)
     link = consume_link(db, token, "invite")
     if link is None:
         raise HTTPException(status.HTTP_410_GONE, LINK_GONE)
@@ -358,6 +367,7 @@ def reset_password(
 ) -> MeOut | ChallengeOut:
     if problem := password_problem(body.password):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
+    lock_member_access(db)
     link = consume_link(db, token, "password_reset")
     if link is None:
         raise HTTPException(status.HTTP_410_GONE, LINK_GONE)

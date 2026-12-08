@@ -197,7 +197,7 @@ def required_level(db: Session) -> str:
 
 
 def required_for(user: User, level: str) -> bool:
-    return level == "everyone" or (level == "managers" and user.is_manager)
+    return level == "everyone" or (level == "managers" and user.is_staff)
 
 
 def setup_required(db: Session, user: User) -> bool:

@@ -50,7 +50,7 @@ def test_worker_status_reports_pass_and_heartbeat(client, db, monkeypatch):
 
 
 def test_catalog_reports_when_refresh_holds_the_lock(client, db):
-    make_user(db, "manager", role="manager")
+    make_user(db, "manager", role="admin")
     login(client, "manager")
     queued = client.post("/api/catalog/refresh")
     assert queued.status_code == 202

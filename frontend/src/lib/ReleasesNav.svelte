@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	// Sub-navigation of the Releases pages. Members see only the list, so they get none.
 	import { page } from '$app/state';
 	import { session } from '#lib/session.svelte.ts';
@@ -12,7 +13,7 @@
 	];
 </script>
 
-{#if session.info?.user?.role === 'manager'}
+{#if isStaff(session.info?.user?.role)}
 	<nav aria-label="Releases" class="subnav">
 		{#each LINKS as link (link.href)}
 			<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}

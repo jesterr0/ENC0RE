@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	// The member's own contribution; managers also get every member's standing.
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -17,7 +18,7 @@
 	import Select from '#lib/components/Select.svelte';
 	import { session } from '#lib/session.svelte.ts';
 
-	const manager = $derived(session.info?.user?.role === 'manager');
+	const manager = $derived(isStaff(session.info?.user?.role));
 	let mine = $state<ContributionMember | null>(null);
 	let members = $state<ContributionSummary[]>([]);
 	let selected = $state<ContributionMember | null>(null);

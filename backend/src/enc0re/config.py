@@ -23,7 +23,7 @@ class Config(BaseSettings):
     # See docs/decisions/0001-catalog-boundary.md for the tables read.
     catalog_database_url: str = ""
 
-    # Empty disables browser setup; the local create-manager command remains available.
+    # Empty disables browser setup; the local create-admin command remains available.
     setup_token: str = ""
 
     # Session cookie. Set secure_cookies=false only for plain-http local development.

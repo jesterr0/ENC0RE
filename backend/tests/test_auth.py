@@ -63,11 +63,11 @@ def test_fresh_install_needs_setup(client):
     }
 
 
-def test_first_run_setup_creates_logged_in_manager(client):
+def test_first_run_setup_creates_logged_in_admin(client):
     r = client.post("/api/setup", json=setup_body(), headers=ANON)
     assert r.status_code == 201, r.text
     body = r.json()
-    assert body["user"]["role"] == "manager"
+    assert body["user"]["role"] == "admin"
     assert body["group_name"] == "Test Group"
 
     me = client.get("/api/session").json()

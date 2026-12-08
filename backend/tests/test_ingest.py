@@ -31,7 +31,7 @@ def batch(*items, checkpoint=None, contract="1.0") -> dict:
 
 @pytest.fixture
 def manager(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     return client
 

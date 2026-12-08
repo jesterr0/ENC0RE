@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// One title: its details, what is claimed and released (every season), a
 	// Claim button (claims always go through ClaimDialog, the only place a season
@@ -36,11 +37,12 @@
 	let claimDialog: ClaimDialog;
 	let deleteDialog: ClaimDeleteDialog;
 	let blockDialog: BlockDialog;
-	const isManager = $derived(session.info?.user?.role === 'manager');
+	const isManager = $derived(isStaff(session.info?.user?.role));
 	const me = $derived(session.info?.user?.username);
 	// Owners change their own active claims; managers anyone's (the API decides too).
 	const canEdit = (c: ClaimInfo) => c.state === 'active' && (c.member === me || isManager);
-	const canDelete = (c: ClaimInfo) => isManager || (c.member === me && c.state !== 'completed');
+	const canDelete = (c: ClaimInfo) =>
+		c.state === 'completed' ? isAdmin(session.info?.user?.role) : isManager || c.member === me;
 
 	async function reload() {
 		try {

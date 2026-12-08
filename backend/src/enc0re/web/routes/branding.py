@@ -15,7 +15,7 @@ from enc0re.branding import (
     store_image,
 )
 from enc0re.settings import set_setting
-from enc0re.web.deps import Db, Manager
+from enc0re.web.deps import Admin, Db
 
 router = APIRouter(tags=["branding"])
 
@@ -52,7 +52,7 @@ def get_branding(db: Db) -> BrandingOut:
 
 
 @router.patch("/branding", response_model=BrandingOut)
-def update_branding(body: BrandingPatch, db: Db, manager: Manager) -> BrandingOut:
+def update_branding(body: BrandingPatch, db: Db, manager: Admin) -> BrandingOut:
     keys = ("branding.site_name", "branding.palette", "branding.default_scheme")
     with activity.watch_settings(db, manager, "settings.branding", keys):
         _apply_branding(body, db, manager)
@@ -60,7 +60,7 @@ def update_branding(body: BrandingPatch, db: Db, manager: Manager) -> BrandingOu
     return BrandingOut(**branding(db))
 
 
-def _apply_branding(body: BrandingPatch, db: Db, manager: Manager) -> None:
+def _apply_branding(body: BrandingPatch, db: Db, manager: Admin) -> None:
     if "site_name" in body.model_fields_set:
         name = body.site_name.strip() if body.site_name else None
         set_setting(db, "branding.site_name", name or None, actor_id=manager.id)
@@ -87,7 +87,7 @@ async def upload_body(request: Request, kind: ImageKind) -> bytes:
 
 @router.put("/branding/{kind}", response_model=BrandingOut)
 def upload_image(
-    kind: ImageKind, db: Db, manager: Manager, data: bytes = Depends(upload_body)
+    kind: ImageKind, db: Db, manager: Admin, data: bytes = Depends(upload_body)
 ) -> BrandingOut:
     """Body: the image bytes. The type is detected from the bytes, not the headers."""
     try:
@@ -100,7 +100,7 @@ def upload_image(
 
 
 @router.delete("/branding/{kind}", response_model=BrandingOut)
-def delete_image(kind: ImageKind, db: Db, manager: Manager) -> BrandingOut:
+def delete_image(kind: ImageKind, db: Db, manager: Admin) -> BrandingOut:
     remove_image(db, kind, manager.id)
     activity.record(db, manager, "settings.branding_image", ("site", None, kind), change="removed")
     db.commit()

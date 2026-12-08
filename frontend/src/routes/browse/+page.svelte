@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
@@ -195,7 +196,7 @@
 		/>
 	{/if}
 
-	{#if status && session.info?.user?.role === 'manager'}
+	{#if status && isStaff(session.info?.user?.role)}
 		<section class="card sync" aria-labelledby="sync-heading">
 			<h2 id="sync-heading">Catalog</h2>
 			<p class="muted">

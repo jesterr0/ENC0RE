@@ -47,7 +47,7 @@ def setup(client, db):
             CatalogSeason(series_id=1399, season_number=1),
         ]
     )
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     ann = make_user(db, "ann")
     claim = Claim(
         member_id=ann.id,

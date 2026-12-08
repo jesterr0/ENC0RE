@@ -36,7 +36,7 @@ from enc0re.tools import (
     reorder,
     update_tool,
 )
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.deps import Admin, CurrentUser, Db, Manager
 
 router = APIRouter(prefix="/tools", tags=["tools"])
 
@@ -77,12 +77,12 @@ def _settings(db: Db) -> SettingsOut:
 
 
 @router.get("/settings", response_model=SettingsOut)
-def get_settings(db: Db, _manager: Manager) -> SettingsOut:
+def get_settings(db: Db, _manager: Admin) -> SettingsOut:
     return _settings(db)
 
 
 @router.patch("/settings", response_model=SettingsOut)
-def patch_settings(body: SettingsPatch, db: Db, manager: Manager) -> SettingsOut:
+def patch_settings(body: SettingsPatch, db: Db, manager: Admin) -> SettingsOut:
     keys = ("tools.enabled", "tools.acknowledgments")
     with activity.watch_settings(db, manager, "settings.tools", keys):
         for name in ("enabled", "acknowledgments"):
@@ -179,7 +179,7 @@ def counts(db: Db, member_id: int) -> CountsOut:
 def get_tools(
     db: Db, user: CurrentUser, q: str = Query(default="", max_length=MAX_QUERY)
 ) -> ToolsOut:
-    manager = user.is_manager
+    manager = user.is_staff
     acks = acknowledgments(db)
     views = list_tools(db, user.id, q, counts=manager and acks)
     return ToolsOut(

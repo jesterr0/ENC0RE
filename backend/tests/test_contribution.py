@@ -318,7 +318,7 @@ def test_enable_with_backfill_and_views(client, db, world):
     claim(db, world, media_type="tv", season=1)
     bob = make_user(db, "bob")
     bob.created_at = NOW - 365 * DAY
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     db.commit()
     login(client, "boss")
 

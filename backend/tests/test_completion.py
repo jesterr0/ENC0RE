@@ -401,7 +401,7 @@ def test_trusting_a_source_matches_its_waiting_sightings(db, client, claim_id):
     sid = sighting(db, src)
     process_sighting(db, sid)
     db.commit()
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     assert client.patch(f"/api/sources/{src.id}", json={"mode": "trusted"}).status_code == 200
     db.expire_all()

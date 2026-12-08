@@ -1,6 +1,7 @@
 """Members, managers, and their login sessions."""
 
 from datetime import datetime
+from typing import Literal, get_args
 
 from sqlalchemy import (
     BigInteger,
@@ -16,7 +17,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from enc0re.db import Base
 
-ROLES = ("manager", "member")
+Role = Literal["admin", "manager", "member"]
+InviteRole = Literal["manager", "member"]
+ROLES = get_args(Role)
 
 
 class User(Base):
@@ -56,15 +59,19 @@ class User(Base):
     )
 
     __table_args__ = (
-        CheckConstraint("role IN ('manager', 'member')", name="role"),
+        CheckConstraint("role IN ('admin', 'manager', 'member')", name="role"),
         CheckConstraint("color_scheme IN ('dark', 'light')", name="color_scheme"),
         # Usernames are unique regardless of case.
         Index("uq_app_user_username_lower", func.lower(username), unique=True),
     )
 
     @property
-    def is_manager(self) -> bool:
-        return self.role == "manager"
+    def is_admin(self) -> bool:
+        return self.role == "admin"
+
+    @property
+    def is_staff(self) -> bool:
+        return self.role in ("admin", "manager")
 
     @property
     def two_factor_enabled(self) -> bool:

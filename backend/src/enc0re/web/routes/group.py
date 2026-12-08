@@ -26,7 +26,7 @@ from enc0re.variants import (
     parse_key,
     review_items,
 )
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.deps import Admin, CurrentUser, Db, Manager
 
 router = APIRouter(tags=["group"])
 
@@ -195,7 +195,7 @@ def get_group(db: Db, _user: CurrentUser) -> GroupOut:
 
 
 @router.patch("/group", response_model=GroupOut)
-def update_group(body: GroupPatch, db: Db, manager: Manager) -> GroupOut:
+def update_group(body: GroupPatch, db: Db, manager: Admin) -> GroupOut:
     with activity.watch_settings(db, manager, "settings.group", GROUP_SETTING_KEYS):
         _apply_group(body, db, manager)
     db.commit()
@@ -217,7 +217,7 @@ GROUP_SETTING_KEYS = (
 )
 
 
-def _apply_group(body: GroupPatch, db: Db, manager: Manager) -> None:
+def _apply_group(body: GroupPatch, db: Db, manager: Admin) -> None:
     if body.name is not None:
         set_setting(db, "group.name", body.name.strip(), actor_id=manager.id)
     if body.scopes is not None:
@@ -259,7 +259,7 @@ def _apply_group(body: GroupPatch, db: Db, manager: Manager) -> None:
 
 
 @router.post("/variant-profile/preview", response_model=ProfileChangeOut)
-def preview_profile(body: ProfileDef, db: Db, manager: Manager) -> ProfileChangeOut:
+def preview_profile(body: ProfileDef, db: Db, manager: Admin) -> ProfileChangeOut:
     """What applying this profile would do. Changes nothing."""
     change = apply_profile(db, body, manager.id, dry_run=True)
     out = _change_out(db, change)
@@ -268,7 +268,7 @@ def preview_profile(body: ProfileDef, db: Db, manager: Manager) -> ProfileChange
 
 
 @router.put("/variant-profile", response_model=ProfileChangeOut)
-def replace_profile(body: ProfileDef, db: Db, manager: Manager) -> ProfileChangeOut:
+def replace_profile(body: ProfileDef, db: Db, manager: Admin) -> ProfileChangeOut:
     change = apply_profile(db, body, manager.id)
     activity.record(
         db,
@@ -306,7 +306,7 @@ class TryNameOut(BaseModel):
 
 
 @router.post("/variant-profile/try", response_model=TryNameOut)
-def try_name(body: TryNameIn, db: Db, _manager: Manager) -> TryNameOut:
+def try_name(body: TryNameIn, db: Db, _manager: Admin) -> TryNameOut:
     """Read a release name the way matching would, against the current profile or a
     draft, so a manager can check labels and aliases before saving. Reads the
     whole name: the real matcher also skips the title once it knows it."""

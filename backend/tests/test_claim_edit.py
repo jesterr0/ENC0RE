@@ -158,14 +158,14 @@ def test_owner_deletes_own_claim(client, db):
     assert claim(client, MOVIE).status_code == 201
 
 
-def test_completed_claims_are_for_managers_to_delete(client, db):
+def test_completed_claims_are_for_admins_to_delete(client, db):
     as_member(client, db)
     cid = claim(client, MOVIE).json()["id"]
     db.execute(Claim.__table__.update().where(Claim.id == cid).values(state="completed"))
     db.commit()
     r = client.delete(f"/api/claims/{cid}")
     assert r.status_code == 409 and r.json()["detail"]["code"] == "completed"
-    switch(client, db, "boss", "manager")
+    switch(client, db, "boss", "admin")
     assert client.delete(f"/api/claims/{cid}").status_code == 204
     entry = db.scalar(select(ActivityEntry).where(ActivityEntry.action == "claim.deleted"))
     assert entry.details["owner"] == "ann" and entry.details["state"] == "completed"

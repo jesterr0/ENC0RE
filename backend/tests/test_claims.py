@@ -96,7 +96,7 @@ def test_concurrent_claims_yield_one_owner(client, db, catalog):
 def test_limit_holds_under_parallel_requests(client, db, catalog):
     from enc0re.web.app import create_app
 
-    as_member(client, db, "boss", role="manager")
+    as_member(client, db, "boss", role="admin")
     assert client.patch("/api/group", json={"active_limit": 2}).status_code == 200
     make_user(db, "greedy")
     with TestClient(create_app()) as c:
@@ -115,7 +115,7 @@ def test_limit_holds_under_parallel_requests(client, db, catalog):
 
 
 def test_limit_and_unlimited(client, db, catalog):
-    as_member(client, db, "boss", role="manager")
+    as_member(client, db, "boss", role="admin")
     client.patch("/api/group", json={"active_limit": 1})
     assert claim(client, MOVIE).status_code == 201
     r = claim(client, SEASON)
@@ -129,7 +129,7 @@ def test_limit_and_unlimited(client, db, catalog):
 def test_existing_release_warns_then_blocks(client, db, catalog):
     db.add(Release(media_type="movie", tmdb_id=100, variant_key="res=1080p", title_snapshot="x"))
     db.commit()
-    as_member(client, db, "boss", role="manager")
+    as_member(client, db, "boss", role="admin")
 
     check = client.get("/api/claims/check", params=MOVIE).json()
     assert check["needs_confirmation"] is True and check["blocked"] is None
@@ -253,7 +253,7 @@ def test_describe_seasons(numbers, text):
 
 
 def test_season_only_group(client, db, catalog):
-    as_member(client, db, "boss", role="manager")
+    as_member(client, db, "boss", role="admin")
     client.patch("/api/group", json={"scopes": ["season"]})
     r = claim(client, MOVIE)
     assert r.status_code == 422 and r.json()["detail"]["code"] == "scope_disabled"

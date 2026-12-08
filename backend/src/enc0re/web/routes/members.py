@@ -10,14 +10,13 @@ from sqlalchemy.orm import aliased
 
 from enc0re import activity
 from enc0re.auth import totp
+from enc0re.auth.access import has_other_active_admin, set_member_access
 from enc0re.auth.links import (
     INVITE_MAX_DAYS,
     RESET_MAX_HOURS,
     issue_invite,
     issue_password_reset,
 )
-from enc0re.auth.sessions import end_all_sessions
-from enc0re.auth.tokens import revoke_all_tokens
 from enc0re.avatars import (
     MAX_AVATAR_BYTES,
     AvatarRejected,
@@ -27,11 +26,10 @@ from enc0re.avatars import (
 )
 from enc0re.labels import assignments
 from enc0re.models import AccessLink, ApiToken, Claim, User
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.models.users import InviteRole, Role
+from enc0re.web.deps import Admin, CurrentUser, Db, Manager, lock_staff_access, require_admin
 
 router = APIRouter(tags=["members"])
-
-Role = Literal["manager", "member"]
 
 
 class AssignmentOut(BaseModel):
@@ -66,14 +64,14 @@ class MemberPatch(BaseModel):
 
 
 class InviteIn(BaseModel):
-    role: Role = "member"
+    role: InviteRole = "member"
     days: int = Field(default=7, ge=1, le=INVITE_MAX_DAYS)
     note: str | None = Field(default=None, max_length=200)
 
 
 class InviteOut(BaseModel):
     id: int
-    role: Role
+    role: InviteRole
     note: str | None
     status: Literal["pending", "used", "revoked", "expired"]
     created_at: datetime
@@ -98,7 +96,7 @@ class ResetIn(BaseModel):
 
 
 @router.get("/members", response_model=list[MemberOut])
-def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
+def list_members(db: Db, manager: Manager) -> list[MemberOut]:
     active_claims = (
         select(func.count())
         .where(Claim.member_id == User.id, Claim.state == "active")
@@ -108,9 +106,7 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
     api_tokens = (
         select(func.count()).where(ApiToken.user_id == User.id).correlate(User).scalar_subquery()
     )
-    rows = db.execute(
-        select(User, active_claims, api_tokens).order_by(func.lower(User.username))
-    ).all()
+    rows = db.execute(select(User, active_claims, api_tokens).order_by(func.lower(User.username)))
     labels = assignments(db)
     level = totp.required_level(db)
     return [
@@ -123,7 +119,7 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
             last_login_at=u.last_login_at,
             active_claims=n,
             avatar_url=avatar_url(u),
-            api_tokens=t,
+            api_tokens=t if manager.is_admin else 0,
             labels=[AssignmentOut(**vars(a)) for a in labels.get(u.id, [])],
             two_factor_enabled=u.two_factor_enabled,
             two_factor_required=totp.required_for(u, level),
@@ -132,56 +128,47 @@ def list_members(db: Db, _manager: Manager) -> list[MemberOut]:
     ]
 
 
-def _other_active_managers(db: Db, user_id: int) -> int:
-    return db.scalar(
-        select(func.count()).where(
-            User.role == "manager", User.is_active.is_(True), User.id != user_id
-        )
-    )
-
-
 @router.patch("/members/{user_id}", response_model=MemberOut)
 def update_member(user_id: int, body: MemberPatch, db: Db, manager: Manager) -> MemberOut:
-    # Lock managers so two concurrent demotions cannot both pass the last-manager check.
-    db.execute(select(User.id).where(User.role == "manager").with_for_update())
+    lock_staff_access(db, manager)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
-
-    loses_manager = (
-        user.role == "manager"
+    if body.role is not None or user.is_staff:
+        require_admin(manager)
+    role = body.role if body.role is not None else user.role
+    active = body.is_active if body.is_active is not None else user.is_active
+    if (
+        user.is_admin
         and user.is_active
-        and (body.role == "member" or body.is_active is False)
-    )
-    if loses_manager and _other_active_managers(db, user.id) == 0:
+        and (role != "admin" or not active)
+        and not (has_other_active_admin(db, user))
+    ):
         raise HTTPException(
-            status.HTTP_409_CONFLICT, "The group must keep at least one active manager."
+            status.HTTP_409_CONFLICT, "The group must keep at least one active Admin."
         )
 
     target = activity.member_target(user)
-    if body.role is not None and body.role != user.role:
+    if role != user.role:
         activity.record(
-            db, manager, "member.role_changed", target, changes={"role": [user.role, body.role]}
+            db, manager, "member.role_changed", target, changes={"role": [user.role, role]}
         )
-        user.role = body.role
-    if body.is_active is not None and body.is_active != user.is_active:
-        action = "member.reactivated" if body.is_active else "member.deactivated"
+    if active != user.is_active:
+        action = "member.reactivated" if active else "member.deactivated"
         activity.record(db, manager, action, target)
-    if body.is_active is not None:
-        user.is_active = body.is_active
-        if not body.is_active:
-            end_all_sessions(db, user.id)
-            revoke_all_tokens(db, user.id)
+    set_member_access(db, user, role=role, active=active)
     db.commit()
     return next(m for m in list_members(db, manager) if m.id == user.id)
 
 
 @router.delete("/members/{user_id}/avatar", response_model=MemberOut)
 def delete_member_avatar(user_id: int, db: Db, manager: Manager) -> MemberOut:
-    """Managers can remove any member's avatar (for example an unsuitable one)."""
+    lock_staff_access(db, manager)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
+    if user.is_staff:
+        require_admin(manager)
     remove_avatar(db, user)
     activity.record(db, manager, "member.avatar_removed", activity.member_target(user))
     db.commit()
@@ -242,7 +229,9 @@ def delete_avatar(db: Db, user: CurrentUser) -> AvatarOut:
     response_model=IssuedLinkOut,
     status_code=status.HTTP_201_CREATED,
 )
-def create_password_reset(user_id: int, body: ResetIn, db: Db, manager: Manager) -> IssuedLinkOut:
+def create_password_reset(user_id: int, body: ResetIn, db: Db, manager: Admin) -> IssuedLinkOut:
+    lock_staff_access(db, manager)
+    require_admin(manager)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
@@ -262,16 +251,19 @@ def create_password_reset(user_id: int, body: ResetIn, db: Db, manager: Manager)
 
 
 @router.get("/invites", response_model=list[InviteOut])
-def list_invites(db: Db, _manager: Manager) -> list[InviteOut]:
+def list_invites(db: Db, manager: Manager) -> list[InviteOut]:
     creator, redeemer = aliased(User), aliased(User)
-    rows = db.execute(
+    query = (
         select(AccessLink, creator.username, redeemer.username)
         .outerjoin(creator, creator.id == AccessLink.created_by_id)
         .outerjoin(redeemer, redeemer.id == AccessLink.used_by_id)
         .where(AccessLink.kind == "invite")
         .order_by(AccessLink.created_at.desc())
         .limit(200)
-    ).all()
+    )
+    if not manager.is_admin:
+        query = query.where(AccessLink.role == "member")
+    rows = db.execute(query)
     now = datetime.now(UTC)
     return [
         InviteOut(
@@ -290,6 +282,9 @@ def list_invites(db: Db, _manager: Manager) -> list[InviteOut]:
 
 @router.post("/invites", response_model=IssuedLinkOut, status_code=status.HTTP_201_CREATED)
 def create_invite(body: InviteIn, db: Db, manager: Manager) -> IssuedLinkOut:
+    lock_staff_access(db, manager)
+    if body.role == "manager":
+        require_admin(manager)
     note = body.note.strip() if body.note else None
     issued = issue_invite(db, role=body.role, days=body.days, created_by=manager, note=note or None)
     db.flush()
@@ -309,9 +304,12 @@ def create_invite(body: InviteIn, db: Db, manager: Manager) -> IssuedLinkOut:
 
 @router.post("/invites/{invite_id}/revoke", status_code=status.HTTP_204_NO_CONTENT)
 def revoke_invite(invite_id: int, db: Db, manager: Manager) -> None:
+    lock_staff_access(db, manager)
     link = db.get(AccessLink, invite_id)
     if link is None or link.kind != "invite":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Invite not found.")
+    if link.role == "manager":
+        require_admin(manager)
     if link.used_at is None and link.revoked_at is None:
         link.revoked_at = datetime.now(UTC)
         activity.record(

@@ -33,7 +33,7 @@ from enc0re.forum import (
 from enc0re.markdown import render
 from enc0re.models import ForumCategory, ForumTopic, User
 from enc0re.settings import get_setting, set_setting
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.deps import Admin, CurrentUser, Db, Manager
 
 router = APIRouter(prefix="/forum", tags=["forum"])
 
@@ -73,7 +73,7 @@ def get_settings(db: Db, _manager: Manager) -> SettingsOut:
 
 
 @router.patch("/settings", response_model=SettingsOut)
-def patch_settings(body: SettingsPatch, db: Db, manager: Manager) -> SettingsOut:
+def patch_settings(body: SettingsPatch, db: Db, manager: Admin) -> SettingsOut:
     with activity.watch_settings(db, manager, "settings.forum", ("forum.enabled",)):
         if body.enabled is not None:
             set_setting(db, "forum.enabled", body.enabled, actor_id=manager.id)

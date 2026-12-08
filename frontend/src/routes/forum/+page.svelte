@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// Forum (docs/scope/forum.md): the categories a member can see, with counts,
 	// the last post and how many topics have new posts.
@@ -9,7 +10,7 @@
 	import { setUnread } from '#lib/forum.ts';
 	import { session } from '#lib/session.svelte.ts';
 
-	const manager = $derived(session.info?.user?.role === 'manager');
+	const manager = $derived(isStaff(session.info?.user?.role));
 	let data = $state<ForumCategories | null>(null);
 	let error = $state<string | null>(null);
 	let q = $state('');

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// The signed-in header: brand, the main navigation grouped into menus, the
 	// scheme switch and the account menu. From 64rem the groups are drop-down
@@ -46,7 +47,7 @@
 		if (!info?.user) return [];
 		const path = page.url.pathname;
 		// Links a manager hid from members (Settings → Navigation); managers see them all.
-		const hidden = new Set<HideableItem>(info.user.role === 'manager' ? [] : info.nav_hidden);
+		const hidden = new Set<HideableItem>(isStaff(info.user.role) ? [] : info.nav_hidden);
 		const shown = (key: HideableItem) => !hidden.has(key);
 		const at = (href: string) => path === href;
 		const under = (href: string) => path === href || path.startsWith(`${href}/`);
@@ -106,11 +107,16 @@
 		];
 		if (info.forum_enabled && shown('forum')) list.push({ kind: 'link', ...link('/forum', 'Forum', under('/forum'), unread) });
 		if (info.tools_enabled && shown('tools')) list.push({ kind: 'link', ...link('/tools', 'Tools', at('/tools'), tools) });
-		if (info.user.role === 'manager') {
+		if (isStaff(info.user.role)) {
 			list.push({
 				kind: 'group',
 				label: 'Manage',
-				links: [link('/settings/overview', 'Overview'), link('/members', 'Members'), link('/activity', 'Activity'), link('/settings', 'Settings')],
+				links: [
+					link('/settings/overview', 'Overview'),
+					link('/members', 'Members'),
+					link('/activity', 'Activity'),
+					link(isAdmin(info.user.role) ? '/settings' : '/settings/moderation', 'Settings')
+				],
 				sub: {
 					label: 'Releases',
 					links: [

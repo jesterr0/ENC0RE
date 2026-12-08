@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// Operator review: sightings the matcher could not settle on its own.
 	import {
@@ -155,8 +156,8 @@
 	<h1>Releases</h1>
 	<ReleasesNav />
 
-	{#if session.info?.user?.role !== 'manager'}
-		<p class="error">Managers only.</p>
+	{#if !isStaff(session.info?.user?.role)}
+		<p class="error">Staff only.</p>
 	{:else}
 		<form class="filters" onsubmit={filter} role="search" aria-label="Filter sightings">
 			<div class="field">

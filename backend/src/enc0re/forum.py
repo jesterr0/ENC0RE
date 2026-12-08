@@ -90,7 +90,7 @@ def enabled(db: Session) -> bool:
 
 def is_moderator(db: Session, user: User) -> bool:
     """Managers, and members with a "Forum moderator" label (decision 1)."""
-    if user.is_manager:
+    if user.is_staff:
         return True
     return bool(
         db.scalar(

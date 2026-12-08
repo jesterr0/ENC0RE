@@ -25,6 +25,7 @@ CONTRACTS: dict[str, list[str]] = {
         "1.5",
         "1.6",
         "1.7",
+        "1.8",
     ],  # /api/v1, personal API tokens (docs/contracts/read-api.md)
 }
 

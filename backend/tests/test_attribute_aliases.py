@@ -69,7 +69,7 @@ def test_spellings_must_name_one_value():
 
 
 def test_try_a_name_against_a_draft(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     draft = ProfileDef(
         attributes=[

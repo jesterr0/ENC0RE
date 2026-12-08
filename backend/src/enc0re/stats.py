@@ -259,4 +259,4 @@ def years(db: Session) -> list[int]:
 
 
 def points_visible(db: Session, user: User) -> bool:
-    return user.is_manager and contribution.enabled(db)
+    return user.is_staff and contribution.enabled(db)

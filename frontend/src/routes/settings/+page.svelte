@@ -131,7 +131,7 @@
 				<label for="require-two-factor">Require two-factor login</label>
 				<Select id="require-two-factor" bind:value={requireTwoFactor} options={[
 					{ value: 'off', label: 'Off (members choose)' },
-					{ value: 'managers', label: 'Managers' },
+					{ value: 'managers', label: 'Staff (Admins and Managers)' },
 					{ value: 'everyone', label: 'Everyone' }
 				]} />
 			</div>

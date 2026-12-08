@@ -4,6 +4,7 @@
 		api,
 		type ApiToken,
 		type Invite,
+		type InviteRole,
 		type IssuedLink,
 		type Member,
 		type MemberLabel,
@@ -16,13 +17,21 @@
 	import Tags from '@lucide/svelte/icons/tags';
 	import IssuedLinkNotice from '#lib/IssuedLinkNotice.svelte';
 	import Modal from '#lib/components/Modal.svelte';
-	import { session } from '#lib/session.svelte.ts';
+	import { isAdmin, isPolicyLabel, isStaff } from '#lib/permissions.ts';
+	import { loadSession, session } from '#lib/session.svelte.ts';
 	import Select from '#lib/components/Select.svelte';
 
-	const ROLES: { value: Role; label: string }[] = [
-		{ value: 'member', label: 'Member' },
-		{ value: 'manager', label: 'Manager' }
+	const INVITE_ROLES: { value: InviteRole; label: string }[] = [
+		{ value: 'manager', label: 'Manager' },
+		{ value: 'member', label: 'Member' }
 	];
+
+	const ROLES: { value: Role; label: string }[] = [
+		{ value: 'admin', label: 'Admin' },
+		...INVITE_ROLES
+	];
+	const admin = $derived(isAdmin(session.info?.user?.role));
+	const staff = $derived(isStaff(session.info?.user?.role));
 
 	let members = $state<Member[]>([]);
 	// Every label, hidden ones included (managers), in display order.
@@ -55,7 +64,7 @@
 	}
 
 	$effect(() => {
-		reload();
+		if (staff) reload();
 	});
 
 	async function act(fn: () => Promise<unknown>) {
@@ -66,7 +75,7 @@
 			error = (e as Error).message;
 		}
 		// Also after a refusal, so controls show what the server kept.
-		await reload();
+		if (staff) await reload();
 	}
 
 	function createInvite(event: SubmitEvent) {
@@ -75,7 +84,7 @@
 		const form = new FormData(formEl);
 		act(async () => {
 			const link = await api.createInvite(
-				form.get('role') as Role,
+				(form.get('role') ?? 'member') as InviteRole,
 				Number(form.get('days')),
 				String(form.get('note') ?? '')
 			);
@@ -100,11 +109,18 @@
 	}
 
 	function setRole(member: Member, role: Role) {
-		act(() => api.updateMember(member.id, { role }));
+		updateAccess(member, { role });
 	}
 
 	function setActive(member: Member, is_active: boolean) {
-		act(() => api.updateMember(member.id, { is_active }));
+		updateAccess(member, { is_active });
+	}
+
+	function updateAccess(member: Member, patch: Parameters<typeof api.updateMember>[1]) {
+		act(async () => {
+			await api.updateMember(member.id, patch);
+			if (member.id === session.info?.user?.id) await loadSession();
+		});
 	}
 
 	function toggleLabel(member: Member, labelId: number, on: boolean) {
@@ -156,169 +172,183 @@
 <main>
 	<h1>Members</h1>
 
-	{#if error}<p class="error" role="alert">{error}</p>{/if}
-	{#if issued}
-		<IssuedLinkNotice link={issued.link} label={issued.label} ondismiss={() => (issued = null)} />
-	{/if}
-
-	<section aria-labelledby="invite-heading" class="card">
-		<h2 id="invite-heading">Invite someone</h2>
-		<form class="row" onsubmit={createInvite}>
-			<div class="field">
-				<label for="invite-role">Role</label>
-				<Select id="invite-role" name="role" value="member" options={ROLES} />
-			</div>
-			<div class="field">
-				<label for="invite-days">Expires after (days)</label>
-				<input id="invite-days" name="days" type="number" inputmode="numeric" min="1" max="30"
-					value="7" required />
-			</div>
-			<div class="field grow">
-				<label for="invite-note">Note (who it's for)</label>
-				<input id="invite-note" name="note" maxlength="200" autocomplete="off" />
-			</div>
-			<button type="submit">Create invite link</button>
-		</form>
-
-		<div class="invites-head">
-			<h3>Invites</h3>
-			<label class="inline">
-				<input type="checkbox" bind:checked={showClosedInvites} /> Show used, revoked, and expired
-			</label>
-		</div>
-		{#if visibleInvites.length === 0}
-			<p class="muted">No {showClosedInvites ? '' : 'pending '}invites.</p>
-		{:else}
-			<ul class="invites">
-				{#each visibleInvites as invite (invite.id)}
-					<li>
-						<span class="badge">{invite.role}</span>
-						<span>{invite.note ?? 'No note'}</span>
-						<span class="muted">
-							{#if invite.status === 'pending'}
-								expires {when(invite.expires_at)}
-							{:else if invite.status === 'used'}
-								used by {invite.used_by}
-							{:else}
-								{invite.status}
-							{/if}
-						</span>
-						{#if invite.status === 'pending'}
-							<button class="secondary small" onclick={() => act(() => api.revokeInvite(invite.id))}>
-								Revoke
-							</button>
-						{/if}
-					</li>
-				{/each}
-			</ul>
+	{#if !staff}
+		<p class="error">Staff only.</p>
+	{:else}
+		{#if error}<p class="error" role="alert">{error}</p>{/if}
+		{#if issued}
+			<IssuedLinkNotice link={issued.link} label={issued.label} ondismiss={() => (issued = null)} />
 		{/if}
-	</section>
 
-	<section aria-labelledby="members-heading">
-		<h2 id="members-heading">Members</h2>
-		<!-- Focusable so keyboard users can scroll a wide table (responsive-table guide). -->
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="members-heading">
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">Username</th>
-						<th scope="col">Role</th>
-						<th scope="col">Labels</th>
-						<th scope="col">Active claims</th>
-						<th scope="col">Last sign-in</th>
-						<th scope="col">API tokens</th>
-						<th scope="col"><Hint text="Two-factor login"><abbr>2FA</abbr></Hint></th>
-						<th scope="col">Status</th>
-						<th scope="col"><span class="visually-hidden">Actions</span></th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each members as m (m.id)}
-						<tr class:inactive={!m.is_active}>
-							<th scope="row">
-								<span class="who">
-									<Avatar url={m.avatar_url} name={m.username} size={28} />
-									<span>{m.username}{#if m.id === session.info?.user?.id}{' '}<span class="muted">(you)</span>{/if}</span>
-								</span>
-							</th>
-							<td data-label="Role">
-								<!-- Re-created on reload, so a refused change shows the kept role. -->
-								{#key m}
-									<Select aria-label={`Role for ${m.username}`} value={m.role} options={ROLES}
-										onchange={(role) => setRole(m, role)} />
-								{/key}
-							</td>
-							<td data-label="Labels">
-								<div class="labels">
-									{#each m.labels as a (a.label_id)}
-										{@const label = labelById.get(a.label_id)}
-										{#if label}
-											<Hint text={`Added by ${a.assigned_by ?? 'a former member'} on ${when(a.assigned_at)}`}
-												><LabelChip {label} /></Hint>
-										{/if}
-									{/each}
-									{#if labels.length}
-										<DropdownMenu.Root>
-											<Hint text="Edit labels">{#snippet trigger(props)}<DropdownMenu.Trigger {...props} class="label-edit" aria-label={`Labels for ${m.username}`}
-												><Tags class="size-4" aria-hidden="true" /></DropdownMenu.Trigger>{/snippet}</Hint>
-											<DropdownMenu.Content align="start" class="member-labels-menu min-w-48">
-												<DropdownMenu.Label class="text-(--muted)">Labels for {m.username}</DropdownMenu.Label>
-												{#each labels as label (label.id)}
-													{@const has = m.labels.some((a) => a.label_id === label.id)}
-													<DropdownMenu.CheckboxItem checked={has}
-														disabled={!has && m.labels.length >= maxPerMember}
-														onCheckedChange={(on) => toggleLabel(m, label.id, on)}>
-														<LabelChip {label} />
-													</DropdownMenu.CheckboxItem>
-												{/each}
-											</DropdownMenu.Content>
-										</DropdownMenu.Root>
-									{/if}
-								</div>
-							</td>
-							<td data-label="Active claims">{m.active_claims}</td>
-							<td data-label="Last sign-in">{when(m.last_login_at)}</td>
-							<td data-label="API tokens">
-								{#if m.api_tokens > 0}
-									<button class="link" onclick={() => showTokens(m)}
-										aria-label={`${m.username}'s API tokens (${m.api_tokens})`}>{m.api_tokens}</button>
-								{:else}0{/if}
-							</td>
-							<td data-label="2FA">
-								{#if m.two_factor_enabled}On{:else if m.two_factor_required}<span class="error">Required, off</span>{:else}<span class="muted">Off</span>{/if}
-							</td>
-							<td data-label="Status">{m.is_active ? 'Active' : 'Deactivated'}</td>
-							<td class="actions-cell"><div class="actions">
-								<a class="small" href={`/activity?target=member:${m.id}`}
-									aria-label={`Activity about ${m.username}`}>Activity</a>
-								{#if m.is_active}
-									<button class="secondary small" onclick={() => resetPassword(m)}>Reset password</button>
-									<button class="secondary small" onclick={() => setActive(m, false)}>Deactivate</button>
+		<section aria-labelledby="invite-heading" class="card">
+			<h2 id="invite-heading">Invite someone</h2>
+			<form class="row" onsubmit={createInvite}>
+				{#if admin}
+					<div class="field">
+						<label for="invite-role">Role</label>
+						<Select id="invite-role" name="role" value="member" options={INVITE_ROLES} />
+					</div>
+				{/if}
+				<div class="field">
+					<label for="invite-days">Expires after (days)</label>
+					<input id="invite-days" name="days" type="number" inputmode="numeric" min="1" max="30"
+						value="7" required />
+				</div>
+				<div class="field grow">
+					<label for="invite-note">Note (who it's for)</label>
+					<input id="invite-note" name="note" maxlength="200" autocomplete="off" />
+				</div>
+				<button type="submit">Create invite link</button>
+			</form>
+
+			<div class="invites-head">
+				<h3>Invites</h3>
+				<label class="inline">
+					<input type="checkbox" bind:checked={showClosedInvites} /> Show used, revoked, and expired
+				</label>
+			</div>
+			{#if visibleInvites.length === 0}
+				<p class="muted">No {showClosedInvites ? '' : 'pending '}invites.</p>
+			{:else}
+				<ul class="invites">
+					{#each visibleInvites as invite (invite.id)}
+						<li>
+							<span class="badge">{invite.role}</span>
+							<span>{invite.note ?? 'No note'}</span>
+							<span class="muted">
+								{#if invite.status === 'pending'}
+									expires {when(invite.expires_at)}
+								{:else if invite.status === 'used'}
+									used by {invite.used_by}
 								{:else}
-									<button class="secondary small" onclick={() => setActive(m, true)}>Reactivate</button>
+									{invite.status}
 								{/if}
-								{#if m.two_factor_enabled}
-									{#if confirmingReset === m.id}
-										<button class="small" onclick={() => resetTwoFactor(m)}
-											aria-label={`Confirm: reset ${m.username}'s two-factor login and sign them out`}>Reset 2FA and sign out</button>
-										<button class="secondary small" onclick={() => (confirmingReset = null)}>Keep</button>
-									{:else}
-										<button class="secondary small" onclick={() => (confirmingReset = m.id)}
-											aria-label={`Reset ${m.username}'s two-factor login`}>Reset 2FA…</button>
-									{/if}
-								{/if}
-								{#if m.avatar_url}
-									<button class="secondary small" onclick={() => removeAvatar(m)}
-										aria-label={`Remove ${m.username}'s avatar`}>Remove avatar</button>
-								{/if}
-							</div></td>
-						</tr>
+							</span>
+							{#if invite.status === 'pending'}
+								<button class="secondary small" onclick={() => act(() => api.revokeInvite(invite.id))}>
+									Revoke
+								</button>
+							{/if}
+						</li>
 					{/each}
-				</tbody>
-			</table>
-		</div>
-	</section>
+				</ul>
+			{/if}
+		</section>
+
+		<section aria-labelledby="members-heading">
+			<h2 id="members-heading">Members</h2>
+			<!-- Focusable so keyboard users can scroll a wide table (responsive-table guide). -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="members-heading">
+				<table>
+					<thead>
+						<tr>
+							<th scope="col">Username</th>
+							<th scope="col">Role</th>
+							<th scope="col">Labels</th>
+							<th scope="col">Active claims</th>
+							<th scope="col">Last sign-in</th>
+							{#if admin}<th scope="col">API tokens</th>{/if}
+							<th scope="col"><Hint text="Two-factor login"><abbr>2FA</abbr></Hint></th>
+							<th scope="col">Status</th>
+							<th scope="col"><span class="visually-hidden">Actions</span></th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each members as m (m.id)}
+							<tr class:inactive={!m.is_active}>
+								<th scope="row">
+									<span class="who">
+										<Avatar url={m.avatar_url} name={m.username} size={28} />
+										<span>{m.username}{#if m.id === session.info?.user?.id}{' '}<span class="muted">(you)</span>{/if}</span>
+									</span>
+								</th>
+								<td data-label="Role">
+									{#if admin}
+										<!-- Re-created on reload, so a refused change shows the kept role. -->
+										{#key m}
+											<Select aria-label={`Role for ${m.username}`} value={m.role} options={ROLES}
+												onchange={(role) => setRole(m, role)} />
+										{/key}
+									{:else}
+										{ROLES.find((role) => role.value === m.role)?.label}
+									{/if}
+								</td>
+								<td data-label="Labels">
+									<div class="labels">
+										{#each m.labels as a (a.label_id)}
+											{@const label = labelById.get(a.label_id)}
+											{#if label}
+												<Hint text={`Added by ${a.assigned_by ?? 'a former member'} on ${when(a.assigned_at)}`}
+													><LabelChip {label} /></Hint>
+											{/if}
+										{/each}
+										{#if labels.some((label) => admin || !isPolicyLabel(label)) && (admin || m.role === 'member')}
+											<DropdownMenu.Root>
+												<Hint text="Edit labels">{#snippet trigger(props)}<DropdownMenu.Trigger {...props} class="label-edit" aria-label={`Labels for ${m.username}`}
+													><Tags class="size-4" aria-hidden="true" /></DropdownMenu.Trigger>{/snippet}</Hint>
+												<DropdownMenu.Content align="start" class="member-labels-menu min-w-48">
+													<DropdownMenu.Label class="text-(--muted)">Labels for {m.username}</DropdownMenu.Label>
+													{#each labels.filter((label) => admin || !isPolicyLabel(label)) as label (label.id)}
+														{@const has = m.labels.some((a) => a.label_id === label.id)}
+														<DropdownMenu.CheckboxItem checked={has}
+															disabled={!has && m.labels.length >= maxPerMember}
+															onCheckedChange={(on) => toggleLabel(m, label.id, on)}>
+															<LabelChip {label} />
+														</DropdownMenu.CheckboxItem>
+													{/each}
+												</DropdownMenu.Content>
+											</DropdownMenu.Root>
+										{/if}
+									</div>
+								</td>
+								<td data-label="Active claims">{m.active_claims}</td>
+								<td data-label="Last sign-in">{when(m.last_login_at)}</td>
+								{#if admin}
+									<td data-label="API tokens">
+										{#if m.api_tokens > 0}
+											<button class="link" onclick={() => showTokens(m)}
+												aria-label={`${m.username}'s API tokens (${m.api_tokens})`}>{m.api_tokens}</button>
+										{:else}0{/if}
+									</td>
+								{/if}
+								<td data-label="2FA">
+									{#if m.two_factor_enabled}On{:else if m.two_factor_required}<span class="error">Required, off</span>{:else}<span class="muted">Off</span>{/if}
+								</td>
+								<td data-label="Status">{m.is_active ? 'Active' : 'Deactivated'}</td>
+								<td class="actions-cell"><div class="actions">
+									<a class="small" href={`/activity?target=member:${m.id}`}
+										aria-label={`Activity about ${m.username}`}>Activity</a>
+									{#if admin && m.is_active}
+										<button class="secondary small" onclick={() => resetPassword(m)}>Reset password</button>
+									{/if}
+									{#if admin || m.role === 'member'}
+										<button class="secondary small" onclick={() => setActive(m, !m.is_active)}>
+											{m.is_active ? 'Deactivate' : 'Reactivate'}
+										</button>
+									{/if}
+									{#if admin && m.two_factor_enabled}
+										{#if confirmingReset === m.id}
+											<button class="small" onclick={() => resetTwoFactor(m)}
+												aria-label={`Confirm: reset ${m.username}'s two-factor login and sign them out`}>Reset 2FA and sign out</button>
+											<button class="secondary small" onclick={() => (confirmingReset = null)}>Keep</button>
+										{:else}
+											<button class="secondary small" onclick={() => (confirmingReset = m.id)}
+												aria-label={`Reset ${m.username}'s two-factor login`}>Reset 2FA…</button>
+										{/if}
+									{/if}
+									{#if m.avatar_url && (admin || m.role === 'member')}
+										<button class="secondary small" onclick={() => removeAvatar(m)}
+											aria-label={`Remove ${m.username}'s avatar`}>Remove avatar</button>
+									{/if}
+								</div></td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{/if}
 </main>
 
 <Modal bind:open={tokensOpen} title={`API tokens of ${tokensOf?.username ?? ''}`}

@@ -1,21 +1,38 @@
 <script lang="ts">
-	// Settings is a page per tab (Group, Variants, Releases, …), like Releases. The
-	// layout holds the title, the managers-only guard and the tab links; each tab
-	// page loads and saves its own cards.
+	import { page } from '$app/state';
+	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import type { Snippet } from 'svelte';
 	import SettingsNav from '#lib/SettingsNav.svelte';
 	import { session } from '#lib/session.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
+	const admin = $derived(isAdmin(session.info?.user?.role));
+	const links = $derived([
+		{ href: '/settings/overview', label: 'Overview' },
+		...(admin ? [{ href: '/settings', label: 'Group' }] : []),
+		{ href: '/settings/variants', label: 'Variants' },
+		...(admin ? [{ href: '/settings/releases', label: 'Releases' }] : []),
+		{ href: '/settings/jobs', label: 'Jobs' },
+		...(admin || session.info?.forum_enabled
+			? [{ href: '/settings/modules', label: admin ? 'Modules' : 'Forum' }]
+			: []),
+		{ href: '/settings/moderation', label: 'Moderation' },
+		...(admin ? [{ href: '/settings/appearance', label: 'Appearance' }] : [])
+	]);
+	const allowed = $derived(links.some((link) => link.href === page.route.id));
 </script>
 
 <main>
 	<h1>Settings</h1>
-	{#if session.info?.user?.role !== 'manager'}
-		<p class="error">Managers only.</p>
+	{#if !isStaff(session.info?.user?.role)}
+		<p class="error">Staff only.</p>
 	{:else}
-		<SettingsNav />
-		{@render children()}
+		<SettingsNav {links} />
+		{#if allowed}
+			{@render children()}
+		{:else}
+			<p class="error">Admin permission required.</p>
+		{/if}
 	{/if}
 </main>
 

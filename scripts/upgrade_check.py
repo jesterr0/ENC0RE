@@ -445,8 +445,13 @@ def check_upgrade(old_ref: str, admin: str, work: Path) -> int:
     print(f"upgrading {old_version} -> {new_version}")
     new.start_web()  # checks the extensions and migrates before serving
     try:
+        new.cli("promote-admin", "boss")
         api = Api(new.url)
         api.login("boss")
+        check(
+            api.get("/api/session")["user"]["role"] == "admin",
+            "operator can select an Admin",
+        )
         check(api.get("/api/version")["version"] == new_version, "the new core is serving")
         after = views(api, made["dropped"])
         for key in before:

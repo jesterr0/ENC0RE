@@ -200,7 +200,7 @@ def test_recovery_code_works_once(client, db, clock):
 
 
 def test_reset_link_asks_for_the_code(client, db, clock):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     ann = make_user(db, "ann")
     login(client, "ann")
     secret, _ = enable(client, clock)
@@ -260,8 +260,8 @@ def test_turn_off_and_new_codes(client, db, clock):
 # ---------------------------------------------------------------- manager reset
 
 
-def test_manager_reset(client, db, clock):
-    make_user(db, "boss", role="manager")
+def test_admin_reset(client, db, clock):
+    make_user(db, "boss", role="admin")
     ann = make_user(db, "ann")
     login(client, "ann")
     enable(client, clock)
@@ -288,7 +288,7 @@ def test_manager_reset(client, db, clock):
 
 
 def test_requirement_gates_everything_but_setup(client, db, clock):
-    boss = make_user(db, "boss", role="manager")
+    boss = make_user(db, "boss", role="admin")
     make_user(db, "ann")
     login(client, "boss")
     # Can't require it of managers before having it yourself.
@@ -306,7 +306,7 @@ def test_requirement_gates_everything_but_setup(client, db, clock):
     assert member.get("/api/me/claims").status_code == 200
 
     # A manager without it: only session, logout and the setup routes.
-    make_user(db, "kim", role="manager")
+    make_user(db, "kim", role="admin")
     kim = TestClient(client.app)
     assert login(kim, "kim")["two_factor_setup_required"] is True
     r = kim.get("/api/me/claims")

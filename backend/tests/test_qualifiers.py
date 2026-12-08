@@ -525,7 +525,7 @@ def test_profile_change_rematches_waiting_sightings(client, db, world):
     )
     db.add(s)
     db.commit()
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     r = client.put("/api/variant-profile", json=BASE)
     assert r.status_code == 200, r.text

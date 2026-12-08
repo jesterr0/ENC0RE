@@ -33,7 +33,7 @@ from enc0re.contribution import (
 from enc0re.models import Claim, ContributionEntry, User
 from enc0re.settings import get_setting, set_setting
 from enc0re.variants import current_profile
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.deps import Admin, CurrentUser, Db, Manager
 
 router = APIRouter(prefix="/contribution", tags=["contribution"])
 
@@ -98,12 +98,12 @@ def _settings_out(db: Db, backfilled: int | None = None) -> SettingsOut:
 
 
 @router.get("/settings", response_model=SettingsOut)
-def get_settings(db: Db, _manager: Manager) -> SettingsOut:
+def get_settings(db: Db, _manager: Admin) -> SettingsOut:
     return _settings_out(db)
 
 
 @router.patch("/settings", response_model=SettingsOut)
-def update_settings(body: SettingsPatch, db: Db, manager: Manager) -> SettingsOut:
+def update_settings(body: SettingsPatch, db: Db, manager: Admin) -> SettingsOut:
     keys = [f"contribution.{n}" for n in CONTRIBUTION_SETTINGS]
     with activity.watch_settings(
         db, manager, "settings.contribution", keys, long=("contribution.rules",)
@@ -126,7 +126,7 @@ CONTRIBUTION_SETTINGS = (
 )
 
 
-def _apply_settings(body: SettingsPatch, db: Db, manager: Manager) -> None:
+def _apply_settings(body: SettingsPatch, db: Db, manager: Admin) -> None:
     if body.rules is not None:
         try:
             Rules(rules=body.rules)

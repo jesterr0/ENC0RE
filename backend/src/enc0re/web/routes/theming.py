@@ -27,7 +27,7 @@ from enc0re.theming import (
     stylesheet,
     themes,
 )
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.deps import Admin, CurrentUser, Db
 
 router = APIRouter(tags=["theming"])
 # Outside /api: no CSRF check, no session needed.
@@ -131,12 +131,12 @@ def _get_theme(db: Db, theme_id: int) -> Theme:
 
 
 @router.get("/theming", response_model=ThemingOut)
-def get_theming(db: Db, _manager: Manager) -> ThemingOut:
+def get_theming(db: Db, _manager: Admin) -> ThemingOut:
     return _theming(db)
 
 
 @router.patch("/theming", response_model=ThemingOut)
-def update_theming(body: ThemingPatch, db: Db, manager: Manager) -> ThemingOut:
+def update_theming(body: ThemingPatch, db: Db, manager: Admin) -> ThemingOut:
     keys = ("branding.site_css", "branding.personal_css", "branding.default_theme")
     with activity.watch_settings(
         db, manager, "settings.theming", keys, long=("branding.site_css",)
@@ -146,7 +146,7 @@ def update_theming(body: ThemingPatch, db: Db, manager: Manager) -> ThemingOut:
     return _theming(db)
 
 
-def _apply_theming(body: ThemingPatch, db: Db, manager: Manager) -> None:
+def _apply_theming(body: ThemingPatch, db: Db, manager: Admin) -> None:
     fields = body.model_fields_set
     if "site_css" in fields:
         set_setting(db, "branding.site_css", _css(body.site_css), actor_id=manager.id)
@@ -159,7 +159,7 @@ def _apply_theming(body: ThemingPatch, db: Db, manager: Manager) -> None:
 
 
 @router.post("/theming/themes", response_model=ThemeOut, status_code=status.HTTP_201_CREATED)
-def create_theme(body: ThemeIn, db: Db, manager: Manager) -> ThemeOut:
+def create_theme(body: ThemeIn, db: Db, manager: Admin) -> ThemeOut:
     theme = Theme(name=_name(db, body.name), palette=body.palette.model_dump(), css=_css(body.css))
     db.add(theme)
     try:
@@ -173,7 +173,7 @@ def create_theme(body: ThemeIn, db: Db, manager: Manager) -> ThemeOut:
 
 
 @router.patch("/theming/themes/{theme_id}", response_model=ThemeOut)
-def update_theme(theme_id: int, body: ThemePatch, db: Db, manager: Manager) -> ThemeOut:
+def update_theme(theme_id: int, body: ThemePatch, db: Db, manager: Admin) -> ThemeOut:
     theme = _get_theme(db, theme_id)
     before = {"name": theme.name, "palette": theme.palette, "css": theme.css}
     if body.name is not None:
@@ -197,7 +197,7 @@ def update_theme(theme_id: int, body: ThemePatch, db: Db, manager: Manager) -> T
 
 
 @router.delete("/theming/themes/{theme_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_theme(theme_id: int, db: Db, manager: Manager) -> None:
+def delete_theme(theme_id: int, db: Db, manager: Admin) -> None:
     """Members who picked it fall back to the site default (ON DELETE SET NULL)."""
     theme = _get_theme(db, theme_id)
     activity.record(db, manager, "settings.theme_deleted", ("theme", theme.id, theme.name))
@@ -222,7 +222,7 @@ async def _asset_body(request: Request) -> bytes:
 
 @router.post("/theming/assets", response_model=AssetOut, status_code=status.HTTP_201_CREATED)
 async def upload_asset(
-    request: Request, db: Db, manager: Manager, label: str = Query("", max_length=200)
+    request: Request, db: Db, manager: Admin, label: str = Query("", max_length=200)
 ) -> AssetOut:
     """Body: the file's bytes. The type is detected from the bytes, not the headers."""
     data = await _asset_body(request)
@@ -238,7 +238,7 @@ async def upload_asset(
 
 
 @router.delete("/theming/assets/{name}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_asset(name: str, db: Db, manager: Manager) -> None:
+def delete_asset(name: str, db: Db, manager: Admin) -> None:
     if not remove_asset(db, name, manager.id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such file.")
     activity.record(db, manager, "settings.asset_deleted", ("asset", None, name))

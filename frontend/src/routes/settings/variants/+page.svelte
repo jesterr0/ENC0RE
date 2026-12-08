@@ -17,6 +17,10 @@
 	import { Feedback } from '#lib/feedback.svelte.ts';
 	import FeedbackLine from '#lib/FeedbackLine.svelte';
 	import Select from '#lib/components/Select.svelte';
+	import { isAdmin } from '#lib/permissions.ts';
+	import { session } from '#lib/session.svelte.ts';
+
+	const admin = $derived(isAdmin(session.info?.user?.role));
 
 	const SLUG = '[a-z0-9][a-z0-9\\-]{0,31}';
 	const MAX_COMBINATIONS = 64;
@@ -243,7 +247,7 @@
 	<FeedbackLine {feedback} at="top" />
 
 	{#if group}
-		<section class="card stack" aria-labelledby="profile-heading" data-feedback="profile">
+		{#if admin}<section class="card stack" aria-labelledby="profile-heading" data-feedback="profile">
 			<div>
 				<h2 id="profile-heading">Release variants</h2>
 				<p class="muted">
@@ -448,7 +452,7 @@
 					{/if}
 				</div>
 			{/if}
-		</section>
+		</section>{/if}
 
 		<section class="card stack" aria-labelledby="review-heading">
 			<h2 id="review-heading">Claims needing review</h2>

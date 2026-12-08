@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// Release sources: register an adapter, hand over its token once, trust or disable it.
 	import { api, type ReleaseSource, type ReleaseSourceCreated, type SourceMode } from '#lib/api.ts';
@@ -12,6 +13,7 @@
 		{ value: 'review', label: 'Review' },
 		{ value: 'observe', label: 'Observe only' }
 	];
+	const admin = $derived(isAdmin(session.info?.user?.role));
 
 	let sources = $state<ReleaseSource[]>([]);
 	let newMode = $state<SourceMode>('review');
@@ -29,7 +31,7 @@
 	}
 
 	$effect(() => {
-		reload();
+		if (isStaff(session.info?.user?.role)) reload();
 	});
 
 	async function act(fn: () => Promise<unknown>) {
@@ -82,12 +84,12 @@
 	<h1>Releases</h1>
 	<ReleasesNav />
 
-	{#if session.info?.user?.role !== 'manager'}
-		<p class="error">Managers only.</p>
+	{#if !isStaff(session.info?.user?.role)}
+		<p class="error">Staff only.</p>
 	{:else}
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
 
-		{#if issued}
+		{#if admin && issued}
 			<div class="card issued stack">
 				<p>
 					<strong>
@@ -108,7 +110,7 @@
 			</div>
 		{/if}
 
-		<section class="card stack add-source" aria-labelledby="add-heading">
+		{#if admin}<section class="card stack add-source" aria-labelledby="add-heading">
 			<h2 id="add-heading">Add a source</h2>
 			<p class="muted">
 				A source is an adapter that reports releases from a tracker (release source contract
@@ -140,7 +142,7 @@
 				</div>
 				<button type="submit">Create and show token</button>
 			</form>
-		</section>
+		</section>{/if}
 
 		<section aria-labelledby="sources-heading">
 			<h2 id="sources-heading">Sources</h2>
@@ -157,7 +159,7 @@
 								<th scope="col">Sightings</th>
 								<th scope="col">Mode</th>
 								<th scope="col">Enabled</th>
-								<th scope="col"><span class="visually-hidden">Actions</span></th>
+								{#if admin}<th scope="col"><span class="visually-hidden">Actions</span></th>{/if}
 							</tr>
 						</thead>
 						<tbody>
@@ -175,16 +177,20 @@
 										{#if s.pending}<span class="muted">· {s.pending} waiting</span>{/if}
 									</td>
 									<td data-label="Mode">
+										{#if admin}
 										<Select id={`mode-${s.id}`} value={s.mode} options={MODES} aria-label={`${s.label} mode`}
 											onchange={(value) => act(() => api.updateSource(s.id, { mode: value as SourceMode }))} />
+										{:else}{MODES.find((mode) => mode.value === s.mode)?.label}{/if}
 									</td>
 									<td data-label="Enabled">
+										{#if admin}
 										<input type="checkbox" checked={s.enabled} aria-label={`${s.label} enabled`}
 											onchange={(e) => act(() => api.updateSource(s.id, { enabled: e.currentTarget.checked }))} />
+										{:else}{s.enabled ? 'Yes' : 'No'}{/if}
 									</td>
-									<td class="actions">
+									{#if admin}<td class="actions">
 										<button class="secondary small" onclick={() => rotate(s)}>New token</button>
-									</td>
+									</td>{/if}
 								</tr>
 							{/each}
 						</tbody>

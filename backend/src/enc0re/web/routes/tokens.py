@@ -18,7 +18,7 @@ from enc0re.auth.tokens import (
     revoke_token,
 )
 from enc0re.models import ApiToken, User
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.deps import Admin, CurrentUser, Db
 
 router = APIRouter(tags=["api tokens"])
 
@@ -74,7 +74,7 @@ def delete_my_token(token_id: int, db: Db, user: CurrentUser) -> None:
 
 
 @router.get("/members/{user_id}/tokens", response_model=list[TokenOut])
-def member_tokens(user_id: int, db: Db, _manager: Manager) -> list[TokenOut]:
+def member_tokens(user_id: int, db: Db, _manager: Admin) -> list[TokenOut]:
     """A member's tokens, names and dates only (managers)."""
     if db.get(User, user_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
@@ -82,7 +82,7 @@ def member_tokens(user_id: int, db: Db, _manager: Manager) -> list[TokenOut]:
 
 
 @router.delete("/members/{user_id}/tokens/{token_id}", status_code=204)
-def delete_member_token(user_id: int, token_id: int, db: Db, manager: Manager) -> None:
+def delete_member_token(user_id: int, token_id: int, db: Db, manager: Admin) -> None:
     token = db.get(ApiToken, token_id)
     name = token.name if token is not None else None
     if not revoke_token(db, user_id, token_id):

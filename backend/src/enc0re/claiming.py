@@ -355,7 +355,7 @@ def edit_claim(
     db.execute(text("SELECT pg_advisory_xact_lock_shared(:id)"), {"id": PROFILE_LOCK_ID})
     claim = _locked_claim(db, claim_id)
     own = claim.member_id == actor.id
-    if not own and not actor.is_manager:
+    if not own and not actor.is_staff:
         raise ClaimError(403, "forbidden", "Only the claim's owner or a manager can edit it.")
     if notes is not _KEEP:
         if not own:
@@ -400,17 +400,20 @@ def delete_claim(db: Session, claim_id: int, actor: User) -> Claim:
 
     The owner may delete their own claim unless it is completed (a completed
     claim is the group's record of a release and carries contribution points);
-    a manager may delete any claim, and a completed one takes its points with
-    it. Consumers hear of an active claim's deletion as a cancellation. Returns
+    staff can delete someone else's non-completed claim. Only Admins can
+    delete a completed claim, which takes its points with it. Consumers hear
+    of an active claim's deletion as a cancellation. Returns
     the deleted (detached) claim for the caller's audit entry.
     """
     claim = _locked_claim(db, claim_id)
     own = claim.member_id == actor.id
-    if not own and not actor.is_manager:
+    if not own and not actor.is_staff:
         raise ClaimError(403, "forbidden", "Only the claim's owner or a manager can delete it.")
-    if claim.state == "completed" and not actor.is_manager:
+    if claim.state == "completed" and not actor.is_admin:
+        if actor.is_staff:
+            raise ClaimError(403, "forbidden", "Only an Admin can delete a completed claim.")
         raise ClaimError(
-            409, "completed", "A completed claim stays in the history; ask a manager to remove it."
+            409, "completed", "A completed claim stays in the history. Ask an Admin to remove it."
         )
     if claim.state == "active":
         publish(
@@ -431,7 +434,12 @@ def _is_active_work_violation(exc: IntegrityError) -> bool:
 
 
 def _locked_claim(db: Session, claim_id: int) -> Claim:
-    claim = db.scalar(select(Claim).where(Claim.id == claim_id).with_for_update())
+    claim = db.scalar(
+        select(Claim)
+        .where(Claim.id == claim_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     if claim is None:
         raise ClaimError(404, "not_found", "No such claim.")
     return claim
@@ -449,7 +457,7 @@ def _clean(reason: str | None) -> str | None:
 def cancel_claim(db: Session, claim_id: int, actor: User, reason: str | None) -> Claim:
     claim = _locked_claim(db, claim_id)
     own = claim.member_id == actor.id
-    if not own and not actor.is_manager:
+    if not own and not actor.is_staff:
         raise ClaimError(403, "forbidden", "Only the claim's owner or a manager can cancel it.")
     if not own and not (reason and reason.strip()):
         raise ClaimError(
@@ -530,7 +538,7 @@ def renew_claim(db: Session, claim_id: int, actor: User) -> Claim:
 
 def extend_claim(db: Session, claim_id: int, actor: User, days: int, reason: str | None) -> Claim:
     """A manager pushes an expiring claim's deadline out, with a reason."""
-    if not actor.is_manager:
+    if not actor.is_staff:
         raise ClaimError(403, "forbidden", "Only a manager can extend a claim.")
     if not _clean(reason):
         raise ClaimError(422, "reason_required", "Give a reason for the extension.")

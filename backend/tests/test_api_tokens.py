@@ -126,9 +126,9 @@ def test_members_cannot_revoke_each_others_tokens(client, anon, db):
     assert anon.get("/api/v1/me", headers=bearer(ann["token"])).status_code == 200
 
 
-def test_managers_see_and_revoke_members_tokens(client, anon, db):
+def test_admins_see_and_revoke_members_tokens(client, anon, db):
     ann = make_user(db, "ann")
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "ann")
     created = new_token(client)
     switch(client, "boss")
@@ -234,7 +234,7 @@ def test_wrong_tokens_count_toward_the_failure_limit(client, anon, db):
 
 
 def test_me(client, anon, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     client.patch("/api/group", json={"name": "My Group"})
     token = new_token(client)["token"]
@@ -245,6 +245,7 @@ def test_me(client, anon, db):
         "id",
         "username",
         "role",
+        "account_role",
         "member_since",
         "group",
         "contribution",
@@ -252,6 +253,7 @@ def test_me(client, anon, db):
     }
     assert body["contribution"] is None  # the module is off
     assert body["username"] == "boss" and body["role"] == "manager"
+    assert body["account_role"] == "admin"
     assert body["group"] == {"name": "My Group"}
     assert r.headers["Cache-Control"] == "no-store"
 

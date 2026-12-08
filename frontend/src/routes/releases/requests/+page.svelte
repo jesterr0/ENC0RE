@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// Review of tracker requests the matcher could not place (docs/scope/request-sources.md,
 	// decision 5): a manager sets the title (and season) or dismisses the request. A
@@ -81,8 +82,8 @@
 <main>
 	<h1>Releases</h1>
 	<ReleasesNav />
-	{#if session.info?.user?.role !== 'manager'}
-		<p class="error">Managers only.</p>
+	{#if !isStaff(session.info?.user?.role)}
+		<p class="error">Staff only.</p>
 	{:else}
 		<p class="muted">
 			Requests the matcher couldn't place. <strong>Set title</strong> tells it which title (and season) the

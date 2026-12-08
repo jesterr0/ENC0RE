@@ -3,7 +3,7 @@
 Enc0re has three kinds of settings:
 
 1. **Environment variables** configure the processes: database connections, cookies, which extensions to load. Put them in `.env` next to `compose.yaml`. A change needs a restart (`docker compose up -d`).
-2. **Instance settings** are the group's rules and look. They live in Enc0re's database and managers change them under **Settings**. They take effect at once.
+2. **Instance settings** are the group's rules and look. They live in Enc0re's database and Admins change them under **Settings**. They take effect at once.
 3. **Extension settings** are environment variables that each extension declares for itself. They are not listed here: run `enc0re extensions` (`docker compose exec web enc0re extensions`) to see each installed extension's settings, which are required, and whether they are set. Secret values are never printed.
 
 `backend/tests/test_configuration_doc.py` fails when a variable or setting is missing from this page or its default here is wrong.
@@ -20,7 +20,7 @@ Read by `web`, `worker` and the `enc0re` command.
 | --- | --- | --- |
 | `ENC0RE_DATABASE_URL` | `postgresql+psycopg://postgres:postgres@localhost:5432/enc0re` | Enc0re's own PostgreSQL database. Compose sets it from `ENC0RE_DB_PASSWORD`; don't set it in `.env` there. |
 | `ENC0RE_CATALOG_DATABASE_URL` | (empty) | TMDB-Service's PostgreSQL, read-only, e.g. `postgresql+psycopg://enc0re_reader:PASSWORD@tmdb_postgres:5432/tmdb`. Only the worker uses it, to copy the catalog. Empty: no catalog copies; Browse says TMDB-Service is not configured. |
-| `ENC0RE_SETUP_TOKEN` | (empty) | Operator secret required for browser setup of the first manager. Empty disables browser setup. |
+| `ENC0RE_SETUP_TOKEN` | (empty) | Operator secret required for browser setup of the first Admin. Empty disables browser setup. |
 | `ENC0RE_SECURE_COOKIES` | `true` | Mark the session cookie `Secure`, so browsers send it over HTTPS only. Set `false` only to test over plain HTTP; logins don't work over HTTP while it is `true`. |
 | `ENC0RE_SESSION_DAYS` | `30` | Days a login lasts. |
 | `ENC0RE_SESSION_COOKIE_NAME` | `enc0re_session` | Name of the session cookie. Change it if two installations share a host name (different ports, same name: browsers would mix their cookies). |
@@ -35,11 +35,11 @@ Read by `web`, `worker` and the `enc0re` command.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `ENC0RE_FORWARDED_ALLOW_IPS` | `127.0.0.1` | `enc0re web`: addresses of reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted (comma-separated, or `*` for any). They decide the client address in the access log and the scheme of redirects. Behind a proxy in Compose, see `docs/install.md`. |
-| `ENC0RE_NEW_PASSWORD` | (empty) | `enc0re create-manager NAME`: the password, for scripts. Without it the command prompts. |
+| `ENC0RE_NEW_PASSWORD` | (empty) | `enc0re create-admin NAME` and `enc0re create-manager NAME`: the password, for scripts. Without it the command prompts. |
 
 ### First-run branding
 
-Applied by `enc0re migrate` (which `enc0re web` and `enc0re worker` also run on every start) only while a manager has never set the value. Afterwards **Settings → Branding** is the source of truth and these are ignored.
+Applied by `enc0re migrate` (which `enc0re web` and `enc0re worker` also run on every start) until someone saves the value under **Settings → Appearance**. The saved value takes precedence on later starts.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ Bundled TMDB-Service only (`--profile bundled-catalog`):
 
 Managers change these in the app, under **Settings**. The configuration tabs are **Group** (Group, Sign-in, Navigation), **Variants** (Release variants, Claims needing review), **Releases** (Release matching, Catalog), **Modules** (Contribution, Tools, Forum, Requests), **Moderation** (Member labels, Blocked titles) and **Appearance** (Branding, Themes and CSS). "Settings → X" below names a card on one of them. A setting that was never saved uses its default, so a later release that changes a default changes it for installations that never touched it (the CHANGELOG says so when that happens). The values are JSON, and `null` means "not set".
 
-**Settings → Overview** brings review queues, worker and catalog health, delivery failures and source activity into one manager view. **Settings → Jobs** shows detailed task results and manual run controls for the catalog and tracker adapters.
+**Settings → Overview** shows staff the review queues, worker and catalog health, delivery failures, and source activity. **Settings → Jobs** shows task results, and Admins can request a catalog or tracker adapter run there.
 
 | Setting | Default | Where | Meaning |
 | --- | --- | --- | --- |
@@ -114,6 +114,6 @@ Managers change these in the app, under **Settings**. The configuration tabs are
 | `forum.enabled` | `false` | **Settings → Forum**, "Forum module" | The forum (`docs/scope/forum.md`). Off: its pages, navigation, News notice and endpoints are hidden and blocked; categories, topics and posts are kept. |
 | `requests.strip` | `true` | **Settings → Requests**, "Open requests strip" | The five best open tracker requests on the home page (`docs/scope/request-sources.md`). Shown only while a request is open. The Requests page and the Requested badge stay either way. |
 | `nav.hidden` | `[]` | **Settings → Navigation** | Header links members don't see: any of `suggestions`, `requests`, `history`, `contribution`, `releases`, `stats`, `forum`, `tools`. Browse and My claims always show, and managers see every link. A hidden page still opens by its URL. |
-| `auth.require_two_factor` | `"off"` | **Settings → Sign-in**, "Require two-factor login" | `"off"`, `"managers"` or `"everyone"` (`docs/scope/two-factor.md`). Someone it applies to who hasn't turned two-factor on can only set it up (and sign out) until they do. A manager can't pick a level their own account doesn't meet yet. |
+| `auth.require_two_factor` | `"off"` | **Settings → Sign-in**, "Require two-factor login" | `"off"`, `"managers"` or `"everyone"` (`docs/scope/two-factor.md`). Someone it applies to who hasn't turned two-factor on can only set it up (and sign out) until they do. The UI labels `"managers"` as Staff and applies it to Admins and Managers. An Admin must enroll before applying a policy that requires two-factor for their own account. |
 
 The variant profile (**Settings → Release variants**), themes, members, sources and claims are stored in their own tables rather than as settings. Members choose their own theme, colour scheme and personal CSS on the Account page.

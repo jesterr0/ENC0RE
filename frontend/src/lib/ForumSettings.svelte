@@ -8,9 +8,11 @@
 	import Select from './components/Select.svelte';
 	import { Feedback } from './feedback.svelte.ts';
 	import FeedbackLine from './FeedbackLine.svelte';
-	import { loadSession } from './session.svelte.ts';
+	import { isAdmin } from '#lib/permissions.ts';
+	import { loadSession, session } from './session.svelte.ts';
 
 	const feedback = new Feedback();
+	const admin = $derived(isAdmin(session.info?.user?.role));
 	let loaded = $state(false);
 	let enabled = $state(false);
 	let saved = $state(false);
@@ -153,20 +155,21 @@
 <section class="card stack" aria-labelledby="forum-heading" {@attach feedback.track}>
 	<h2 id="forum-heading">Forum</h2>
 	<p class="muted">
-		Categories of topics and replies. Managers moderate, and so do members with a label that has "Forum
-		moderator" ticked (Settings → Member labels). A News category's newest topics show on the home page until a
+		Staff moderate, and so do members with the Forum moderator label. A News category's newest topics show on the home page until a
 		member dismisses them. With Announce ticked, an installed announcer extension (a chat bot, for example) posts
-		each new topic. Off: the forum is hidden and everything in it is kept.
+		each new topic.
 	</p>
 	{#if loaded}
-		<form class="stack" onsubmit={saveSwitch} data-feedback="forum-switch">
-			<label class="inline"><input type="checkbox" bind:checked={enabled} /> Forum module</label>
-			{#if saved}<p><a href="/forum">Open the forum</a></p>{/if}
-			<div><button type="submit">Save</button></div>
-			<FeedbackLine {feedback} at="forum-switch" />
-		</form>
+		{#if admin}
+			<form class="stack" onsubmit={saveSwitch} data-feedback="forum-switch">
+				<label class="inline"><input type="checkbox" bind:checked={enabled} /> Forum module</label>
+				<div><button type="submit">Save</button></div>
+				<FeedbackLine {feedback} at="forum-switch" />
+			</form>
+		{/if}
 
 		{#if saved}
+			<p><a href="/forum">Open the forum</a></p>
 			<h3>Categories</h3>
 			<div class="stack" data-feedback="categories-list">
 				{#if !categories.length}<p class="muted">No categories yet.</p>{/if}

@@ -80,7 +80,7 @@
 		</button>
 		{#if !expired}<button type="button" class="secondary" onclick={onrestart}>Start over</button>{/if}
 	</div>
-	<p class="muted small">Lost your device and your recovery codes? Ask a manager to reset two-factor login.</p>
+	<p class="muted small">Lost your device and your recovery codes? Ask an Admin to reset two-factor login.</p>
 </form>
 
 <style>

@@ -198,7 +198,7 @@ def test_group_endpoint_and_variants(client, db):
 
 
 def test_preview_changes_nothing(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     member = make_user(db, "ann")
     claim = add_claim(db, member, "res=1080p")
     login(client, "boss")
@@ -213,7 +213,7 @@ def test_preview_changes_nothing(client, db):
 
 
 def test_apply_and_review_via_api(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     member = make_user(db, "ann")
     login(client, "boss")
     assert client.put("/api/variant-profile", json=RES_DR).status_code == 200
@@ -231,7 +231,7 @@ def test_apply_and_review_via_api(client, db):
 
 
 def test_invalid_profile_is_a_422(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     r = client.put("/api/variant-profile", json={"attributes": [RES], "variants": [{"res": "8k"}]})
     assert r.status_code == 422
@@ -247,7 +247,7 @@ def test_profile_endpoints_require_manager(client, db):
 
 
 def test_season_only_group_rejects_movie_browse(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     assert client.patch("/api/group", json={"scopes": []}).status_code == 422
     r = client.patch("/api/group", json={"scopes": ["season"], "name": "Seasons Only"})

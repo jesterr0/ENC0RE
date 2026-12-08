@@ -19,7 +19,7 @@ from enc0re import activity
 from enc0re.models import CatalogTitle, TrackerRequest
 from enc0re.settings import get_setting, set_setting
 from enc0re.tracker_requests import RequestFilter, list_requests, request_sources
-from enc0re.web.deps import CurrentUser, Db, Manager
+from enc0re.web.deps import Admin, CurrentUser, Db, Manager
 
 router = APIRouter(prefix="/requests", tags=["requests"])
 
@@ -111,12 +111,12 @@ class SettingsPatch(BaseModel):
 
 
 @router.get("/settings", response_model=SettingsOut)
-def get_settings(db: Db, _manager: Manager) -> SettingsOut:
+def get_settings(db: Db, _manager: Admin) -> SettingsOut:
     return SettingsOut(strip=bool(get_setting(db, "requests.strip")))
 
 
 @router.patch("/settings", response_model=SettingsOut)
-def patch_settings(body: SettingsPatch, db: Db, manager: Manager) -> SettingsOut:
+def patch_settings(body: SettingsPatch, db: Db, manager: Admin) -> SettingsOut:
     with activity.watch_settings(db, manager, "settings.requests", ("requests.strip",)):
         if body.strip is not None:
             set_setting(db, "requests.strip", body.strip, actor_id=manager.id)

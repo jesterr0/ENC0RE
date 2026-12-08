@@ -20,6 +20,7 @@ from enc0re.contribution import enabled as contribution_enabled
 from enc0re.contribution import summaries
 from enc0re.labels import member_labels
 from enc0re.models import Claim, User
+from enc0re.models.users import InviteRole, Role
 from enc0re.releases import ReleaseFilter, list_releases
 from enc0re.settings import get_setting
 from enc0re.tools import acknowledgments as tools_acknowledgments
@@ -30,7 +31,7 @@ from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.7"
+VERSION = "1.8"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -104,7 +105,8 @@ class LabelOut(BaseModel):
 class MeOut(BaseModel):
     id: int
     username: str
-    role: Literal["manager", "member"]
+    role: InviteRole
+    account_role: Role
     member_since: datetime
     group: GroupOut
     # 1.3: null while the group doesn't track contribution.
@@ -119,7 +121,8 @@ def me(db: Db, user: TokenUser) -> MeOut:
     return MeOut(
         id=user.id,
         username=user.username,
-        role=user.role,
+        role="manager" if user.is_staff else "member",
+        account_role=user.role,
         member_since=user.created_at,
         group=GroupOut(name=get_setting(db, "group.name")),
         contribution=_contribution(db, user.id),

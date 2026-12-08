@@ -339,14 +339,14 @@ def edit(claim_id: int, body: ClaimEditIn, db: Db, user: CurrentUser) -> ClaimOu
 
 @router.delete("/claims/{claim_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete(claim_id: int, db: Db, user: CurrentUser) -> None:
-    """Remove a claim and its history (owner, unless completed; managers: any)."""
+    """Remove an eligible claim and its history."""
     claim = db.get(Claim, claim_id)
     # Read before the row goes; the entry outlives it.
     target = activity.claim_target(claim) if claim else None
-    details = activity.claim_details(db, claim) | {"state": claim.state} if claim else {}
+    details = activity.claim_details(db, claim) if claim else {}
     deleted = delete_claim(db, claim_id, user)
-    if deleted.member_id != user.id and target:
-        activity.record(db, user, "claim.deleted", target, **details)
+    if (deleted.member_id != user.id or deleted.state == "completed") and target:
+        activity.record(db, user, "claim.deleted", target, state=deleted.state, **details)
     db.commit()
 
 

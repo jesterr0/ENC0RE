@@ -79,6 +79,8 @@ def test_validation(client, db, boss):
         assert r.status_code == 422, color
     r = client.post("/api/labels", json={"name": "Other", "color": "#000000", "icon": "skull"})
     assert r.status_code == 422 and "Unknown icon" in r.json()["detail"]
+    make_user(db, "owner", role="admin")
+    switch(client, "owner")
     r = client.post("/api/labels", json={"name": "Other", "color": "#000000", "min_points": -1})
     assert r.status_code == 422
 
@@ -199,7 +201,7 @@ def test_hidden_labels_show_only_to_managers(client, db, boss):
 
 def test_read_api_lists_visible_labels_only(client, db):
     with TestClient(client.app) as anon:
-        boss = make_user(db, "boss", role="manager")
+        boss = make_user(db, "boss", role="admin")
         login(client, "boss")
         shown = add(client, "Staff", "#3366ff", icon="shield")
         hidden = add(client, "Watch", "#cc0000", visible=False)

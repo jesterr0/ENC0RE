@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from enc0re import activity
 from enc0re.models import ReleaseSource
-from enc0re.web.deps import Db, Manager
+from enc0re.web.deps import Admin, Db, Manager
 from enc0re.web.routes.ingest import Source
 
 router = APIRouter()
@@ -114,7 +114,7 @@ def list_jobs(db: Db, _manager: Manager):
 
 
 @router.post("/source-jobs/{source_id}/{job_key}", status_code=202)
-def queue_job(source_id: int, job_key: JobKey, db: Db, manager: Manager):
+def queue_job(source_id: int, job_key: JobKey, db: Db, manager: Admin):
     source = locked_source(db, source_id)
     state = source.job_state
     job = state.get("jobs", {}).get(job_key)

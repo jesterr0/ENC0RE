@@ -77,6 +77,7 @@ ACTIONS: dict[str, Action] = {
     "member.invited": Action("members", "created an invite link {target}"),
     "member.invite_revoked": Action("members", "revoked invite link {target}"),
     "member.reset_link": Action("members", "issued a password reset link for {target}"),
+    "member.admin_created": Action("members", "created Admin account {target}"),
     "member.role_changed": Action("members", "changed the role of {target}"),
     "member.deactivated": Action("members", "deactivated {target}"),
     "member.reactivated": Action("members", "reactivated {target}"),
@@ -189,7 +190,7 @@ def changes(
 
 def record(
     db: Session,
-    actor: User,
+    actor: User | None,
     action: str,
     target: tuple[str, int | None, str] = SITE,
     **details: Any,
@@ -201,8 +202,8 @@ def record(
     if target_type not in TARGET_TYPES:
         raise KeyError(f"unknown activity target type {target_type!r}")
     entry = ActivityEntry(
-        actor_id=actor.id,
-        actor_name=actor.username,
+        actor_id=actor.id if actor else None,
+        actor_name=actor.username if actor else "Server operator",
         action=action,
         target_type=target_type,
         target_id=target_id,

@@ -30,7 +30,7 @@ def switch(client: TestClient, username: str) -> None:
 
 @pytest.fixture
 def boss(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     make_user(db, "ann")
     login(client, "boss")
     r = client.patch("/api/tools/settings", json={"enabled": True})
@@ -70,7 +70,7 @@ def outbox(db) -> list[OutboxEvent]:
 
 
 def test_off_by_default_and_blocked(client, db):
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     login(client, "boss")
     assert client.get("/api/session").json()["tools_enabled"] is False
     for method, path in (

@@ -4,12 +4,19 @@
 	import ToolsSettings from '#lib/ToolsSettings.svelte';
 	import ForumSettings from '#lib/ForumSettings.svelte';
 	import RequestSettings from '#lib/RequestSettings.svelte';
+	import { isAdmin } from '#lib/permissions.ts';
+	import { session } from '#lib/session.svelte.ts';
+
+	const admin = $derived(isAdmin(session.info?.user?.role));
 </script>
 
-<ContributionSettings />
-
-<ToolsSettings />
+{#if admin}
+	<ContributionSettings />
+	<ToolsSettings />
+{/if}
 
 <ForumSettings />
 
-<RequestSettings />
+{#if admin}
+	<RequestSettings />
+{/if}
