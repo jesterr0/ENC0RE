@@ -165,6 +165,15 @@ def _conditions(f: RequestFilter) -> list:
     return conds
 
 
+def request_review_summary(db: Session) -> tuple[int, datetime | None]:
+    count, oldest = db.execute(
+        select(func.count(), func.min(Q.ingested_at)).where(
+            *_conditions(RequestFilter(unresolved=True))
+        )
+    ).one()
+    return count, oldest
+
+
 def _claimer():
     """The username of an active claim on the request's unit (its variant, if any)."""
     return (

@@ -80,7 +80,7 @@ Bundled TMDB-Service only (`--profile bundled-catalog`):
 
 Managers change these in the app, under **Settings**. The configuration tabs are **Group** (Group, Sign-in, Navigation), **Variants** (Release variants, Claims needing review), **Releases** (Release matching, Catalog), **Modules** (Contribution, Tools, Forum, Requests), **Moderation** (Member labels, Blocked titles) and **Appearance** (Branding, Themes and CSS). "Settings → X" below names a card on one of them. A setting that was never saved uses its default, so a later release that changes a default changes it for installations that never touched it (the CHANGELOG says so when that happens). The values are JSON, and `null` means "not set".
 
-**Settings → Jobs** shows worker health, core task results, and manual run controls for the catalog and tracker adapters.
+**Settings → Overview** brings review queues, worker and catalog health, delivery failures and source activity into one manager view. **Settings → Jobs** shows detailed task results and manual run controls for the catalog and tracker adapters.
 
 | Setting | Default | Where | Meaning |
 | --- | --- | --- | --- |

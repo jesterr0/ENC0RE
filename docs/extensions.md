@@ -174,3 +174,7 @@ A release source only needs to reach Enc0re's web address; it doesn't have to be
 The token comes from **Releases → Sources** (`MY_TRACKER_SOURCE_TOKEN=cs_…`). `compose.yaml` hands the whole of `.env` to `web` and `worker`, so tracker credentials kept there reach Enc0re's own containers too. Keep a source's token and tracker credentials in a file of their own instead (mode 600, out of version control), read only by the source: `env_file: my-tracker.env` on its service. A consumer's settings do belong in `.env`, since it runs inside the worker. A pass that fails (Enc0re restarting, a network error) exits non-zero; the loop tries again at its next round.
 
 Pin the extension's version as you pin Enc0re's. The contract versions are what tie the two together: `GET /api/version` lists the ones a running core supports, and the extension's registration says which it was written for.
+
+## Group-specific web apps
+
+A group can run an IRC dashboard or another custom UI as a separate web service with its own hostname on the same reverse proxy as Enc0re. Enc0re's extension registration covers backend capabilities. The separate app owns its routes, pages and access checks, including sign-in for private pages. If it needs Enc0re data, call the documented APIs from its server using the credentials for that API. [Read API](contracts/read-api.md) · [Release source API](contracts/release-source.md)

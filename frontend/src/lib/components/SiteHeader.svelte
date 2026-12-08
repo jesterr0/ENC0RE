@@ -110,7 +110,7 @@
 			list.push({
 				kind: 'group',
 				label: 'Manage',
-				links: [link('/members', 'Members'), link('/activity', 'Activity'), link('/settings', 'Settings')],
+				links: [link('/settings/overview', 'Overview'), link('/members', 'Members'), link('/activity', 'Activity'), link('/settings', 'Settings')],
 				sub: {
 					label: 'Releases',
 					links: [

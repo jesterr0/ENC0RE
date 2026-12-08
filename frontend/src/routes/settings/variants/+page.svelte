@@ -2,6 +2,7 @@
 	// Settings → Variants: the variant profile (attributes, qualifiers, the claimable
 	// combinations) and the claims that no longer fit it.
 	import { beforeNavigate } from '$app/navigation';
+	import { tick } from 'svelte';
 	import {
 		api,
 		type AttributeDef,
@@ -108,7 +109,11 @@
 	}
 
 	$effect(() => {
-		reload();
+		void reload().then(async () => {
+			if (window.location.hash !== '#review-heading') return;
+			await tick();
+			document.getElementById('review-heading')?.scrollIntoView();
+		});
 	});
 
 	beforeNavigate((nav) => {

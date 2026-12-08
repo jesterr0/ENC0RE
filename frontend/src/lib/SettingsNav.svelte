@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 
 	const LINKS = [
+		{ href: '/settings/overview', label: 'Overview' },
 		{ href: '/settings', label: 'Group' },
 		{ href: '/settings/variants', label: 'Variants' },
 		{ href: '/settings/releases', label: 'Releases' },

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Settings → Releases: how release sightings complete claims, and the copy of
 	// TMDB-Service's catalog.
+	import { tick } from 'svelte';
 	import Hint from '#lib/components/Hint.svelte';
 	import { api, type CatalogStatus, type Group } from '#lib/api.ts';
 	import { Feedback } from '#lib/feedback.svelte.ts';
@@ -32,6 +33,10 @@
 		(async () => {
 			try {
 				load(await api.group());
+				if (window.location.hash === '#catalog-heading') {
+					await tick();
+					document.getElementById('catalog-heading')?.scrollIntoView();
+				}
 				catalog = await api.catalogStatus();
 			} catch (e) {
 				error = (e as Error).message;

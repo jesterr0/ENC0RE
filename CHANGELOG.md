@@ -8,6 +8,8 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+- **Manage → Overview** shows review queues and their oldest items, worker and catalog status, delivery failures, and release-source activity.
+
 ## [0.1.0] - not yet tagged
 
 First release.

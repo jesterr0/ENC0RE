@@ -502,6 +502,17 @@ export interface Qualifier {
 	values: (Variant & { aliases: string[]; custom: boolean })[];
 }
 
+export interface QueueSummary {
+	count: number;
+	oldest_at: string | null;
+}
+
+export interface ReviewQueues {
+	sightings: QueueSummary;
+	requests: QueueSummary;
+	claims: QueueSummary;
+}
+
 export interface CatalogStatus {
 	next_at: string | null;
 	configured: boolean;
@@ -1433,6 +1444,7 @@ export const api = {
 		request<{ topics: ForumTopicRow[] }>('GET', `/forum/titles/${mediaType}/${tmdbId}`),
 	previewForumMarkdown: (text: string) => request<{ html: string }>('POST', '/forum/preview', { text }),
 	catalogStatus: () => request<CatalogStatus>('GET', '/catalog/status'),
+	reviewQueues: () => request<ReviewQueues>('GET', '/settings/overview/review-queues'),
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
 	workerStatus: () => request<WorkerStatus>('GET', '/worker-status'),
 
