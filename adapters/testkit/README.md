@@ -2,7 +2,7 @@
 
 Checks that a release source or completion consumer follows the Enc0re contracts, without installing the core:
 
-- `docs/contracts/release-source.md` (release source 1.0 to 1.4)
+- `docs/contracts/release-source.md` (release source 1.0 to 1.5, covering batch and item routes)
 - `docs/contracts/completion-event.md` (completion consumer 1.0)
 - `docs/contracts/extensions.md` (registration 1.0)
 

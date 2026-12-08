@@ -11,10 +11,10 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3", "1.4")
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5")
 # Withdrawals and GET /items came with 1.3; requests (and their withdrawals) with 1.4.
-WITHDRAWAL_CONTRACTS = ("1.3", "1.4")
-REQUEST_CONTRACTS = ("1.4",)
+WITHDRAWAL_CONTRACTS = SUPPORTED_CONTRACTS[SUPPORTED_CONTRACTS.index("1.3") :]
+REQUEST_CONTRACTS = SUPPORTED_CONTRACTS[SUPPORTED_CONTRACTS.index("1.4") :]
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 MAX_CHECKPOINT = 1024

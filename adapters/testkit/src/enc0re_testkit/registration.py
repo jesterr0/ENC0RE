@@ -14,10 +14,12 @@ from importlib.metadata import entry_points
 from importlib.util import find_spec
 from typing import Any
 
+from enc0re_testkit.contract import SUPPORTED_CONTRACTS
+
 ENTRY_POINT_GROUP = "enc0re.extensions"
 REGISTRATION_CONTRACTS = ("1.0",)
 CAPABILITY_CONTRACTS = {
-    "release_source": ("1.0", "1.1", "1.2", "1.3", "1.4"),
+    "release_source": SUPPORTED_CONTRACTS,
     "completion_consumer": ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"),
 }
 # Event type -> (payload version, consumer contract that introduced it).
