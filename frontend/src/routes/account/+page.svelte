@@ -4,6 +4,7 @@
 	// personal API tokens for the read API (/api/v1).
 	import { onMount } from 'svelte';
 	import { api, type ApiToken, type AppearanceSettings, type CreatedApiToken } from '#lib/api.ts';
+	import AccountCredentials from '#lib/AccountCredentials.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { BUILTIN_THEME, previewLayer } from '#lib/sheets.ts';
 	import LabelChip from '#lib/LabelChip.svelte';
@@ -159,6 +160,11 @@
 		</p>
 	{/if}
 	<FeedbackLine {feedback} at="top" />
+	{#if session.info?.user}
+		{#key session.info.user.id}
+			<AccountCredentials username={session.info.user.username} />
+		{/key}
+	{/if}
 
 	{#if !settings || !brand.info}
 		<p class="muted">Loading…</p>

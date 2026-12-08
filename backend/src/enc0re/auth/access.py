@@ -3,7 +3,7 @@
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from enc0re.auth.sessions import end_all_sessions
+from enc0re.auth.sessions import end_all_sessions, end_other_sessions
 from enc0re.auth.tokens import revoke_all_tokens
 from enc0re.models import AccessLink, LoginChallenge, User
 from enc0re.models.users import Role
@@ -41,8 +41,11 @@ def set_member_access(db: Session, user: User, *, role: Role, active: bool) -> N
     user.is_active = active
 
 
-def end_member_logins(db: Session, user: User) -> None:
-    end_all_sessions(db, user.id)
+def end_member_logins(db: Session, user: User, *, keep_session_id: int | None = None) -> None:
+    if keep_session_id is None:
+        end_all_sessions(db, user.id)
+    else:
+        end_other_sessions(db, user.id, keep_session_id)
     db.execute(delete(LoginChallenge).where(LoginChallenge.user_id == user.id))
     _revoke_links(db, AccessLink.user_id == user.id, AccessLink.kind == "password_reset")
 

@@ -5,12 +5,12 @@ import secrets
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from enc0re import activity, forum
-from enc0re.auth.access import lock_member_access
+from enc0re.auth.access import end_member_logins, lock_member_access
 from enc0re.auth.links import consume_link, find_usable_link
 from enc0re.auth.passwords import (
     hash_password,
@@ -22,18 +22,17 @@ from enc0re.auth.sessions import create_session, end_all_sessions, end_session
 from enc0re.auth.totp import check_second_factor, create_challenge, find_challenge, setup_required
 from enc0re.avatars import avatar_url
 from enc0re.config import get_config
-from enc0re.models import User
-from enc0re.models.users import USERNAME_PATTERN, InviteRole, Role
+from enc0re.models import User, UserSession
+from enc0re.models.users import EMAIL_PATTERN, USERNAME_PATTERN, InviteRole, Role
 from enc0re.settings import get_setting, nav_hidden, set_setting
 from enc0re.theming import appearance
 from enc0re.tools import acknowledgments as tools_acknowledgments
 from enc0re.tools import enabled as tools_enabled
 from enc0re.tools import outdated_counts
 from enc0re.tracker_requests import any_requests, open_count
-from enc0re.web.deps import CurrentSession, CurrentUser, Db
+from enc0re.web.deps import CurrentSession, CurrentUser, Db, require_user
 
 router = APIRouter(tags=["auth"])
-
 
 
 class UserOut(BaseModel):
@@ -293,6 +292,75 @@ def logout(db: Db, session: CurrentSession, _user: CurrentUser, response: Respon
         end_session(db, session)
         db.commit()
     response.delete_cookie(get_config().session_cookie_name, path="/")
+
+
+class ContactEmailOut(BaseModel):
+    email: str | None
+
+
+class ContactEmailIn(ContactEmailOut):
+    email: str | None = Field(max_length=254, pattern=EMAIL_PATTERN)
+    current_password: SecretStr
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: SecretStr
+    new_password: SecretStr
+
+
+def _confirm_account_password(
+    request: Request, db: Db, user: User, session: UserSession, password: str
+) -> None:
+    # A concurrent password reset or access change may have ended this session.
+    # Check it again before flushing any refresh of the session's expiry.
+    with db.no_autoflush:
+        lock_member_access(db)
+        live = db.scalar(
+            select(UserSession.id).where(
+                UserSession.id == session.id, UserSession.expires_at > func.now()
+            )
+        )
+        if live is None:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
+        db.refresh(user)
+        if not user.is_active:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
+        require_user(request, db, session)
+    limiter = request.app.state.login_limiter
+    address = _client(request)
+    _check_limit(limiter, address)
+    if len(password) > 1024 or not verify_password(user.password_hash, password):
+        limiter.fail(address)
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "That password isn't right.")
+
+
+@router.get("/account/email", response_model=ContactEmailOut)
+def get_contact_email(user: CurrentUser) -> ContactEmailOut:
+    return ContactEmailOut(email=user.email)
+
+
+@router.put("/account/email", response_model=ContactEmailOut)
+def update_contact_email(
+    body: ContactEmailIn, request: Request, db: Db, user: CurrentUser, session: CurrentSession
+) -> ContactEmailOut:
+    _confirm_account_password(request, db, user, session, body.current_password.get_secret_value())
+    if body.email != user.email:
+        user.email = body.email
+        activity.record(db, user, "member.email_changed", activity.member_target(user))
+    return ContactEmailOut(email=user.email)
+
+
+@router.put("/account/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(
+    body: ChangePasswordIn, request: Request, db: Db, user: CurrentUser, session: CurrentSession
+) -> None:
+    new_password = body.new_password.get_secret_value()
+    if problem := password_problem(new_password):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
+    _confirm_account_password(request, db, user, session, body.current_password.get_secret_value())
+    user.password_hash = hash_password(new_password)
+    end_member_logins(db, user, keep_session_id=session.id)
+    activity.record(db, user, "member.password_changed", activity.member_target(user))
 
 
 # ---------------------------------------------------------------- one-time links

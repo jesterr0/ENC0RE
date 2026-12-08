@@ -27,7 +27,7 @@ from enc0re.avatars import (
 )
 from enc0re.labels import assignments
 from enc0re.models import AccessLink, ApiToken, Claim, User
-from enc0re.models.users import USERNAME_PATTERN, InviteRole, Role
+from enc0re.models.users import EMAIL_PATTERN, USERNAME_PATTERN, InviteRole, Role
 from enc0re.web.deps import Admin, CurrentUser, Db, Manager, lock_staff_access, require_admin
 
 router = APIRouter(tags=["members"])
@@ -62,7 +62,7 @@ class MemberOut(BaseModel):
 
 class MemberPatch(BaseModel):
     username: str | None = Field(default=None, pattern=USERNAME_PATTERN)
-    email: str | None = Field(default=None, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    email: str | None = Field(default=None, max_length=254, pattern=EMAIL_PATTERN)
     role: Role | None = None
     is_active: bool | None = None
 

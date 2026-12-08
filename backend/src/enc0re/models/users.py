@@ -18,6 +18,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from enc0re.db import Base
 
 USERNAME_PATTERN = r"^[A-Za-z0-9_.-]{2,64}$"
+EMAIL_PATTERN = r"^[^\s@\x00]+@[^\s@\x00]+\.[^\s@\x00]+$"
 
 Role = Literal["admin", "manager", "member"]
 InviteRole = Literal["manager", "member"]

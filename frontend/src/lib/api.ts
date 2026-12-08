@@ -1394,6 +1394,11 @@ export const api = {
 		request<LoginResult>('POST', '/auth/login', { username, password }),
 	loginTwoFactor: (challenge: string, code: string) =>
 		request<SessionInfo>('POST', '/auth/login/two-factor', { challenge, code }),
+	contactEmail: () => request<{ email: string | null }>('GET', '/account/email'),
+	updateContactEmail: (email: string | null, current_password: string) =>
+		request<{ email: string | null }>('PUT', '/account/email', { email, current_password }),
+	changePassword: (current_password: string, new_password: string) =>
+		request<void>('PUT', '/account/password', { current_password, new_password }),
 	twoFactor: () => request<TwoFactorStatus>('GET', '/account/two-factor'),
 	startTwoFactor: (password: string) =>
 		request<TwoFactorEnrolment>('POST', '/account/two-factor', { password }),
