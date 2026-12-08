@@ -24,10 +24,20 @@ if [[ $# -eq 2 ]]; then
 	build_dir="$(mktemp -d)"
 	trap 'rm -rf -- "$build_dir"' EXIT
 	git -C "$core_dir" clone --depth 1 --single-branch --branch "$2" -- "$origin" "$build_dir"
-	printf 'Building Core %s (%s)\n' "$2" "$(git -C "$build_dir" rev-parse --short HEAD)"
 fi
 
-docker build -t "$ENC0RE_IMAGE" "$build_dir"
+revision="$(git -C "$build_dir" rev-parse HEAD)"
+changes="$(git -C "$build_dir" status --porcelain)"
+modified=0
+if [[ -n "$changes" ]]; then
+	modified=1
+fi
+
+printf 'Building Core at %s\n' "$revision"
+docker build -t "$ENC0RE_IMAGE" \
+	--build-arg "ENC0RE_BUILD_REVISION=$revision" \
+	--build-arg "ENC0RE_BUILD_MODIFIED=$modified" \
+	"$build_dir"
 docker compose build
 printf '\nImages built. Start or update the test stack from %s when ready:\n' "$PWD"
 printf '  ENC0RE_IMAGE=%s GROUP_IMAGE=%s docker compose up -d\n' "$ENC0RE_IMAGE" "$GROUP_IMAGE"

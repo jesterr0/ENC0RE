@@ -47,3 +47,15 @@ def test_cli_version(capsys):
         main(["--version"])
     assert exit.value.code == 0
     assert capsys.readouterr().out.strip() == f"enc0re {__version__}"
+
+
+@pytest.mark.parametrize("modified", ["0", "1"])
+def test_version_endpoint_reports_source_build(client, monkeypatch, modified):
+    revision = "0123456789abcdef0123456789abcdef01234567"
+    monkeypatch.setenv("ENC0RE_BUILD_REVISION", revision)
+    monkeypatch.setenv("ENC0RE_BUILD_MODIFIED", modified)
+
+    response = client.get("/api/version")
+    assert response.status_code == 200
+    assert response.json()["revision"] == revision
+    assert response.json()["modified"] is (modified == "1")

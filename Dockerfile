@@ -55,6 +55,11 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
     && mkdir -p /data/media /data/ext && chown enc0re /data/media /data/ext
 USER enc0re
 
+ARG ENC0RE_BUILD_REVISION
+ARG ENC0RE_BUILD_MODIFIED=0
+ENV ENC0RE_BUILD_REVISION=${ENC0RE_BUILD_REVISION} \
+    ENC0RE_BUILD_MODIFIED=${ENC0RE_BUILD_MODIFIED}
+
 EXPOSE 8080
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["web"]

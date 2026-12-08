@@ -1312,7 +1312,7 @@ async function request<T>(
 }
 
 export const api = {
-	version: () => request<{ version: string }>('GET', '/version'),
+	version: () => request<{ version: string; revision?: string; modified?: boolean }>('GET', '/version'),
 	session: () => request<SessionInfo>('GET', '/session'),
 	setup: (group_name: string, username: string, password: string, setup_token: string) =>
 		request<SessionInfo>('POST', '/setup', { group_name, username, password, setup_token }),

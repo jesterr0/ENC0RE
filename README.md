@@ -68,6 +68,8 @@ To build directly from upstream, pass a branch or exact release tag as the secon
 
 The helper uses your Core checkout’s `origin` URL and existing Git authentication, so an SSH remote works with your existing SSH setup. It builds the requested ref from a temporary checkout and leaves your working tree in place. See [the extension deployment guide](docs/extensions.md#installing-into-an-installation) for manual build instructions.
 
+Images built by the helper show the Git commit next to the Core version in the footer. Local builds also show `(modified)` when the checkout has uncommitted changes. For a manual Docker build, pass `ENC0RE_BUILD_REVISION` and optionally `ENC0RE_BUILD_MODIFIED=1` as build arguments to include the same metadata.
+
 ## Deploy
 
 For production, use an exact release tag from GitHub and set `ENC0RE_IMAGE` in `.env` to the corresponding GHCR image tag. The [upgrade guide](docs/install.md#upgrading) covers pulling the image and choosing when to apply the update.

@@ -16,7 +16,7 @@
 
 	let { children }: LayoutProps = $props();
 	let loadError = $state<string | null>(null);
-	let coreVersion = $state<string | null>(null);
+	let coreVersion = $state<Awaited<ReturnType<typeof api.version>> | null>(null);
 	// Contribution notice (decision 0004): shown once per status change until dismissed.
 	let contributionNotice = $state<'at_risk' | 'below' | null>(null);
 
@@ -43,7 +43,7 @@
 		loadSession().catch((e) => (loadError = e.message));
 		// Branding is cosmetic: if it fails, the built-in look stays.
 		loadBranding().catch(() => {});
-		api.version().then(({ version }) => (coreVersion = version), () => {});
+		api.version().then((version) => (coreVersion = version), () => {});
 	});
 
 	// Theme stylesheets follow branding and the member's own choices. Until both
@@ -143,7 +143,12 @@
 		or certified by TMDB.
 	</p>
 	{#if coreVersion}
-		<span class="core-version">Enc0re v{coreVersion}</span>
+		<span class="core-version">
+			Enc0re v{coreVersion.version}
+			{#if coreVersion.revision}
+				· {coreVersion.revision.slice(0, 12)}{coreVersion.modified ? ' (modified)' : ''}
+			{/if}
+		</span>
 	{/if}
 </footer>
 

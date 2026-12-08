@@ -5,6 +5,8 @@ One version for the core (SemVer), read from the installed distribution, so
 contract versions, not the core version (docs/contracts/).
 """
 
+import os
+
 from enc0re import __version__
 from enc0re.event_types import EVENT_TYPES
 from enc0re.ingest import SUPPORTED_CONTRACTS
@@ -35,4 +37,8 @@ EVENTS: dict[str, list[int]] = {t: [v] for t, (v, _) in EVENT_TYPES.items()}
 
 
 def version_info() -> dict:
-    return {"name": "Enc0re", "version": __version__, "contracts": CONTRACTS, "events": EVENTS}
+    info = {"name": "Enc0re", "version": __version__, "contracts": CONTRACTS, "events": EVENTS}
+    if revision := os.environ.get("ENC0RE_BUILD_REVISION"):
+        info["revision"] = revision
+        info["modified"] = os.environ.get("ENC0RE_BUILD_MODIFIED") == "1"
+    return info
