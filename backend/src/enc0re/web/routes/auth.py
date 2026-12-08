@@ -23,7 +23,7 @@ from enc0re.auth.totp import check_second_factor, create_challenge, find_challen
 from enc0re.avatars import avatar_url
 from enc0re.config import get_config
 from enc0re.models import User
-from enc0re.models.users import InviteRole, Role
+from enc0re.models.users import USERNAME_PATTERN, InviteRole, Role
 from enc0re.settings import get_setting, nav_hidden, set_setting
 from enc0re.theming import appearance
 from enc0re.tools import acknowledgments as tools_acknowledgments
@@ -34,7 +34,6 @@ from enc0re.web.deps import CurrentSession, CurrentUser, Db
 
 router = APIRouter(tags=["auth"])
 
-USERNAME_PATTERN = r"^[A-Za-z0-9_.-]{2,64}$"
 
 
 class UserOut(BaseModel):

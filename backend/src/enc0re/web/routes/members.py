@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import aliased
 
 from enc0re import activity
@@ -26,7 +27,7 @@ from enc0re.avatars import (
 )
 from enc0re.labels import assignments
 from enc0re.models import AccessLink, ApiToken, Claim, User
-from enc0re.models.users import InviteRole, Role
+from enc0re.models.users import USERNAME_PATTERN, InviteRole, Role
 from enc0re.web.deps import Admin, CurrentUser, Db, Manager, lock_staff_access, require_admin
 
 router = APIRouter(tags=["members"])
@@ -43,6 +44,7 @@ class AssignmentOut(BaseModel):
 class MemberOut(BaseModel):
     id: int
     username: str
+    email: str | None = None
     role: Role
     is_active: bool
     created_at: datetime
@@ -59,6 +61,8 @@ class MemberOut(BaseModel):
 
 
 class MemberPatch(BaseModel):
+    username: str | None = Field(default=None, pattern=USERNAME_PATTERN)
+    email: str | None = Field(default=None, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
     role: Role | None = None
     is_active: bool | None = None
 
@@ -95,7 +99,7 @@ class ResetIn(BaseModel):
 # ---------------------------------------------------------------- members
 
 
-@router.get("/members", response_model=list[MemberOut])
+@router.get("/members", response_model=list[MemberOut], response_model_exclude_unset=True)
 def list_members(db: Db, manager: Manager) -> list[MemberOut]:
     active_claims = (
         select(func.count())
@@ -113,6 +117,7 @@ def list_members(db: Db, manager: Manager) -> list[MemberOut]:
         MemberOut(
             id=u.id,
             username=u.username,
+            **({"email": u.email} if manager.is_admin else {}),
             role=u.role,
             is_active=u.is_active,
             created_at=u.created_at,
@@ -128,13 +133,14 @@ def list_members(db: Db, manager: Manager) -> list[MemberOut]:
     ]
 
 
-@router.patch("/members/{user_id}", response_model=MemberOut)
+@router.patch("/members/{user_id}", response_model=MemberOut, response_model_exclude_unset=True)
 def update_member(user_id: int, body: MemberPatch, db: Db, manager: Manager) -> MemberOut:
     lock_staff_access(db, manager)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
-    if body.role is not None or user.is_staff:
+    edits_email = "email" in body.model_fields_set
+    if body.role is not None or user.is_staff or body.username is not None or edits_email:
         require_admin(manager)
     role = body.role if body.role is not None else user.role
     active = body.is_active if body.is_active is not None else user.is_active
@@ -149,6 +155,23 @@ def update_member(user_id: int, body: MemberPatch, db: Db, manager: Manager) -> 
         )
 
     target = activity.member_target(user)
+    if body.username is not None and body.username != user.username:
+        previous = user.username
+        user.username = body.username
+        try:
+            db.flush()
+        except IntegrityError:
+            raise HTTPException(status.HTTP_409_CONFLICT, "That username is taken.") from None
+        activity.record(
+            db,
+            manager,
+            "member.username_changed",
+            target,
+            changes={"username": [previous, user.username]},
+        )
+    if edits_email and body.email != user.email:
+        user.email = body.email
+        activity.record(db, manager, "member.email_changed", target)
     if role != user.role:
         activity.record(
             db, manager, "member.role_changed", target, changes={"role": [user.role, role]}
@@ -156,12 +179,15 @@ def update_member(user_id: int, body: MemberPatch, db: Db, manager: Manager) -> 
     if active != user.is_active:
         action = "member.reactivated" if active else "member.deactivated"
         activity.record(db, manager, action, target)
-    set_member_access(db, user, role=role, active=active)
+    if body.role is not None or body.is_active is not None:
+        set_member_access(db, user, role=role, active=active)
     db.commit()
     return next(m for m in list_members(db, manager) if m.id == user.id)
 
 
-@router.delete("/members/{user_id}/avatar", response_model=MemberOut)
+@router.delete(
+    "/members/{user_id}/avatar", response_model=MemberOut, response_model_exclude_unset=True
+)
 def delete_member_avatar(user_id: int, db: Db, manager: Manager) -> MemberOut:
     lock_staff_access(db, manager)
     user = db.get(User, user_id)

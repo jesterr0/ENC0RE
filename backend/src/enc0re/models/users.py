@@ -17,6 +17,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from enc0re.db import Base
 
+USERNAME_PATTERN = r"^[A-Za-z0-9_.-]{2,64}$"
+
 Role = Literal["admin", "manager", "member"]
 InviteRole = Literal["manager", "member"]
 ROLES = get_args(Role)
@@ -27,6 +29,7 @@ class User(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     username: Mapped[str] = mapped_column(String(64))
+    email: Mapped[str | None] = mapped_column(String(254))
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(16))
     is_active: Mapped[bool] = mapped_column(default=True, server_default="true")

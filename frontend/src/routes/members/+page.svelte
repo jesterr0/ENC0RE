@@ -48,6 +48,47 @@
 	let tokensOpen = $state(false);
 	let tokensError = $state<string | null>(null);
 
+	let editing = $state<Member | null>(null);
+	let editOpen = $state(false);
+	let editError = $state<string | null>(null);
+	let savingMember = $state(false);
+
+	function editMember(member: Member) {
+		editError = null;
+		editing = member;
+		editOpen = true;
+	}
+
+	async function saveMember(event: SubmitEvent) {
+		event.preventDefault();
+		const member = editing;
+		if (!member || savingMember) return;
+		const form = new FormData(event.currentTarget as HTMLFormElement);
+		const username = String(form.get('username')).trim();
+		const email = String(form.get('email')).trim() || null;
+		const patch: Parameters<typeof api.updateMember>[1] = {};
+		if (username !== member.username) {
+			if (!/^[A-Za-z0-9_.-]{2,64}$/.test(username)) {
+				editError = 'Use 2–64 letters, numbers, periods, underscores, or hyphens.';
+				return;
+			}
+			patch.username = username;
+		}
+		if (email !== (member.email ?? null)) patch.email = email;
+		editError = null;
+		savingMember = true;
+		try {
+			if (Object.keys(patch).length) await api.updateMember(member.id, patch);
+			editOpen = false;
+			if (patch.username && member.id === session.info?.user?.id) await loadSession();
+			await reload();
+		} catch (e) {
+			editError = (e as Error).message;
+		} finally {
+			savingMember = false;
+		}
+	}
+
 	const visibleInvites = $derived(
 		showClosedInvites ? invites : invites.filter((i) => i.status === 'pending')
 	);
@@ -319,6 +360,9 @@
 								<td class="actions-cell"><div class="actions">
 									<a class="small" href={`/activity?target=member:${m.id}`}
 										aria-label={`Activity about ${m.username}`}>Activity</a>
+									{#if admin}
+										<button class="secondary small" disabled={savingMember} onclick={() => editMember(m)}>Edit account</button>
+									{/if}
 									{#if admin && m.is_active}
 										<button class="secondary small" onclick={() => resetPassword(m)}>Reset password</button>
 									{/if}
@@ -350,6 +394,27 @@
 		</section>
 	{/if}
 </main>
+
+<Modal bind:open={editOpen} title={`Edit account for ${editing?.username ?? ''}`} dismissable={false}>
+	{#if editing}
+		<form onsubmit={saveMember} class="grid gap-3">
+			<label class="grid gap-1">
+				Username
+				<input name="username" value={editing.username} required maxlength="64" data-autofocus />
+			</label>
+			<p class="muted">If you rename this account, tell the member to use the new username the next time they sign in.</p>
+			<label class="grid gap-1">
+				Contact email (optional)
+				<input name="email" type="email" value={editing.email ?? ''} maxlength="254" />
+			</label>
+			{#if editError}<p class="error" role="alert">{editError}</p>{/if}
+			<div class="actions">
+				<button type="submit" disabled={savingMember}>Save changes</button>
+				<button type="button" class="secondary" disabled={savingMember} onclick={() => (editOpen = false)}>Cancel</button>
+			</div>
+		</form>
+	{/if}
+</Modal>
 
 <Modal bind:open={tokensOpen} title={`API tokens of ${tokensOf?.username ?? ''}`}
 	onclosed={() => { tokensOf = null; tokens = []; }}>

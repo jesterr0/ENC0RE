@@ -198,3 +198,29 @@ def test_cli_first_account_is_admin_even_through_legacy_command(client, monkeypa
     monkeypatch.setenv("ENC0RE_NEW_PASSWORD", PASSWORD)
     assert cli.main(["create-manager", "owner"]) == 0
     assert sign_in(client, "owner")["user"]["role"] == "admin"
+
+
+def test_admin_can_edit_member_identity_and_contact_email(client, db):
+    make_user(db, "owner", role="admin")
+    make_user(db, "moderator", role="manager")
+    member = make_user(db, "member")
+    path = f"/api/members/{member.id}"
+
+    sign_in(client, "owner")
+    assert (
+        client.patch(path, json={"username": "OWNER", "email": "a@example.org"}).status_code == 409
+    )
+    response = client.patch(path, json={"username": "renamed", "email": "member@example.org"})
+    assert response.status_code == 200
+    assert response.json()["id"] == member.id
+    assert response.json()["username"] == "renamed"
+    assert response.json()["email"] == "member@example.org"
+
+    sign_in(client, "renamed")
+    sign_in(client, "moderator")
+    assert all("email" not in row for row in client.get("/api/members").json())
+    assert client.patch(path, json={"email": None}).status_code == 403
+    assert client.patch(path, json={"username": "another"}).status_code == 403
+
+    sign_in(client, "owner")
+    assert client.patch(path, json={"email": None}).json()["email"] is None

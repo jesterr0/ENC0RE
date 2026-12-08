@@ -544,6 +544,7 @@ export type InviteRole = Exclude<Role, 'admin'>;
 export interface Member {
 	id: number;
 	username: string;
+	email?: string | null;
 	role: Role;
 	is_active: boolean;
 	created_at: string;
@@ -1455,7 +1456,7 @@ export const api = {
 	removeAvatar: () => request<{ avatar_url: null }>('DELETE', '/account/avatar'),
 	/** Username to avatar URL, for members who have one. */
 	avatars: () => request<Record<string, string>>('GET', '/avatars'),
-	updateMember: (id: number, patch: { role?: Role; is_active?: boolean }) =>
+	updateMember: (id: number, patch: { role?: Role; is_active?: boolean; username?: string; email?: string | null }) =>
 		request<Member>('PATCH', `/members/${id}`, patch),
 	setMemberLabels: (id: number, labelIds: number[]) =>
 		request<LabelAssignment[]>('PUT', `/members/${id}/labels`, { label_ids: labelIds }),
