@@ -13,7 +13,9 @@
 	} from '#lib/api.ts';
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import WorkTable from '#lib/WorkTable.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import Select from '#lib/components/Select.svelte';
+	import { inboxUpdates } from '#lib/inbox.svelte.ts';
 
 
 	// Same URL-driven filters as Browse; availability is always "available" (unclaimed, unreleased, unblocked).
@@ -26,6 +28,12 @@
 	let loading = $state(false);
 	let reloadTick = $state(0);
 	let claimDialog: ClaimDialog;
+	let removalOpen = $state(false);
+	let removalTarget = $state<BrowseItem | null>(null);
+	let removalReason = $state('');
+	let removalBusy = $state(false);
+	let removalError = $state<string | null>(null);
+	let removalNotice = $state<string | null>(null);
 
 	// The last hidden unit, for Undo.
 	// The last Hide, for Undo: a series hides every season shown for it.
@@ -121,6 +129,32 @@
 		return season !== null ? `${t}, season ${season}` : t;
 	}
 
+	function openRemoval(item: BrowseItem) {
+		removalTarget = item;
+		removalReason = '';
+		removalError = null;
+		removalNotice = null;
+		removalOpen = true;
+	}
+
+	async function requestRemoval(event: SubmitEvent) {
+		event.preventDefault();
+		const movie = removalTarget;
+		if (!movie || removalBusy) return;
+		removalBusy = true;
+		removalError = null;
+		try {
+			await api.requestSuggestionRemoval(movie.tmdb_id, removalReason);
+			removalOpen = false;
+			removalNotice = `Sent a removal request for ${label(movie.title, movie.tmdb_id, null)}.`;
+			inboxUpdates.revision++;
+		} catch (e) {
+			removalError = (e as Error).message;
+		} finally {
+			removalBusy = false;
+		}
+	}
+
 	async function hide(items: BrowseItem[]) {
 		error = null;
 		try {
@@ -207,6 +241,7 @@
 		</p>
 	{/if}
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if removalNotice}<p class="ok" role="status">{removalNotice} Check your <a href="/inbox">Inbox</a> for the decision.</p>{/if}
 
 	{#if result}
 		<WorkTable
@@ -223,6 +258,12 @@
 				<button type="button" class="secondary"
 					aria-label={`Hide ${items[0].title ?? `TMDb ${items[0].tmdb_id}`} from suggestions`}
 					onclick={() => hide(items)}>Hide</button>
+				{#if items[0].media_type === 'movie'}
+					<button type="button" class="secondary" disabled={removalBusy}
+						aria-label={`Request removal of ${label(items[0].title, items[0].tmdb_id, null)}`}
+						onclick={() => openRemoval(items[0])}
+						>Request removal</button>
+				{/if}
 			{/snippet}
 		</WorkTable>
 	{/if}
@@ -247,6 +288,22 @@
 	</details>
 
 	<ClaimDialog bind:this={claimDialog} onclaimed={() => reloadTick++} />
+	<Modal bind:open={removalOpen} dismissable={false} title="Request suggestion removal">
+		{#if removalTarget}
+			<form class="stack" onsubmit={requestRemoval}>
+				<p>Ask staff to remove <strong>{label(removalTarget.title, removalTarget.tmdb_id, null)}</strong> from Suggestions for the group.</p>
+				<div class="field">
+					<label for="removal-reason">Reason for staff</label>
+					<textarea id="removal-reason" rows="3" maxlength="500" required data-autofocus bind:value={removalReason}></textarea>
+				</div>
+				{#if removalError}<p class="error" role="alert">{removalError}</p>{/if}
+				<div class="row-end">
+					<button type="button" class="secondary" disabled={removalBusy} onclick={() => (removalOpen = false)}>Cancel</button>
+					<button type="submit" disabled={removalBusy || !removalReason.trim()}>Send request</button>
+				</div>
+			</form>
+		{/if}
+	</Modal>
 </main>
 
 <style>

@@ -10,7 +10,8 @@ Units of work:
 A unit "needs" a variant when it has no release and no active claim for that
 variant. Suggestions add two filters: `has_variant` keeps units that already
 have a release of another variant ("has 1080p, needs 2160p"), and `hidden_for`
-drops units a member hid from their Suggestions. A unit a manager blocked
+drops units a member hid from their Suggestions. Suggestions also exclude movies
+staff removed for the group. A unit a manager blocked
 (title_block, docs/scope/blocked-titles.md) never "needs" work; in "all" it
 carries the block's reason. Results are ordered by popularity (descending, NULLs last), then
 tmdb_id, then season_number, which is stable across pages.
@@ -108,6 +109,7 @@ class BrowseQuery:
     has_variant: str | None = None
     # Drop units this user hid from Suggestions for variant_key.
     hidden_for: int | None = None
+    exclude_removed: bool = False
     # Keep only units with an open tracker request for this variant (or any).
     requested_only: bool = False
     # TV: page by series (see module docstring).
@@ -226,6 +228,11 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
             + ")"
         )
         params["hidden_for"] = q.hidden_for
+    if q.exclude_removed and not tv:
+        where.append(
+            "NOT EXISTS (SELECT 1 FROM suggestion_removal_request m WHERE m.tmdb_id = t.tmdb_id"
+            " AND m.decision = 'approved' AND m.restored_at IS NULL)"
+        )
     if q.requested_only:
         where.append(
             "EXISTS (SELECT 1 FROM tracker_request k WHERE "

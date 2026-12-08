@@ -71,6 +71,7 @@ def _clear_caches() -> None:
 
 
 APP_TABLES = (
+    "inbox_notice, suggestion_removal_request, "
     "checklist_member, checklist_item, checklist, "
     "forum_news_dismissal, forum_read_mark, forum_read, forum_post, forum_topic, forum_category, "
     "tool_ack, tool_release, tool, title_block, member_label_assignment, member_label, api_token, outbox_delivery, outbox_event, consumer_subscription, consumer, sighting, release_source, hidden_suggestion, claim_event, access_link, user_session, instance_setting, claim, release, app_user, theme, "

@@ -13,6 +13,7 @@
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import Inbox from '@lucide/svelte/icons/inbox';
 	import Menu from '@lucide/svelte/icons/menu';
 	import Moon from '@lucide/svelte/icons/moon';
 	import SearchIcon from '@lucide/svelte/icons/search';
@@ -20,8 +21,9 @@
 	import Sun from '@lucide/svelte/icons/sun';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { api, type NavItem as HideableItem } from '#lib/api.ts';
+	import { api, type InboxCounts, type NavItem as HideableItem } from '#lib/api.ts';
 	import { brand } from '#lib/branding.svelte.ts';
+	import { inboxUpdates } from '#lib/inbox.svelte.ts';
 	import { rendered, toggleScheme } from '#lib/scheme.svelte.ts';
 	import { session, setAppearance } from '#lib/session.svelte.ts';
 
@@ -41,6 +43,35 @@
 	type NavItem = ({ kind: 'link' } & NavLink) | ({ kind: 'group' } & NavGroup);
 
 	const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+	let inboxCounts = $state<InboxCounts | null>(null);
+	const inboxTotal = $derived((inboxCounts?.unread ?? 0) + (inboxCounts?.pending_removals ?? 0));
+	const inboxLabel = $derived([
+		'Inbox',
+		...(inboxCounts?.unread ? [plural(inboxCounts.unread, 'unread notice')] : []),
+		...(inboxCounts?.pending_removals ? [plural(inboxCounts.pending_removals, 'pending removal request')] : [])
+	].join(', '));
+
+	$effect(() => {
+		if (!session.info?.user) return;
+		void inboxUpdates.revision;
+		let request: AbortController | undefined;
+		function refresh() {
+			request?.abort();
+			const controller = new AbortController();
+			request = controller;
+			api.inboxCounts(controller.signal).then((counts) => {
+				if (!controller.signal.aborted) inboxCounts = counts;
+			}, () => {});
+		}
+		refresh();
+		const timer = window.setInterval(refresh, 60_000);
+		window.addEventListener('focus', refresh);
+		return () => {
+			window.removeEventListener('focus', refresh);
+			window.clearInterval(timer);
+			request?.abort();
+		};
+	});
 
 	const items = $derived.by((): NavItem[] => {
 		const info = session.info;
@@ -267,6 +298,14 @@
 			aria-current={page.url.pathname === '/search' ? 'page' : undefined}
 			><SearchIcon aria-hidden="true" /><span class="visually-hidden">Search titles</span></a
 		>
+		<a href="/inbox" class={['site-inbox relative aria-[current=page]:bg-(--row)', iconButton]}
+			aria-current={page.url.pathname === '/inbox' ? 'page' : undefined}
+			aria-label={inboxLabel} title={inboxLabel}>
+			<Inbox aria-hidden="true" />
+			{#if inboxTotal}
+				<span aria-hidden="true" class="absolute end-0 top-0 min-w-4 rounded-full bg-(--accent) px-0.5 text-center text-[0.65rem] leading-4 font-semibold text-(--accent-text)">{inboxTotal > 99 ? '99+' : inboxTotal}</span>
+			{/if}
+		</a>
 		<Tooltip.Provider delayDuration={300}>
 			<Tooltip.Root>
 				<Tooltip.Trigger>

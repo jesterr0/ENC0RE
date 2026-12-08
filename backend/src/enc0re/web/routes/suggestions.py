@@ -1,8 +1,6 @@
-"""Suggestions: Browse for claimable work, minus what the member hid.
+"""Suggestions: Browse for claimable work, with personal hides and staff removals.
 
-Uses the same browse() query as Browse, with availability "needs", so what is
-suggested is exactly what a claim would accept (PROJECT_PLAN.md, "Discover
-suggestions").
+Uses the same browse() query as Browse, with availability "needs".
 """
 
 from typing import Literal
@@ -64,6 +62,7 @@ def suggestions(
             year_to=year_to,
             has_variant=has_variant,
             hidden_for=user.id,
+            exclude_removed=True,
             requested_only=requested_only,
             group_series=group == "series",
             page=page,

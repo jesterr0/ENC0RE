@@ -24,6 +24,7 @@ from enc0re.web.routes import (
     contribution,
     forum,
     group,
+    inbox,
     ingest,
     labels,
     members,
@@ -35,6 +36,7 @@ from enc0re.web.routes import (
     source_jobs,
     sources,
     stats,
+    suggestion_removals,
     suggestions,
     theming,
     tokens,
@@ -79,6 +81,8 @@ def create_app() -> FastAPI:
     api.include_router(group.router)
     api.include_router(claim_routes.router)
     api.include_router(suggestions.router)
+    api.include_router(suggestion_removals.router)
+    api.include_router(inbox.router)
     api.include_router(branding.router)
     api.include_router(sources.router)
     api.include_router(source_jobs.router)

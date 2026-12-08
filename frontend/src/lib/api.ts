@@ -8,6 +8,32 @@ export interface User {
 	avatar_url: string | null;
 }
 
+export interface InboxNotice {
+	id: number;
+	kind: string;
+	title: string;
+	message: string;
+	created_at: string;
+	read_at: string | null;
+}
+
+export interface InboxCounts {
+	unread: number;
+	pending_removals: number;
+}
+
+export type RemovalDecision = 'approved' | 'dismissed';
+
+export interface SuggestionRemoval {
+	id: number;
+	tmdb_id: number;
+	title: string;
+	reason: string;
+	requested_by: string | null;
+	created_at: string;
+	reviewed_at: string | null;
+}
+
 /** The member's own appearance choices; null fields mean the site default. */
 export interface Appearance {
 	/** null: the site default; 0: the built-in theme; otherwise a theme id. */
@@ -1607,6 +1633,21 @@ export const api = {
 	hideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/hide', work),
 	unhideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/unhide', work),
 	hiddenSuggestions: () => request<HiddenWork[]>('GET', '/suggestions/hidden'),
+	requestSuggestionRemoval: (tmdb_id: number, reason: string) =>
+		request<void>('POST', '/suggestions/removals', { tmdb_id, reason }),
+	suggestionRemovals: (view: 'pending' | 'removed', page: number, pageSize: number) =>
+		request<{ total: number; items: SuggestionRemoval[] }>(
+			'GET', `/suggestions/removals?view=${view}&page=${page}&page_size=${pageSize}`
+		),
+	decideSuggestionRemoval: (id: number, decision: RemovalDecision) =>
+		request<void>('PUT', `/suggestions/removals/${id}/decision`, { decision }),
+	restoreSuggestion: (id: number) => request<void>('PUT', `/suggestions/removals/${id}/restore`),
+	inbox: (page: number, pageSize: number, signal?: AbortSignal) =>
+		request<{ total: number; items: InboxNotice[] }>(
+			'GET', `/inbox?page=${page}&page_size=${pageSize}`, undefined, signal
+		),
+	inboxCounts: (signal?: AbortSignal) => request<InboxCounts>('GET', '/inbox/counts', undefined, signal),
+	markNoticeRead: (id: number) => request<InboxNotice>('PUT', `/inbox/${id}/read`),
 	branding: () => request<Branding>('GET', '/branding'),
 	updateBranding: (patch: {
 		site_name?: string | null;
