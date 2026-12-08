@@ -86,6 +86,7 @@ Text tokens should keep at least 4.5:1 contrast with the surfaces they sit on. T
 | `--text-xs` … `--text-2xl` | 0.8rem … 1.75rem |
 | `--space-1` … `--space-6` | 0.25rem … 2rem |
 | `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl` | 6px, 8px, 10px, 14px. Controls and panels use `lg`, dialogs `xl`. |
+| `--control-height` | 2rem. Height of text fields, drop-downs and the file button, and of the shadcn-style buttons. Plain buttons size to their text, about 2px taller at this value. |
 | `--page-width` | 72rem; some pages set their own |
 
 ## Stable hooks
@@ -117,6 +118,7 @@ body[data-page='browse'] main {
 | `main` | Each page's content |
 | `.card` | A panel |
 | `.field` | A label with its input and hint |
+| `.file-button` | The button that opens a file picker (logo, favicon, avatar, files for CSS). It is a `button.secondary`; the picker itself is a hidden input next to it |
 | `.muted`, `.subtle`, `.error`, `.ok` | Secondary text, hint text, error text, success text |
 | `.member-name`, `.avatar` | A username with its avatar in front (claim owners, history); the avatar or initial circle itself |
 | `.member-name[data-labels]`, `.member-name-text`, `.member-name-icon[data-label]` | A username's member labels: `data-labels` holds the slugs of the labels the viewer can see (`[data-labels~="encoder"]` selects one), `.member-name-text` is the name (coloured by a label that colours names), `.member-name-icon` each label's icon after it |

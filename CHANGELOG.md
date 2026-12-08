@@ -40,7 +40,7 @@ First release.
 - Personal API tokens and the read API (`docs/contracts/read-api.md`, 1.0–1.7): `/me`, `/claims`, `/titles`, `/releases`, `/tools` and `/requests`.
 - Contribution module (decision 0004), off by default: points per completion, windows, minimums per label, warnings and adjustments.
 - Tools module and forum module, both off by default.
-- Branding, themes, site and personal CSS. Every built-in style, each component's own included, sits in a cascade layer, so custom CSS beats it with a plain selector: no `!important`, no repeating a class to out-rank it (`docs/theming.md`, "When a rule still loses").
+- Branding, themes, site and personal CSS. File pickers (logo, favicon, avatar, files for CSS) are a button like any other, not the browser's own "Browse…" control, so they match the theme; `--control-height` sets the height of fields and drop-downs. Every built-in style, each component's own included, sits in a cascade layer, so custom CSS beats it with a plain selector: no `!important`, no repeating a class to out-rank it (`docs/theming.md`, "When a rule still loses").
 - A grouped header: Browse, Claims, Releases and Manage menus beside Forum and Tools, with counts carried onto each menu's button. Below 64rem a menu button opens the same links in a side drawer, so the header never scrolls sideways.
 - **Settings** is split into six tabs, a page each like Releases: Group, Variants, Releases, Modules, Moderation and Appearance (`/settings`, `/settings/variants`, …). Leaving the Variants tab with unapplied edits asks first.
 - **Settings → Navigation**: managers choose which header links members see (`nav.hidden`). Browse and My claims always show; managers see every link; a hidden page still opens by URL.

@@ -5,6 +5,7 @@
 	import { applyBranding, brand } from './branding.svelte.ts';
 	import { Feedback } from './feedback.svelte.ts';
 	import FeedbackLine from './FeedbackLine.svelte';
+	import FileButton from '#lib/components/FileButton.svelte';
 	import Select from '#lib/components/Select.svelte';
 
 	const SCHEMES: [Branding['default_scheme'], string][] = [
@@ -31,14 +32,8 @@
 		}, 'Branding saved.');
 	}
 
-	function upload(kind: 'logo' | 'favicon', event: Event) {
-		const input = event.currentTarget as HTMLInputElement;
-		const file = input.files?.[0];
-		if (!file) return;
-		run(async () => {
-			applyBranding(await api.uploadBrandingImage(kind, file));
-			input.value = '';
-		}, kind === 'logo' ? 'Logo updated.' : 'Favicon updated.');
+	function upload(kind: 'logo' | 'favicon', file: File) {
+		run(async () => applyBranding(await api.uploadBrandingImage(kind, file)), kind === 'logo' ? 'Logo updated.' : 'Favicon updated.');
 	}
 
 	function removeImage(kind: 'logo' | 'favicon') {
@@ -54,12 +49,13 @@
 		{#each [['logo', 'Logo', 'PNG, JPEG, WebP, GIF, or SVG, up to 512 KB. Shown in the header.'], ['favicon', 'Favicon', 'PNG, ICO, or SVG, up to 128 KB. Square works best.']] as const as [kind, label, hint] (kind)}
 			{@const url = kind === 'logo' ? brand.info?.logo_url : brand.info?.favicon_url}
 			<div class="field image" data-feedback={kind}>
-				<label for={`${kind}-file`}>{label}</label>
+				<label id={`${kind}-label`} for={`${kind}-file`}>{label}</label>
 				<div class="preview">
 					{#if url}<img src={url} alt={`Current ${label.toLowerCase()}`} />{:else}<span class="muted">None</span>{/if}
 				</div>
-				<input id={`${kind}-file`} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,image/svg+xml,.ico"
-					aria-describedby={`${kind}-hint`} onchange={(e) => upload(kind, e)} />
+				<FileButton id={`${kind}-file`} labelledby={`${kind}-label`} label={`Choose ${label.toLowerCase()}…`}
+					accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,image/svg+xml,.ico"
+					aria-describedby={`${kind}-hint`} onfile={(file) => upload(kind, file)} />
 				<small id={`${kind}-hint`} class="muted">{hint}</small>
 				{#if url}
 					<button type="button" class="secondary small" onclick={() => removeImage(kind)}>Remove {label.toLowerCase()}</button>

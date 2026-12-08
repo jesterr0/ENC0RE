@@ -11,6 +11,7 @@
 	import { previewLayer, previewTheme } from './sheets.ts';
 	import { Feedback } from './feedback.svelte.ts';
 	import FeedbackLine from './FeedbackLine.svelte';
+	import FileButton from '#lib/components/FileButton.svelte';
 	import Select from '#lib/components/Select.svelte';
 
 	interface Draft {
@@ -175,13 +176,9 @@
 		}, on ? 'Members can add personal CSS.' : 'Personal CSS is off for everyone.');
 	}
 
-	function uploadAsset(event: Event) {
-		const input = event.currentTarget as HTMLInputElement;
-		const file = input.files?.[0];
-		if (!file) return;
+	function uploadAsset(file: File) {
 		run(async () => {
 			await api.uploadAsset(file);
-			input.value = '';
 			await load();
 		}, `Uploaded ${file.name}.`);
 	}
@@ -338,8 +335,9 @@
 				</ul>
 			{/if}
 			<div class="field">
-				<label for="asset-file">Upload a file</label>
-				<input id="asset-file" type="file" accept=".woff2,.woff,font/woff2,font/woff,image/*" onchange={uploadAsset} />
+				<label id="asset-label" for="asset-file">Upload a file</label>
+				<FileButton id="asset-file" labelledby="asset-label" accept=".woff2,.woff,font/woff2,font/woff,image/*"
+					onfile={uploadAsset} />
 			</div>
 			<FeedbackLine {feedback} at="files" />
 		</div>

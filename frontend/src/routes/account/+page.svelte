@@ -9,6 +9,7 @@
 	import Avatar from '#lib/Avatar.svelte';
 	import LabelChip from '#lib/LabelChip.svelte';
 	import { labelsFor } from '#lib/labels.svelte.ts';
+	import FileButton from '#lib/components/FileButton.svelte';
 	import Select from '#lib/components/Select.svelte';
 	import { loadSession, session, setAppearance, setAvatar } from '#lib/session.svelte.ts';
 	import TwoFactorSettings from '#lib/TwoFactorSettings.svelte';
@@ -93,12 +94,8 @@
 		}
 	}
 
-	async function uploadAvatar(event: Event) {
-		const input = event.currentTarget as HTMLInputElement;
-		const file = input.files?.[0];
-		if (!file) return;
-		await feedback.run(async () => setAvatar((await api.uploadAvatar(file)).avatar_url), 'Avatar updated.');
-		input.value = '';
+	function uploadAvatar(file: File) {
+		feedback.run(async () => setAvatar((await api.uploadAvatar(file)).avatar_url), 'Avatar updated.');
 	}
 
 	function removeAvatar() {
@@ -172,9 +169,9 @@
 			<div class="avatar-row">
 				<Avatar url={session.info?.user?.avatar_url} name={session.info?.user?.username ?? '?'} size={72} />
 				<div class="field">
-					<label for="avatar-file">Upload an image</label>
-					<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"
-						aria-describedby="avatar-hint" onchange={uploadAvatar} />
+					<label id="avatar-label" for="avatar-file">Upload an image</label>
+					<FileButton id="avatar-file" labelledby="avatar-label" label="Choose image…"
+						accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="avatar-hint" onfile={uploadAvatar} />
 					<small id="avatar-hint" class="muted">PNG, JPEG, WebP, or GIF (animated is fine), up to 2 MB. Square works
 						best; it is shown as a circle next to your name.</small>
 					{#if session.info?.user?.avatar_url}
