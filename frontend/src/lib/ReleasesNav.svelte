@@ -8,6 +8,7 @@
 		{ href: '/releases/review', label: 'Review' },
 		{ href: '/releases/requests', label: 'Requests' },
 		{ href: '/releases/sources', label: 'Sources' },
+		{ href: '/releases/jobs', label: 'Jobs' },
 		{ href: '/releases/deliveries', label: 'Deliveries' }
 	];
 </script>

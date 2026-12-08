@@ -16,16 +16,15 @@ from __future__ import annotations
 import logging
 import signal
 import threading
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
-from enc0re.catalog.sync import CatalogNotConfigured, refresh_catalog
+from enc0re.catalog.sync import CatalogNotConfigured, catalog_next_run, refresh_catalog
 from enc0re.claiming import expire_due_claims
 from enc0re.config import get_config
 from enc0re.db import session_scope
 from enc0re.events import deliver_due, ensure_consumers
 from enc0re.matching.queue import process_pending
 from enc0re.models import CatalogSyncState
-from enc0re.settings import get_setting
 
 log = logging.getLogger("enc0re.worker")
 
@@ -35,18 +34,7 @@ def catalog_refresh_due(now: datetime | None = None) -> bool:
     now = now or datetime.now(UTC)
     with session_scope() as db:
         state = db.get(CatalogSyncState, 1)
-        hours = float(get_setting(db, "catalog.refresh_interval_hours"))
-        if state.requested_at is not None:
-            return True
-        last_attempt = max(
-            (t for t in (state.last_success_at, state.last_error_at) if t), default=None
-        )
-        if last_attempt is None:
-            return True
-        # After a failure, retry sooner than the normal interval.
-        if state.last_error_at and state.last_error_at == last_attempt:
-            return now - last_attempt >= timedelta(minutes=min(30, hours * 60))
-        return now - last_attempt >= timedelta(hours=hours)
+        return catalog_next_run(db, state, now) <= now
 
 
 def expire_claims() -> int:

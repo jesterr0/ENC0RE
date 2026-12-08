@@ -108,7 +108,7 @@ def test_request_batches_need_contract_1_4(manager, token):  # noqa: F811
     r = send(manager, token, req(1), contract="1.3")
     assert r.status_code == 422
     assert r.json()["detail"]["code"] == "unsupported_contract"
-    assert r.json()["detail"]["supported"] == ["1.4"]
+    assert r.json()["detail"]["supported"] == ["1.4", "1.5"]
 
 
 @pytest.mark.parametrize(
@@ -230,7 +230,7 @@ def test_request_withdrawals_need_contract_1_4(manager, token):  # noqa: F811
         "request-withdrawals",
         {"contract": "1.3", "source_item_ids": ["req-0"]},
     )
-    assert r.status_code == 422 and r.json()["detail"]["supported"] == ["1.4"]
+    assert r.status_code == 422 and r.json()["detail"]["supported"] == ["1.4", "1.5"]
 
 
 def test_sighting_withdrawals_ignore_requests(manager, token):  # noqa: F811

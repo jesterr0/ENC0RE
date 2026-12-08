@@ -48,6 +48,7 @@ class ReleaseSource(Base):
     enabled: Mapped[bool] = mapped_column(default=True, server_default="true")
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     # Opaque adapter cursor, written in the same transaction as its batch.
+    job_state: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
     checkpoint: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     created_by_id: Mapped[int | None] = mapped_column(

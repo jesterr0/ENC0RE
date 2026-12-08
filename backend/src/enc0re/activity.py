@@ -106,6 +106,7 @@ ACTIONS: dict[str, Action] = {
     "source.created": Action("sources", "added source {target}"),
     "source.edited": Action("sources", "edited source {target}"),
     "source.token_rotated": Action("sources", "rotated the token of source {target}"),
+    "source.job_requested": Action("sources", "queued a job for source {target}"),
     # Blocked titles
     "block.set": Action("blocks", "blocked {target}"),
     "block.edited": Action("blocks", "edited the block on {target}"),

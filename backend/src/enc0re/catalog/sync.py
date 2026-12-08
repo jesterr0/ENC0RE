@@ -16,12 +16,13 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 from sqlalchemy import make_url
 
 from enc0re.config import get_config
+from enc0re.settings import get_setting
 
 log = logging.getLogger(__name__)
 
@@ -285,3 +286,17 @@ def _swap(dst: psycopg.Connection, attempts: int = 5) -> None:
             log.warning("catalog swap waited too long for locks (attempt %s)", attempt)
             time.sleep(attempt)
     raise SyncRefused("Could not acquire locks to swap the catalog tables.")
+
+
+def catalog_next_run(db, state, now: datetime) -> datetime:
+    if state.requested_at is not None:
+        return now
+    last_attempt = max(
+        (stamp for stamp in (state.last_success_at, state.last_error_at) if stamp), default=None
+    )
+    if last_attempt is None:
+        return now
+    hours = float(get_setting(db, "catalog.refresh_interval_hours"))
+    if state.last_error_at == last_attempt:
+        return last_attempt + timedelta(minutes=min(30, hours * 60))
+    return last_attempt + timedelta(hours=hours)

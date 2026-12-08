@@ -11,6 +11,7 @@ from enc0re import activity
 from enc0re.catalog.browse import MAX_PAGE_SIZE, BrowseQuery, browse
 from enc0re.catalog.search import MAX_LIMIT as SEARCH_MAX_LIMIT
 from enc0re.catalog.search import search_titles
+from enc0re.catalog.sync import catalog_next_run
 from enc0re.config import get_config
 from enc0re.models import CatalogGenre, CatalogSyncState
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes
@@ -66,6 +67,7 @@ class VariantOut(BaseModel):
 
 class CatalogStatusOut(BaseModel):
     configured: bool
+    next_at: datetime | None
     requested_at: datetime | None
     last_started_at: datetime | None
     last_success_at: datetime | None
@@ -233,8 +235,10 @@ def add_qualifier_value(
 
 def _status(db: Db) -> CatalogStatusOut:
     s = db.get(CatalogSyncState, 1)
+    configured = bool(get_config().catalog_database_url)
     return CatalogStatusOut(
-        configured=bool(get_config().catalog_database_url),
+        configured=configured,
+        next_at=catalog_next_run(db, s, datetime.now(UTC)) if configured else None,
         requested_at=s.requested_at,
         last_started_at=s.last_started_at,
         last_success_at=s.last_success_at,

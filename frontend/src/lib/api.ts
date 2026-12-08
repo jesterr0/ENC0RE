@@ -503,6 +503,7 @@ export interface Qualifier {
 }
 
 export interface CatalogStatus {
+	next_at: string | null;
 	configured: boolean;
 	requested_at: string | null;
 	last_started_at: string | null;
@@ -1556,6 +1557,8 @@ export const api = {
 		request<ClaimInfo>('POST', `/claims/${id}/extend`, { days, reason }),
 
 	sources: () => request<ReleaseSource[]>('GET', '/sources'),
+	sourceJobs: () => request<SourceJob[]>("GET", "/source-jobs"),
+	queueSourceJob: (id: number, job: string) => request("POST", `/source-jobs/${id}/${job}`),
 	createSource: (name: string, label: string, mode: SourceMode) =>
 		request<ReleaseSourceCreated>('POST', '/sources', { name, label, mode }),
 	updateSource: (id: number, patch: { label?: string; mode?: SourceMode; enabled?: boolean }) =>
@@ -1600,3 +1603,19 @@ export const api = {
 	resetPassword: (token: string, password: string) =>
 		request<LoginResult>('POST', `/password-reset/${encodeURIComponent(token)}`, { password })
 };
+
+export interface SourceJob {
+	source_id: number;
+	source: string;
+	job: string;
+	label: string;
+	enabled: boolean;
+	online: boolean;
+	queued?: { at: string };
+	result?: string;
+	started_at?: string;
+	finished_at?: string;
+	next_at?: string;
+	duration?: number;
+	error?: string;
+}

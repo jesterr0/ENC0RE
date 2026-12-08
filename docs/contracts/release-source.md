@@ -1,4 +1,4 @@
-# Release source contract 1.4
+# Release source contract 1.5
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. Check an adapter against it with the test kit in `adapters/testkit` (see "Testing an adapter" below).
 
@@ -18,6 +18,7 @@ A release source is a separately installed adapter that reads a tracker and tell
 | 1.2 | 0.1.0 | Evidence adds `extra` (fills the profile's `extra` qualifier, e.g. `imax`, `open-matte`). `cut` now usually fills a qualifier rather than an attribute (decision 0003); its values are the profile's. A 1.1 adapter needs no change. |
 | 1.3 | 0.1.0 | Withdrawals: `POST /api/ingest/v1/withdrawals` marks items the tracker deleted, `GET /api/ingest/v1/items` lists the source's live items, and a batch that sends a withdrawn item restores it. See "Withdrawing items" below. A 1.2 adapter needs no change. |
 | 1.4 | 0.1.0 | Requests: `POST /api/ingest/v1/requests`, `POST /api/ingest/v1/request-withdrawals` and `GET /api/ingest/v1/request-items` for the tracker's request list. See "Requests" below. The `contract` of a `GET /items` page is the newest version the core speaks. A 1.3 adapter needs no change. |
+| 1.5 | 0.1.0 | Optional scheduled job reporting and manual run requests. |
 
 ## Transport
 
@@ -145,7 +146,7 @@ Since 1.3. When the tracker deletes an item (a pulled encode, a removed duplicat
 
 **What it changes.** A release counts (Browse, Suggestions, the claim form's existing-release check, the releases list, the read API, stats) only while at least one of its sightings is live. When its last live sighting is withdrawn it stops counting; the row is kept, so a later sighting of the same name joins it again. A claim the release completed stays completed and gets a history entry ("release withdrawn"); a completion is never undone. A withdrawn sighting that was waiting for matching or for review leaves the queue (reason `withdrawn`) and is never matched until the source sends it again.
 
-**Listing.** `GET /api/ingest/v1/items?cursor=&limit=` answers `{"contract": "1.4", "source_item_ids": [...], "next_cursor": "..." | null}`: the source's live IDs in a stable order, at most `limit` (default and maximum 5,000) a page. Pass `next_cursor` back as `cursor` until it is `null`. The cursor is opaque; an invalid one gets `422` `invalid_cursor`. A disabled source may still list.
+**Listing.** `GET /api/ingest/v1/items?cursor=&limit=` answers `{"contract": "1.5", "source_item_ids": [...], "next_cursor": "..." | null}`: the source's live IDs in a stable order, at most `limit` (default and maximum 5,000) a page. Pass `next_cursor` back as `cursor` until it is `null`. The cursor is opaque; an invalid one gets `422` `invalid_cursor`. A disabled source may still list.
 
 **Withdrawing.** `POST /api/ingest/v1/withdrawals`:
 
@@ -232,3 +233,23 @@ Managers see every unresolved sighting with its reason and can confirm it (revie
 ## Testing an adapter
 
 `adapters/testkit` is a separate package (Python 3.12+, pytest, nothing from the core). It runs an adapter against a fake core that applies the rules above (withdrawals and `GET /items` included) and checks that its batches are valid, that a second pass changes nothing, that it resumes from its checkpoint, that a replay from scratch sends identical sightings, that it recovers when a request fails before or after the batch is stored, and that it reports refusals. See its README. The core's tests fail when the kit's rules drift from the core's.
+
+## Scheduled jobs
+
+Since 1.5, an adapter can report to `PUT /api/ingest/v1/jobs` with its source
+bearer token. Send a heartbeat every 15 seconds from the single active runner
+for that source, independently of tracker requests. The body is
+`{"instance":"<runner UUID>","jobs":{"sweep":{"label":"Sweep","next_at":"<UTC timestamp>"}}}`.
+Job keys are lowercase slugs of up to 32 characters. The snapshot lists only
+jobs currently supported. Rotate the instance UUID on runner restart.
+
+On start, include a fresh `run_id` UUID, `started_at` and `result: "running"`.
+On finish, retain the run ID and send `finished_at`, `duration` in seconds,
+and `result: "succeeded"` or `"failed"`. Send only a sanitized `error` summary.
+Keep the latest run in subsequent snapshots.
+
+The response has a `pending` list with `job`, `id` and `at`. Submit each
+request to the same executor as scheduled work and include its ID as
+`request_id` in the run report. The adapter owns execution and scheduling.
+Keep scheduled ingestion working if reporting is unavailable or the core
+returns 404. Enc0re reports offline after 60 seconds without a heartbeat.

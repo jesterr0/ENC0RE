@@ -98,7 +98,7 @@ def test_who_am_i(client, token):
         "trusted": True,
         "enabled": True,
         "checkpoint": None,
-        "contracts": ["1.0", "1.1", "1.2", "1.3", "1.4"],
+        "contracts": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"],
     }
 
 
@@ -258,7 +258,7 @@ def test_unsupported_contract(manager, token):
     r = post(manager, token, batch(item(1), contract="2.0"))
     assert r.status_code == 422
     assert r.json()["detail"]["code"] == "unsupported_contract"
-    assert r.json()["detail"]["supported"] == ["1.0", "1.1", "1.2", "1.3", "1.4"]
+    assert r.json()["detail"]["supported"] == ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"]
 
 
 def test_unknown_fields_are_ignored(manager, token, db):
@@ -284,3 +284,38 @@ def test_evidence_lists_and_attributes(manager, token, db):
         "dynamic_range": ["dv", "hdr"],
         "attributes": {"lang": "en"},
     }
+
+
+def test_source_jobs_queue_and_restart(manager):
+    from uuid import uuid4
+
+    tracker = create_source(manager)
+    other = create_source(manager, "other")
+    queue = f"/api/source-jobs/{tracker['id']}/sweep"
+    endpoint = "/api/ingest/v1/jobs"
+    headers = {"Authorization": f"Bearer {tracker['token']}"}
+    instance = str(uuid4())
+    body = {"instance": instance, "jobs": {"sweep": {"label": "Sweep"}}}
+    assert manager.post(queue).status_code == 404
+    assert manager.put(endpoint, json=body, headers=headers).json() == {"pending": []}
+    request = manager.post(queue).json()["queued"]
+    assert manager.post(queue).json()["queued"] == request
+    assert manager.put(
+        endpoint, json=body, headers={"Authorization": f"Bearer {other['token']}"}
+    ).json() == {"pending": []}
+    body["jobs"]["sweep"].update(
+        run_id=str(uuid4()), request_id=request["id"], started_at=request["at"], result="running"
+    )
+    assert manager.put(endpoint, json=body, headers=headers).json() == {"pending": []}
+    assert manager.post(queue).json()["running"] is True
+    replacement = {"instance": str(uuid4()), "jobs": {"sweep": {"label": "Sweep"}}}
+    assert manager.put(endpoint, json=replacement, headers=headers).status_code == 200
+    assert manager.put(endpoint, json=body, headers=headers).status_code == 409
+    row = next(
+        job for job in manager.get("/api/source-jobs").json() if job["source_id"] == tracker["id"]
+    )
+    assert row["result"] == "interrupted"
+    assert (
+        manager.patch(f"/api/sources/{tracker['id']}", json={"enabled": False}).status_code == 200
+    )
+    assert manager.post(queue).status_code == 409

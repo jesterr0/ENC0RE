@@ -42,7 +42,7 @@ from sqlalchemy.orm import Session
 from enc0re.models import Claim, ClaimEvent, Release, ReleaseSource, Sighting, TrackerRequest
 from enc0re.releases import counts as release_counts
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3", "1.4")
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5")
 
 
 def _since(major: int, minor: int) -> tuple[str, ...]:

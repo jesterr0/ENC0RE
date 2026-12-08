@@ -30,6 +30,7 @@ from enc0re.web.routes import (
     releases,
     requests,
     review,
+    source_jobs,
     sources,
     stats,
     suggestions,
@@ -76,6 +77,7 @@ def create_app() -> FastAPI:
     api.include_router(suggestions.router)
     api.include_router(branding.router)
     api.include_router(sources.router)
+    api.include_router(source_jobs.router)
     api.include_router(releases.router)
     api.include_router(review.router)
     api.include_router(theming.router)
@@ -94,6 +96,7 @@ def create_app() -> FastAPI:
     app.include_router(read_api.router)
     # Bearer-token API for release sources: no cookie, so no CSRF check.
     app.include_router(ingest.router)
+    app.include_router(source_jobs.adapter_router)
 
     app.include_router(theming.media_router)  # /media/css/..., before /media/{name}
 
