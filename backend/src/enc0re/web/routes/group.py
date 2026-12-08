@@ -57,7 +57,15 @@ ReleaseRule = Literal["warn", "block"]
 TwoFactorLevel = Literal["off", "managers", "everyone"]
 # Header links a manager can hide from members (enc0re.settings.NAV_ITEMS).
 NavItem = Literal[
-    "suggestions", "requests", "history", "contribution", "releases", "stats", "forum", "tools"
+    "suggestions",
+    "requests",
+    "history",
+    "contribution",
+    "releases",
+    "stats",
+    "forum",
+    "lists",
+    "tools",
 ]
 assert set(get_args(NavItem)) == set(NAV_ITEMS)
 

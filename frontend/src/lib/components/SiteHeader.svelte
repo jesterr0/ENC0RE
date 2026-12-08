@@ -105,6 +105,7 @@
 				]
 			}
 		];
+		if (shown('lists')) list.push({ kind: 'link', ...link('/lists', 'Lists', under('/lists')) });
 		if (info.forum_enabled && shown('forum')) list.push({ kind: 'link', ...link('/forum', 'Forum', under('/forum'), unread) });
 		if (info.tools_enabled && shown('tools')) list.push({ kind: 'link', ...link('/tools', 'Tools', at('/tools'), tools) });
 		if (isStaff(info.user.role)) {

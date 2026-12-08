@@ -43,6 +43,7 @@
 			{
 				label: 'Other',
 				options: [
+					{ key: 'lists', label: 'Lists' },
 					{ key: 'forum', label: 'Forum', off: info?.forum_enabled ? undefined : 'module off' },
 					{ key: 'tools', label: 'Tools', off: info?.tools_enabled ? undefined : 'module off' }
 				]

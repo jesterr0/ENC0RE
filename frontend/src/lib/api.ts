@@ -61,6 +61,7 @@ export type NavItem =
 	| 'releases'
 	| 'stats'
 	| 'forum'
+	| 'lists'
 	| 'tools';
 
 /** The password was right; the member has two-factor on and must send a code. */
@@ -1253,6 +1254,34 @@ export interface Delivery {
 	created_at: string;
 }
 
+export type ChecklistVisibility = 'private' | 'group';
+
+export interface ChecklistInfo {
+	name: string;
+	description: string;
+}
+
+export interface ChecklistSummary extends ChecklistInfo {
+	id: number;
+	owner: string | null;
+	visibility: ChecklistVisibility;
+	updated_at: string;
+}
+
+export interface ChecklistItem {
+	id: number;
+	title: string;
+	note: string;
+	done: boolean;
+}
+
+export interface ChecklistDetail extends ChecklistSummary {
+	can_edit: boolean;
+	can_manage: boolean;
+	items: ChecklistItem[];
+	members: { user_id: number; username: string; can_edit: boolean }[];
+}
+
 let csrfToken: string | null = null;
 
 export function setCsrfToken(token: string | null) {
@@ -1337,6 +1366,26 @@ async function request<T>(
 }
 
 export const api = {
+	checklists: () => request<ChecklistSummary[]>('GET', '/lists'),
+	createChecklist: (body: ChecklistInfo & { visibility: ChecklistVisibility }) =>
+		request<{ id: number }>('POST', '/lists', body),
+	checklist: (id: number, signal?: AbortSignal) =>
+		request<ChecklistDetail>('GET', `/lists/${id}`, undefined, signal),
+	updateChecklist: (id: number, body: ChecklistInfo) =>
+		request<void>('PATCH', `/lists/${id}`, body),
+	deleteChecklist: (id: number) => request<void>('DELETE', `/lists/${id}`),
+	addChecklistItems: (id: number, text: string) =>
+		request<void>('POST', `/lists/${id}/items`, { text }),
+	updateChecklistItem: (id: number, item: number, body: Partial<Omit<ChecklistItem, 'id'>>) =>
+		request<void>('PATCH', `/lists/${id}/items/${item}`, body),
+	deleteChecklistItem: (id: number, item: number) =>
+		request<void>('DELETE', `/lists/${id}/items/${item}`),
+	setChecklistVisibility: (id: number, visibility: ChecklistVisibility) =>
+		request<void>('PUT', `/lists/${id}/visibility`, { visibility }),
+	shareChecklist: (id: number, username: string, can_edit: boolean) =>
+		request<void>('PUT', `/lists/${id}/members`, { username, can_edit }),
+	unshareChecklist: (id: number, user: number) =>
+		request<void>('DELETE', `/lists/${id}/members/${user}`),
 	version: () => request<{ version: string; revision?: string; modified?: boolean }>('GET', '/version'),
 	session: () => request<SessionInfo>('GET', '/session'),
 	setup: (group_name: string, username: string, password: string, setup_token: string) =>

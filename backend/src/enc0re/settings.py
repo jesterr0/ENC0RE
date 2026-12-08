@@ -114,6 +114,7 @@ NAV_ITEMS = (
     "releases",
     "stats",
     "forum",
+    "lists",
     "tools",
 )
 

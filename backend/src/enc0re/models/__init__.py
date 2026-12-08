@@ -10,6 +10,7 @@ from enc0re.models.catalog import (
     CatalogTitle,
     CatalogTitleGenre,
 )
+from enc0re.models.checklists import Checklist, ChecklistItem, ChecklistMember
 from enc0re.models.contribution import (
     ENTRY_KINDS,
     STANDINGS,
@@ -90,6 +91,9 @@ __all__ = [
     "CatalogSyncState",
     "CatalogTitle",
     "CatalogTitleGenre",
+    "Checklist",
+    "ChecklistItem",
+    "ChecklistMember",
     "Claim",
     "ClaimEvent",
     "HiddenSuggestion",

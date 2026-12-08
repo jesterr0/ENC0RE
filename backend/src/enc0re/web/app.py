@@ -20,6 +20,7 @@ from enc0re.web.routes import (
     blocks,
     branding,
     catalog,
+    checklists,
     contribution,
     forum,
     group,
@@ -73,6 +74,7 @@ def create_app() -> FastAPI:
 
     api.include_router(auth.router)
     api.include_router(catalog.router)
+    api.include_router(checklists.router)
     api.include_router(members.router)
     api.include_router(group.router)
     api.include_router(claim_routes.router)
