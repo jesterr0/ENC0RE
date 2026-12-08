@@ -197,8 +197,9 @@ docker compose exec web enc0re reset-two-factor <name>
 
 1. Read [CHANGELOG.md](../CHANGELOG.md) from your version up to the new one.
 2. Make a backup (see [Backups](#backups)).
-3. Update the files from step 1 to the new tag (`git fetch --tags && git checkout X.Y.Z`) and set the new `ENC0RE_IMAGE` tag in `.env`.
-4. `docker compose pull && docker compose up -d`. Migrations run on start. When you build the image yourself, `docker compose build && docker compose up -d` instead; with extensions in a derived image, change its base too ([extensions.md](extensions.md#installing-into-an-installation)).
+3. Fetch tags with `git fetch --tags` and check out the exact release tag as shown on GitHub. Set `ENC0RE_IMAGE` in `.env` to the corresponding versioned GHCR image.
+4. Run `docker compose pull` to download the images ahead of the upgrade. For a source build, run `docker compose build`. If you install extensions in a derived image, update its base image and build the derived image ([extensions.md](extensions.md#installing-into-an-installation)).
+5. Run `docker compose up -d` when you’re ready to apply the upgrade. Migrations run on startup.
 
 Going back to an older version after its migrations ran is not supported; restore the backup instead.
 

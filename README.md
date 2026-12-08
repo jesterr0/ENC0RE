@@ -57,9 +57,20 @@ From the Enc0re repo, pass the directory of your extension test stack:
 ./scripts/rebuild-extension-stack.sh /path/to/test-stack
 ```
 
-The test stack needs a configured `.env` and a Compose build that uses `ENC0RE_IMAGE` for its base. The helper builds Core from your working tree, including uncommitted edits, then rebuilds and starts the stack with its existing volumes. For that run it sets `ENC0RE_IMAGE=enc0re:local` and passes `GROUP_IMAGE=enc0re-extensions:local` for overlays that use it. See [the extension deployment guide](docs/extensions.md#installing-into-an-installation) for manual build instructions.
+The test stack needs a configured `.env` and a Compose build that uses `ENC0RE_IMAGE` for its base. The helper builds Core from your working tree, including uncommitted edits, then builds the extension image and prints the command to start the stack when you’re ready. Run that command from the test stack’s directory so Compose uses the same settings and image tags.
+
+To build directly from upstream, pass a branch or exact release tag as the second argument:
+
+```sh
+./scripts/rebuild-extension-stack.sh /path/to/test-stack main
+./scripts/rebuild-extension-stack.sh /path/to/test-stack vX.Y.Z
+```
+
+The helper uses your Core checkout’s `origin` URL and existing Git authentication, so an SSH remote works with your existing SSH setup. It builds the requested ref from a temporary checkout and leaves your working tree in place. See [the extension deployment guide](docs/extensions.md#installing-into-an-installation) for manual build instructions.
 
 ## Deploy
+
+For production, use an exact release tag from GitHub and set `ENC0RE_IMAGE` in `.env` to the corresponding GHCR image tag. The [upgrade guide](docs/install.md#upgrading) covers pulling the image and choosing when to apply the update.
 
 ```sh
 cp .env.example .env               # fill it in

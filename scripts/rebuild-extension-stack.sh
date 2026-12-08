@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 1 ]]; then
-	printf 'Usage: %s /path/to/test-stack\n' "$0" >&2
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+	printf 'Usage: %s /path/to/test-stack [branch-or-tag]\n' "$0" >&2
 	exit 2
 fi
 
@@ -18,7 +18,16 @@ export BUILDX_BUILDER=default
 export ENC0RE_IMAGE=enc0re:local
 export GROUP_IMAGE=enc0re-extensions:local
 
-docker build -t "$ENC0RE_IMAGE" "$core_dir"
+build_dir="$core_dir"
+if [[ $# -eq 2 ]]; then
+	origin="$(git -C "$core_dir" remote get-url origin)"
+	build_dir="$(mktemp -d)"
+	trap 'rm -rf -- "$build_dir"' EXIT
+	git -C "$core_dir" clone --depth 1 --single-branch --branch "$2" -- "$origin" "$build_dir"
+	printf 'Building Core %s (%s)\n' "$2" "$(git -C "$build_dir" rev-parse --short HEAD)"
+fi
+
+docker build -t "$ENC0RE_IMAGE" "$build_dir"
 docker compose build
-docker compose up -d
-docker compose ps
+printf '\nImages built. Start or update the test stack from %s when ready:\n' "$PWD"
+printf '  ENC0RE_IMAGE=%s GROUP_IMAGE=%s docker compose up -d\n' "$ENC0RE_IMAGE" "$GROUP_IMAGE"
