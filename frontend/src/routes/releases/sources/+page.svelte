@@ -108,7 +108,7 @@
 			</div>
 		{/if}
 
-		<section class="card stack" aria-labelledby="add-heading">
+		<section class="card stack add-source" aria-labelledby="add-heading">
 			<h2 id="add-heading">Add a source</h2>
 			<p class="muted">
 				A source is an adapter that reports releases from a tracker (release source contract
@@ -123,14 +123,14 @@
 					kept as ignored, with its reason.
 				</li>
 			</ul>
-			<form class="row" onsubmit={create}>
+			<form class="source-form" onsubmit={create}>
 				<div class="field">
 					<label for="source-name">ID</label>
 					<input id="source-name" name="name" required pattern="[a-z0-9][a-z0-9\-]{'{0,31}'}"
 						maxlength="32" autocomplete="off" aria-describedby="source-name-hint" />
 					<small id="source-name-hint" class="muted">Lowercase letters, digits, dashes.</small>
 				</div>
-				<div class="field grow">
+				<div class="field">
 					<label for="source-label">Name</label>
 					<input id="source-label" name="label" required maxlength="80" autocomplete="off" />
 				</div>
@@ -225,9 +225,31 @@
 			min-width: 18rem;
 			font-family: ui-monospace, monospace;
 		}
-		.grow {
-			flex: 1;
-			min-width: 14rem;
+		.add-source {
+			container-type: inline-size;
+		}
+		.source-form {
+			display: grid;
+			gap: 0.75rem;
+			justify-items: start;
+		}
+		.source-form .field {
+			justify-self: stretch;
+			min-inline-size: 0;
+		}
+		@container (width >= 42rem) {
+			.source-form {
+				grid-template-columns: auto minmax(0, 1fr) auto auto;
+				row-gap: 0.25rem;
+			}
+			.source-form .field {
+				grid-row: 1 / span 3;
+				grid-template-rows: subgrid;
+			}
+			.source-form button[type='submit'] {
+				grid-area: 2 / 4;
+				align-self: stretch;
+			}
 		}
 		.modes {
 			margin: 0;
