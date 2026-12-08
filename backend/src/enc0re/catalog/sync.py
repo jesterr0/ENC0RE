@@ -45,12 +45,31 @@ class ProjectionTable:
     # Must match enc0re.models.catalog; tests/test_catalog_sync.py checks it.
     primary_key: tuple[str, str]
     indexes: tuple[tuple[str, str], ...] = ()
-    # Source tables an older TMDB-Service may not have. When one is missing the
-    # projection is left empty instead of failing the refresh.
+    # Source tables older or partial TMDB-Service mirrors may not have.
     optional_sources: tuple[str, ...] = ()
+    fallback_sql: str | None = None
 
 
 _COUNTRIES = "left(nullif(regexp_replace(upper(origin_country), '[^A-Z,]', '', 'g'), ''), 64)"
+
+# TMDB-Service occasionally holds duplicate season numbers. Use the same row
+# for Browse and for Suggestions' readiness checks.
+_SEASONS_SQL = """
+    SELECT DISTINCT ON (series_id, season_number)
+           series_id, season_number, name, air_date::date AS air_date, episode_count
+    FROM series_seasons
+    WHERE series_id IS NOT NULL AND season_number IS NOT NULL
+    ORDER BY series_id, season_number, id
+"""
+
+_SEASON_BOUNDARIES_SQL = f"""
+    SELECT *, min(air_date) OVER (
+        PARTITION BY series_id ORDER BY season_number
+        ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING
+    ) AS later_season_on
+    FROM ({_SEASONS_SQL}) s
+    WHERE season_number > 0
+"""
 
 PROJECTION_TABLES: tuple[ProjectionTable, ...] = (
     ProjectionTable(
@@ -104,14 +123,50 @@ PROJECTION_TABLES: tuple[ProjectionTable, ...] = (
     ProjectionTable(
         name="catalog_season",
         columns="series_id, season_number, name, air_date, episode_count",
-        # TMDB data occasionally holds two rows for one season number; keep the first.
-        source_sql="""
-            SELECT DISTINCT ON (series_id, season_number)
-                   series_id, season_number, name, air_date::date, episode_count
-            FROM series_seasons
-            WHERE series_id IS NOT NULL AND season_number IS NOT NULL
-            ORDER BY series_id, season_number, id""",
+        source_sql=_SEASONS_SQL,
         primary_key=("pk_catalog_season", "(series_id, season_number)"),
+    ),
+    ProjectionTable(
+        name="catalog_movie_availability",
+        columns="tmdb_id, digital_on, physical_on",
+        source_sql="""
+            SELECT movie_id,
+                   (min(release_date) FILTER (WHERE type = 4))::date AS digital_on,
+                   (min(release_date) FILTER (WHERE type = 5))::date AS physical_on
+            FROM movie_release_dates
+            WHERE movie_id IS NOT NULL AND release_date IS NOT NULL AND type IN (4, 5)
+            GROUP BY movie_id""",
+        primary_key=("pk_catalog_movie_availability", "(tmdb_id)"),
+        optional_sources=("movie_release_dates",),
+    ),
+    ProjectionTable(
+        name="catalog_season_availability",
+        columns="series_id, season_number, ready_on, finale_known",
+        source_sql=f"""
+            WITH readiness AS (
+                SELECT s.series_id, s.season_number,
+                       CASE WHEN last.season_number = s.season_number
+                                AND last.episode_number = s.episode_count
+                                AND last.air_date::date >= s.air_date
+                                AND (last.episode_type IN ('finale', 'series_finale')
+                                     OR t.status IN ('Ended', 'Canceled'))
+                            THEN last.air_date::date END AS finale_on,
+                       CASE WHEN s.later_season_on > s.air_date THEN s.later_season_on END
+                           AS next_season_on
+                FROM ({_SEASON_BOUNDARIES_SQL}) s JOIN series t ON t.id = s.series_id
+                LEFT JOIN series_last_episode_to_air last ON last.id = t.last_episode_to_air_id
+                LEFT JOIN series_next_episode_to_air upcoming ON upcoming.id = t.next_episode_to_air_id
+                WHERE s.episode_count > 0 AND upcoming.season_number IS DISTINCT FROM s.season_number
+            )
+            SELECT series_id, season_number, coalesce(finale_on, next_season_on) AS ready_on,
+                   finale_on IS NOT NULL AS finale_known
+            FROM readiness WHERE finale_on IS NOT NULL OR next_season_on IS NOT NULL""",
+        primary_key=("pk_catalog_season_availability", "(series_id, season_number)"),
+        optional_sources=("series_last_episode_to_air", "series_next_episode_to_air"),
+        fallback_sql=f"""
+            SELECT series_id, season_number, later_season_on AS ready_on, false AS finale_known
+            FROM ({_SEASON_BOUNDARIES_SQL}) s
+            WHERE episode_count > 0 AND later_season_on > air_date""",
     ),
     ProjectionTable(
         name="catalog_episode_group_part",
@@ -226,14 +281,18 @@ def _refresh(dst: psycopg.Connection, catalog_url: str) -> dict:
             missing = [
                 s
                 for s in t.optional_sources
-                if src.execute("SELECT to_regclass(%s)", (s,)).fetchone()[0] is None
+                if not src.execute(
+                    "SELECT has_table_privilege(to_regclass(%s), 'SELECT')", (s,)
+                ).fetchone()[0]
             ]
+            source_sql = t.fallback_sql if missing else t.source_sql
             if missing:
-                log.info("catalog source lacks %s; %s stays empty", ", ".join(missing), t.name)
+                log.info("catalog source cannot read %s for %s", ", ".join(missing), t.name)
+            if source_sql is None:
                 dst.commit()
                 continue
             with (
-                src.cursor().copy(f"COPY ({t.source_sql}) TO STDOUT") as reader,
+                src.cursor().copy(f"COPY ({source_sql}) TO STDOUT") as reader,
                 dst.cursor().copy(f"COPY {t.name}_new ({t.columns}) FROM STDIN") as writer,
             ):
                 for chunk in reader:

@@ -7,6 +7,7 @@
 	import MemberName from './MemberName.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import RequestedBadge from './RequestedBadge.svelte';
+	import SuggestionDetails from './SuggestionDetails.svelte';
 	import * as Tooltip from './components/ui/tooltip/index.ts';
 	import type { Snippet } from 'svelte';
 	import type { BrowseItem } from './api.ts';
@@ -94,7 +95,9 @@
 						</p>
 					</header>
 					<div class="body">
-						{#if group.items.length === 1}
+						{#if head.reason}
+							<SuggestionDetails items={group.items} />
+						{:else if group.items.length === 1}
 							{@render status(head)}
 						{:else}
 							{@const requested = group.items.filter((i) => i.request).length}

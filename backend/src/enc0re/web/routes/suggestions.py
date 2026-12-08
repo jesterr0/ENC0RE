@@ -1,42 +1,53 @@
-"""Suggestions: Browse for claimable work, with personal hides and staff removals.
+"""Suggestions with release readiness, personal hides, and staff removals."""
 
-Uses the same browse() query as Browse, with availability "needs".
-"""
-
-from typing import Literal
+from datetime import date
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
-from pydantic import BaseModel
-from sqlalchemy import delete, select
+from pydantic import BaseModel, Field, model_validator
+from sqlalchemy import delete, func, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 
 from enc0re.catalog.browse import MAX_PAGE_SIZE, BrowseQuery, browse
+from enc0re.catalog.suggestions import (
+    AvailabilityEvidence,
+    SuggestionQuery,
+    SuggestionReason,
+    ranked_suggestions,
+)
 from enc0re.models import CatalogTitle, HiddenSuggestion
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes
 from enc0re.variants import current_profile
 from enc0re.web.deps import CurrentUser, Db
-from enc0re.web.routes.catalog import BrowseOut
-from enc0re.web.routes.claims import WorkIn
+from enc0re.web.routes.catalog import BrowseItemOut
+from enc0re.web.routes.claims import MAX_SEASON
 
 router = APIRouter(tags=["suggestions"])
 
 MediaType = Literal["movie", "tv"]
 
 
-def _check(db: Db, media_type: str, *variants: str | None) -> None:
-    if MEDIA_TYPE_SCOPE[media_type] not in enabled_scopes(db):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "That scope is not claimable.")
-    keys = current_profile(db).keys
-    if any(v is not None and v not in keys for v in variants):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown variant.")
+class SuggestionOut(BrowseItemOut):
+    reason: SuggestionReason | None = None
+    available_on: date | None = None
+    evidence: AvailabilityEvidence | None = None
+    requested_variant: str | None = None
 
 
-@router.get("/suggestions", response_model=BrowseOut)
+class SuggestionsOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[SuggestionOut]
+    readiness_available: bool | None = None
+
+
+@router.get("/suggestions", response_model=SuggestionsOut)
 def suggestions(
     db: Db,
     user: CurrentUser,
     media_type: MediaType,
-    variant: str,
+    variant: str | None = None,
     has_variant: str | None = None,
     genre: int | None = None,
     year_from: int | None = Query(default=None, ge=1870, le=2200),
@@ -45,8 +56,29 @@ def suggestions(
     page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
     group: Literal["season", "series"] = "season",
     requested_only: bool = False,
-) -> BrowseOut:
-    _check(db, media_type, variant, has_variant)
+) -> SuggestionsOut:
+    if MEDIA_TYPE_SCOPE[media_type] not in enabled_scopes(db):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "That scope is not claimable.")
+    keys = current_profile(db).keys
+    filters = {
+        "media_type": media_type,
+        "genre_id": genre,
+        "year_from": year_from,
+        "year_to": year_to,
+        "hidden_for": user.id,
+        "requested_only": requested_only,
+        "group_series": group == "series",
+        "page": page,
+        "page_size": page_size,
+    }
+    if variant is None and has_variant is None:
+        return SuggestionsOut.model_validate(
+            ranked_suggestions(db, SuggestionQuery(**filters), list(keys))
+        )
+
+    # Existing variant-specific clients can still query the old availability view.
+    if variant not in keys or (has_variant is not None and has_variant not in keys):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown variant.")
     if has_variant == variant:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Pick a different variant to compare with."
@@ -54,64 +86,80 @@ def suggestions(
     result = browse(
         db,
         BrowseQuery(
-            media_type=media_type,
+            **filters,
             variant_key=variant,
             availability="needs",
-            genre_id=genre,
-            year_from=year_from,
-            year_to=year_to,
             has_variant=has_variant,
-            hidden_for=user.id,
             exclude_removed=True,
-            requested_only=requested_only,
-            group_series=group == "series",
-            page=page,
-            page_size=page_size,
         ),
     )
-    return BrowseOut.model_validate(result, from_attributes=True)
+    return SuggestionsOut.model_validate(result, from_attributes=True)
 
 
-class HiddenOut(BaseModel):
+class HideIn(BaseModel):
     media_type: MediaType
-    tmdb_id: int
-    season_number: int | None
-    variant_key: str
+    tmdb_id: int = Field(ge=1)
+    season_number: int | None = Field(default=None, ge=0, le=MAX_SEASON)
+    variant_key: str | None = Field(default=None, min_length=1, max_length=255)
+
+    @model_validator(mode="after")
+    def validate_season(self):
+        if (self.season_number is None) != (self.media_type == "movie"):
+            raise ValueError("Movies must omit the season. TV suggestions require a season.")
+        return self
+
+    @property
+    def stored_variant(self) -> str:
+        # An empty key represents the whole unit and cannot be a claim variant.
+        return self.variant_key or ""
+
+
+class HiddenOut(HideIn):
     title: str | None
 
 
-def _match(user_id: int, w: WorkIn):
-    season = (
-        HiddenSuggestion.season_number.is_(None)
-        if w.season_number is None
-        else HiddenSuggestion.season_number == w.season_number
-    )
-    return (
-        HiddenSuggestion.user_id == user_id,
-        HiddenSuggestion.media_type == w.media_type,
-        HiddenSuggestion.tmdb_id == w.tmdb_id,
-        season,
-        HiddenSuggestion.variant_key == w.variant_key,
-    )
+HideWork = HideIn | Annotated[list[HideIn], Field(min_length=1, max_length=MAX_SEASON)]
 
 
 @router.post("/suggestions/hide", status_code=status.HTTP_204_NO_CONTENT)
-def hide(body: WorkIn, db: Db, user: CurrentUser) -> None:
-    """Hide a unit of work from this member's Suggestions. Hiding twice is fine."""
-    if (body.season_number is None) != (body.media_type == "movie"):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Movies have no season.")
+def hide(body: HideWork, db: Db, user: CurrentUser) -> None:
+    """Hide the displayed work in one transaction, including every season on a series card."""
+    work = body if isinstance(body, list) else [body]
     db.execute(
         insert(HiddenSuggestion)
-        .values(user_id=user.id, **body.model_dump(exclude={"qualifiers"}))
+        .values(
+            [{**w.model_dump(), "user_id": user.id, "variant_key": w.stored_variant} for w in work]
+        )
         .on_conflict_do_nothing()
     )
     db.commit()
 
 
 @router.post("/suggestions/unhide", status_code=status.HTTP_204_NO_CONTENT)
-def unhide(body: WorkIn, db: Db, user: CurrentUser) -> None:
+def unhide(body: HideWork, db: Db, user: CurrentUser) -> None:
     """Undo a hide."""
-    db.execute(delete(HiddenSuggestion).where(*_match(user.id, body)))
+    work = body if isinstance(body, list) else [body]
+    db.execute(
+        delete(HiddenSuggestion).where(
+            HiddenSuggestion.user_id == user.id,
+            tuple_(
+                HiddenSuggestion.media_type,
+                HiddenSuggestion.tmdb_id,
+                func.coalesce(HiddenSuggestion.season_number, -1),
+                HiddenSuggestion.variant_key,
+            ).in_(
+                [
+                    (
+                        w.media_type,
+                        w.tmdb_id,
+                        w.season_number if w.season_number is not None else -1,
+                        w.stored_variant,
+                    )
+                    for w in work
+                ]
+            ),
+        )
+    )
     db.commit()
 
 
@@ -132,7 +180,7 @@ def hidden(db: Db, user: CurrentUser) -> list[HiddenOut]:
             media_type=h.media_type,
             tmdb_id=h.tmdb_id,
             season_number=h.season_number,
-            variant_key=h.variant_key,
+            variant_key=h.variant_key or None,
             title=title,
         )
         for h, title in rows

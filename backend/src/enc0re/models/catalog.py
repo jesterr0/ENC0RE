@@ -12,6 +12,7 @@ from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     Computed,
     Date,
@@ -112,6 +113,24 @@ class CatalogSeason(Base):
     name: Mapped[str | None] = mapped_column(Text)
     air_date: Mapped[date | None] = mapped_column(Date)
     episode_count: Mapped[int | None] = mapped_column(Integer)
+
+
+class CatalogMovieAvailability(Base):
+    __tablename__ = "catalog_movie_availability"
+
+    tmdb_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    digital_on: Mapped[date | None] = mapped_column(Date)
+    physical_on: Mapped[date | None] = mapped_column(Date)
+
+
+class CatalogSeasonAvailability(Base):
+    __tablename__ = "catalog_season_availability"
+
+    series_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    season_number: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # Date of the finale, or the start of a later season when the finale is unknown.
+    ready_on: Mapped[date] = mapped_column(Date)
+    finale_known: Mapped[bool] = mapped_column(Boolean)
 
 
 class CatalogEpisodeGroupPart(Base):

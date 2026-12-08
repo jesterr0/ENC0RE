@@ -30,6 +30,27 @@ CREATE TABLE movie_genres_assoc (
     PRIMARY KEY (movie_id, genre_id)
 );
 
+CREATE TABLE movie_release_dates (
+    id bigint PRIMARY KEY,
+    movie_id bigint REFERENCES movie(id) ON DELETE CASCADE,
+    iso_3166_1 varchar,
+    type integer,
+    release_date timestamp
+);
+
+CREATE TABLE series_last_episode_to_air (
+    id bigint PRIMARY KEY,
+    season_number integer,
+    episode_number integer,
+    episode_type varchar,
+    air_date timestamp
+);
+
+CREATE TABLE series_next_episode_to_air (
+    id bigint PRIMARY KEY,
+    season_number integer
+);
+
 CREATE TABLE series (
     id bigint PRIMARY KEY,
     first_air_date timestamp,
@@ -47,7 +68,9 @@ CREATE TABLE series (
     number_of_episodes integer,
     origin_country varchar,
     type varchar,
-    last_air_date timestamp
+    last_air_date timestamp,
+    last_episode_to_air_id bigint REFERENCES series_last_episode_to_air(id),
+    next_episode_to_air_id bigint REFERENCES series_next_episode_to_air(id)
 );
 
 CREATE TABLE series_genres_assoc (

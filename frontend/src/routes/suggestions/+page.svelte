@@ -8,8 +8,7 @@
 		type Genre,
 		type HiddenWork,
 		type Scope,
-		type Variant,
-		type WorkRef
+		type SuggestionWork
 	} from '#lib/api.ts';
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import WorkTable from '#lib/WorkTable.svelte';
@@ -18,10 +17,9 @@
 	import { inboxUpdates } from '#lib/inbox.svelte.ts';
 
 
-	// Same URL-driven filters as Browse; availability is always "available" (unclaimed, unreleased, unblocked).
 	const params = $derived(page.url.searchParams);
 	let scopes = $state<Scope[] | null>(null);
-	let variants = $state<Variant[]>([]);
+	let variantLabels = $state<Record<string, string>>({});
 	let genres = $state<Genre[]>([]);
 	let result = $state<BrowsePage | null>(null);
 	let error = $state<string | null>(null);
@@ -35,46 +33,48 @@
 	let removalError = $state<string | null>(null);
 	let removalNotice = $state<string | null>(null);
 
-	// The last hidden unit, for Undo.
-	// The last Hide, for Undo: a series hides every season shown for it.
-	let lastHidden = $state<{ works: WorkRef[]; name: string } | null>(null);
+	let lastHidden = $state<{ works: SuggestionWork[]; name: string } | null>(null);
 	let hiddenList = $state<HiddenWork[] | null>(null);
+	let hiding = $state(false);
 
 	const mediaType = $derived.by(() => {
 		const asked = params.get('media_type');
 		if (asked === 'movie' && scopes?.includes('movie')) return 'movie';
 		if (asked === 'tv' && scopes?.includes('season')) return 'tv';
-		return scopes?.includes('season') ? 'tv' : 'movie';
+		return scopes?.includes('movie') ? 'movie' : 'tv';
 	});
 	// Movies page by title; TV pages by series, each with its matching seasons.
 	const PAGE_SIZE = { movie: 50, tv: 24 } as const;
 	const pageSize = $derived(PAGE_SIZE[mediaType]);
-	// Default to the last variant (usually the highest quality) to suggest upgrades.
-	const variant = $derived(params.get('variant') ?? variants.at(-1)?.key ?? '');
-	const hasVariant = $derived(params.get('has_variant') ?? '');
 	const pageNumber = $derived(Math.max(1, Number(params.get('page')) || 1));
 
 	$effect(() => {
-		api.variants().then((v) => (variants = v));
-		api.group().then((g) => (scopes = g.scopes));
+		api.group()
+			.then((g) => {
+				scopes = g.scopes;
+				variantLabels = Object.fromEntries(g.profile.variants.map((v) => [v.key, v.label]));
+			})
+			.catch((e) => (error = e.message));
 	});
 
 	$effect(() => {
-		const mt = mediaType;
-		api.genres(mt).then((g) => (genres = g));
+		if (!scopes?.includes(mediaType === 'movie' ? 'movie' : 'season')) return;
+		let cancelled = false;
+		api.genres(mediaType)
+			.then((g) => { if (!cancelled) genres = g; })
+			.catch((e) => { if (!cancelled) error = e.message; });
+		return () => { cancelled = true; };
 	});
 
 	$effect(() => {
-		if (!variant || !scopes) return;
+		if (!scopes?.includes(mediaType === 'movie' ? 'movie' : 'season')) return;
 		void reloadTick;
 		const query = new URLSearchParams({
 			media_type: mediaType,
-			variant,
 			page: String(pageNumber),
 			page_size: String(pageSize)
 		});
 		if (mediaType === 'tv') query.set('group', 'series');
-		if (hasVariant && hasVariant !== variant) query.set('has_variant', hasVariant);
 		const genre = params.get('genre');
 		if (genre) query.set('genre', genre);
 		if (params.get('requested_only') === 'true') query.set('requested_only', 'true');
@@ -85,7 +85,10 @@
 		api
 			.suggestions(query)
 			.then((r) => {
-				if (!cancelled) result = r;
+				if (cancelled) return;
+				const lastPage = Math.max(1, Math.ceil(r.total / pageSize));
+				if (r.page > lastPage) gotoPage(lastPage);
+				else result = r;
 			})
 			.catch((e) => {
 				if (!cancelled) error = e.message;
@@ -103,7 +106,7 @@
 		const form = new FormData(event.currentTarget as HTMLFormElement);
 		const next = new URLSearchParams();
 		for (const [key, value] of form) if (value !== '') next.set(key, String(value));
-		// The cards/table choice is not a filter; keep it.
+		if (next.get('media_type') !== mediaType) next.delete('genre');
 		const view = params.get('view');
 		if (view) next.set('view', view);
 		goto(`?${next}`, { reset: false });
@@ -115,12 +118,11 @@
 		goto(`?${next}`);
 	}
 
-	function workOf(item: BrowseItem): WorkRef {
+	function workOf(item: BrowseItem): SuggestionWork {
 		return {
 			media_type: item.media_type,
 			tmdb_id: item.tmdb_id,
-			season_number: item.season_number,
-			variant_key: variant
+			season_number: item.season_number
 		};
 	}
 
@@ -156,48 +158,54 @@
 	}
 
 	async function hide(items: BrowseItem[]) {
+		if (hiding) return;
+		hiding = true;
 		error = null;
 		try {
 			const works = items.map(workOf);
-			for (const work of works) await api.hideSuggestion(work);
+			await api.hideSuggestion(works);
 			lastHidden = { works, name: items[0].title ?? `TMDb ${items[0].tmdb_id}` };
 			hiddenList = null;
 			reloadTick++;
 		} catch (e) {
 			error = (e as Error).message;
+		} finally {
+			hiding = false;
 		}
 	}
 
 	async function undoHide() {
-		const works = lastHidden?.works ?? [];
-		for (const work of works) await unhide(work);
-		lastHidden = null;
+		if (lastHidden && await unhide(lastHidden.works)) lastHidden = null;
 	}
 
-	async function unhide(work: WorkRef) {
+	async function unhide(works: SuggestionWork[]) {
 		error = null;
 		try {
-			await api.unhideSuggestion(work);
-			if (lastHidden?.works.includes(work)) lastHidden = null;
+			await api.unhideSuggestion(works);
 			if (hiddenList) hiddenList = await api.hiddenSuggestions();
 			reloadTick++;
+			return true;
 		} catch (e) {
 			error = (e as Error).message;
+			return false;
 		}
 	}
 
 	async function loadHidden(event: Event) {
 		if ((event.currentTarget as HTMLDetailsElement).open && hiddenList === null) {
-			hiddenList = await api.hiddenSuggestions();
+			try {
+				hiddenList = await api.hiddenSuggestions();
+			} catch (e) {
+				error = (e as Error).message;
+			}
 		}
 	}
 
-	const variantLabel = (key: string) => variants.find((v) => v.key === key)?.label ?? key;
 </script>
 
 <main>
 	<h1>Suggestions</h1>
-	<p class="muted">Unclaimed work you can pick up. Hide anything you won't do; it stays hidden only for you.</p>
+	<p class="muted">Released movies and finished seasons missing from the group’s catalog.</p>
 
 	<form class="filters card" onsubmit={applyFilters}>
 		<div class="field">
@@ -205,18 +213,6 @@
 			<Select id="media_type" name="media_type" value={mediaType} options={[
 				...(scopes?.includes('season') ? [{ value: 'tv', label: 'TV seasons' }] : []),
 				...(scopes?.includes('movie') ? [{ value: 'movie', label: 'Movies' }] : [])
-			]} />
-		</div>
-		<div class="field">
-			<label for="variant">Needs</label>
-			<Select id="variant" name="variant" value={variant}
-				options={variants.map((v) => ({ value: v.key, label: v.label }))} />
-		</div>
-		<div class="field">
-			<label for="has_variant">Already released in</label>
-			<Select id="has_variant" name="has_variant" value={hasVariant} options={[
-				{ value: '', label: 'Any or none' },
-				...variants.filter((v) => v.key !== variant).map((v) => ({ value: v.key, label: v.label }))
 			]} />
 		</div>
 		<div class="field">
@@ -244,18 +240,25 @@
 	{#if removalNotice}<p class="ok" role="status">{removalNotice} Check your <a href="/inbox">Inbox</a> for the decision.</p>{/if}
 
 	{#if result}
+		{@const empty = result.readiness_available === false
+			? mediaType === 'movie'
+				? 'Movie release dates are unavailable in the synced catalog.'
+				: 'Season completion dates are unavailable in the synced catalog.'
+			: 'No suggestions with these filters.'}
 		<WorkTable
 			{result}
 			{mediaType}
 			{pageSize}
 			{loading}
 			caption="Suggestions"
-			empty="No suggestions with these filters."
+			{empty}
 			onpage={gotoPage}
-			onclaim={(item) => claimDialog.open(workOf(item))}
+			onclaim={(item) => claimDialog.open({
+				...workOf(item), variant_key: item.requested_variant ?? ''
+			})}
 		>
 			{#snippet extra(items)}
-				<button type="button" class="secondary"
+				<button type="button" class="secondary" disabled={hiding}
 					aria-label={`Hide ${items[0].title ?? `TMDb ${items[0].tmdb_id}`} from suggestions`}
 					onclick={() => hide(items)}>Hide</button>
 				{#if items[0].media_type === 'movie'}
@@ -266,6 +269,8 @@
 				{/if}
 			{/snippet}
 		</WorkTable>
+	{:else if loading}
+		<p class="muted" role="status">Loading suggestions…</p>
 	{/if}
 
 	<details class="card hidden" ontoggle={loadHidden}>
@@ -279,8 +284,8 @@
 				{#each hiddenList as h (`${h.media_type}:${h.tmdb_id}:${h.season_number}:${h.variant_key}`)}
 					<li>
 						{label(h.title, h.tmdb_id, h.season_number)}
-						<span class="muted">· {variantLabel(h.variant_key)}</span>
-						<button type="button" class="secondary small" onclick={() => unhide(h)}>Show again</button>
+						{#if h.variant_key}<span class="muted">· {variantLabels[h.variant_key] ?? h.variant_key}</span>{/if}
+						<button type="button" class="secondary small" onclick={() => unhide([h])}>Show again</button>
 					</li>
 				{/each}
 			</ul>

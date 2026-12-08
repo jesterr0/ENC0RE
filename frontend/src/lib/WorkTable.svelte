@@ -17,6 +17,7 @@
 	import MemberName from './MemberName.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import RequestedBadge from './RequestedBadge.svelte';
+	import SuggestionDetails from './SuggestionDetails.svelte';
 
 	let {
 		result,
@@ -80,7 +81,7 @@
 			<tr>
 				<th scope="col">Title</th>
 				<th scope="col">Year</th>
-				<th scope="col">State</th>
+				<th scope="col">{caption === 'Suggestions' ? 'Why suggested' : 'State'}</th>
 				<th scope="col"><span class="visually-hidden">Actions</span></th>
 			</tr>
 		</thead>
@@ -94,8 +95,10 @@
 						<a href={`/title/${head.media_type}/${head.tmdb_id}`}>{head.title ?? `TMDb ${head.tmdb_id}`}</a>
 					</th>
 					<td data-label="Year">{yearRange(group.items)}</td>
-					<td data-label="State">
-						{#if group.items.length === 1}
+					<td data-label={head.reason ? 'Why suggested' : 'State'}>
+						{#if head.reason}
+							<SuggestionDetails items={group.items} />
+						{:else if group.items.length === 1}
 							{#if head.state !== 'open'}<span class="state state-{head.state}">{STATE_LABEL[head.state]}</span>{/if}
 							{#if head.claimed_by}<span class="muted"> by <MemberName name={head.claimed_by} /></span>{/if}
 							{#if head.listed === false}<NotOnTmdb />{/if}

@@ -451,6 +451,10 @@ export interface BrowseItem {
 	blocked_reason: string | null;
 	/** The best open tracker request for this unit and variant; null when there is none. */
 	request: RequestedInfo | null;
+	reason?: 'requested' | 'recent' | 'missing' | null;
+	available_on?: string | null;
+	evidence?: 'digital' | 'physical' | 'season' | null;
+	requested_variant?: string | null;
 }
 
 export interface RequestedInfo {
@@ -506,6 +510,7 @@ export interface RequestPage {
 }
 
 export interface BrowsePage {
+	readiness_available?: boolean | null;
 	total: number;
 	page: number;
 	page_size: number;
@@ -925,7 +930,9 @@ export interface BlockIn {
 	reason: string;
 }
 
-export interface HiddenWork extends WorkRef {
+export type SuggestionWork = Omit<WorkRef, 'variant_key'> & { variant_key?: string | null };
+
+export interface HiddenWork extends SuggestionWork {
 	title: string | null;
 }
 
@@ -1630,8 +1637,8 @@ export const api = {
 		request<{ block: BlockRow; active_claims: number }>('PUT', '/blocks', body),
 	deleteBlock: (id: number) => request<void>('DELETE', `/blocks/${id}`),
 	suggestions: (q: URLSearchParams) => request<BrowsePage>('GET', `/suggestions?${q}`),
-	hideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/hide', work),
-	unhideSuggestion: (work: WorkRef) => request<void>('POST', '/suggestions/unhide', work),
+	hideSuggestion: (work: SuggestionWork[]) => request<void>('POST', '/suggestions/hide', work),
+	unhideSuggestion: (work: SuggestionWork[]) => request<void>('POST', '/suggestions/unhide', work),
 	hiddenSuggestions: () => request<HiddenWork[]>('GET', '/suggestions/hidden'),
 	requestSuggestionRemoval: (tmdb_id: number, reason: string) =>
 		request<void>('POST', '/suggestions/removals', { tmdb_id, reason }),

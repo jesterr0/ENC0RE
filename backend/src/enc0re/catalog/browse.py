@@ -190,11 +190,13 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         where.append(f"{year_expr} < make_date(:year_to + 1, 1, 1)")
         params["year_to"] = q.year_to
 
-    def work_match(alias: str, row: str, season_expr: str, variant: str = ":variant") -> str:
+    def work_match(
+        alias: str, row: str, season_expr: str, variant: str | None = ":variant"
+    ) -> str:
         return (
             f"{alias}.media_type = {row}.media_type AND {alias}.tmdb_id = {row}.tmdb_id"
             f" AND coalesce({alias}.season_number, -1) = {season_expr}"
-            f" AND {alias}.variant_key = {variant}"
+            + (f" AND {alias}.variant_key = {variant}" if variant is not None else "")
         )
 
     def block_match(alias: str, row: str, season_expr: str) -> str:
@@ -224,7 +226,8 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
     if q.hidden_for is not None:
         where.append(
             "NOT EXISTS (SELECT 1 FROM hidden_suggestion x WHERE x.user_id = :hidden_for AND "
-            + work_match("x", "t", season_expr)
+            + work_match("x", "t", season_expr, None)
+            + " AND x.variant_key IN ('', :variant)"
             + ")"
         )
         params["hidden_for"] = q.hidden_for

@@ -37,6 +37,18 @@ export function yearRange(items: BrowseItem[]) {
 	return years[0] === years.at(-1) ? years[0] : `${years[0]}–${years.at(-1)}`;
 }
 
+export function suggestionLabel(item: BrowseItem) {
+	const season = item.season_number === null ? '' : `Season ${item.season_number} · `;
+	if (item.reason === 'requested') return `${season}Requested`;
+	if (item.reason === 'recent') {
+		const label = item.evidence === 'digital'
+			? 'New digital release'
+			: item.evidence === 'physical' ? 'New physical release' : 'Recently finished';
+		return `${season}${label}`;
+	}
+	return item.season_number === null ? 'Missing from catalog' : `${season}missing`;
+}
+
 /** [state, count] for each recorded state present (claimed, released); open work isn't counted. */
 export function summary(items: BrowseItem[]) {
 	return (['claimed', 'released'] as const)

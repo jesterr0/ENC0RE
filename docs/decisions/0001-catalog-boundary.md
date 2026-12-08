@@ -71,6 +71,8 @@ The worker reads these TMDB-Service tables and columns, read-only, with `COPY (S
 | `movie_genres`, `series_genres` | `id, name` |
 | `movie_genres_assoc` | `movie_id, genre_id` |
 | `series_genres_assoc` | `series_id, genre_id` |
+| `movie_release_dates` (Suggestions, optional) | `movie_id, type, release_date` |
+| `series_last_episode_to_air`, `series_next_episode_to_air` (Suggestions, optional) | Last episode columns are `id, season_number, episode_number, episode_type, air_date`. Next episode columns are `id, season_number`. Joined through `series.last_episode_to_air_id` and `series.next_episode_to_air_id`. |
 
 - **Required TMDB-Service version:** 1.4.0 or later (these tables are unchanged since 1.2). 1.5.0 or later adds `series_episode_groups` and `series_episode_group_parts` (decision 0002); with an older version the catalog copy leaves the episode-group projection empty.
 - **Title search:** the claims database needs the `pg_trgm` and `unaccent` extensions (both trusted, so the database owner creates them; migration 0018 does). The projection's `search_key` column is generated on the claims side from `title` and `original_title`, so TMDB-Service needs no search support (`enc0re.catalog.search`).
@@ -85,6 +87,8 @@ The worker reads these TMDB-Service tables and columns, read-only, with `COPY (S
 - **Scheduled refresh.** Full refresh by default once a day (setting `catalog_refresh_cron`), plus a manager "Refresh now" action. A refresh builds new tables and swaps them in one transaction, so readers never see a half-built catalog.
 - **Failed refresh.** The previous projection stays in place. The worker records the error and time. The manager dashboard shows the last successful refresh and the last error.
 - **Provider downtime.** Same as a failed refresh. Browse works on stale data, and claims, history, and matching are unaffected.
+- **Suggestions.** Movies need a dated digital or physical release in any region. Seasons need an aired finale with a matching episode count, an aired final episode on an ended or canceled series, or evidence that a later season has aired. An upcoming episode in the same season rules it out. Partial mirrors can use later-season dates without episode summaries. If movie release dates are unavailable, the movie queue shows a metadata notice. The availability migration schedules a catalog refresh.
+- **Ranking.** Open tracker requests come first, followed by verified dates from the last 90 days and older titles ordered by TMDB popularity. Older unrequested titles need at least 10 TMDB votes. Any counting group release or active claim for the movie or season takes it out of the queue.
 - **Claims never depend on the projection being current.** Claims and releases store their own title identity (`media_type`, `tmdb_id`, `season_number`) and a display-name snapshot. A title that later disappears from TMDB keeps its claim history readable. Claims have no foreign key into the projection, because the projection is replaced on every refresh.
 - **Freshness.** Claim and release state is local, so it is visible on the very next query after a claim or sighting. Only catalog metadata (new titles, popularity order) lags, by up to one refresh interval.
 
