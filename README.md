@@ -49,6 +49,16 @@ From the backend directory, run `uv run enc0re create-manager admin`, then sign 
 
 To feed releases in, add a source under **Releases → Sources**, set the group's release tags under **Settings → Releases → Release matching**, and run the reference adapter (see [adapters/reference/README.md](adapters/reference/README.md)).
 
+### Test Core changes with extensions
+
+From the Enc0re repo, pass the directory of your extension test stack:
+
+```sh
+./scripts/rebuild-extension-stack.sh /path/to/test-stack
+```
+
+The test stack needs a configured `.env` and a Compose build that uses `ENC0RE_IMAGE` for its base. The helper builds Core from your working tree, including uncommitted edits, then rebuilds and starts the stack with its existing volumes. For that run it sets `ENC0RE_IMAGE=enc0re:local` and passes `GROUP_IMAGE=enc0re-extensions:local` for overlays that use it. See [the extension deployment guide](docs/extensions.md#installing-into-an-installation) for manual build instructions.
+
 ## Deploy
 
 ```sh
