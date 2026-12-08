@@ -37,6 +37,15 @@ Read by `web`, `worker` and the `enc0re` command.
 | `ENC0RE_FORWARDED_ALLOW_IPS` | `127.0.0.1` | `enc0re web`: addresses of reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted (comma-separated, or `*` for any). They decide the client address in the access log and the scheme of redirects. Behind a proxy in Compose, see `docs/install.md`. |
 | `ENC0RE_NEW_PASSWORD` | (empty) | `enc0re create-admin NAME` and `enc0re create-manager NAME`: the password, for scripts. Without it the command prompts. |
 
+### Build metadata
+
+The Docker build sets these values. The version endpoint and site footer use them to identify the running build.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `ENC0RE_BUILD_REVISION` | (empty) | Git revision of the source used to build the image. Empty omits revision metadata. |
+| `ENC0RE_BUILD_MODIFIED` | `0` | Set to `1` when the build includes uncommitted source changes. Used when a revision is set. |
+
 ### First-run branding
 
 Applied by `enc0re migrate` (which `enc0re web` and `enc0re worker` also run on every start) until someone saves the value under **Settings → Appearance**. The saved value takes precedence on later starts.
