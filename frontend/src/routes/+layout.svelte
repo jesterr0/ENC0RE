@@ -16,6 +16,7 @@
 
 	let { children }: LayoutProps = $props();
 	let loadError = $state<string | null>(null);
+	let coreVersion = $state<string | null>(null);
 	// Contribution notice (decision 0004): shown once per status change until dismissed.
 	let contributionNotice = $state<'at_risk' | 'below' | null>(null);
 
@@ -42,6 +43,7 @@
 		loadSession().catch((e) => (loadError = e.message));
 		// Branding is cosmetic: if it fails, the built-in look stays.
 		loadBranding().catch(() => {});
+		api.version().then(({ version }) => (coreVersion = version), () => {});
 	});
 
 	// Theme stylesheets follow branding and the member's own choices. Until both
@@ -130,7 +132,7 @@
 </Tooltip.Provider>
 
 <!-- TMDB's terms require this notice wherever its data or images appear. -->
-<footer class="site-footer" aria-label="Credits">
+<footer class="site-footer">
 	<!-- TMDB's official logo (themoviedb.org/about/logos-attribution), kept smaller
 	     than the site's own logo, unmodified. -->
 	<a class="tmdb" href="https://www.themoviedb.org/" rel="noopener noreferrer" target="_blank">
@@ -140,6 +142,9 @@
 		<strong>Credits</strong> · Movie and TV metadata and images come from TMDB. This product uses the TMDB API but is not endorsed
 		or certified by TMDB.
 	</p>
+	{#if coreVersion}
+		<span class="core-version">Enc0re v{coreVersion}</span>
+	{/if}
 </footer>
 
 <style>
@@ -185,6 +190,10 @@
 		.site-footer p {
 			margin: 0;
 			max-inline-size: 60ch;
+		}
+		.core-version {
+			margin-inline-start: auto;
+			white-space: nowrap;
 		}
 		.tmdb {
 			display: inline-flex;

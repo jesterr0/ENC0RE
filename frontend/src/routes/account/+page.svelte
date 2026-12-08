@@ -6,10 +6,9 @@
 	import { api, type ApiToken, type AppearanceSettings, type CreatedApiToken } from '#lib/api.ts';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { BUILTIN_THEME, previewLayer } from '#lib/sheets.ts';
-	import Avatar from '#lib/Avatar.svelte';
 	import LabelChip from '#lib/LabelChip.svelte';
 	import { labelsFor } from '#lib/labels.svelte.ts';
-	import FileButton from '#lib/components/FileButton.svelte';
+	import ImageUploadPreview from '#lib/components/ImageUploadPreview.svelte';
 	import Select from '#lib/components/Select.svelte';
 	import { loadSession, session, setAppearance, setAvatar } from '#lib/session.svelte.ts';
 	import TwoFactorSettings from '#lib/TwoFactorSettings.svelte';
@@ -166,19 +165,15 @@
 	{:else}
 		<section class="card stack" aria-labelledby="avatar-heading" data-feedback="avatar">
 			<h2 id="avatar-heading">Avatar</h2>
-			<div class="avatar-row">
-				<Avatar url={session.info?.user?.avatar_url} name={session.info?.user?.username ?? '?'} size={72} />
-				<div class="field">
-					<label id="avatar-label" for="avatar-file">Upload an image</label>
-					<FileButton id="avatar-file" labelledby="avatar-label" label="Choose image…"
-						accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="avatar-hint" onfile={uploadAvatar} />
-					<small id="avatar-hint" class="muted">PNG, JPEG, WebP, or GIF (animated is fine), up to 2 MB. Square works
-						best; it is shown as a circle next to your name.</small>
-					{#if session.info?.user?.avatar_url}
-						<div><button type="button" class="secondary small" onclick={removeAvatar}>Remove avatar</button></div>
-					{/if}
-					<FeedbackLine {feedback} at="avatar" />
-				</div>
+			<div class="field avatar-upload">
+				<ImageUploadPreview kind="avatar" url={session.info?.user?.avatar_url} compact
+					accept="image/png,image/jpeg,image/webp,image/gif" onfile={uploadAvatar} />
+				<small id="avatar-hint" class="muted">PNG, JPEG, WebP, or GIF (animated is fine), up to 2 MB. Square works
+					best. Your avatar is shown as a circle next to your name.</small>
+				{#if session.info?.user?.avatar_url}
+					<button type="button" class="secondary small" onclick={removeAvatar}>Remove avatar</button>
+				{/if}
+				<FeedbackLine {feedback} at="avatar" />
 			</div>
 		</section>
 
@@ -304,14 +299,12 @@
 			margin: 0;
 			font-size: var(--text-lg);
 		}
-		.avatar-row {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: var(--space-5);
+		.avatar-upload {
+			gap: 0.35rem;
+			max-inline-size: 22rem;
 		}
-		.avatar-row .field {
-			flex: 1 1 16rem;
+		.avatar-upload button {
+			justify-self: start;
 		}
 		button.small {
 			padding: 0.15rem 0.6rem;

@@ -5,8 +5,7 @@
 	import { applyBranding, brand } from './branding.svelte.ts';
 	import { Feedback } from './feedback.svelte.ts';
 	import FeedbackLine from './FeedbackLine.svelte';
-	import FileButton from '#lib/components/FileButton.svelte';
-	import { Image, Pencil, Plus } from '@lucide/svelte';
+	import ImageUploadPreview from '#lib/components/ImageUploadPreview.svelte';
 	import Select from '#lib/components/Select.svelte';
 
 	const SCHEMES: [Branding['default_scheme'], string][] = [
@@ -55,26 +54,9 @@
 				accept: 'image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml,.ico',
 				hint: 'PNG, ICO, or SVG, up to 128 KB. Square works best.' }
 		] as const as { kind, label, url, accept, hint } (kind)}
-			{@const action = url ? `Change ${kind}` : `Add ${kind}`}
 			<div class="field image" data-feedback={kind}>
 				<label for={`${kind}-file`}>{label}</label>
-				<div class="image-preview" class:favicon={kind === 'favicon'}>
-					<div class="image-frame">
-						{#if url}
-							<img src={url} alt={`Current ${kind}`} />
-						{:else}
-							<span role="img" aria-label={`No ${kind} uploaded`}><Image size={kind === 'logo' ? 34 : 24} aria-hidden="true" /></span>
-						{/if}
-					</div>
-					<FileButton id={`${kind}-file`} class="image-edit" label={action} title={action}
-						{accept} aria-describedby={`${kind}-hint`} onfile={(file) => upload(kind, file)}>
-						{#if url}
-							<Pencil size={18} aria-hidden="true" />
-						{:else}
-							<Plus size={20} aria-hidden="true" />
-						{/if}
-					</FileButton>
-				</div>
+				<ImageUploadPreview {kind} {url} {accept} compact={kind === 'favicon'} onfile={(file) => upload(kind, file)} />
 				<small id={`${kind}-hint`} class="muted">{hint}</small>
 				{#if url}
 					<button type="button" class="secondary small" onclick={() => removeImage(kind, label)}>Remove {kind}</button>
@@ -121,41 +103,6 @@
 			display: grid;
 			gap: 0.35rem;
 			max-inline-size: 22rem;
-		}
-		.image-preview {
-			position: relative;
-			inline-size: 8rem;
-			margin-block: 0.25rem;
-		}
-		.image-frame {
-			display: grid;
-			place-items: center;
-			grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-			aspect-ratio: 1;
-			border: 2px solid var(--accent);
-			border-radius: 1.25rem;
-			color: var(--accent);
-		}
-		.image-frame img {
-			inline-size: 100%;
-			block-size: 100%;
-			min-block-size: 0;
-			padding: 0.45rem;
-			border-radius: inherit;
-			object-fit: contain;
-		}
-		.image-preview :global(.image-edit) {
-			position: absolute;
-			inset-inline-end: -0.25rem;
-			inset-block-end: -0.25rem;
-			display: grid;
-			place-items: center;
-			inline-size: 2.25rem;
-			block-size: 2.25rem;
-			padding: 0;
-		}
-		.image-preview.favicon {
-			inline-size: 4.5rem;
 		}
 		button.small {
 			justify-self: start;
