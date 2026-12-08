@@ -15,6 +15,8 @@
 	import Modal from '#lib/components/Modal.svelte';
 	import Select from '#lib/components/Select.svelte';
 	import { inboxUpdates } from '#lib/inbox.svelte.ts';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 
 
 	const params = $derived(page.url.searchParams);
@@ -258,15 +260,22 @@
 			})}
 		>
 			{#snippet extra(items)}
-				<button type="button" class="secondary" disabled={hiding}
-					aria-label={`Hide ${items[0].title ?? `TMDb ${items[0].tmdb_id}`} from suggestions`}
-					onclick={() => hide(items)}>Hide</button>
-				{#if items[0].media_type === 'movie'}
-					<button type="button" class="secondary" disabled={removalBusy}
-						aria-label={`Request removal of ${label(items[0].title, items[0].tmdb_id, null)}`}
-						onclick={() => openRemoval(items[0])}
-						>Request removal</button>
-				{/if}
+				<DropdownMenu.Root>
+					<DropdownMenu.Trigger class="secondary small suggestion-actions"
+						aria-label={`More actions for ${items[0].title ?? `TMDb ${items[0].tmdb_id}`}`}>
+						<Ellipsis size={20} aria-hidden="true" />
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Content align="end" class="min-w-56">
+						<DropdownMenu.Item disabled={hiding} onSelect={() => hide(items)}>
+							Hide from my suggestions
+						</DropdownMenu.Item>
+						{#if items[0].media_type === 'movie'}
+							<DropdownMenu.Item disabled={removalBusy} onSelect={() => openRemoval(items[0])}>
+								Request group removal
+							</DropdownMenu.Item>
+						{/if}
+					</DropdownMenu.Content>
+				</DropdownMenu.Root>
 			{/snippet}
 		</WorkTable>
 	{:else if loading}
