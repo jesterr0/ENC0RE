@@ -88,7 +88,9 @@ def test_manual_core_task_runs_only_the_requested_task(client, db, monkeypatch):
     def expiry(worker):
         return next(task for task in worker["tasks"] if task["key"] == "claim-expiry")
 
-    assert expiry(status())["requested_at"] == queued.json()["requested_at"]
+    assert datetime.fromisoformat(expiry(status())["requested_at"]) == datetime.fromisoformat(
+        queued.json()["requested_at"]
+    )
     monkeypatch.setattr(main, "expire_claims", lambda: "Claim expiry failed.")
     main.run_requested_tasks(Event())
     latest = status()
