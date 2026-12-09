@@ -198,9 +198,9 @@ def test_event_matches_the_documented_example(db, claim_id):
     process_sighting(db, sid)
     db.commit()
     (event,) = db.scalars(select(OutboxEvent))
-    doc = (Path(__file__).resolve().parents[2] / "docs/reference/contracts/completion-event.md").read_text(
-        "utf-8"
-    )
+    doc = (
+        Path(__file__).resolve().parents[2] / "docs/reference/contracts/completion-event.md"
+    ).read_text("utf-8")
     example = json.loads(re.search(r"```json\n(.*?)```", doc, re.S)[1])
     assert _shape(event.payload) == _shape(example)
     assert event.payload["completion"]["reason"] == f"Matched {PACK} from Tracker."
