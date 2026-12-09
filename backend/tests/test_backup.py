@@ -183,7 +183,7 @@ def _views(client) -> dict:
 def _fill(client, db, source) -> None:
     seed_source(source)
     refresh_catalog()
-    make_user(db, "boss", role="manager")
+    make_user(db, "boss", role="admin")
     make_user(db, "ann")
     login(client, "boss")
     patch = client.patch("/api/branding", json={"site_name": "Backup Group"})

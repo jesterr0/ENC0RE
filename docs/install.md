@@ -295,7 +295,7 @@ Run from the folder that holds `compose.yaml`, with the stack running:
 umask 077   # the dump holds password hashes: only you may read it
 B=backups/$(date +%F-%H%M) && mkdir -p "$B"
 docker compose exec -T web enc0re --version > "$B/version.txt"
-docker compose exec -T db pg_dump -U enc0re -d enc0re --format=custom --no-owner --no-privileges --exclude-table-data='catalog_(title|genre|title_genre|season|episode_group_part)' > "$B/database.dump"
+docker compose exec -T db pg_dump -U enc0re -d enc0re --format=custom --no-owner --no-privileges --exclude-table-data='catalog_(title|genre|title_genre|season|episode_group_part|movie_availability|season_availability)' > "$B/database.dump"
 docker compose exec -T web tar -C /data/media -cf - . > "$B/media.tar"
 ```
 

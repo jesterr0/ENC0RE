@@ -53,7 +53,7 @@ def worker_status(db: Db, _manager: Manager) -> WorkerStatusOut:
 
 
 @router.post("/worker-status/tasks/{key}", status_code=202)
-def request_core_task(key: str, db: Db, admin: Admin) -> dict[str, str]:
+def request_core_task(key: str, db: Db, admin: Admin) -> dict[str, datetime]:
     labels = {key: label for key, label, _ in core_tasks()}
     if key not in labels:
         raise HTTPException(404, "No such core worker task.")
@@ -67,4 +67,4 @@ def request_core_task(key: str, db: Db, admin: Admin) -> dict[str, str]:
         status.requests = {**status.requests, key: requested_at}
         activity.record(db, admin, "settings.core_task_requested", task=labels[key])
         db.commit()
-    return {"requested_at": requested_at}
+    return {"requested_at": datetime.fromisoformat(requested_at)}
