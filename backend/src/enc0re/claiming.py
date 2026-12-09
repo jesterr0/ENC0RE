@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from enc0re.blocks import covering
 from enc0re.event_types import CLAIM_CANCELED, CLAIM_CREATED, CLAIM_EXPIRED, CLAIM_RENEWED
+from enc0re.inbox import send_notice
 from enc0re.models import (
     CatalogSeason,
     CatalogTitle,
@@ -332,6 +333,34 @@ def _scope_label(season_number: int | None, label: str) -> str:
     return label if season_number is None else f"Season {season_number} · {label}"
 
 
+# ---------------------------------------------------------------- owner notices
+# The owner hears in their inbox about any change to their claim they didn't
+# make themselves: staff actions and the worker's reminder and expiry.
+
+
+def describe_claim(db: Session, claim: Claim) -> str:
+    """'The Movie · 1080p' or 'The Show · Season 2 · 2160p'."""
+    label = current_profile(db).label_or_key(claim.variant_key)
+    return f"{claim.title_snapshot} · {_scope_label(claim.season_number, label)}"
+
+
+def _when(moment: datetime) -> str:
+    return f"{moment:%Y-%m-%d %H:%M} UTC"
+
+
+def _with_reason(message: str, reason: str | None) -> str:
+    return f"{message} Reason: {reason}" if reason else message
+
+
+def notify_owner(
+    db: Session, claim: Claim, actor: User | None, *, kind: str, title: str, message: str
+) -> None:
+    """Send the claim's owner a notice, unless the owner made the change."""
+    if actor is not None and actor.id == claim.member_id:
+        return
+    send_notice(db, claim.member_id, kind=f"claims.{kind}", title=title, message=message)
+
+
 def edit_claim(
     db: Session,
     claim_id: int,
@@ -392,6 +421,14 @@ def edit_claim(
     db.refresh(claim)
     if change:
         _event(db, claim, "edited", actor.id, change)
+        notify_owner(
+            db,
+            claim,
+            actor,
+            kind="edited",
+            title="Claim changed",
+            message=f"{actor.username} changed your claim on {claim.title_snapshot}: {change}.",
+        )
     return claim, change
 
 
@@ -422,6 +459,10 @@ def delete_claim(db: Session, claim_id: int, actor: User) -> Claim:
             CLAIM_CANCELED,
             cancellation={"actor": username(db, actor.id), "reason": "Claim deleted."},
         )
+    message = f"{actor.username} deleted your {claim.state} claim on {describe_claim(db, claim)}."
+    if claim.state == "completed":
+        message += " Its contribution points were removed with it."
+    notify_owner(db, claim, actor, kind="deleted", title="Claim deleted", message=message)
     db.execute(delete(ContributionEntry).where(ContributionEntry.claim_id == claim.id))
     db.delete(claim)
     db.flush()
@@ -471,6 +512,17 @@ def cancel_claim(db: Session, claim_id: int, actor: User, reason: str | None) ->
     db.flush()
     db.refresh(claim)
     _event(db, claim, "canceled", actor.id, claim.close_reason)
+    notify_owner(
+        db,
+        claim,
+        actor,
+        kind="canceled",
+        title="Claim canceled",
+        message=_with_reason(
+            f"{actor.username} canceled your claim on {describe_claim(db, claim)}.",
+            claim.close_reason,
+        ),
+    )
     return claim
 
 
@@ -530,6 +582,7 @@ def renew_claim(db: Session, claim_id: int, actor: User) -> Claim:
         raise ClaimError(409, "no_lifetime", "Claims in this group do not expire.")
     claim.renewed_at = func.now()
     claim.expires_at = expiry
+    claim.reminded_at = None
     db.flush()
     db.refresh(claim)
     _event(db, claim, "renewed", actor.id)
@@ -548,9 +601,23 @@ def extend_claim(db: Session, claim_id: int, actor: User, days: int, reason: str
         raise ClaimError(409, "no_expiry", "This claim does not expire.")
     # Extend from the later of the current deadline and now.
     claim.expires_at = func.greatest(Claim.expires_at, func.now()) + timedelta(days=days)
+    claim.reminded_at = None
     db.flush()
     db.refresh(claim)
     _event(db, claim, "extended", actor.id, _clean(reason))
+    assert claim.expires_at is not None
+    notify_owner(
+        db,
+        claim,
+        actor,
+        kind="extended",
+        title="Claim extended",
+        message=_with_reason(
+            f"{actor.username} extended your claim on {describe_claim(db, claim)}"
+            f" to {_when(claim.expires_at)}.",
+            _clean(reason),
+        ),
+    )
     return claim
 
 
@@ -588,4 +655,55 @@ def expire_due_claims(db: Session) -> list[int]:
         )
         for claim in expired:
             publish(db, claim, CLAIM_EXPIRED)
+            notify_owner(
+                db,
+                claim,
+                None,
+                kind="expired",
+                title="Claim expired",
+                message=(
+                    f"Your claim on {describe_claim(db, claim)} expired because it wasn't"
+                    " renewed in time. It is open for anyone to claim again."
+                ),
+            )
     return ids
+
+
+def remind_expiring_claims(db: Session) -> list[int]:
+    """Remind owners of active claims entering the reminder window. Returns their IDs.
+
+    Once per deadline: `reminded_at` marks the claim, and renewing or extending
+    clears it. Like expiry, one UPDATE, so a concurrent renewal is re-checked
+    after it commits. A reminder window of 0 days sends none.
+    """
+    days = get_setting(db, "claims.reminder_days")
+    if not days:
+        return []
+    claims = list(
+        db.scalars(
+            update(Claim)
+            .where(
+                Claim.state == "active",
+                Claim.reminded_at.is_(None),
+                Claim.expires_at > func.now(),
+                Claim.expires_at <= func.now() + timedelta(days=days),
+            )
+            .values(reminded_at=func.now())
+            .returning(Claim)
+            .execution_options(populate_existing=True)
+        )
+    )
+    for claim in sorted(claims, key=lambda c: c.id):
+        assert claim.expires_at is not None
+        notify_owner(
+            db,
+            claim,
+            None,
+            kind="expiring",
+            title="Claim expiring soon",
+            message=(
+                f"Your claim on {describe_claim(db, claim)} expires {_when(claim.expires_at)}."
+                " Renew it on My claims to keep it."
+            ),
+        )
+    return [c.id for c in claims]

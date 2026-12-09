@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from time import monotonic
 
 from enc0re.catalog.sync import CatalogNotConfigured, catalog_next_run, refresh_catalog
-from enc0re.claiming import expire_due_claims
+from enc0re.claiming import expire_due_claims, remind_expiring_claims
 from enc0re.config import get_config
 from enc0re.db import session_scope
 from enc0re.events import deliver_due, ensure_consumers
@@ -30,10 +30,15 @@ def catalog_refresh_due(now: datetime | None = None) -> bool:
 
 
 def expire_claims() -> int:
+    """Expire overdue claims, then remind owners of claims about to expire."""
     with session_scope() as db:
         ids = expire_due_claims(db)
     if ids:
         log.info("expired %d claims: %s", len(ids), ids)
+    with session_scope() as db:
+        reminded = remind_expiring_claims(db)
+    if reminded:
+        log.info("sent expiry reminders for %d claims: %s", len(reminded), reminded)
     return len(ids)
 
 
@@ -88,7 +93,7 @@ def core_tasks() -> tuple[tuple[str, str, Callable[[], object]], ...]:
     """Tasks in execution order, with the labels shown in Settings."""
     return (
         ("consumers", "Sync event consumers", ensure_consumers),
-        ("claim-expiry", "Expire claims", expire_claims),
+        ("claim-expiry", "Expire claims and send reminders", expire_claims),
         ("release-matching", "Match release sightings", match_sightings),
         ("request-matching", "Match and update tracker requests", match_requests),
         ("event-delivery", "Deliver events", deliver_events),

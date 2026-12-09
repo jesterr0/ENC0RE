@@ -12,7 +12,7 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from enc0re.claiming import _event
+from enc0re.claiming import _event, _with_reason, describe_claim, notify_owner
 from enc0re.contribution import award, episode_count
 from enc0re.event_types import CLAIM_COMPLETED
 from enc0re.models import Claim, Release, ReleaseSource, Sighting, User
@@ -89,6 +89,18 @@ def complete_claim(
     _event(db, claim, "completed", actor.id if actor else None, reason)
     # Contribution points commit with the completion (no-op when the module is off).
     award(db, claim)
+    if mode == "manual" and actor is not None:
+        notify_owner(
+            db,
+            claim,
+            actor,
+            kind="completed",
+            title="Claim completed",
+            message=_with_reason(
+                f"{actor.username} marked your claim on {describe_claim(db, claim)} complete.",
+                reason,
+            ),
+        )
 
     publish(
         db,

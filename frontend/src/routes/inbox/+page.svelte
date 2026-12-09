@@ -7,6 +7,9 @@
 	import { isStaff } from '#lib/permissions.ts';
 	import { session } from '#lib/session.svelte.ts';
 
+	// Notices about a claim that is still active link to where it can be renewed.
+	const CLAIM_LINKS = new Set(['claims.expiring', 'claims.extended', 'claims.edited']);
+
 	const PAGE_SIZE = 25;
 	const pageNumber = $derived(
 		Math.min(100_000, Math.max(1, parseInt(page.url.searchParams.get('page') ?? '1', 10) || 1))
@@ -71,6 +74,7 @@
 								<div class="stack notice">
 									<h3>{item.title}</h3>
 									<p>{item.message}</p>
+									{#if CLAIM_LINKS.has(item.kind)}<p><a href="/claims">Go to My claims</a></p>{/if}
 									<p class="muted"><time datetime={item.created_at}>{new Date(item.created_at).toLocaleString()}</time>{#if !item.read_at} · Unread{/if}</p>
 								</div>
 								{#if !item.read_at}

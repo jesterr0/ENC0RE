@@ -51,6 +51,9 @@ class Claim(Base):
     # Fixed when the claim is created or renewed, from the lifetime in effect then,
     # so changing the group's lifetime applies prospectively. NULL never expires.
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When the owner was sent the expiry reminder for the current deadline;
+    # cleared when the deadline moves (renew, extend).
+    reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_by_id: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
     close_reason: Mapped[str | None] = mapped_column(Text)

@@ -99,7 +99,7 @@ Managers change these in the app, under **Settings**. The configuration tabs are
 | `claims.active_limit` | `null` | **Settings → Group**, "Active claims per member" | Most active claims one member may hold. `null`: no limit. |
 | `claims.existing_release_rule` | `"warn"` | **Settings → Group**, "When a release already exists" | `warn`: the claim form shows the existing releases and asks to confirm. `block`: no claim on a variant that already has a release. |
 | `claims.lifetime_days` | `null` | **Settings → Group**, "Claim lifetime (days)" | Days a claim lives without renewal before the worker expires it. `null`: claims never expire. |
-| `claims.reminder_days` | `3` | **Settings → Group**, "Remind before expiry (days)" | Days before expiry when the member starts seeing the expiry notice. |
+| `claims.reminder_days` | `3` | **Settings → Group**, "Remind before expiry (days)" | Days before expiry when the member starts seeing the expiry notice on **My claims** and gets one inbox notice per deadline. `0` turns both off. |
 | `matching.group_tags` | `[]` | **Settings → Release matching** | The group's release tags (compared without case). Releases with other tags are ignored. Empty: every sighting waits in review. Changing it matches the waiting and ignored sightings again. |
 | `matching.tolerance_hours` | `0` | **Settings → Release matching**, "Tolerance window (hours)" | Sightings published within this many hours of a claim's creation go to review instead of completing it. |
 | `catalog.refresh_interval_hours` | `6` | **Settings → Catalog**, "Copy every (hours)" | Hours between catalog copies from TMDB-Service (1 to 168). |

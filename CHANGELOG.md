@@ -9,6 +9,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ## [Unreleased]
 
 - **Inbox** shows private notices and lets staff review requests to remove movies from Suggestions. Staff can restore approved removals in **Settings → Moderation**.
+- **Claim notices** reach the owner's inbox when a claim is about to expire (once per deadline, `claims.reminder_days` ahead), when it expires, and when staff cancel, delete, extend, change or complete it by hand. Changes the member makes themselves send nothing.
 - **Admin** controls staff access, instance settings, and source credentials. Managers keep day-to-day operations and forum category management. Existing installations select an Admin with `enc0re promote-admin NAME` after upgrading.
 - **Browse** loads faster: it no longer counts every matching title in the catalog. Pages show "Page N" with Previous and Next; the number of results appears once you reach the last page.
 - **Manage → Overview** shows review queues and their oldest items, worker and catalog status, delivery failures, and release-source activity.
