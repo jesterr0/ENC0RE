@@ -198,13 +198,16 @@ def reference(data, q: BrowseQuery) -> list[tuple]:
     return [r[1:] for r in out]
 
 
-def page_through(db, q: BrowseQuery) -> tuple[list[tuple], set[int]]:
+def page_through(db, q: BrowseQuery) -> tuple[list[tuple], set[int | None]]:
+    """Follow has_more to the last page. Only the last page knows the total."""
     rows, totals, page = [], set(), 1
     while True:
         res = browse(db, BrowseQuery(**{**q.__dict__, "page": page}))
-        totals.add(res.total)
         rows += [(i.tmdb_id, i.season_number, i.state, i.claimed_by) for i in res.items]
-        if len(res.items) < q.page_size:
+        if res.has_more:
+            assert res.total is None and len(res.items) == q.page_size
+        else:
+            totals.add(res.total)
             return rows, totals
         page += 1
 
@@ -245,15 +248,17 @@ def test_paging_matches_reference(
 
 
 def page_through_series(db, q: BrowseQuery) -> tuple[list[tuple], set[int], list[int]]:
-    """Like page_through, for group_series: a page is complete when it holds fewer series."""
+    """Like page_through, for group_series: pages hold page_size series."""
     rows, totals, sizes, page = [], set(), [], 1
     while True:
         res = browse(db, BrowseQuery(**{**q.__dict__, "page": page}))
-        totals.add(res.total)
         series = {i.tmdb_id for i in res.items}
         sizes.append(len(series))
         rows += [(i.tmdb_id, i.season_number, i.state, i.claimed_by) for i in res.items]
-        if len(series) < q.page_size:
+        if res.has_more:
+            assert res.total is None
+        else:
+            totals.add(res.total)
             return rows, totals, sizes
         page += 1
 
@@ -285,6 +290,20 @@ def test_series_paging_matches_reference(
     assert totals == {len(series)}
     assert got == expected
     assert all(n == 3 for n in sizes[:-1]), "a page held fewer series than page_size"
+
+
+@pytest.mark.parametrize("group_series", (False, True))
+def test_page_past_the_end_knows_no_total(db, dataset, group_series):
+    q = BrowseQuery(
+        media_type="tv",
+        variant_key=VARIANTS[0],
+        availability="all",
+        group_series=group_series,
+        page=10_000,
+        page_size=3,
+    )
+    res = browse(db, q)
+    assert (res.items, res.has_more, res.total) == ([], False, None)
 
 
 def test_series_paging_keeps_all_seasons_together(db, dataset):
@@ -391,7 +410,8 @@ def test_browse_api(client, db, dataset):
     body = r.json()
     q = BrowseQuery(media_type="tv", variant_key="res=1080p", availability="all", page_size=100)
     expected = reference(dataset, q)
-    assert body["total"] == len(expected)
+    assert len(expected) > 100, "the dataset should fill more than one page"
+    assert body["has_more"] is True and body["total"] is None
     assert [
         (i["tmdb_id"], i["season_number"], i["state"], i["claimed_by"]) for i in body["items"]
     ] == expected[:100]

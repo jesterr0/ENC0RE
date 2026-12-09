@@ -20,7 +20,7 @@ def request_removal(client, tmdb_id=100, reason="  A duplicate catalog entry.  "
 def browse(client, path="suggestions", media_type="movie", variant="res=1080p"):
     response = client.get(
         f"/api/{path}",
-        params={"media_type": media_type, "variant": variant, "page_size": 1},
+        params={"media_type": media_type, "variant": variant, "page_size": 100},
     )
     assert response.status_code == 200, response.text
     payload = response.json()

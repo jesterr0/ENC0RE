@@ -51,7 +51,7 @@
 	const pageNumber = $derived(Math.max(1, Number(params.get('page')) || 1));
 
 	$effect(() => {
-		api.group()
+		api.cachedGroup()
 			.then((g) => {
 				scopes = g.scopes;
 				variantLabels = Object.fromEntries(g.profile.variants.map((v) => [v.key, v.label]));
@@ -88,8 +88,8 @@
 			.suggestions(query)
 			.then((r) => {
 				if (cancelled) return;
-				const lastPage = Math.max(1, Math.ceil(r.total / pageSize));
-				if (r.page > lastPage) gotoPage(lastPage);
+				const lastPage = Math.max(1, Math.ceil((r.total ?? 0) / pageSize));
+				if (r.total != null && r.page > lastPage) gotoPage(lastPage);
 				else result = r;
 			})
 			.catch((e) => {

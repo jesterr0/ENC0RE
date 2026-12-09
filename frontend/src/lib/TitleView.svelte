@@ -49,7 +49,7 @@
 			const [history, vs, group] = await Promise.all([
 				api.titleHistory(mediaType, tmdbId),
 				api.variants(),
-				api.group()
+				api.cachedGroup()
 			]);
 			[data, variants] = [history, vs];
 			claimable = group.scopes.includes(mediaType === 'movie' ? 'movie' : 'season');

@@ -78,7 +78,7 @@
 		error = null;
 		try {
 			const [group, h] = await Promise.all([
-				profile ? null : api.group(),
+				profile ? null : api.cachedGroup(),
 				editing ? null : api.titleHistory(target.media_type, target.tmdb_id)
 			]);
 			if (group) profile = group.profile;

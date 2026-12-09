@@ -16,7 +16,7 @@
 		if (!navShown('suggestions')) return;
 		let cancelled = false;
 		(async () => {
-			const group = await api.group();
+			const group = await api.cachedGroup();
 			for (const [scope, mediaType] of [['movie', 'movie'], ['season', 'tv']] as const) {
 				if (cancelled || !group.scopes.includes(scope)) continue;
 				const query = new URLSearchParams({ media_type: mediaType, page_size: String(COUNT) });

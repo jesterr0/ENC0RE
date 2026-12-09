@@ -22,7 +22,7 @@
 	});
 
 	$effect(() => {
-		api.group().then(
+		api.cachedGroup().then(
 			(g) => (scopes = g.scopes),
 			() => {}
 		);

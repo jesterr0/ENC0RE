@@ -16,6 +16,11 @@ staff removed for the group. A unit a manager blocked
 carries the block's reason. Results are ordered by popularity (descending, NULLs last), then
 tmdb_id, then season_number, which is stable across pages.
 
+Browse doesn't count its results: an exact count checks every title in the
+catalog, which costs far more than the page. A page fetches one entry past
+`page_size` to learn whether another page follows (`has_more`), and only the
+last page knows the total.
+
 `group_series` (TV only) pages by series instead of by season: a page holds
 `page_size` series that have at least one matching season, with all of their
 matching seasons, and `total` counts series. The series page walks titles in
@@ -150,14 +155,19 @@ class BrowseItem:
 
 @dataclass
 class BrowsePage:
-    total: int
+    # Known only on the last page (has_more is false); None before it.
+    total: int | None
     page: int
     page_size: int
+    has_more: bool
     items: list[BrowseItem] = field(default_factory=list)
 
 
-def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
-    """Return (page SQL, count SQL, params). Only fixed fragments are interpolated.
+def _sql(q: BrowseQuery) -> tuple[str, dict]:
+    """Return (page SQL, params). Only fixed fragments are interpolated.
+
+    The page holds one entry (a row, or a series with `group_series`) past
+    `page_size`, so the caller can tell whether another page follows.
 
     A series' seasons come from two sources: TMDB's (`catalog_season`) and the
     unlisted ones. Each source is its own branch of a UNION ALL rather than one
@@ -258,7 +268,7 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         )
 
     where_sql = " AND ".join(where)
-    params["limit"] = q.page_size
+    params["limit"] = q.page_size + 1
     params["offset"] = (q.page - 1) * q.page_size
 
     def frm(source: str | None) -> str:
@@ -313,13 +323,7 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
         union = " UNION ALL ".join(rows(src, listed, in_page) for src, listed in sources)
         page_sql = f"""{cte}, page_series AS MATERIALIZED ({series_page})
         {outer} FROM ({union}) u ORDER BY {order}"""
-        # Two counts rather than one OR, which would stop the semi-join: series
-        # with a matching TMDB season, plus series matched only by unlisted ones.
-        count_sql = f"""{cte}
-        SELECT (SELECT count(*) FROM catalog_title t WHERE t.media_type = :mt AND {listed_match})
-             + (SELECT count(*) FROM catalog_title t WHERE t.media_type = :mt
-                AND {unlisted_match} AND NOT ({listed_match}))"""
-        return page_sql, count_sql, params
+        return page_sql, params
 
     # Each branch can stop after offset + limit rows; the outer query merges them.
     branch = f" ORDER BY {order} LIMIT :limit + :offset"
@@ -327,16 +331,25 @@ def _sql(q: BrowseQuery) -> tuple[str, str, dict]:
     page_sql = f"""{cte}
         {outer} FROM ({union}) u
         ORDER BY {order} LIMIT :limit OFFSET :offset"""
-    count_sql = f"{cte} SELECT " + " + ".join(
-        f"(SELECT count(*) FROM {frm(src)} WHERE {where_sql})" for src, _ in sources
-    )
-    return page_sql, count_sql, params
+    return page_sql, params
 
 
 def browse(db: Session, q: BrowseQuery) -> BrowsePage:
-    page_sql, count_sql, params = _sql(q)
-    total = db.execute(text(count_sql), params).scalar_one()
+    page_sql, params = _sql(q)
     rows = db.execute(text(page_sql), params).mappings().all()
+    # Entries are rows, or series with group_series (a series' rows are adjacent:
+    # both orders start with popularity, then tmdb_id).
+    entries = list(dict.fromkeys(r["tmdb_id"] for r in rows)) if q.group_series else rows
+    has_more = len(entries) > q.page_size
+    if has_more:
+        if q.group_series:
+            extra = entries[-1]
+            rows = [r for r in rows if r["tmdb_id"] != extra]
+        else:
+            rows = rows[: q.page_size]
+    total = None
+    if not has_more and (entries or q.page == 1):
+        total = (q.page - 1) * q.page_size + len(entries)
     items = [
         BrowseItem(
             media_type=r["media_type"],
@@ -357,4 +370,6 @@ def browse(db: Session, q: BrowseQuery) -> BrowsePage:
         )
         for r in rows
     ]
-    return BrowsePage(total=total, page=q.page, page_size=q.page_size, items=items)
+    return BrowsePage(
+        total=total, page=q.page, page_size=q.page_size, has_more=has_more, items=items
+    )

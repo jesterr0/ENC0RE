@@ -49,9 +49,11 @@ class BrowseItemOut(BaseModel):
 
 
 class BrowseOut(BaseModel):
-    total: int
+    # Known only on the last page (Browse doesn't count, see enc0re.catalog.browse).
+    total: int | None
     page: int
     page_size: int
+    has_more: bool
     items: list[BrowseItemOut]
 
 

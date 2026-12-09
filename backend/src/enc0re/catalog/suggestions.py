@@ -185,6 +185,7 @@ def ranked_suggestions(db: Session, q: SuggestionQuery, variant_keys: list[str])
         "total": rows[0]["total"],
         "page": q.page,
         "page_size": q.page_size,
+        "has_more": q.page * q.page_size < rows[0]["total"],
         "readiness_available": rows[0]["readiness_available"],
         "items": [row for row in rows if row["tmdb_id"] is not None],
     }

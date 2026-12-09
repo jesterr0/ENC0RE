@@ -44,9 +44,12 @@
 	const variant = $derived(params.get('variant') ?? variants[0]?.key ?? '');
 
 	$effect(() => {
-		api.variants().then((v) => (variants = v));
 		api.catalogStatus().then((s) => (status = s));
-		api.group().then((g) => (scopes = g.scopes));
+		// The group carries the profile's variants, so Browse needs one request first.
+		api.cachedGroup().then((g) => {
+			scopes = g.scopes;
+			variants = g.profile.variants;
+		});
 	});
 
 	$effect(() => {

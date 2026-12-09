@@ -41,7 +41,14 @@
 		extra?: Snippet<[BrowseItem[]]>;
 	} = $props();
 
-	const totalPages = $derived(Math.max(1, Math.ceil(result.total / pageSize)));
+	// Browse doesn't count its results, so the total (and the last page) is known
+	// only on the last page; Suggestions always sends it.
+	const totalPages = $derived(
+		result.total == null ? null : Math.max(1, Math.ceil(result.total / pageSize))
+	);
+	const pageLabel = $derived(
+		totalPages == null ? `Page ${result.page}` : `Page ${result.page} of ${totalPages}`
+	);
 	const captionId = $props.id();
 	const view = $derived(page.url.searchParams.get('view') === 'table' ? 'table' : 'cards');
 	const groups = $derived(groupWork(result.items, mediaType));
@@ -56,9 +63,13 @@
 
 <div class="toolbar">
 	<p class="muted" aria-live="polite">
-		{result.total.toLocaleString()}
-		{mediaType === 'tv' ? 'series' : result.total === 1 ? 'movie' : 'movies'}
-		{#if loading}· updating…{/if}
+		{#if result.total != null}
+			{result.total.toLocaleString()}
+			{mediaType === 'tv' ? 'series' : result.total === 1 ? 'movie' : 'movies'}
+			{#if loading}· updating…{/if}
+		{:else if loading}
+			Updating…
+		{/if}
 	</p>
 	<Segmented label="View" value={view} onchange={setView} options={[
 		{ value: 'cards', label: 'Cards', icon: LayoutGrid },
@@ -75,7 +86,7 @@
 <div class="table-wrapper" tabindex="0" role="region" aria-labelledby={captionId}>
 	<table>
 		<caption id={captionId} class="visually-hidden">
-			{caption}, page {result.page} of {totalPages}
+			{caption}, {pageLabel.toLowerCase()}
 		</caption>
 		<thead>
 			<tr>
@@ -135,8 +146,8 @@
 	<button class="secondary" disabled={result.page <= 1} onclick={() => onpage(result.page - 1)}>
 		Previous
 	</button>
-	<span>Page {result.page} of {totalPages}</span>
-	<button class="secondary" disabled={result.page >= totalPages} onclick={() => onpage(result.page + 1)}>
+	<span>{pageLabel}</span>
+	<button class="secondary" disabled={!result.has_more} onclick={() => onpage(result.page + 1)}>
 		Next
 	</button>
 </nav>

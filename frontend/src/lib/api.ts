@@ -511,7 +511,9 @@ export interface RequestPage {
 
 export interface BrowsePage {
 	readiness_available?: boolean | null;
-	total: number;
+	/** Browse knows it only on the last page; Suggestions always does. */
+	total: number | null;
+	has_more: boolean;
 	page: number;
 	page_size: number;
 	items: BrowseItem[];
@@ -1399,6 +1401,29 @@ async function request<T>(
 	return data as T;
 }
 
+// Pages that only read the group (Browse, Suggestions, the claim form) need its
+// scopes and variants before their own request. Keep them for a minute so
+// moving between those pages skips that wait; a save in Settings clears it.
+// Settings pages call api.group() and always get fresh values.
+const GROUP_CACHE_MS = 60_000;
+let groupCache: { at: number; value: Promise<Group> } | null = null;
+
+function cachedGroup(): Promise<Group> {
+	if (!groupCache || Date.now() - groupCache.at > GROUP_CACHE_MS) {
+		const entry = { at: Date.now(), value: request<Group>('GET', '/group') };
+		groupCache = entry;
+		// Don't keep a failure: the next caller tries again.
+		entry.value.catch(() => {
+			if (groupCache === entry) groupCache = null;
+		});
+	}
+	return groupCache.value;
+}
+
+function clearingGroup<T>(pending: Promise<T>): Promise<T> {
+	return pending.finally(() => (groupCache = null));
+}
+
 export const api = {
 	checklists: () => request<ChecklistSummary[]>('GET', '/lists'),
 	createChecklist: (body: ChecklistInfo & { visibility: ChecklistVisibility }) =>
@@ -1569,6 +1594,8 @@ export const api = {
 		request<void>('DELETE', `/members/${userId}/tokens/${id}`),
 
 	group: () => request<Group>('GET', '/group'),
+	/** The group, possibly a minute old: for pages that only read it. */
+	cachedGroup,
 	updateGroup: (patch: {
 		name?: string;
 		scopes?: Scope[];
@@ -1582,10 +1609,11 @@ export const api = {
 		require_two_factor?: TwoFactorLevel;
 		nav_hidden?: NavItem[];
 	}) =>
-		request<Group>('PATCH', '/group', patch),
+		clearingGroup(request<Group>('PATCH', '/group', patch)),
 	previewProfile: (def: ProfileDef) =>
 		request<ProfileChange>('POST', '/variant-profile/preview', def),
-	applyProfile: (def: ProfileDef) => request<ProfileChange>('PUT', '/variant-profile', def),
+	applyProfile: (def: ProfileDef) =>
+		clearingGroup(request<ProfileChange>('PUT', '/variant-profile', def)),
 	profileReview: () => request<ReviewItem[]>('GET', '/variant-profile/review'),
 
 	/** `qualifiers`: qualifier key -> value key; an empty value means none. */

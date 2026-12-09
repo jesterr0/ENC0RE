@@ -35,9 +35,11 @@ class SuggestionOut(BrowseItemOut):
 
 
 class SuggestionsOut(BaseModel):
-    total: int
+    # Ranked suggestions always know it; the per-variant view only on its last page.
+    total: int | None
     page: int
     page_size: int
+    has_more: bool
     items: list[SuggestionOut]
     readiness_available: bool | None = None
 
