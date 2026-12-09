@@ -10,6 +10,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 - **Inbox** shows private notices and lets staff review requests to remove movies from Suggestions. Staff can restore approved removals in **Settings → Moderation**.
 - **Claim notices** reach the owner's inbox when a claim is about to expire (once per deadline, `claims.reminder_days` ahead), when it expires, and when staff cancel, delete, extend, change or complete it by hand. Changes the member makes themselves send nothing.
+- **Contracts** start at 1.0 for the first release: release source, completion consumer and read API each have one version, and every endpoint, field and event type is part of it.
 - **Admin** controls staff access, instance settings, and source credentials. Managers keep day-to-day operations and forum category management. Existing installations select an Admin with `enc0re promote-admin NAME` after upgrading.
 - **Browse** loads faster: it no longer counts every matching title in the catalog. Pages show "Page N" with Previous and Next; the number of results appears once you reach the last page.
 - **Manage → Overview** shows review queues and their oldest items, worker and catalog status, delivery failures, and release-source activity.
@@ -34,16 +35,16 @@ First release.
 - Hover hints everywhere (full dates behind "2 days ago", badges, icon buttons) use the site's tooltip instead of the browser's `title` popup, so they match the theme and appear sooner. Buttons and links show theirs on keyboard focus too.
 
 ### Release automation
-- Release sources over HTTP (`docs/contracts/release-source.md`, contract 1.0–1.4): sightings, checkpoints, withdrawals of deleted items, and tracker requests. Each source is **trusted**, **review** or **observe only**.
+- Release sources over HTTP (`docs/contracts/release-source.md`, contract 1.0): sightings, checkpoints, withdrawals of deleted items, and tracker requests. Each source is **trusted**, **review** or **observe only**.
 - Matching with the default parser 2, operator review, confirming sightings, and moving a release when re-matching corrects it (`enc0re reparse`).
-- Completion consumers (`docs/contracts/completion-event.md`, contract 1.0–1.6) with at-least-once delivery: `claim.completed`, `claim.created`, `claim.canceled`, `claim.expired`, `claim.renewed`, `tool.released`, `forum.topic_published` and `request.opened`, opt-in per consumer.
+- Completion consumers (`docs/contracts/completion-event.md`, contract 1.0) with at-least-once delivery: `claim.completed`, `claim.created`, `claim.canceled`, `claim.expired`, `claim.renewed`, `tool.released`, `forum.topic_published` and `request.opened`, opt-in per consumer.
 - **Releases** for every member (seen on / not seen on a source, qualifier filters), **Requests** with badges and a strip above Browse, and **Stats** for releases and completions.
 - Extension registration through the `enc0re.extensions` entry point, `ENC0RE_EXTENSIONS`, `enc0re extensions` and `enc0re check`. The adapter test kit (`adapters/testkit/`) checks release sources and consumers; CI runs it against the reference adapter.
 
 ### Members
 - Invites, roles, password resets, avatars, member labels (colours, icons, visibility) and a manager activity log.
 - Two-factor login (TOTP and recovery codes), optionally required for managers or everyone.
-- Personal API tokens and the read API (`docs/contracts/read-api.md`, 1.0–1.7): `/me`, `/claims`, `/titles`, `/releases`, `/tools` and `/requests`.
+- Personal API tokens and the read API (`docs/contracts/read-api.md`, 1.0): `/me`, `/claims`, `/titles`, `/releases`, `/tools` and `/requests`.
 - Contribution module (decision 0004), off by default: points per completion, windows, minimums per label, warnings and adjustments.
 - Tools module and forum module, both off by default.
 - Branding, themes, site and personal CSS. File pickers (logo, favicon, avatar, files for CSS) are a button like any other, not the browser's own "Browse…" control, so they match the theme; `--control-height` sets the height of fields and drop-downs. Every built-in style, each component's own included, sits in a cascade layer, so custom CSS beats it with a plain selector: no `!important`, no repeating a class to out-rank it (`docs/theming.md`, "When a rule still loses").

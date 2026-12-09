@@ -154,7 +154,7 @@ def test_kit_refuses_what_the_core_refuses(payload):
 
 
 def withdrawal(ids, **over) -> dict:
-    return {"contract": "1.3", "source_item_ids": ids, **over}
+    return {"contract": "1.0", "source_item_ids": ids, **over}
 
 
 WITHDRAWALS = [
@@ -169,9 +169,9 @@ WITHDRAWALS = [
     withdrawal(["a"], force="true"),
     withdrawal(["a"], force=None),
     withdrawal(["a"], force=1),
-    withdrawal(["a"], contract="1.2"),
+    withdrawal(["a"], contract="2.0"),
     {"source_item_ids": ["a"]},
-    {"contract": "1.3"},
+    {"contract": "1.0"},
     [],
 ]
 
@@ -195,11 +195,6 @@ def test_kit_checks_withdrawals_like_the_core(payload):
 
 @pytest.mark.parametrize("payload", WITHDRAWALS)
 def test_kit_checks_request_withdrawals_like_the_core(payload):
-    payload = (
-        {**payload, "contract": "1.4"}
-        if isinstance(payload, dict) and payload.get("contract") == "1.3"
-        else payload
-    )
 
     def core_check(p):
         return ingest.parse_withdrawal(p, ingest.REQUEST_CONTRACTS)
@@ -221,7 +216,7 @@ def rq(n=1, **over) -> dict:
     return {k: v for k, v in base.items() if v is not ...}
 
 
-def rbatch(*items, contract="1.4") -> dict:
+def rbatch(*items, contract="1.0") -> dict:
     return {"contract": contract, "requests": list(items)}
 
 
@@ -255,9 +250,9 @@ REQUESTS_INVALID = [
     rbatch(rq(1), rq(1)),
     rbatch(),
     rbatch(*[rq(i) for i in range(501)]),
-    rbatch(rq(), contract="1.3"),
+    rbatch(rq(), contract="2.0"),
     {"requests": [rq()]},
-    {"contract": "1.4", "requests": "x"},
+    {"contract": "1.0", "requests": "x"},
     [rbatch(rq())],
 ]
 
@@ -354,7 +349,7 @@ REGISTRATIONS = [
         reg(
             capabilities={
                 "completion_consumer": {
-                    "contract": "1.1",
+                    "contract": "1.0",
                     "deliver": "json:dumps",
                     "events": ["claim.created"],
                 }
@@ -390,7 +385,7 @@ REGISTRATIONS = [
         reg(
             capabilities={
                 "completion_consumer": {
-                    "contract": "1.1",
+                    "contract": "1.0",
                     "deliver": "json:dumps",
                     "events": ["nope"],
                 }
@@ -401,7 +396,7 @@ REGISTRATIONS = [
         "x",
         reg(
             capabilities={
-                "completion_consumer": {"contract": "1.1", "deliver": "json:dumps", "events": []}
+                "completion_consumer": {"contract": "1.0", "deliver": "json:dumps", "events": []}
             }
         ),
     ),

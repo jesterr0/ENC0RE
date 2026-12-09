@@ -13,7 +13,7 @@ baseline: the last "Mark all read", or the time they joined, so a new member
 doesn't start with a wall of "New".
 
 Every way a topic becomes visible goes through `publish_topic()`, which sends
-`forum.topic_published` once per topic (consumer contract 1.4). A category's
+`forum.topic_published` once per topic (consumer contract). A category's
 "Announce" flag rides along so announcers know which topics to post.
 """
 
@@ -678,7 +678,7 @@ def _mark_read(db: Session, member_id: int, topic_id: int, post_id: int) -> None
 
 def publish_topic(db: Session, topic: ForumTopic) -> None:
     """Make a topic visible, bump it to the top of its category and send
-    `forum.topic_published` (consumer contract 1.4).
+    `forum.topic_published` (consumer contract).
 
     The only place a topic becomes visible (created published, or a draft
     published), in the caller's transaction, and a topic is never unpublished,

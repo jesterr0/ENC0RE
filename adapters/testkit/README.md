@@ -2,7 +2,7 @@
 
 Checks that a release source or completion consumer follows the Enc0re contracts, without installing the core:
 
-- `docs/contracts/release-source.md` (release source 1.0 to 1.5, covering batch and item routes)
+- `docs/contracts/release-source.md` (release source 1.0, covering batch and item routes)
 - `docs/contracts/completion-event.md` (completion consumer 1.0)
 - `docs/contracts/extensions.md` (registration 1.0)
 
@@ -10,7 +10,7 @@ It needs Python 3.12+ and pytest, and imports nothing from the core. It carries 
 
 ## Checking a release source
 
-The kit starts a fake core (an HTTP server on a free local port) that answers the ingest routes with the core's rules: token, disabled source, 2 MB body limit, contract version, all-or-nothing validation, checkpoint, replay. Since 1.3 it also answers `POST /withdrawals` (counts, replay-safe, the 30% `mass_withdrawal` guard unless `force`) and `GET /items` (live IDs, paged), and a batch restores a withdrawn item. Since 1.4 it answers the same three for the tracker's requests (`POST /requests`, `POST /request-withdrawals` with the guard only from 20 live requests, `GET /request-items`), stored in `FakeCore.tracker_requests` (`request_snapshot()` to compare); `check_request` / `check_request_batch` apply the core's rules without a server. It does no matching. The checks below don't cover withdrawing (when to withdraw is the adapter's call); test that with `FakeCore` directly.
+The kit starts a fake core (an HTTP server on a free local port) that answers the ingest routes with the core's rules: token, disabled source, 2 MB body limit, contract version, all-or-nothing validation, checkpoint, replay. It also answers `POST /withdrawals` (counts, replay-safe, the 30% `mass_withdrawal` guard unless `force`) and `GET /items` (live IDs, paged), and a batch restores a withdrawn item. It answers the same three for the tracker's requests (`POST /requests`, `POST /request-withdrawals` with the guard only from 20 live requests, `GET /request-items`), stored in `FakeCore.tracker_requests` (`request_snapshot()` to compare); `check_request` / `check_request_batch` apply the core's rules without a server. It does no matching. The checks below don't cover withdrawing (when to withdraw is the adapter's call); test that with `FakeCore` directly.
 
 Write one test module in your adapter's repository:
 
@@ -65,11 +65,11 @@ class TestMyConsumer(ConsumerChecks):
         return my_consumer.deliver
 ```
 
-It sends `claim.completed` version 1 events: an automatic and a manual completion, the same event twice (delivery is at least once), and an event with fields from a later minor version. If your registration names `events` (contract 1.1), add an `events` fixture returning the same list; the checks then send a sample of each type, with both the member's and a manager's version of `claim.canceled` and `claim.renewed`, both an announced and an unannounced `tool.released` (contract 1.2; it has no `claim` section), `forum.topic_published` from a category with and without Announce (contract 1.4), and `request.opened` for a request with and without a title yet (contract 1.5). `sample_event(event_type=...)` builds any of them for your own tests (the claim events' `claim.year` is 2011 in the sample; it is `null` in a real event when the catalog has no date, since contract 1.6). `deliver` must not raise for any of them. Add your own assertions after the `yield` if you use one, as `adapters/reference/tests/test_contract.py` does.
+It sends `claim.completed` version 1 events: an automatic and a manual completion, the same event twice (delivery is at least once), and an event with fields from a later minor version. If your registration names `events`, add an `events` fixture returning the same list; the checks then send a sample of each type, with both the member's and a manager's version of `claim.canceled` and `claim.renewed`, both an announced and an unannounced `tool.released` (it has no `claim` section), `forum.topic_published` from a category with and without Announce, and `request.opened` for a request with and without a title yet. `sample_event(event_type=...)` builds any of them for your own tests (the claim events' `claim.year` is 2011 in the sample; it is `null` in a real event when the catalog has no date). `deliver` must not raise for any of them. Add your own assertions after the `yield` if you use one, as `adapters/reference/tests/test_contract.py` does.
 
 ## Other helpers
 
-- `FakeCore`: use it directly in your own tests (`with FakeCore() as core: ...`; `core.url`, `core.token`, `core.snapshot()` (a withdrawn item carries `"withdrawn": true`), `core.live_ids()`, `core.withdrawn`, `core.rejected()`, `core.fail_post(n, mode)`). `FakeCore(contracts=("1.0", "1.1", "1.2"))` plays an older core without withdrawals.
+- `FakeCore`: use it directly in your own tests (`with FakeCore() as core: ...`; `core.url`, `core.token`, `core.snapshot()` (a withdrawn item carries `"withdrawn": true`), `core.live_ids()`, `core.withdrawn`, `core.rejected()`, `core.fail_post(n, mode)`). `FakeCore(contracts=(...))` limits the versions it accepts.
 - `check_batch(payload)`: validates one request body and returns the normalized sightings, or raises `ContractError` with the same `code` and `errors` the core would send.
 - `check_withdrawal(payload)`: the same for a withdrawal body; returns `(source_item_ids, force)`.
 - `check_registration(ext_id, registration)`: the list of problems with a registration dict.

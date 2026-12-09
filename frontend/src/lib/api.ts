@@ -1123,7 +1123,7 @@ export interface ReleaseItem {
 		source_label: string;
 		url: string | null;
 		published_at: string;
-		/** Its source withdrew it (release source contract 1.3). */
+		/** Its source withdrew it. */
 		withdrawn: boolean;
 	}[];
 }
@@ -1250,7 +1250,7 @@ export interface Sighting {
 	} | null;
 	attempts: number;
 	last_error: string | null;
-	/** Its source withdrew the item (release source contract 1.3); it comes back if sent again. */
+	/** Its source withdrew the item; it comes back if sent again. */
 	withdrawn_at: string | null;
 }
 

@@ -373,7 +373,7 @@ def test_only_subscribers_get_tool_released(boss, db):
         events.unregister_consumer("announcer")
 
 
-# ---------------------------------------------------------------- read API 1.6
+# ---------------------------------------------------------------- read API
 
 
 def test_read_api_tools(boss, client):

@@ -11,10 +11,10 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5")
+SUPPORTED_CONTRACTS = ("1.0",)
 # Withdrawals and GET /items came with 1.3; requests (and their withdrawals) with 1.4.
-WITHDRAWAL_CONTRACTS = SUPPORTED_CONTRACTS[SUPPORTED_CONTRACTS.index("1.3") :]
-REQUEST_CONTRACTS = SUPPORTED_CONTRACTS[SUPPORTED_CONTRACTS.index("1.4") :]
+WITHDRAWAL_CONTRACTS = SUPPORTED_CONTRACTS
+REQUEST_CONTRACTS = SUPPORTED_CONTRACTS
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 MAX_CHECKPOINT = 1024
@@ -251,7 +251,7 @@ def check_withdrawal(
 ) -> tuple[list[str], bool]:
     """(source_item_ids without repeats, force) or ContractError.
 
-    Sighting withdrawals since 1.3; request withdrawals (`requests=True`) since 1.4.
+    Sighting withdrawals, or request withdrawals with `requests=True`.
     """
     contract = payload.get("contract") if isinstance(payload, dict) else None
     since = REQUEST_CONTRACTS if requests else WITHDRAWAL_CONTRACTS
@@ -345,7 +345,7 @@ def check_request(raw: Any) -> tuple[dict | None, list[tuple[str, str]]]:
 def check_request_batch(
     payload: Any, contracts: tuple[str, ...] | list[str] = SUPPORTED_CONTRACTS
 ) -> list[dict]:
-    """Normalized requests (contract 1.4) or ContractError listing every problem."""
+    """Normalized requests or ContractError listing every problem."""
     contract = payload.get("contract") if isinstance(payload, dict) else None
     allowed = [c for c in contracts if c in REQUEST_CONTRACTS]
     if contract not in allowed:

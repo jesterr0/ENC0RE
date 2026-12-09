@@ -1,4 +1,4 @@
-"""Withdrawn sightings (docs/scope/withdrawn-sightings.md, release source contract 1.3)."""
+"""Withdrawn sightings (docs/scope/withdrawn-sightings.md, release source contract)."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ UNIT = Work("tv", 1399, 1, "res=2160p")
 
 
 def withdraw_http(client, token, ids, **over):
-    body = {"contract": "1.3", "source_item_ids": ids, **over}
+    body = {"contract": "1.0", "source_item_ids": ids, **over}
     return client.post(
         "/api/ingest/v1/withdrawals",
         json=body,
@@ -39,12 +39,12 @@ def items_http(client, token, **params):
 
 
 def fill(client, token, n: int) -> None:
-    r = post(client, token, {"contract": "1.3", "sightings": [item(i) for i in range(n)]})
+    r = post(client, token, {"contract": "1.0", "sightings": [item(i) for i in range(n)]})
     assert r.status_code == 200 and r.json()["created"] == n, r.text
 
 
 def withdraw(db, src, ids, force=True):
-    result = ingest.withdraw(db, src, {"contract": "1.3", "source_item_ids": ids, "force": force})
+    result = ingest.withdraw(db, src, {"contract": "1.0", "source_item_ids": ids, "force": force})
     db.commit()
     db.expire_all()
     return result
@@ -69,7 +69,7 @@ def test_withdraw_counts_and_replay(manager, db, token):  # noqa: F811
     fill(manager, token, 10)
     r = withdraw_http(manager, token, ["item-1", "item-2", "nope"])
     assert r.status_code == 200, r.text
-    assert r.json() == {"contract": "1.3", "withdrawn": 2, "unknown": 1, "already_withdrawn": 0}
+    assert r.json() == {"contract": "1.0", "withdrawn": 2, "unknown": 1, "already_withdrawn": 0}
     # A replay (and a repeated ID) is safe.
     again = withdraw_http(manager, token, ["item-1", "item-2", "item-2", "nope"]).json()
     assert (again["withdrawn"], again["unknown"], again["already_withdrawn"]) == (0, 1, 2)
@@ -85,7 +85,7 @@ def test_items_pages_live_ids_in_a_stable_order(manager, token):  # noqa: F811
         page = items_http(manager, token, limit=2, **({"cursor": cursor} if cursor else {}))
         assert page.status_code == 200, page.text
         body = page.json()
-        assert body["contract"] == "1.5" and len(body["source_item_ids"]) <= 2
+        assert body["contract"] == "1.0" and len(body["source_item_ids"]) <= 2
         seen += body["source_item_ids"]
         cursor = body["next_cursor"]
         if cursor is None:
@@ -118,9 +118,9 @@ def test_errors(manager, db, token, client):  # noqa: F811
     assert withdraw_http(manager, "cs_wrong", ["item-1"]).status_code == 401
     assert items_http(manager, "cs_wrong").status_code == 401
 
-    old = withdraw_http(manager, token, ["item-1"], contract="1.2")
+    old = withdraw_http(manager, token, ["item-1"], contract="2.0")
     assert old.status_code == 422 and old.json()["detail"]["code"] == "unsupported_contract"
-    assert old.json()["detail"]["supported"] == ["1.3", "1.4", "1.5"]
+    assert old.json()["detail"]["supported"] == ["1.0"]
     for ids in ([], [f"x{i}" for i in range(501)], [7], [""], "item-1"):
         r = withdraw_http(manager, token, ids)
         assert r.status_code == 422 and r.json()["detail"]["code"] == "invalid_batch", ids
@@ -155,7 +155,7 @@ def test_mass_withdrawal_guard(manager, token):  # noqa: F811
 
 
 def test_versions_list_1_3(client):
-    assert client.get("/api/version").json()["contracts"]["release_source"][-1] == "1.5"
+    assert client.get("/api/version").json()["contracts"]["release_source"][-1] == "1.0"
 
 
 # ---------------------------------------------------------------- release counting
@@ -229,7 +229,7 @@ def test_withdrawn_release_stops_counting(db, client, claim_id):  # noqa: F811
         db,
         tracker,
         {
-            "contract": "1.3",
+            "contract": "1.0",
             "sightings": [
                 {
                     "source_item_id": "1",

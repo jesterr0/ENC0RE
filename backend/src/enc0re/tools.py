@@ -4,7 +4,7 @@ Managers keep a list of tools, each with versioned releases. A member ticks
 "I'm up to date" on a tool, which records its newest release; they stay up to
 date while that release is the newest, so a new release unchecks everyone at
 once without touching their rows. A new release publishes `tool.released`
-(consumer contract 1.2) for announcers.
+(consumer contract) for announcers.
 """
 
 from __future__ import annotations

@@ -10,11 +10,11 @@ with the core's rules: bearer token, disabled source, 2 MB body limit, contract
 version, all-or-nothing batch validation, checkpoint stored with the batch,
 and replay (identical content is `unchanged`). It does no matching.
 
-Contract 1.3: `POST /api/ingest/v1/withdrawals` (counts, replay-safe, the 30%
+Withdrawals: `POST /api/ingest/v1/withdrawals` (counts, replay-safe, the 30%
 mass-withdrawal guard unless `force`) and `GET /api/ingest/v1/items` (live
 IDs in a stable order, paged). A batch that sends a withdrawn item restores it.
 
-Contract 1.4: the same three for the tracker's requests: `POST /requests`,
+Requests: the same three for the tracker's requests: `POST /requests`,
 `POST /request-withdrawals` (the 30% guard only from 20 live requests) and
 `GET /request-items`. Stored in `tracker_requests` (`requests` is the HTTP log).
 
@@ -73,15 +73,15 @@ class Request:
 class FakeCore:
     name: str = "testkit"
     label: str = "Test kit"
-    mode: str = "trusted"  # trusted, review or observe (contract 1.1)
+    mode: str = "trusted"  # trusted, review or observe
     enabled: bool = True
     contracts: tuple[str, ...] = SUPPORTED_CONTRACTS
     token: str = field(default_factory=lambda: "cs_" + secrets.token_urlsafe(16))
     checkpoint: str | None = None
     sightings: dict[str, dict] = field(default_factory=dict)
-    # source_item_ids the adapter withdrew (contract 1.3); still in `sightings`.
+    # source_item_ids the adapter withdrew; still in `sightings`.
     withdrawn: set[str] = field(default_factory=set)
-    # The tracker's requests (contract 1.4) by source_item_id, and those withdrawn.
+    # The tracker's requests by source_item_id, and those withdrawn.
     tracker_requests: dict[str, dict] = field(default_factory=dict)
     withdrawn_requests: set[str] = field(default_factory=set)
     # The HTTP log: every call the adapter made.
@@ -212,7 +212,7 @@ class FakeCore:
         }
 
     def submit_requests(self, payload: Any) -> dict:
-        """Store one batch of requests like the core does (contract 1.4)."""
+        """Store one batch of requests like the core does."""
         if not self.enabled:
             raise ContractError(403, "source_disabled", "This source is disabled.")
         items = check_request_batch(payload, self.contracts)
@@ -237,7 +237,7 @@ class FakeCore:
         }
 
     def withdraw(self, payload: Any, *, requests: bool = False) -> dict:
-        """Withdraw items (contract 1.3) or requests (1.4) like the core does."""
+        """Withdraw items or requests like the core does."""
         if not self.enabled:
             raise ContractError(403, "source_disabled", "This source is disabled.")
         ids, force = check_withdrawal(payload, self.contracts, requests=requests)
@@ -268,7 +268,7 @@ class FakeCore:
         }
 
     def items(self, cursor: str | None, limit: int, *, requests: bool = False) -> dict:
-        """One page of live IDs (1.3; requests 1.4). The cursor is a position here."""
+        """One page of live IDs (sightings or requests). The cursor is a position here."""
         if cursor and not cursor.isdigit():
             raise ContractError(422, "invalid_cursor", "The cursor is not one this core gave out.")
         store, withdrawn = (

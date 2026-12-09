@@ -12,12 +12,12 @@ Status: **accepted** (owner approved the direction 2026-12-03: a core module, of
 6. **Rule changes** apply to new entries only. A manager revalues a member's entries on purpose ("Revalue under current rules"); an entry the rules still can't value keeps the points a manager set.
 7. **Enabling late.** Turning the module on offers a backfill: entries for every completed claim without one, under the current rules, earned at the claim's completion time. Idempotent.
 8. **Views.** Members: their own totals, status, active entries with the date each falls off (older ones on request), and what their active claims would earn ("pending", not counted). Managers: every member with active and all-time points, status and last completion, sorted below → at risk → new → on track, filterable by status; per member, adjustments (±, with a reason, recorded with the manager), setting an entry's points, and revaluing.
-9. **API.** Read API 1.3: `GET /api/v1/me` adds `contribution` (active, all-time, status).
+9. **API.** Read API: `GET /api/v1/me` adds `contribution` (active, all-time, status).
 
 ## Added later
 
 - Per-label minimums and "exempt" (2026-12-03, `docs/scope/member-labels.md`): a member's minimum is the lowest among their member labels, else the site-wide one; an exempt label means always on track.
-- Episode counts in `claim.completed` (2026-12-03): `completion.episode_count`, consumer contract 1.3, the same catalog count the contribution entry uses.
+- Episode counts in `claim.completed` (2026-12-03): `completion.episode_count` in the consumer contract, the same catalog count the contribution entry uses.
 
 ## Not done
 

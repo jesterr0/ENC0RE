@@ -299,7 +299,7 @@ def test_ingest_accepts_extra(client, db, world):
         "/api/ingest/v1/sightings",
         headers={"Authorization": "Bearer tok"},
         json={
-            "contract": "1.2",
+            "contract": "1.0",
             "sightings": [
                 {
                     "source_item_id": "1",

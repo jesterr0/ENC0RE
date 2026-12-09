@@ -59,7 +59,7 @@ class Capability:
     name: str
     contract: str  # the contract version the extension was written against
     target: str | None = None  # "module:attr" for loaded capabilities
-    # Event types a completion consumer receives (contract 1.1; 1.0 gets claim.completed).
+    # Event types a completion consumer receives (default: claim.completed).
     events: tuple[str, ...] = ()
 
 

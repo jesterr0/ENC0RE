@@ -345,7 +345,7 @@ def test_a_changed_request_leaves_the_dismissal(manager, db, world):
         db,
         world,
         {
-            "contract": "1.4",
+            "contract": "1.0",
             "requests": [
                 {
                     "source_item_id": "req-1",

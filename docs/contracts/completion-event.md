@@ -1,18 +1,12 @@
-# Completion consumer contract 1.6
+# Completion consumer contract 1.0
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the test kit in `adapters/testkit`.
 
-A completion consumer (an "event consumer" since 1.1) is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet) and, since 1.1, created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). Since 1.2 it can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version), since 1.4 `forum.topic_published` from the forum (announcing News) and, since 1.5, `request.opened` for a new tracker request (announcing it to chat). It never changes claims.
+A completion consumer (an "event consumer") is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet), created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). It can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version), `forum.topic_published` from the forum (announcing News) and `request.opened` for a new tracker request (announcing it to chat). It never changes claims.
 
 | Version | Change |
 | --- | --- |
-| 1.6 | `claim.year` on every claim event. |
-| 1.5 | New event type `request.opened`. |
-| 1.4 | New event type `forum.topic_published`. |
-| 1.3 | `completion.episode_count` on `claim.completed`. |
-| 1.2 | Events that aren't about a claim, which carry no `claim` section. New event type `tool.released`. |
-| 1.1 | The registration may name the `events` it receives. New event types `claim.created`, `claim.canceled`, `claim.expired`, `claim.renewed`. `claim.expires_at` added to every event. |
-| 1.0 | `claim.completed`. |
+| 1.0 | First version. |
 
 ## Registration
 
@@ -26,20 +20,20 @@ The operator enables it explicitly by extension ID, `ENC0RE_EXTENSIONS=my-consum
 
 The callable signature is `deliver(event: dict) -> None`. Returning means delivered. Raising means failed; the worker retries later.
 
-### Choosing events (1.1)
+### Choosing events
 
 A consumer receives only the event types it names:
 
 ```python
 "capabilities": {"completion_consumer": {
-    "contract": "1.1",
+    "contract": "1.0",
     "deliver": "my_package.consumer:deliver",
     "events": ["claim.completed", "claim.created", "claim.canceled"],
 }}
 ```
 
-- Without `events`, a consumer receives `claim.completed` only. That is all a 1.0 consumer ever receives, so 1.0 consumers keep working unchanged.
-- Naming a type needs at least the contract version that added it: `"contract": "1.1"` for the 1.1 types, `"1.2"` for `tool.released`, `"1.4"` for `forum.topic_published`, `"1.5"` for `request.opened`. An unknown type, an empty list, or a type named twice is refused at startup (`enc0re check`).
+- Without `events`, a consumer receives `claim.completed` only.
+- An unknown type, an empty list, or a type named twice is refused at startup (`enc0re check`).
 - A consumer's stream of each type starts when the worker first sees it named. Removing a type stops new deliveries of it (ones already queued still go out); naming it again later starts a fresh stream, without the events in between.
 
 ## Delivery guarantees
@@ -92,11 +86,11 @@ A consumer receives only the event types it names:
 
 - `event_id` is stable: retries send the same value.
 - `occurred_at` is when the claim was completed. Every timestamp is RFC 3339 in UTC (`+00:00`).
-- `claim.member` is the claimer's username and `claim.title` the title when the claim was made, both as of completion. `claim.year` (1.6) is the title's year in the catalog when the event was written (a movie's release year, a series' first air year, not the season's), or `null` when the catalog has no date. `claim.season_number` is `null` for a movie. `claim.variant_key` lists the variant's attributes as `key=value` pairs sorted by key and joined by `|` (`dr=dv|res=2160p`).
+- `claim.member` is the claimer's username and `claim.title` the title when the claim was made, both as of completion. `claim.year` is the title's year in the catalog when the event was written (a movie's release year, a series' first air year, not the season's), or `null` when the catalog has no date. `claim.season_number` is `null` for a movie. `claim.variant_key` lists the variant's attributes as `key=value` pairs sorted by key and joined by `|` (`dr=dv|res=2160p`).
 - `completion.mode` is `automatic` or `manual`.
   - `automatic`: `actor` is `null`, and `reason` is a sentence for people, `Matched <release name> from <source label>.`, ending `, confirmed by <manager>.` when a manager confirmed a sighting from an untrusted source. Don't parse it; use `release` and `sighting`.
   - `manual`: `actor` is the manager's username and `reason` is their text. `sighting` is the sighting they completed it from, or `null`; `release` is that sighting's release, or `null`.
-- `completion.episode_count` (1.3) is the season's episode count in the catalog (TMDB) when the claim completed, for credit sheets and announcements. It is `null` for a movie and for a season the catalog doesn't list or lists without a count. It is metadata, not a statement about the release: a season number is the release's own numbering (decision 0002), so a release may hold a different number of episodes.
+- `completion.episode_count` is the season's episode count in the catalog (TMDB) when the claim completed, for credit sheets and announcements. It is `null` for a movie and for a season the catalog doesn't list or lists without a count. It is metadata, not a statement about the release: a season number is the release's own numbering (decision 0002), so a release may hold a different number of episodes.
 - `sighting.source` is the source's name (its short ID, as on **Releases → Sources**). `sighting.url` may be `null`.
 - `claim.expires_at` is when the claim expires unless renewed, or `null` when it doesn't expire (the group sets no lifetime).
 - Within version 1, later core releases may add fields. Ignore fields you don't know.
@@ -104,9 +98,9 @@ A consumer receives only the event types it names:
 
 ## Common fields (every event)
 
-`event_id`, `type`, `version` and `occurred_at` (when the change happened) are in every event. Every `claim.*` event also has `claim` (the object above); each type adds the sections below. Nothing else changes between claim types, so one function can read the `claim` part of any of them. Events that aren't about a claim (1.2: `tool.*`) have no `claim` section: check `type` before reading it.
+`event_id`, `type`, `version` and `occurred_at` (when the change happened) are in every event. Every `claim.*` event also has `claim` (the object above); each type adds the sections below. Nothing else changes between claim types, so one function can read the `claim` part of any of them. Events that aren't about a claim (`tool.*`, `forum.*`, `request.*`) have no `claim` section: check `type` before reading it.
 
-## Event: `claim.created`, version 1 (1.1)
+## Event: `claim.created`, version 1
 
 A member claimed a variant. No extra section.
 
@@ -131,7 +125,7 @@ A member claimed a variant. No extra section.
 }
 ```
 
-## Event: `claim.canceled`, version 1 (1.1)
+## Event: `claim.canceled`, version 1
 
 The member canceled their claim, or a manager released it. Deleting an active claim (decision 0005) also sends this event, with `cancellation.reason` "Claim deleted."; the claim's id then no longer resolves.
 
@@ -162,7 +156,7 @@ The member canceled their claim, or a manager released it. Deleting an active cl
 
 - `cancellation.actor` is who canceled it: the member (`claim.member`) or a manager. `reason` is their text; a manager must give one, a member may (`null` otherwise).
 
-## Event: `claim.expired`, version 1 (1.1)
+## Event: `claim.expired`, version 1
 
 The claim passed `claim.expires_at` without being renewed. No extra section; `occurred_at` is when the worker expired it.
 
@@ -187,7 +181,7 @@ The claim passed `claim.expires_at` without being renewed. No extra section; `oc
 }
 ```
 
-## Event: `claim.renewed`, version 1 (1.1)
+## Event: `claim.renewed`, version 1
 
 The member renewed the claim (its lifetime restarts), or a manager extended it. `claim.expires_at` is the new deadline.
 
@@ -219,7 +213,7 @@ The member renewed the claim (its lifetime restarts), or a manager extended it. 
 
 - `renewal.mode` is `renewed` (the member; `reason` is `null`) or `extended` (a manager, with their reason).
 
-## Event: `tool.released`, version 1 (1.2)
+## Event: `tool.released`, version 1
 
 A manager published a new release of a tool (Tools module, `docs/scope/tools.md`). Sent once per release, in the same transaction. Editing or deleting a release sends nothing. There is no `claim` section.
 
@@ -253,7 +247,7 @@ A manager published a new release of a tool (Tools module, `docs/scope/tools.md`
 - `release.changelog` is the Markdown source, as the manager wrote it.
 - `release.author` is the manager's username, or `null` if the account is gone.
 
-## Event: `forum.topic_published`, version 1 (1.4)
+## Event: `forum.topic_published`, version 1
 
 A topic became visible in the forum: posted straight away, or a draft published. Sent once per topic, in the same transaction, for every category. Replies, edits, moves, pins, locks and removals send nothing. There is no `claim` section.
 
@@ -290,7 +284,7 @@ A topic became visible in the forum: posted straight away, or a draft published.
 - `topic.author` is the author's username, or `null` if the account is gone. For a draft, it is the author, not the moderator who published it.
 - The category's name and slug are the ones at publishing time. A topic moved later keeps the event it had.
 
-## Event: `request.opened`, version 1 (1.5)
+## Event: `request.opened`, version 1
 
 A tracker request is open: first seen open on a release source (docs/scope/request-sources.md), or reopened after the tracker had it pending or filled. Sent once per opening, in the worker's transaction, after the request was matched, so the event can name the title. Updates (a raised reward, a new description), fills and withdrawals send nothing. There is no `claim` section.
 

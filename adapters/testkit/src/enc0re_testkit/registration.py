@@ -20,18 +20,18 @@ ENTRY_POINT_GROUP = "enc0re.extensions"
 REGISTRATION_CONTRACTS = ("1.0",)
 CAPABILITY_CONTRACTS = {
     "release_source": SUPPORTED_CONTRACTS,
-    "completion_consumer": ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"),
+    "completion_consumer": ("1.0",),
 }
 # Event type -> (payload version, consumer contract that introduced it).
 EVENT_TYPES = {
     "claim.completed": (1, "1.0"),
-    "claim.created": (1, "1.1"),
-    "claim.canceled": (1, "1.1"),
-    "claim.expired": (1, "1.1"),
-    "claim.renewed": (1, "1.1"),
-    "tool.released": (1, "1.2"),
-    "forum.topic_published": (1, "1.4"),
-    "request.opened": (1, "1.5"),
+    "claim.created": (1, "1.0"),
+    "claim.canceled": (1, "1.0"),
+    "claim.expired": (1, "1.0"),
+    "claim.renewed": (1, "1.0"),
+    "tool.released": (1, "1.0"),
+    "forum.topic_published": (1, "1.0"),
+    "request.opened": (1, "1.0"),
 }
 FIELD_TYPES = ("string", "int", "bool", "path", "url")
 ID_RE = re.compile(r"^[a-z][a-z0-9._-]{0,63}$")

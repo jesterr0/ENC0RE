@@ -38,7 +38,7 @@ EXTENSION = {
 | `contract` | Version of this registration format, `MAJOR.MINOR`. Required. |
 | `id` | Lowercase letters, digits, `.`, `_`, `-`; starts with a letter; at most 64 characters. The entry point name is the ID; `id` is only a cross-check. Never change it: the core keys delivery state on it. |
 | `name` | Display name. Defaults to the ID. |
-| `capabilities` | At least one of `release_source` and `completion_consumer`. Each has `contract`, the version of that capability's contract the extension was written against. A `completion_consumer` also names its `deliver` function as `module:function` and, from contract 1.1, may list the `events` it receives (default `claim.completed`; `tool.released` from 1.2; `forum.topic_published` from 1.4; `request.opened` from 1.5; see [completion-event.md](completion-event.md#choosing-events-11)). A release source runs as its own process and talks to the core over HTTP, so it names nothing to load. |
+| `capabilities` | At least one of `release_source` and `completion_consumer`. Each has `contract`, the version of that capability's contract the extension was written against. A `completion_consumer` also names its `deliver` function as `module:function` and may list the `events` it receives (default `claim.completed`; see [completion-event.md](completion-event.md#choosing-events)). A release source runs as its own process and talks to the core over HTTP, so it names nothing to load. |
 | `config` | The environment variables the extension reads: `name` (upper case), `type` (`string`, `int`, `bool`, `path`, `url`), `secret`, `required`, `description`. |
 
 The extension's version is its distribution's version.
@@ -61,7 +61,7 @@ Installed but unlisted extensions are never loaded by the web server or the work
 
 Contract versions are `MAJOR.MINOR` and are separate from the core's own version.
 
-- **Minor versions are additive**: new optional fields, new event fields, new capabilities. An extension written for `1.0` works with a core that supports `1.4`. An extension written for `1.4` needs a core that supports `1.4` or a later `1.x`.
+- **Minor versions are additive**: new optional fields, new event fields, new capabilities. An extension written for `1.0` works with a core that supports `1.1`. An extension written for `1.1` needs a core that supports `1.1` or a later `1.x`.
 - **Major versions break**: a removed or renamed field, a changed meaning, a changed signature. An extension written for `1.x` does not work with `2.x` alone.
 - The core can support several majors at once; `GET /api/version` lists them.
 

@@ -62,7 +62,7 @@ def publish_event(
     db: Session, event_type: str, *, claim_id: int | None = None, **sections: object
 ) -> OutboxEvent:
     """Add one event of `event_type` with the given top-level sections. Events
-    that aren't about a claim (contract 1.2, e.g. tool.released) carry no `claim`."""
+    that aren't about a claim (e.g. tool.released) carry no `claim`."""
     version, _contract = EVENT_TYPES[event_type]
     payload = {
         "type": event_type,

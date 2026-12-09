@@ -114,14 +114,14 @@ def test_check_registration():
 
 
 def withdraw(core, ids, **over):
-    return call(core, "POST", "/withdrawals", {"contract": "1.3", "source_item_ids": ids, **over})
+    return call(core, "POST", "/withdrawals", {"contract": "1.0", "source_item_ids": ids, **over})
 
 
 def test_withdrawals_items_and_restore(core):
-    call(core, "POST", "/sightings", {"contract": "1.3", "sightings": [item(i) for i in range(10)]})
+    call(core, "POST", "/sightings", {"contract": "1.0", "sightings": [item(i) for i in range(10)]})
     assert withdraw(core, ["i1", "i2", "nope"]) == (
         200,
-        {"contract": "1.3", "withdrawn": 2, "unknown": 1, "already_withdrawn": 0},
+        {"contract": "1.0", "withdrawn": 2, "unknown": 1, "already_withdrawn": 0},
     )
     assert withdraw(core, ["i1"])[1]["already_withdrawn"] == 1
     assert core.snapshot()["i1"]["withdrawn"] is True
@@ -140,11 +140,11 @@ def test_withdrawals_items_and_restore(core):
 
 
 def test_withdrawal_refusals(core):
-    call(core, "POST", "/sightings", {"contract": "1.3", "sightings": [item(i) for i in range(10)]})
+    call(core, "POST", "/sightings", {"contract": "1.0", "sightings": [item(i) for i in range(10)]})
     status, answer = withdraw(core, ["i0", "i1", "i2"])
     assert status == 409 and answer["detail"]["code"] == "mass_withdrawal"
     assert withdraw(core, ["i0", "i1", "i2"], force=True)[0] == 200
-    assert withdraw(core, ["i4"], contract="1.2")[0] == 422
+    assert withdraw(core, ["i4"], contract="2.0")[0] == 422
     assert withdraw(core, [])[0] == 422
     core.enabled = False
     assert withdraw(core, ["i4"])[0] == 403
@@ -157,7 +157,7 @@ def rq(n, **over):
 
 
 def send_requests(core, *items):
-    return call(core, "POST", "/requests", {"contract": "1.4", "requests": list(items)})
+    return call(core, "POST", "/requests", {"contract": "1.0", "requests": list(items)})
 
 
 def test_requests_replay_withdraw_and_restore(core):
@@ -168,9 +168,9 @@ def test_requests_replay_withdraw_and_restore(core):
     assert core.request_snapshot()["r2"]["reward"] == {"amount": 5, "unit": "BON"}
     assert core.sightings == {}
 
-    body = {"contract": "1.4", "source_item_ids": ["r1", "nope"]}
+    body = {"contract": "1.0", "source_item_ids": ["r1", "nope"]}
     assert call(core, "POST", "/request-withdrawals", body)[1] == {
-        "contract": "1.4",
+        "contract": "1.0",
         "withdrawn": 1,
         "unknown": 1,
         "already_withdrawn": 0,
@@ -181,13 +181,13 @@ def test_requests_replay_withdraw_and_restore(core):
 
 
 def test_request_refusals(core):
-    assert call(core, "POST", "/requests", {"contract": "1.3", "requests": [rq(1)]})[0] == 422
+    assert call(core, "POST", "/requests", {"contract": "2.0", "requests": [rq(1)]})[0] == 422
     assert send_requests(core, rq(1, status="closed"))[0] == 422
     # Under 20 live requests the 30% guard doesn't apply.
     send_requests(core, *[rq(i) for i in range(10)])
-    body = {"contract": "1.4", "source_item_ids": [f"r{i}" for i in range(5)]}
+    body = {"contract": "1.0", "source_item_ids": [f"r{i}" for i in range(5)]}
     assert call(core, "POST", "/request-withdrawals", body)[0] == 200
     send_requests(core, *[rq(i) for i in range(30)])
-    body = {"contract": "1.4", "source_item_ids": [f"r{i}" for i in range(10)]}
+    body = {"contract": "1.0", "source_item_ids": [f"r{i}" for i in range(10)]}
     status, answer = call(core, "POST", "/request-withdrawals", body)
     assert status == 409 and answer["detail"]["code"] == "mass_withdrawal"

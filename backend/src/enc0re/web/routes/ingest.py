@@ -48,7 +48,7 @@ Source = Annotated[ReleaseSource, Depends(require_source)]
 class SourceInfo(BaseModel):
     name: str
     label: str
-    # Contract 1.1: trusted, review or observe. `trusted` is mode == "trusted".
+    # trusted, review or observe. `trusted` is mode == "trusted".
     mode: str
     trusted: bool
     enabled: bool
@@ -117,7 +117,7 @@ def get_items(
 
 @router.post("/requests", response_model=RequestResult)
 def post_requests(db: Db, source: Source, payload: object = Depends(json_body)) -> RequestResult:
-    """Contract 1.4: the tracker's requests (docs/scope/request-sources.md)."""
+    """The tracker's requests (docs/scope/request-sources.md)."""
     result = submit_requests(db, source, payload)
     db.commit()
     return result
@@ -140,5 +140,5 @@ def get_request_items(
     cursor: str | None = None,
     limit: int = MAX_ITEMS_PAGE,
 ) -> ItemsPage:
-    """Contract 1.4: the source's live request IDs, a page at a time, for diffing."""
+    """The source's live request IDs, a page at a time, for diffing."""
     return live_request_items(db, source, cursor, limit)

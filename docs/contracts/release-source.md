@@ -1,24 +1,19 @@
-# Release source contract 1.5
+# Release source contract 1.0
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. Check an adapter against it with the test kit in `adapters/testkit` (see "Testing an adapter" below).
 
-A release source is a separately installed adapter that reads a tracker and tells the core which releases it saw (and, since 1.4, which releases the tracker's users requested). The core decides what a sighting means (matching), never the adapter. An adapter needs no core tables, no ORM models, and no code in this repository.
+A release source is a separately installed adapter that reads a tracker and tells the core which releases it saw (and which releases the tracker's users requested). The core decides what a sighting means (matching), never the adapter. An adapter needs no core tables, no ORM models, and no code in this repository.
 
 ## Versioning
 
 - Every request body carries `"contract": "1.0"`. The core accepts exactly the versions it lists in `contracts` (from `GET /api/ingest/v1/source`, or `GET /api/version`). Any other value gets `422` with code `unsupported_contract` and `supported`, the list of versions it accepts.
 - Within a major version the core only adds optional fields, and a newer core keeps accepting the older minor versions of that major. Adapters must ignore response fields they don't know. The core ignores request fields it doesn't know.
-- An adapter written for a newer minor (say `1.1`) can still talk to an older core: read `contracts`, and send the highest version both know (`1.0`). Fields that version lacks are ignored by that core.
+- An adapter written for a newer minor can still talk to an older core: read `contracts`, and send the highest version both know. Fields that version lacks are ignored by that core.
 - The response to a batch carries the batch's own `contract` version.
 
 | Version | Core | Change |
 | --- | --- | --- |
 | 1.0 | 0.1.0 | First version. |
-| 1.1 | 0.1.0 | `GET /api/ingest/v1/source` adds `mode` (`trusted`, `review` or `observe`; see "Trust" below). `trusted` stays, and is `true` only in mode `trusted`. Batches are unchanged; a 1.0 adapter needs no change. |
-| 1.2 | 0.1.0 | Evidence adds `extra` (fills the profile's `extra` qualifier, e.g. `imax`, `open-matte`). `cut` now usually fills a qualifier rather than an attribute (decision 0003); its values are the profile's. A 1.1 adapter needs no change. |
-| 1.3 | 0.1.0 | Withdrawals: `POST /api/ingest/v1/withdrawals` marks items the tracker deleted, `GET /api/ingest/v1/items` lists the source's live items, and a batch that sends a withdrawn item restores it. See "Withdrawing items" below. A 1.2 adapter needs no change. |
-| 1.4 | 0.1.0 | Requests: `POST /api/ingest/v1/requests`, `POST /api/ingest/v1/request-withdrawals` and `GET /api/ingest/v1/request-items` for the tracker's request list. See "Requests" below. The `contract` of a `GET /items` page is the newest version the core speaks. A 1.3 adapter needs no change. |
-| 1.5 | 0.1.0 | Optional scheduled job reporting and manual run requests. |
 
 ## Transport
 
@@ -26,11 +21,11 @@ Two entry points share one implementation (`enc0re.ingest.submit`):
 
 1. **HTTP** (adapters running anywhere):
    - `POST /api/ingest/v1/sightings`: submit a batch.
-   - `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint. Answers `{"name", "label", "mode", "trusted", "enabled", "checkpoint", "contracts"}` (`mode` since 1.1); a disabled source still gets `200` here, with `"enabled": false`.
-   - `POST /api/ingest/v1/withdrawals` and `GET /api/ingest/v1/items` (since 1.3): see "Withdrawing items".
-   - `POST /api/ingest/v1/requests`, `POST /api/ingest/v1/request-withdrawals` and `GET /api/ingest/v1/request-items` (since 1.4): see "Requests".
+   - `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint. Answers `{"name", "label", "mode", "trusted", "enabled", "checkpoint", "contracts"}`; a disabled source still gets `200` here, with `"enabled": false`.
+   - `POST /api/ingest/v1/withdrawals` and `GET /api/ingest/v1/items`: see "Withdrawing items".
+   - `POST /api/ingest/v1/requests`, `POST /api/ingest/v1/request-withdrawals` and `GET /api/ingest/v1/request-items`: see "Requests".
    - Auth: `Authorization: Bearer <token>`. A manager creates the source and is shown the token once. The core stores only its SHA-256. Rotating it invalidates the old token immediately. These endpoints use no cookie, so they need no CSRF header.
-2. **Python** (code running inside the core's process): `source = enc0re.ingest.find_source(db, token)`, then `enc0re.ingest.submit(db, source, batch)` (since 1.3 also `withdraw(db, source, body)` and `live_items(db, source, cursor)`; since 1.4 `submit_requests`, `withdraw_requests` and `live_request_items` with the same arguments). Same validation, same result, same `IngestError` codes. The caller owns the transaction and commits. Prefer HTTP: it is the only transport the test kit checks, and it keeps the adapter out of the core's process.
+2. **Python** (code running inside the core's process): `source = enc0re.ingest.find_source(db, token)`, then `enc0re.ingest.submit(db, source, batch)` (also `withdraw(db, source, body)` and `live_items(db, source, cursor)`, and `submit_requests`, `withdraw_requests` and `live_request_items` with the same arguments). Same validation, same result, same `IngestError` codes. The caller owns the transaction and commits. Prefer HTTP: it is the only transport the test kit checks, and it keeps the adapter out of the core's process.
 
 ## Batch
 
@@ -78,7 +73,7 @@ Each of them may also be `null` or left out. `external_ids` itself may be left o
 | `resolution` | slug or list | Fills profile attribute `res`. |
 | `dynamic_range` | slug or list | Fills profile attribute `dr`. |
 | `cut` | slug or list | Fills profile attribute or qualifier `cut`. |
-| `extra` | slug or list | Fills profile qualifier `extra` (since 1.2). |
+| `extra` | slug or list | Fills profile qualifier `extra`. |
 | `attributes` | object, at most 16 entries, `{slug: slug \| list}` | Any other profile attribute, by the profile's attribute key. |
 
 A list (1 to 8 slugs) means "one of these, I don't know which". A slug uses the same form as variant profiles: `[a-z0-9][a-z0-9-]*`, at most 32 chars. The core trims and lower-cases slugs before checking them, so `"2160P"` is stored as `2160p`. Well-known values the default parser emits:
@@ -138,38 +133,38 @@ Any `5xx` or network error: nothing is guaranteed stored. Resend the same batch;
 - Sending the same `(source, source_item_id)` again with identical content changes nothing (`unchanged`).
 - Sending it with different content (a renamed release, a corrected external ID) updates the stored sighting (`updated`). If that sighting has not completed a claim, it is matched again. A completion is never undone by a later update; a manager sees the change in review.
 - Several sources may report the same release. Each keeps its own sighting.
-- Sending a withdrawn item again (same `source_item_id`) restores it, even with identical content: it is `updated` and matched again (since 1.3).
+- Sending a withdrawn item again (same `source_item_id`) restores it, even with identical content: it is `updated` and matched again.
 
 ## Withdrawing items
 
-Since 1.3. When the tracker deletes an item (a pulled encode, a removed duplicate), the adapter withdraws it, so the claims site mirrors the tracker. The core keeps the sighting, marked withdrawn, for history.
+When the tracker deletes an item (a pulled encode, a removed duplicate), the adapter withdraws it, so the claims site mirrors the tracker. The core keeps the sighting, marked withdrawn, for history.
 
 **What it changes.** A release counts (Browse, Suggestions, the claim form's existing-release check, the releases list, the read API, stats) only while at least one of its sightings is live. When its last live sighting is withdrawn it stops counting; the row is kept, so a later sighting of the same name joins it again. A claim the release completed stays completed and gets a history entry ("release withdrawn"); a completion is never undone. A withdrawn sighting that was waiting for matching or for review leaves the queue (reason `withdrawn`) and is never matched until the source sends it again.
 
-**Listing.** `GET /api/ingest/v1/items?cursor=&limit=` answers `{"contract": "1.5", "source_item_ids": [...], "next_cursor": "..." | null}`: the source's live IDs in a stable order, at most `limit` (default and maximum 5,000) a page. Pass `next_cursor` back as `cursor` until it is `null`. The cursor is opaque; an invalid one gets `422` `invalid_cursor`. A disabled source may still list.
+**Listing.** `GET /api/ingest/v1/items?cursor=&limit=` answers `{"contract": "1.0", "source_item_ids": [...], "next_cursor": "..." | null}`: the source's live IDs in a stable order, at most `limit` (default and maximum 5,000) a page. Pass `next_cursor` back as `cursor` until it is `null`. The cursor is opaque; an invalid one gets `422` `invalid_cursor`. A disabled source may still list.
 
 **Withdrawing.** `POST /api/ingest/v1/withdrawals`:
 
 ```json
-{"contract": "1.3", "source_item_ids": ["123", "456"], "force": false}
+{"contract": "1.0", "source_item_ids": ["123", "456"], "force": false}
 ```
 
 - 1 to 500 IDs (strings, 1 to 255 chars). An ID listed twice counts once. `force` is optional, `true` or `false`.
 - `200`: `{"contract", "withdrawn", "unknown", "already_withdrawn"}`. Unknown and already-withdrawn IDs are counted, not errors, so a replay is safe.
-- Same auth, body limit and error shapes as batches. `contract` must be `1.3` or later: an older one gets `422` `unsupported_contract` with `supported` listing the versions that have withdrawals. A disabled source gets `403` `source_disabled`.
+- Same auth, body limit and error shapes as batches. A disabled source gets `403` `source_disabled`.
 - `409` `mass_withdrawal` (with `live` and `requested`): the call would withdraw 30% or more of the source's live items. Nothing is withdrawn. Resend with `"force": true` if that is really what happened on the tracker.
 
 **When to withdraw.** The core can't tell a deleted torrent from an incomplete crawl; the adapter decides. Withdraw only after a full sweep that reached the end of the tracker's listing: diff the sweep's IDs against `GET /items` and withdraw what the sweep didn't see. Skip the whole sweep (withdraw nothing) when it found 30% or more fewer items than the source's live count; that is usually a tracker outage or a changed page layout, not deletions. The core's `409` is a backstop for the same mistake.
 
 ## Requests
 
-Since 1.4. Trackers let their users request a release, often with a reward in the tracker's bonus currency, and some let a request be aimed at one internal group. The adapter sends the requests that are the group's (for example, a tracker filter on the internal group); the core matches each to a title, season and variant and shows it to members (a Requests page, a "Requested" badge in Browse and Suggestions, the title page). Requests never create, change or complete a claim. Any source's token can send them; a source can send only requests, only sightings, or both.
+Trackers let their users request a release, often with a reward in the tracker's bonus currency, and some let a request be aimed at one internal group. The adapter sends the requests that are the group's (for example, a tracker filter on the internal group); the core matches each to a title, season and variant and shows it to members (a Requests page, a "Requested" badge in Browse and Suggestions, the title page). Requests never create, change or complete a claim. Any source's token can send them; a source can send only requests, only sightings, or both.
 
 `POST /api/ingest/v1/requests`:
 
 ```json
 {
-  "contract": "1.4",
+  "contract": "1.0",
   "requests": [
     {
       "source_item_id": "8812",
@@ -199,7 +194,7 @@ Since 1.4. Trackers let their users request a release, often with a reward in th
 
 Nothing about the requester (name, description) is part of the contract.
 
-- **Batches:** 1 to 500 requests, all-or-nothing validation, the same body limit, auth and error shapes as sighting batches; a repeated `source_item_id` in one batch is an error. `contract` must be `1.4` or later (`422` `unsupported_contract` otherwise). A disabled source gets `403`. A request batch leaves the source's checkpoint alone.
+- **Batches:** 1 to 500 requests, all-or-nothing validation, the same body limit, auth and error shapes as sighting batches; a repeated `source_item_id` in one batch is an error. A disabled source gets `403`. A request batch leaves the source's checkpoint alone.
 - **Response:** `{"contract", "accepted", "created", "updated", "unchanged"}`.
 - **Replay and updates:** keyed by `(source, source_item_id)`. The same content again is `unchanged`; changed content (a raised reward, a new status) is `updated`, and the request is matched again. A request a manager dismissed comes back when the tracker changes it.
 - **Removing:** `GET /api/ingest/v1/request-items` and `POST /api/ingest/v1/request-withdrawals` work exactly like `GET /items` and `POST /withdrawals` above, for requests the tracker deleted or no longer aims at the group. The 30% `mass_withdrawal` guard applies only once the source has 20 or more live requests (request lists are short). Sending a withdrawn request again restores it.
@@ -236,7 +231,7 @@ Managers see every unresolved sighting with its reason and can confirm it (revie
 
 ## Scheduled jobs
 
-Since 1.5, an adapter can report to `PUT /api/ingest/v1/jobs` with its source
+An adapter can report to `PUT /api/ingest/v1/jobs` with its source
 bearer token. Send a heartbeat every 15 seconds from the single active runner
 for that source, independently of tracker requests. The body is
 `{"instance":"<runner UUID>","jobs":{"sweep":{"label":"Sweep","next_at":"<UTC timestamp>"}}}`.

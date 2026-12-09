@@ -31,7 +31,7 @@ from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.8"
+VERSION = "1.0"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -109,9 +109,9 @@ class MeOut(BaseModel):
     account_role: Role
     member_since: datetime
     group: GroupOut
-    # 1.3: null while the group doesn't track contribution.
+    # Null while the group doesn't track contribution.
     contribution: ContributionOut | None = None
-    # 1.4: the member's labels that members can see, in display order.
+    # The member's labels that members can see, in display order.
     labels: list[LabelOut] = []
 
 
@@ -292,7 +292,7 @@ def title(media_type: MediaType, tmdb_id: int, db: Db, user: TokenUser) -> Title
     seasons: list[int | None] = (
         [s.season_number for s in page.seasons] if media_type == "tv" else [None]
     )
-    # Qualified variants (decision 0003, read API 1.2) are listed only where a
+    # Qualified variants (decision 0003) are listed only where a
     # claim or a release has one, after the base variants.
     qualified = sorted(
         {k for _, k in [*released, *claims] if k not in profile.keys and profile.claimable(k)},
@@ -337,7 +337,7 @@ def title(media_type: MediaType, tmdb_id: int, db: Db, user: TokenUser) -> Title
     )
 
 
-# ---------------------------------------------------------------- /releases (1.1)
+# ---------------------------------------------------------------- /releases
 
 
 class SeenOnOut(BaseModel):
@@ -397,7 +397,7 @@ def releases(
     return ReleasePageOut(total=total, page=page, page_size=page_size, items=items)
 
 
-# ---------------------------------------------------------------- /tools (1.6)
+# ---------------------------------------------------------------- /tools
 
 
 class ToolReleaseOut(BaseModel):
@@ -440,7 +440,7 @@ def tools(db: Db, user: TokenUser) -> list[ToolOut]:
     ]
 
 
-# ---------------------------------------------------------------- /requests (1.7)
+# ---------------------------------------------------------------- /requests
 
 
 class RewardOut(BaseModel):

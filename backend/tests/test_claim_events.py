@@ -1,4 +1,4 @@
-"""Claim lifecycle events for consumers (docs/scope/claim-events.md, contract 1.1)."""
+"""Claim lifecycle events for consumers (docs/scope/claim-events.md)."""
 
 from __future__ import annotations
 
@@ -270,7 +270,7 @@ def test_registration_without_events_gets_claim_completed():
 
 def test_registration_with_events():
     ext = extensions.parse_registration(
-        "x", reg(contract="1.1", events=["claim.created", "claim.completed"]), None
+        "x", reg(contract="1.0", events=["claim.created", "claim.completed"]), None
     )
     assert ext.capabilities["completion_consumer"].events == ("claim.created", "claim.completed")
     assert extensions.check_extension(ext, {}).ok
@@ -279,14 +279,10 @@ def test_registration_with_events():
 @pytest.mark.parametrize(
     ("consumer", "message"),
     [
-        (
-            {"contract": "1.0", "events": ["claim.created"]},
-            "needs completion_consumer contract 1.1",
-        ),
-        ({"contract": "1.1", "events": ["claim.teleported"]}, "unknown event type"),
-        ({"contract": "1.1", "events": []}, "non-empty list"),
-        ({"contract": "1.1", "events": "claim.created"}, "non-empty list"),
-        ({"contract": "1.1", "events": ["claim.created", "claim.created"]}, "twice"),
+        ({"contract": "1.0", "events": ["claim.teleported"]}, "unknown event type"),
+        ({"contract": "1.0", "events": []}, "non-empty list"),
+        ({"contract": "1.0", "events": "claim.created"}, "non-empty list"),
+        ({"contract": "1.0", "events": ["claim.created", "claim.created"]}, "twice"),
     ],
 )
 def test_bad_events_are_refused(consumer, message):

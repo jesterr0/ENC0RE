@@ -1,4 +1,4 @@
-"""Tracker requests (docs/scope/request-sources.md, release source contract 1.4).
+"""Tracker requests (docs/scope/request-sources.md, release source contract).
 
 A request is one item from a tracker's request list that a release source
 reported: someone on the tracker asked for a title, maybe a variant, maybe

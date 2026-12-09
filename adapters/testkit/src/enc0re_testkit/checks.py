@@ -179,7 +179,7 @@ def sample_event(
 ) -> dict:
     """A version 1 event of `event_type`, as docs/contracts/completion-event.md shows."""
     if event_type == "request.opened":
-        # Not about a claim (contract 1.5). manual=True: a request the matcher couldn't
+        # Not about a claim. manual=True: a request the matcher couldn't
         # place yet, so `work` is null.
         return {
             "event_id": event_id or str(uuid.uuid4()),
@@ -209,7 +209,7 @@ def sample_event(
             },
         }
     if event_type == "forum.topic_published":
-        # Not about a claim (contract 1.4). manual=True: a category without Announce.
+        # Not about a claim. manual=True: a category without Announce.
         return {
             "event_id": event_id or str(uuid.uuid4()),
             "type": event_type,
@@ -233,7 +233,7 @@ def sample_event(
             },
         }
     if event_type == "tool.released":
-        # Not about a claim (contract 1.2): no `claim` section.
+        # Not about a claim: no `claim` section.
         return {
             "event_id": event_id or str(uuid.uuid4()),
             "type": event_type,

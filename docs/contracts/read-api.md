@@ -1,4 +1,4 @@
-# Read API 1.8
+# Read API 1.0
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -24,7 +24,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 | 401 | `invalid_token` | An unknown or revoked token, or its member is deactivated. |
 | 429 | `rate_limited` | Too many wrong tokens or failed logins from this address. `Retry-After` gives the seconds to wait. |
 | 404 | `not_found` | The title is not in the catalog and has no claims. |
-| 404 | `module_disabled` | `/tools` while the group's Tools module is off (1.6). |
+| 404 | `module_disabled` | `/tools` while the group's Tools module is off. |
 
 ## Endpoints
 
@@ -45,9 +45,9 @@ The token's member. `200` means an active member; `401` means not (or no longer)
 }
 ```
 
-`role` is `member` or `manager`. Admins are reported as `manager` in this field for compatibility. `account_role` (1.8) is the current account role: `member`, `manager`, or `admin`. `contribution` (1.3) is `null` while the group doesn't track contribution; otherwise the member's active points (within the group's window), all-time points and `status`: `on_track`, `at_risk` (below the minimum once points falling off soon are gone), `below`, or `new` (joined recently, so not yet held to the minimum).
+`role` is `member` or `manager`. Admins are reported as `manager` in this field for compatibility. `account_role` is the current account role: `member`, `manager`, or `admin`. `contribution` is `null` while the group doesn't track contribution; otherwise the member's active points (within the group's window), all-time points and `status`: `on_track`, `at_risk` (below the minimum once points falling off soon are gone), `below`, or `new` (joined recently, so not yet held to the minimum).
 
-`labels` (1.4) are the member's labels in the group's display order: name, colour (`#rrggbb`) and a [Lucide](https://lucide.dev) icon name or `null`. Only labels members can see are listed, even when the member is a manager. Empty when they have none.
+`labels` are the member's labels in the group's display order: name, colour (`#rrggbb`) and a [Lucide](https://lucide.dev) icon name or `null`. Only labels members can see are listed, even when the member is a manager. Empty when they have none.
 
 ### `GET /api/v1/claims`
 
@@ -134,22 +134,22 @@ What the title page shows: the title, its seasons, and each variant's state. `me
 
 - `in_catalog` is `false` for a title that left the catalog but still has claims; then the catalog fields are `null` and `title` is the name recorded with a claim.
 - `seasons` (series only) are TMDB's seasons plus any season with a claim or a release that TMDB doesn't list (`listed: false`). Movies have `[]`.
-- `variants` are the group's claimable variants in the manager's order. Since 1.2 they are followed by the qualified variants (a cut or an extra added to a variant, e.g. `{"key": "cut=directors|res=1080p", "label": "1080p · Director's Cut"}`) that have an active claim or a release on this title, and only those.
-- `works` has one entry per season (or one for a movie, with `season_number: null`) per variant. `state` is `released` when a release of that work exists, else `claimed` when it has an active claim, else `open`, as on Browse. A work can be both released and claimed (when the group only warns about existing releases): `released` and `claim` give both. A qualified variant (1.2) has entries only for the seasons where it has a claim or a release.
+- `variants` are the group's claimable variants in the manager's order, followed by the qualified variants (a cut or an extra added to a variant, e.g. `{"key": "cut=directors|res=1080p", "label": "1080p · Director's Cut"}`) that have an active claim or a release on this title, and only those.
+- `works` has one entry per season (or one for a movie, with `season_number: null`) per variant. `state` is `released` when a release of that work exists, else `claimed` when it has an active claim, else `open`, as on Browse. A work can be both released and claimed (when the group only warns about existing releases): `released` and `claim` give both. A qualified variant has entries only for the seasons where it has a claim or a release.
 - `releases` lists every release recorded for the title, oldest first per season. `name` can be `null` for a release recorded without one.
-- `blocks` (1.5) are managers' blocks on new claims: `season_number: null` blocks the whole title, a number blocks that season. A blocked work can't be claimed; its active claims stay and its `state` is unchanged. Who blocked it is not given. Empty when there are none.
+- `blocks` are managers' blocks on new claims: `season_number: null` blocks the whole title, a number blocks that season. A blocked work can't be claimed; its active claims stay and its `state` is unchanged. Who blocked it is not given. Empty when there are none.
 
-### `GET /api/v1/releases` (1.1)
+### `GET /api/v1/releases`
 
 The group's recorded releases, newest first (by the earliest reported publication time), with the sources each was seen on. The members' **Releases** page shows the same list.
 
-A release whose every sighting its source withdrew (release source contract 1.3) is left out here, from `/titles` (`releases`, `released`), and wherever else releases count; `seen_on` lists only sources that still have it, and `seen_on` / `not_seen_on` filter on those.
+A release whose every sighting its source withdrew (see the release source contract) is left out here, from `/titles` (`releases`, `released`), and wherever else releases count; `seen_on` lists only sources that still have it, and `seen_on` / `not_seen_on` filter on those.
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `q` | none | The title (current or original) or the release name contains this, case-insensitive. Up to 100 characters. |
 | `media_type` | any | `movie` or `tv` |
-| `variant_key` | any | One variant, e.g. `res=2160p`. Also finds that variant's qualified releases (`cut=directors|res=2160p`) since 1.2; a qualified key finds only itself. |
+| `variant_key` | any | One variant, e.g. `res=2160p`. Also finds that variant's qualified releases (`cut=directors|res=2160p`); a qualified key finds only itself. |
 | `seen_on` | any | A source's `source` name: only releases seen there |
 | `not_seen_on` | none | A source's `source` name: only releases not seen there (yet). With `seen_on`, "on X but not on Y". |
 | `page` | 1 | 1 or more |
@@ -188,7 +188,7 @@ A release whose every sighting its source withdrew (release source contract 1.3)
 - `title` is the catalog's current title, else the name recorded with the release. `published_at` can be `null` for a release recorded without sightings; `first_seen_at` is when the core first recorded it.
 - An unknown source name in `seen_on` matches nothing; in `not_seen_on`, everything.
 
-### `GET /api/v1/tools` (1.6)
+### `GET /api/v1/tools`
 
 The group's tools (Tools module) in the managers' order, each with its newest release. A tool can use it to check that the member runs the newest version. `404 module_disabled` while the module is off.
 
@@ -208,7 +208,7 @@ The group's tools (Tools module) in the managers' order, each with its newest re
 - `up_to_date` says whether the token's member ticked "I'm up to date" on the newest release. It is `true` for a tool without releases and `null` while the group has acknowledgments turned off.
 - `download_url` may be `null`. Descriptions and changelogs are on the site's **Tools** page, not here.
 
-### `GET /api/v1/requests` (1.7)
+### `GET /api/v1/requests`
 
 Tracker requests that release sources sent, open ones first (highest reward, then oldest). `status` is `open` (the default), `pending`, `filled` or `all`; `media_type`, `source` (the source's name), `page` and `page_size` (at most 100) narrow and page it, as for `/releases`.
 
@@ -252,12 +252,4 @@ Tracker requests that release sources sent, open ones first (highest reward, the
 
 | Version | Core | Change |
 | --- | --- | --- |
-| 1.0 | 0.1.0 | First version: `/me`, `/claims`, `/titles/{media_type}/{tmdb_id}`. |
-| 1.1 | 0.1.0 | `GET /api/v1/releases`. |
-| 1.2 | 0.1.0 | Qualified variants (cuts, extras; decision 0003): `/titles` lists those with a claim or a release after the base variants, and the `variant_key` filter of `/releases` also finds a variant's qualified releases. Variant keys and labels may carry a qualifier anywhere (`/claims`, `/releases`). |
-| 1.3 | 0.1.0 | `/me` adds `contribution` (decision 0004). |
-| 1.4 | 0.1.0 | `/me` adds `labels` (member labels). |
-| 1.5 | 0.1.0 | `/titles` adds `blocks` (blocked titles). |
-| 1.6 | 0.1.0 | `GET /api/v1/tools` (Tools module). |
-| 1.7 | 0.1.0 | `GET /api/v1/requests` (tracker requests). |
-| 1.8 | 0.1.0 | `/me` adds `account_role`. |
+| 1.0 | 0.1.0 | First version. |

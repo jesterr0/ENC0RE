@@ -1,5 +1,5 @@
 # ruff: noqa: F811
-"""Tracker requests: `request.opened` (completion consumer 1.5) and `GET /api/v1/requests` (read API 1.7)."""
+"""Tracker requests: `request.opened` and `GET /api/v1/requests`."""
 
 from __future__ import annotations
 
@@ -179,7 +179,7 @@ def test_a_reopened_request_is_announced_again(manager, db, world):  # noqa: F81
             "external_ids": MOVIE,
             **over,
         }
-        submit_requests(db, world, {"contract": "1.4", "requests": [item]})
+        submit_requests(db, world, {"contract": "1.0", "requests": [item]})
         db.commit()
 
     send(status="pending")

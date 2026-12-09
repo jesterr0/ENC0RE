@@ -9,11 +9,11 @@ The reference adapter in [`adapters/reference/`](../adapters/reference/) does bo
 
 | Contract | Version |
 | --- | --- |
-| [Release source](contracts/release-source.md) | 1.4 |
-| [Completion consumer](contracts/completion-event.md) | 1.6 |
+| [Release source](contracts/release-source.md) | 1.0 |
+| [Completion consumer](contracts/completion-event.md) | 1.0 |
 | [Extension registration](contracts/extensions.md) (also the compatibility and deprecation policy) | 1.0 |
 
-These are the newest versions. A core keeps accepting the older minor versions of a major, so the examples below that say `1.0` still work; each contract lists what every minor version added.
+These are the newest versions. A core keeps accepting the older minor versions of a major; each contract lists what every minor version added.
 
 An extension never imports Enc0re, reads its tables, or shares its database. Enc0re's tables change between versions without notice; the contracts don't.
 
@@ -69,7 +69,7 @@ The reference source is [`adapters/reference/src/enc0re_reference_adapter/source
 
 ## A completion consumer
 
-A consumer runs inside the worker. The worker calls `deliver(event)` for each completion. To hear about other claim changes too, register with contract 1.1 and list them, e.g. `"events": ["claim.completed", "claim.created", "claim.canceled"]` (marking a tracker request as being worked on when a member claims it, and clearing the mark when they cancel); the [contract](contracts/completion-event.md#choosing-events-11) has every type and its fields. Switch on `event["type"]`:
+A consumer runs inside the worker. The worker calls `deliver(event)` for each completion. To hear about other claim changes too, list them, e.g. `"events": ["claim.completed", "claim.created", "claim.canceled"]` (marking a tracker request as being worked on when a member claims it, and clearing the mark when they cancel); the [contract](contracts/completion-event.md#choosing-events) has every type and its fields. Switch on `event["type"]`:
 
 ```python
 def deliver(event: dict) -> None:

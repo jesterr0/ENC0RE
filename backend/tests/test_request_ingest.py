@@ -1,4 +1,4 @@
-"""Tracker requests in, release source contract 1.4 (docs/scope/request-sources.md)."""
+"""Tracker requests in, release source contract (docs/scope/request-sources.md)."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def call(client, tok, method, path, body=None, **params):
     )
 
 
-def send(client, tok, *items, contract="1.4"):
+def send(client, tok, *items, contract="1.0"):
     return call(client, tok, "POST", "requests", {"contract": contract, "requests": list(items)})
 
 
@@ -51,7 +51,7 @@ def test_requests_are_stored_and_replay_changes_nothing(manager, token, db):  # 
     )
     assert first.status_code == 200, first.text
     assert first.json() == {
-        "contract": "1.4",
+        "contract": "1.0",
         "accepted": 2,
         "created": 2,
         "updated": 0,
@@ -105,10 +105,10 @@ def test_opened_at_moves_only_when_a_request_becomes_open(manager, token, db):  
 
 
 def test_request_batches_need_contract_1_4(manager, token):  # noqa: F811
-    r = send(manager, token, req(1), contract="1.3")
+    r = send(manager, token, req(1), contract="2.0")
     assert r.status_code == 422
     assert r.json()["detail"]["code"] == "unsupported_contract"
-    assert r.json()["detail"]["supported"] == ["1.4", "1.5"]
+    assert r.json()["detail"]["supported"] == ["1.0"]
 
 
 @pytest.mark.parametrize(
@@ -139,7 +139,7 @@ def test_duplicate_ids_in_one_batch(manager, token):  # noqa: F811
 
 
 def test_requests_leave_the_checkpoint_and_sightings_alone(manager, token, db):  # noqa: F811
-    post(manager, token, {"contract": "1.4", "checkpoint": "c1", "sightings": [item(1)]})
+    post(manager, token, {"contract": "1.0", "checkpoint": "c1", "sightings": [item(1)]})
     send(manager, token, req(1))
     assert call(manager, token, "GET", "source").json()["checkpoint"] == "c1"
 
@@ -164,14 +164,14 @@ def withdraw(client, tok, ids, **over):
         tok,
         "POST",
         "request-withdrawals",
-        {"contract": "1.4", "source_item_ids": ids, **over},
+        {"contract": "1.0", "source_item_ids": ids, **over},
     )
 
 
 def test_request_items_page_and_skip_withdrawn(manager, token):  # noqa: F811
     fill(manager, token, 5)
     assert withdraw(manager, token, ["req-1"]).json() == {
-        "contract": "1.4",
+        "contract": "1.0",
         "withdrawn": 1,
         "unknown": 0,
         "already_withdrawn": 0,
@@ -228,15 +228,15 @@ def test_request_withdrawals_need_contract_1_4(manager, token):  # noqa: F811
         token,
         "POST",
         "request-withdrawals",
-        {"contract": "1.3", "source_item_ids": ["req-0"]},
+        {"contract": "2.0", "source_item_ids": ["req-0"]},
     )
-    assert r.status_code == 422 and r.json()["detail"]["supported"] == ["1.4", "1.5"]
+    assert r.status_code == 422 and r.json()["detail"]["supported"] == ["1.0"]
 
 
 def test_sighting_withdrawals_ignore_requests(manager, token):  # noqa: F811
     fill(manager, token, 2)
     r = call(
-        manager, token, "POST", "withdrawals", {"contract": "1.4", "source_item_ids": ["req-0"]}
+        manager, token, "POST", "withdrawals", {"contract": "1.0", "source_item_ids": ["req-0"]}
     )
     assert r.json()["unknown"] == 1
     other = create_source(manager, name="other")["token"]

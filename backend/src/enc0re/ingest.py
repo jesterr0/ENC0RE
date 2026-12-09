@@ -2,10 +2,10 @@
 
 `submit()` is the one entry point for sightings. The HTTP endpoint and
 in-process adapters both call it. It only stores sightings; the worker matches
-them later (enc0re.matching). `withdraw()` and `live_items()` (contract 1.3,
+them later (enc0re.matching). `withdraw()` and `live_items()` (
 docs/scope/withdrawn-sightings.md) let a source mark items its tracker deleted
 and list what it still has live. `submit_requests()`, `withdraw_requests()`
-and `live_request_items()` (contract 1.4, docs/scope/request-sources.md) do
+and `live_request_items()` (docs/scope/request-sources.md) do
 the same for the tracker's requests.
 
 Replay: a sighting is keyed by (source, source_item_id). One INSERT ... ON
@@ -42,16 +42,11 @@ from sqlalchemy.orm import Session
 from enc0re.models import Claim, ClaimEvent, Release, ReleaseSource, Sighting, TrackerRequest
 from enc0re.releases import counts as release_counts
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3", "1.4", "1.5")
-
-
-def _since(major: int, minor: int) -> tuple[str, ...]:
-    return tuple(c for c in SUPPORTED_CONTRACTS if tuple(map(int, c.split("."))) >= (major, minor))
-
-
-# Withdrawals came with 1.3, requests with 1.4; older versions are refused there.
-WITHDRAWAL_CONTRACTS = _since(1, 3)
-REQUEST_CONTRACTS = _since(1, 4)
+SUPPORTED_CONTRACTS = ("1.0",)
+# Versions that may send withdrawals and requests: all of them, for now. A later
+# minor that adds an endpoint narrows its own tuple.
+WITHDRAWAL_CONTRACTS = SUPPORTED_CONTRACTS
+REQUEST_CONTRACTS = SUPPORTED_CONTRACTS
 MAX_BATCH = 500
 MAX_BODY_BYTES = 2 * 1024 * 1024
 MAX_ITEMS_PAGE = 5000
@@ -147,7 +142,7 @@ class Evidence(_Lenient):
     resolution: SlugOrList | None = None
     dynamic_range: SlugOrList | None = None
     cut: SlugOrList | None = None
-    extra: SlugOrList | None = None  # since 1.2
+    extra: SlugOrList | None = None
     attributes: dict[Slug, SlugOrList] | None = Field(default=None, max_length=16)
 
 
@@ -341,7 +336,7 @@ def submit(db: Session, source: ReleaseSource, payload: Any) -> IngestResult:
     )
 
 
-# ---------------------------------------------------------------- withdrawals (1.3)
+# ---------------------------------------------------------------- withdrawals
 
 
 SourceItemId = Annotated[str, Field(min_length=1, max_length=255, strict=True)]
@@ -528,7 +523,7 @@ def _json_default(value: Any) -> Any:
     raise TypeError(f"cannot serialise {type(value).__name__}")
 
 
-# ---------------------------------------------------------------- requests (1.4)
+# ---------------------------------------------------------------- requests
 
 
 def _number(value: Any) -> Any:
