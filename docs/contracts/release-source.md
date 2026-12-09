@@ -214,7 +214,7 @@ A request is **open** while the tracker says `open` and Enc0re has found no rele
 
 ## What the core does with a sighting
 
-The adapter's job ends at `200`. Afterwards the worker matches each new or changed sighting (PROJECT_PLAN.md, "Matching behavior"):
+The adapter's job ends at `200`. Afterwards the worker matches each new or changed sighting:
 
 1. **Group:** the evidence group must be one of the instance setting `matching.group_tags`. Not ours → ignored (`not_our_group`). Setting empty → review (`group_tags_unset`), so nothing completes until a manager says which tags are the group's. No group in the name or evidence → review (`no_group`).
 2. **Media identity:** TMDb ID, else IMDb ID through the catalog. No usable ID → review (`no_external_ids`); an IMDb ID the catalog doesn't know → review (`unknown_title`); both present and disagreeing → review (`conflicting_ids`).

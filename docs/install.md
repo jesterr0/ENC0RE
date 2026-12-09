@@ -41,7 +41,7 @@ Pin a published release. In `.env` (created in step 3):
 ENC0RE_IMAGE=ghcr.io/jesterr0/enc0re:X.Y.Z
 ```
 
-Replace `X.Y.Z` with the published image version. Use the full `X.Y.Z` tag so an upgrade happens only when you change it (`X.Y` follows patch releases; `latest` follows everything). While the package is private, log in first: `docker login ghcr.io` with a GitHub token that has `read:packages`.
+Replace `X.Y.Z` with the published image version. Use the full `X.Y.Z` tag so an upgrade happens only when you change it (`X.Y` follows patch releases; `latest` follows everything). The package is public, so no login is needed; if a pull is ever denied, log in first with `docker login ghcr.io` and a GitHub token that has `read:packages`.
 
 Without `ENC0RE_IMAGE`, Compose builds the image from the checkout as `enc0re:local` (`docker compose build`; a few minutes).
 

@@ -2,7 +2,7 @@
 
 Self-hosted release claims for encoding groups. Members find a movie or season, claim the variant they're working on, and the claim clears automatically when the matching release appears.
 
-Scope and roadmap: [PROJECT_PLAN.md](PROJECT_PLAN.md). Changes per version: [CHANGELOG.md](CHANGELOG.md).
+Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Layout
 
