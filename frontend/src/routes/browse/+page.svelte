@@ -115,6 +115,7 @@
 
 <main>
 	<h1>Browse</h1>
+	<p class="muted">Explore movies and TV seasons in the catalog and find something to claim.</p>
 
 	{#if status && (!status.configured || !status.last_success_at)}
 		<p class="notice" role="status">

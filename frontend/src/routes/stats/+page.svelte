@@ -357,11 +357,11 @@
 			display: flex;
 			flex-wrap: wrap;
 			gap: 1rem;
-			align-items: end;
+			align-items: center;
 			justify-content: space-between;
 		}
 		h1 {
-			margin-block-end: 0;
+			margin-block: 0;
 		}
 		h2 {
 			margin-block: 0 0.5rem;

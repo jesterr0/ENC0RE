@@ -178,9 +178,6 @@
 
 <style>
 	@layer components {
-		main {
-			--page-width: 48rem;
-		}
 		.tabs {
 			margin-bottom: 1rem;
 		}

@@ -121,9 +121,6 @@
 
 <style>
 	@layer components {
-		main {
-			--page-width: 56rem;
-		}
 		.notes {
 			white-space: pre-line;
 		}

@@ -148,7 +148,7 @@
 
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
 	{#if result}
-		<p class="muted">{result.total.toLocaleString()} release{result.total === 1 ? '' : 's'}</p>
+		<p class="muted result-count">{result.total.toLocaleString()} release{result.total === 1 ? '' : 's'}</p>
 		<ul class="list">
 			{#each result.items as r (r.id)}
 				<li class="card release">
@@ -199,6 +199,9 @@
 		main {
 			display: grid;
 			gap: 1rem;
+		}
+		.result-count {
+			margin: 0;
 		}
 		h1 {
 			margin-block-end: 0;

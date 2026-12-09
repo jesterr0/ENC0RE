@@ -345,9 +345,6 @@
 
 <style>
 	@layer components {
-		main {
-			--page-width: 58rem;
-		}
 
 		h1,
 		h2,

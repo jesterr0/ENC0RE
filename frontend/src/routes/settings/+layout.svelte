@@ -39,9 +39,11 @@
 <style>
 	@layer components {
 		main {
-			--page-width: 60rem;
 			display: grid;
-			gap: 1.5rem;
+			gap: 1rem;
+		}
+		h1 {
+			margin-block: 0.75rem 0;
 		}
 	}
 </style>
