@@ -101,7 +101,7 @@
 		if (max <= 0) return [0];
 		const raw = max / 4;
 		const power = 10 ** Math.floor(Math.log10(raw));
-		const step = [1, 2, 5, 10].map((f) => f * power).find((s) => s >= raw) ?? raw;
+		const step = Math.max(1, [1, 2, 5, 10].map((f) => f * power).find((s) => s >= raw) ?? raw);
 		const out = [];
 		for (let v = 0; v <= max + step * 0.001; v += step) out.push(Math.round(v));
 		if (out[out.length - 1] < max) out.push(out[out.length - 1] + Math.round(step));
