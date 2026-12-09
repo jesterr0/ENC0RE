@@ -92,7 +92,7 @@
 
 	let chartWidth = $state(640);
 	const HEIGHT = 220;
-	const PAD = { top: 12, right: 8, bottom: 28, left: 36 };
+	const PAD = { top: 12, right: 8, bottom: 28, left: 40 };
 	const BAR_MAX = 24;
 	const GAP = 2;
 
@@ -119,7 +119,7 @@
 		const bar = Math.max(2, Math.min(BAR_MAX, (band * 0.7 - GAP) / 2));
 		const y = (v: number) => PAD.top + plotH - (v / top) * plotH;
 		// Label every month when they fit, else every nth (always January).
-		const every = Math.max(1, Math.ceil(36 / band));
+		const every = Math.max(1, Math.ceil(40 / band));
 		return { months, yTicks, plotW, plotH, band, bar, y, every };
 	});
 
@@ -250,9 +250,14 @@
 								>{m.month.endsWith('-01') || i === 0 ? `${monthName(m.month)} ’${m.month.slice(2, 4)}` : monthName(m.month)}</text
 							>
 						{/if}
+						<!-- A mouse or pen hovers. A finger taps: pointerleave fires the moment it lifts, which
+						     would hide the tooltip at once, so touch toggles on pointerup instead (a scroll ends
+						     in pointercancel, so scrolling past the chart doesn't open one). -->
 						<!-- svelte-ignore a11y_no_static_element_interactions -->
 						<rect class="hit" x={x0} y={PAD.top} width={chart.band} height={chart.plotH + PAD.bottom}
-							onpointerenter={() => (hover = i)} onpointerleave={() => (hover = null)} />
+							onpointerenter={(e) => { if (e.pointerType !== 'touch') hover = i; }}
+							onpointerleave={(e) => { if (e.pointerType !== 'touch') hover = null; }}
+							onpointerup={(e) => { if (e.pointerType === 'touch') hover = hover === i ? null : i; }} />
 					{/each}
 					<line class="baseline" x1={PAD.left} x2={PAD.left + chart.plotW} y1={chart.y(0)} y2={chart.y(0)} />
 				</svg>
@@ -463,7 +468,8 @@
 		}
 		.axis {
 			fill: var(--subtle);
-			font-size: 11px;
+			/* px on purpose: the chart's padding and label spacing are px too. */
+			font-size: 12px;
 			font-variant-numeric: tabular-nums;
 		}
 		.band {

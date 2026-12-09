@@ -235,7 +235,7 @@
 			opacity: 0.6;
 		}
 		.needs {
-			color: var(--danger, #c33);
+			color: var(--danger);
 			font-weight: 600;
 		}
 		button.small {

@@ -27,7 +27,10 @@
 			color: var(--accent);
 		}
 		.status-at_risk {
-			color: var(--warning, #b8860b);
+			/* --warning is not a palette token; site CSS may still set it. The fallback
+			   is amber tuned per scheme: the old #b8860b was 2.9-3.3:1 on the light
+			   surfaces, under AA for text this size. */
+			color: var(--warning, light-dark(#8a6200, #e0b341));
 		}
 		.status-below {
 			color: var(--danger);

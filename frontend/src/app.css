@@ -551,3 +551,23 @@
 		background: var(--row);
 	}
 }
+
+/* Reduced motion: keep the fade, drop the travel. Dialogs, sheets and menus enter
+   and exit through tw-animate-css, which slides, zooms and rotates on top of the
+   opacity change. Zeroing those variables leaves a plain fade, so the state
+   change still reads without the movement. Unlayered so it beats utilities such
+   as zoom-in-95 and slide-in-from-top-2; the variables don't inherit, hence * */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		--tw-enter-translate-x: 0;
+		--tw-enter-translate-y: 0;
+		--tw-enter-scale: 1;
+		--tw-enter-rotate: 0;
+		--tw-exit-translate-x: 0;
+		--tw-exit-translate-y: 0;
+		--tw-exit-scale: 1;
+		--tw-exit-rotate: 0;
+	}
+}
