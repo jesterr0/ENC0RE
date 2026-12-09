@@ -2,7 +2,7 @@
 
 Enc0re has three kinds of settings:
 
-1. **Environment variables** configure the processes: database connections, cookies, which extensions to load. Put them in `.env` next to `compose.yaml`. A change needs a restart (`docker compose up -d`).
+1. **Environment variables** configure the processes: database connections, cookies, which extensions to load. Put them in `.env` next to `compose.yaml`. Run `docker compose up -d` to apply changes and recreate affected containers. A plain `docker compose restart` uses the configuration already in those containers.
 2. **Instance settings** are the group's rules and look. They live in Enc0re's database and Admins change them under **Settings**. They take effect at once.
 3. **Extension settings** are environment variables that each extension declares for itself. They are not listed here: run `enc0re extensions` (`docker compose exec web enc0re extensions`) to see each installed extension's settings, which are required, and whether they are set. Secret values are never printed.
 
@@ -68,6 +68,7 @@ Read by `compose.yaml` and `deploy/compose.shared-catalog.yaml`, not by Enc0re i
 | `ENC0RE_IMAGE` | `enc0re:local` | Image for `web` and `worker`. Set `ghcr.io/jesterr0/enc0re:X.Y.Z` to run a published release instead of building. |
 | `ENC0RE_CATALOG_NETWORK` | (required with the shared-catalog file) | The existing Docker network of a TMDB-Service stack the worker joins. |
 | `COMPOSE_FILE` | `compose.yaml` | Compose's own variable. `compose.yaml:deploy/compose.shared-catalog.yaml` turns on the shared TMDB-Service setup. |
+| `COMPOSE_PROJECT_NAME` | (installation directory name) | Compose project identity. Keep it stable so deployments reuse their named volumes. |
 | `COMPOSE_PROFILES` | (empty) | Compose's own variable. `bundled-catalog` runs TMDB-Service with this installation, so plain `docker compose up -d` includes it. |
 
 Bundled TMDB-Service only (`--profile bundled-catalog`):

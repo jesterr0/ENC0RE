@@ -74,11 +74,6 @@ Images built by the helper show the Git commit next to the Core version in the f
 
 For production, use an exact release tag from GitHub and set `ENC0RE_IMAGE` in `.env` to the corresponding GHCR image tag. The [upgrade guide](docs/install.md#upgrading) covers pulling the image and choosing when to apply the update.
 
-```sh
-cp .env.example .env               # fill it in
-docker compose up -d
-```
-
 - [docs/install.md](docs/install.md): installing with Compose, connecting TMDB-Service (shared, remote or bundled), HTTPS behind a reverse proxy, first-run setup, upgrading.
 - [docs/configuration.md](docs/configuration.md): every environment variable and instance setting.
 - [docs/extensions.md](docs/extensions.md): writing, testing and installing release sources and completion consumers.

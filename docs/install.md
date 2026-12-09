@@ -10,32 +10,45 @@ You need:
 
 ## 1. Get the files
 
-Make a directory for the installation and put the repository's files for the release you want in it, at its tag, e.g. `0.1.0`. Only `compose.yaml`, `.env.example` and `deploy/` are needed to run a published image; the whole tree is needed to build one.
+Make a directory for the installation and put the repository's files for the release you want in it, at its release tag. Only `compose.yaml`, `.env.example` and `deploy/` are needed to run a published image; the whole tree is needed to build one.
 
 ```sh
-git clone --branch 0.1.0 <repository URL> enc0re
+git clone --branch RELEASE_TAG REPOSITORY_URL enc0re
 cd enc0re
 ```
 
-Each installation (each group) gets its own directory, `.env`, database and media volume.
+Keep a stable directory for each installation and run the Compose commands
+below from that directory.
+
+| Location | Contents |
+| --- | --- |
+| Installation directory | Release files, including `compose.yaml` and `deploy/`. |
+| `.env` next to `compose.yaml` | Host settings and secrets. Create it once and retain it during upgrades. |
+| Docker named volumes | `enc0re_db` holds the database and `enc0re_media` holds uploads. The bundled catalog has its own `tmdb_db` volume. Compose prefixes these names with the project name. |
+| Private backup directory | Database dumps, media archives and the matching release version. Keep a private copy of `.env` and any extension credentials as well. |
+
+Set `COMPOSE_PROJECT_NAME` in `.env` on a fresh install if you want a stable
+name independent of the directory name. For an existing installation, retain
+its current project name so Compose mounts the existing volumes. An ordinary
+`docker compose down` keeps the volumes. `docker compose down -v` deletes
+the installation's Compose-managed volumes.
 
 ## 2. Choose the image
 
 Pin a published release. In `.env` (created in step 3):
 
 ```sh
-ENC0RE_IMAGE=ghcr.io/jesterr0/enc0re:0.1.0
+ENC0RE_IMAGE=ghcr.io/jesterr0/enc0re:X.Y.Z
 ```
 
-Use the full `X.Y.Z` tag so an upgrade happens only when you change it (`X.Y` follows patch releases; `latest` follows everything). While the package is private, log in first: `docker login ghcr.io` with a GitHub token that has `read:packages`.
+Replace `X.Y.Z` with the published image version. Use the full `X.Y.Z` tag so an upgrade happens only when you change it (`X.Y` follows patch releases; `latest` follows everything). While the package is private, log in first: `docker login ghcr.io` with a GitHub token that has `read:packages`.
 
 Without `ENC0RE_IMAGE`, Compose builds the image from the checkout as `enc0re:local` (`docker compose build`; a few minutes).
 
 ## 3. Write `.env`
 
 ```sh
-cp .env.example .env
-chmod 600 .env
+install -m 600 .env.example .env
 ```
 
 Set at least:
@@ -45,7 +58,9 @@ Set at least:
 | `ENC0RE_DB_PASSWORD` | A long random password, e.g. from `openssl rand -hex 24`. Set it before the first start. |
 | `ENC0RE_PORT` | `127.0.0.1:8080` when a reverse proxy on this machine serves the site (step 5). A different port per installation. |
 | `ENC0RE_SECURE_COOKIES` | `true` (the default). Only `false` to try it out over plain HTTP on a LAN. |
-| `ENC0RE_CATALOG_DATABASE_URL` | See step 4. |
+| `ENC0RE_CATALOG_DATABASE_URL` | The worker’s read-only catalog connection string. Choose one setup in step 4. |
+| `ENC0RE_IMAGE` | The published image tag from step 2. Leave unset for a source build. |
+| `ENC0RE_FORWARDED_ALLOW_IPS` | Trusted reverse proxy addresses. Set this using step 5. |
 
 `.env` holds passwords: keep it out of version control and backups that others can read.
 
@@ -72,7 +87,10 @@ Several installations on one machine share one TMDB-Service this way. Taking one
    ENC0RE_CATALOG_DATABASE_URL=postgresql+psycopg://enc0re_reader:<password>@tmdb_postgres:5432/tmdb
    ```
 
-The worker joins that network; the web container does not.
+The worker joins that network; the web container does not. Keep
+`COMPOSE_PROFILES` unset for a shared or remote catalog. The
+`bundled-catalog` profile starts the local catalog services on each
+`docker compose up -d` when set in `.env`.
 
 ### B. TMDB-Service on another machine
 
@@ -154,11 +172,25 @@ Enc0re sends its own security headers: no framing by other sites, `nosniff`, `Re
 
 ## 6. Start
 
+Validate the Compose configuration and prepare the image.
+
 ```sh
-docker compose pull      # skip when building the image yourself
-docker compose up -d
-docker compose logs -f web worker
+docker compose config --quiet
+docker compose pull              # published image
 ```
+
+For a source build, run `docker compose build web worker` in place of
+`docker compose pull`. Compose can fetch the PostgreSQL and optional catalog
+images when starting. Then start and check the installation.
+
+```sh
+docker compose up -d --no-build --wait
+docker compose ps
+docker compose logs --tail=100 web worker
+```
+
+Once HTTPS is routed to Enc0re, request `/api/version` on the site to verify the
+running version and supported extension contracts.
 
 On every start, `enc0re web` and `enc0re worker` first do what `enc0re check` does (refuse to start with a missing or incompatible extension), then what `enc0re migrate` does (create or upgrade the database; web and worker take turns), then serve. The same happens outside Docker. `--no-migrate` skips both, for setups that run `enc0re check` and `enc0re migrate` as a separate step. `docker compose ps` should show `db` and `web` healthy and `worker` running.
 
@@ -215,13 +247,27 @@ The worker copies the catalog in its first round after start (about 20 seconds f
 docker compose exec web enc0re reset-two-factor <name>
 ```
 
+For each release source, keep its credentials and token in an environment file
+read only by that adapter. If the adapter is a Compose service with a profile,
+enable that profile in the adapter's Compose project and check the service
+with `docker compose ps`. Then confirm it is reporting in **Settings → Jobs**.
+For a fresh database, register the sources again and update the adapters with
+the new tokens. See [the adapter deployment instructions](extensions.md#installing-into-an-installation).
+
 ## Upgrading
 
 1. Read [CHANGELOG.md](../CHANGELOG.md) from your version up to the new one.
 2. Make a backup (see [Backups](#backups)).
 3. Fetch tags with `git fetch --tags` and check out the exact release tag as shown on GitHub. Set `ENC0RE_IMAGE` in `.env` to the corresponding versioned GHCR image.
 4. Run `docker compose pull` to download the images ahead of the upgrade. For a source build, run `docker compose build`. If you install extensions in a derived image, update its base image and build the derived image ([extensions.md](extensions.md#installing-into-an-installation)).
-5. Run `docker compose up -d` when you’re ready to apply the upgrade. Migrations run on startup.
+5. Run `docker compose config --quiet` and then `docker compose up -d --no-build --wait`. Migrations run on startup. Verify the new version at `/api/version`, then check web and worker logs.
+
+If you deploy from a source archive, extract the new release to a temporary
+directory first with its file permissions preserved. Copy the release files
+into the existing installation, preserving `.env`, any local Compose
+overrides and extension environment files. Compare the new `.env.example`
+with your existing configuration and add any required settings. Keep the
+Compose project name the same so the existing data volumes are reused.
 
 **Upgrading from the two-role version.** Existing accounts keep their roles. After starting the new version, promote the account that will administer the instance.
 
