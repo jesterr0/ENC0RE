@@ -143,3 +143,5 @@ jobs:
           push: ${{ env.RELEASE == 'true' }}
           tags: ${{ env.RELEASE == 'true' && steps.meta.outputs.tags || 'enc0re:ci' }}
           labels: ${{ steps.meta.outputs.labels }}
+          # GET /api/version reports it, so a deployment can confirm what it runs.
+          build-args: ENC0RE_BUILD_REVISION=${{ github.sha }}
