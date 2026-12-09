@@ -29,7 +29,7 @@ from enc0re.variants import AttributeDef, QualifierDef, ValueDef, alias_words
 
 PARSER_VERSION = 3
 
-# Profile attribute keys the parser fills (docs/contracts/release-source.md).
+# Profile attribute keys the parser fills (docs/reference/contracts/release-source.md).
 RES, DR, CUT, EXTRA, SOURCE = "res", "dr", "cut", "extra", "source"
 # Contract evidence field -> profile attribute key.
 NAMED_FIELDS = {"resolution": RES, "dynamic_range": DR, "cut": CUT, "extra": EXTRA}

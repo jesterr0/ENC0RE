@@ -1,6 +1,6 @@
-"""Consumer event delivery (docs/contracts/completion-event.md).
+"""Consumer event delivery (docs/reference/contracts/completion-event.md).
 
-A consumer is an extension (enc0re.extensions, docs/contracts/extensions.md)
+A consumer is an extension (enc0re.extensions, docs/reference/contracts/extensions.md)
 with the `completion_consumer` capability, enabled by its ID in
 ENC0RE_EXTENSIONS. Its consumer name is the extension ID. The worker:
 

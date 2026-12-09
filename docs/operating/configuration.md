@@ -24,7 +24,7 @@ Read by `web`, `worker` and the `enc0re` command.
 | `ENC0RE_SECURE_COOKIES` | `true` | Mark the session cookie `Secure`, so browsers send it over HTTPS only. Set `false` only to test over plain HTTP; logins don't work over HTTP while it is `true`. |
 | `ENC0RE_SESSION_DAYS` | `30` | Days a login lasts. |
 | `ENC0RE_SESSION_COOKIE_NAME` | `enc0re_session` | Name of the session cookie. Change it if two installations share a host name (different ports, same name: browsers would mix their cookies). |
-| `ENC0RE_EXTENSIONS` | (empty) | Comma-separated IDs of the extensions to load (`docs/contracts/extensions.md`). Installed but unlisted extensions are never loaded. `enc0re check` refuses to start when a listed one is missing, incompatible or lacks a required setting. |
+| `ENC0RE_EXTENSIONS` | (empty) | Comma-separated IDs of the extensions to load ([the registration contract](../reference/contracts/extensions.md)). Installed but unlisted extensions are never loaded. `enc0re check` refuses to start when a listed one is missing, incompatible or lacks a required setting. |
 | `ENC0RE_WORKER_POLL_SECONDS` | `15` | Seconds the worker sleeps between rounds (matching, deliveries, expiry, catalog schedule). |
 | `ENC0RE_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. |
 | `ENC0RE_MEDIA_DIR` | `backend/media` in a checkout; `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files. A persistent volume (`enc0re_media`) in Compose. |
@@ -34,7 +34,7 @@ Read by `web`, `worker` and the `enc0re` command.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ENC0RE_FORWARDED_ALLOW_IPS` | `127.0.0.1` | `enc0re web`: addresses of reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted (comma-separated, or `*` for any). They decide the client address in the access log and the scheme of redirects. Behind a proxy in Compose, see `docs/install.md`. |
+| `ENC0RE_FORWARDED_ALLOW_IPS` | `127.0.0.1` | `enc0re web`: addresses of reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted (comma-separated, or `*` for any). They decide the client address in the access log and the scheme of redirects. Behind a proxy in Compose, see [the installation guide](installation.md). |
 | `ENC0RE_NEW_PASSWORD` | (empty) | `enc0re create-admin NAME` and `enc0re create-manager NAME`: the password, for scripts. Without it the command prompts. |
 
 ### Build metadata
@@ -53,7 +53,7 @@ Applied by `enc0re migrate` (which `enc0re web` and `enc0re worker` also run on 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `ENC0RE_BRANDING_SITE_NAME` | (empty) | Site name. |
-| `ENC0RE_BRANDING_PALETTE` | (empty) | JSON palette, e.g. `{"light": {"accent": "#3346c7"}, "dark": {"accent": "#9aa8ff"}}`. Tokens: `docs/theming.md`. |
+| `ENC0RE_BRANDING_PALETTE` | (empty) | JSON palette, e.g. `{"light": {"accent": "#3346c7"}, "dark": {"accent": "#9aa8ff"}}`. Tokens: [theming](theming.md). |
 | `ENC0RE_BRANDING_LOGO_FILE` | (empty) | Path of a logo image inside the container (PNG, JPEG, WebP, GIF, ICO or SVG; at most 512 KB). Mount it as a volume. |
 | `ENC0RE_BRANDING_FAVICON_FILE` | (empty) | Path of a favicon inside the container (same types; at most 128 KB). |
 
@@ -107,9 +107,9 @@ Managers change these in the app, under **Settings**. The configuration tabs are
 | `branding.default_scheme` | `null` | **Settings → Branding**, "Default colour scheme" | `dark`, `light` or `system` for visitors who haven't chosen. `null`: dark. |
 | `branding.logo` | `null` | **Settings → Branding** | File name of the uploaded logo in the media directory. |
 | `branding.favicon` | `null` | **Settings → Branding** | File name of the uploaded favicon in the media directory. |
-| `branding.palette` | `null` | **Settings → Themes and CSS**, editing "Default" | The built-in theme's colours (`docs/theming.md`). `null`: the shipped palette. |
+| `branding.palette` | `null` | **Settings → Themes and CSS**, editing "Default" | The built-in theme's colours ([theming](theming.md)). `null`: the shipped palette. |
 | `branding.default_theme` | `null` | **Settings → Themes and CSS**, "Default theme" | ID of the theme visitors get. `null`: the built-in "Default". |
-| `branding.site_css` | `""` | **Settings → Themes and CSS**, "Site CSS" | CSS for every page, under the limits in `docs/theming.md`. |
+| `branding.site_css` | `""` | **Settings → Themes and CSS**, "Site CSS" | CSS for every page, under the limits in [theming](theming.md). |
 | `branding.personal_css` | `true` | **Settings → Themes and CSS** | Whether members may add personal CSS on their Account page (only they see it). |
 | `branding.assets` | `[]` | **Settings → Themes and CSS**, "Files for CSS" | Uploaded fonts and images that CSS may reference (`/media/asset-…`). |
 | `contribution.enabled` | `false` | **Settings → Contribution**, "Track contribution" | The contribution module (decision 0004). Off: its page, navigation and endpoints are hidden and blocked; entries are kept. |
@@ -119,11 +119,11 @@ Managers change these in the app, under **Settings**. The configuration tabs are
 | `contribution.minimum` | `null` | **Settings → Contribution**, "Minimum active points" | `null`: no minimum, everyone is on track. |
 | `contribution.grace_days` | `42` | **Settings → Contribution**, "New members' grace (days)" | Members who joined this recently show as "new" instead of at risk or below. |
 | `contribution.warning_days` | `14` | **Settings → Contribution**, "Warn this many days ahead" | "At risk": on track now, below once the points falling off within this many days are gone. |
-| `tools.enabled` | `false` | **Settings → Tools**, "Tools module" | The Tools module (`docs/scope/tools.md`). Off: its page, navigation and endpoints are hidden and blocked; tools and releases are kept. |
+| `tools.enabled` | `false` | **Settings → Tools**, "Tools module" | The Tools module ([Tools module guide](../using/modules/tools.md)). Off: its page, navigation and endpoints are hidden and blocked; tools and releases are kept. |
 | `tools.acknowledgments` | `true` | **Settings → Tools**, "Members confirm they're up to date" | Off: no "I'm up to date" ticks, nav count or important-release callout; recorded ticks are kept. |
-| `forum.enabled` | `false` | **Settings → Forum**, "Forum module" | The forum (`docs/scope/forum.md`). Off: its pages, navigation, News notice and endpoints are hidden and blocked; categories, topics and posts are kept. |
-| `requests.strip` | `true` | **Settings → Requests**, "Open requests strip" | The five best open tracker requests on the home page (`docs/scope/request-sources.md`). Shown only while a request is open. The Requests page and the Requested badge stay either way. |
+| `forum.enabled` | `false` | **Settings → Forum**, "Forum module" | The forum ([forum module guide](../using/modules/forum.md)). Off: its pages, navigation, News notice and endpoints are hidden and blocked; categories, topics and posts are kept. |
+| `requests.strip` | `true` | **Settings → Requests**, "Open requests strip" | The five best open tracker requests on the home page ([Requests module guide](../using/modules/requests.md)). Shown only while a request is open. The Requests page and the Requested badge stay either way. |
 | `nav.hidden` | `[]` | **Settings → Navigation** | Header links members don't see: any of `suggestions`, `requests`, `history`, `contribution`, `releases`, `stats`, `forum`, `tools`. Browse and My claims always show, and managers see every link. A hidden page still opens by its URL. |
-| `auth.require_two_factor` | `"off"` | **Settings → Sign-in**, "Require two-factor login" | `"off"`, `"managers"` or `"everyone"` (`docs/scope/two-factor.md`). Someone it applies to who hasn't turned two-factor on can only set it up (and sign out) until they do. The UI labels `"managers"` as Staff and applies it to Admins and Managers. An Admin must enroll before applying a policy that requires two-factor for their own account. |
+| `auth.require_two_factor` | `"off"` | **Settings → Sign-in**, "Require two-factor login" | `"off"`, `"managers"` or `"everyone"` ([two-factor login](../using/members/account.md#two-factor-login)). Someone it applies to who hasn't turned two-factor on can only set it up (and sign out) until they do. The UI labels `"managers"` as Staff and applies it to Admins and Managers. An Admin must enroll before applying a policy that requires two-factor for their own account. |
 
 The variant profile (**Settings → Release variants**), themes, members, sources and claims are stored in their own tables rather than as settings. Members choose their own theme, colour scheme and personal CSS on the Account page.

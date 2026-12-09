@@ -58,7 +58,7 @@
 		if (appearance) applyAccountScheme(appearance.color_scheme);
 	});
 
-	// <body data-page="…">: a stable hook for custom CSS (docs/theming.md). The
+	// <body data-page="…">: a stable hook for custom CSS (docs/operating/theming.md). The
 	// route's first segment: browse, title, settings, account, login, …
 	$effect(() => {
 		document.body.dataset.page = page.route.id?.split('/')[1] || 'home';

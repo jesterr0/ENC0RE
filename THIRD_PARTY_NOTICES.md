@@ -10,7 +10,7 @@ Bundling drops the packages' license files, so the build writes them out again: 
 
 Each package's own license files are installed with it, under `/opt/venv/lib/python3.13/site-packages/<package>-<version>.dist-info/`. Each image build inventories the installed Python distributions and their declared licenses in `/app/python-third-party-notices.md`. This includes transitive dependencies and platform-specific wheels. See the installed license files for the full terms.
 
-**psycopg and psycopg-c (LGPL-3.0).** The image loads these unmodified packages from `/opt/venv`. Their source distributions are on PyPI. The C extension links to Debian's libpq. Its package copyright file and those of its native dependencies are under `/usr/share/doc/`. Operators can replace the driver in a derived image using the [extension installation instructions](docs/extensions.md).
+**psycopg and psycopg-c (LGPL-3.0).** The image loads these unmodified packages from `/opt/venv`. Their source distributions are on PyPI. The C extension links to Debian's libpq. Its package copyright file and those of its native dependencies are under `/usr/share/doc/`. Operators can replace the driver in a derived image using the [extension installation instructions](docs/extensions/deploying.md).
 
 ## Other files in the image
 

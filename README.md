@@ -2,6 +2,8 @@
 
 Self-hosted release claims for encoding groups. Members find a movie or season, claim the variant they're working on, and the claim clears automatically when the matching release appears.
 
+Documentation: [jesterr0.github.io/ENC0RE](https://jesterr0.github.io/ENC0RE/) — user guide, installation, and the adapter guide. The sources live in [docs/](docs/).
+
 Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Layout
@@ -13,8 +15,9 @@ Changes per version: [CHANGELOG.md](CHANGELOG.md).
 | `adapters/reference/` | Reference release source and completion consumer, a separate package built only against the contracts. |
 | `adapters/testkit/` | Adapter test kit: a fake core and pytest checks for extensions. |
 | `scripts/upgrade_check.py` | Upgrade check: an older core and this one from wheels, with the reference adapter, on one database (CI job `upgrade`). |
-| `docs/contracts/` | Extension contracts: registration and compatibility policy, release sources, completion consumers; the read API for members' tools. |
-| `docs/decisions/` | Architecture decision records. |
+| `docs/` | The documentation site (Zensical): user guide, installation, adapter guide. |
+| `docs/reference/contracts/` | Extension contracts: registration and compatibility policy, release sources, completion consumers; the read API for members' tools. |
+| `docs/reference/decisions/` | Architecture decision records. |
 | `spike/` | Throwaway milestone 0 benchmark. |
 | `compose.yaml`, `Dockerfile` | Deployment. |
 
@@ -43,9 +46,9 @@ pnpm install
 pnpm dev                           # proxies /api to :8080
 ```
 
-A component's `<style>` rules go inside `@layer components { … }`, so that site, theme and personal CSS win over them (see [docs/theming.md](docs/theming.md#writing-styles-inside-the-app)).
+A component's `<style>` rules go inside `@layer components { … }`, so that site, theme and personal CSS win over them (see [docs/operating/theming.md](docs/operating/theming.md#writing-styles-inside-the-app)).
 
-From the backend directory, run `uv run enc0re create-admin admin`, then sign in at the dev server URL. For optional browser setup, see [the install guide](docs/install.md#7-first-run-setup).
+From the backend directory, run `uv run enc0re create-admin admin`, then sign in at the dev server URL. For optional browser setup, see [the install guide](docs/operating/installation.md#7-first-run-setup).
 
 To feed releases in, add a source under **Releases → Sources**, set the group's release tags under **Settings → Releases → Release matching**, and run the reference adapter (see [adapters/reference/README.md](adapters/reference/README.md)).
 
@@ -66,17 +69,18 @@ To build directly from upstream, pass a branch or exact release tag as the secon
 ./scripts/rebuild-extension-stack.sh /path/to/test-stack vX.Y.Z
 ```
 
-The helper uses your Core checkout’s `origin` URL and existing Git authentication, so an SSH remote works with your existing SSH setup. It builds the requested ref from a temporary checkout and leaves your working tree in place. See [the extension deployment guide](docs/extensions.md#installing-into-an-installation) for manual build instructions.
+The helper uses your Core checkout’s `origin` URL and existing Git authentication, so an SSH remote works with your existing SSH setup. It builds the requested ref from a temporary checkout and leaves your working tree in place. See [the extension deployment guide](docs/extensions/deploying.md) for manual build instructions.
 
 Images built by the helper show the Git commit next to the Core version in the footer. Local builds also show `(modified)` when the checkout has uncommitted changes. For a manual Docker build, pass `ENC0RE_BUILD_REVISION` and optionally `ENC0RE_BUILD_MODIFIED=1` as build arguments to include the same metadata.
 
 ## Deploy
 
-For production, use an exact release tag from GitHub and set `ENC0RE_IMAGE` in `.env` to the corresponding GHCR image tag. The [upgrade guide](docs/install.md#upgrading) covers pulling the image and choosing when to apply the update.
+For production, use an exact release tag from GitHub and set `ENC0RE_IMAGE` in `.env` to the corresponding GHCR image tag. The [upgrade guide](docs/operating/upgrading.md) covers pulling the image and choosing when to apply the update.
 
-- [docs/install.md](docs/install.md): installing with Compose, connecting TMDB-Service (shared, remote or bundled), HTTPS behind a reverse proxy, first-run setup, upgrading.
-- [docs/configuration.md](docs/configuration.md): every environment variable and instance setting.
-- [docs/extensions.md](docs/extensions.md): writing, testing and installing release sources and completion consumers.
+- [docs/operating/installation.md](docs/operating/installation.md): installing with Compose, connecting TMDB-Service (shared, remote or bundled), HTTPS behind a reverse proxy, first-run setup; [upgrading](docs/operating/upgrading.md) and [backups](docs/operating/backups.md).
+- [docs/operating/configuration.md](docs/operating/configuration.md): every environment variable and instance setting.
+- [docs/extensions/](docs/extensions/): writing, testing and installing release sources and completion consumers.
+- [docs/using/](docs/using/): the user guide, for members and for managers.
 
 ## License
 

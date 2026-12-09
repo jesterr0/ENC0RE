@@ -1,4 +1,4 @@
-"""Catalog projection refresh (docs/decisions/0001-catalog-boundary.md)."""
+"""Catalog projection refresh (docs/reference/decisions/0001-catalog-boundary.md)."""
 
 import psycopg
 import pytest

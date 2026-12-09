@@ -1,4 +1,4 @@
-"""Extension registration rules (docs/contracts/extensions.md), standard library only.
+"""Extension registration rules (docs/reference/contracts/extensions.md), standard library only.
 
 `check_registration(ext_id, registration)` returns the problems the core's
 `enc0re check` would report for the registration itself: format, ID,

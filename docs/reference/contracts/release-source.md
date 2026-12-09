@@ -1,6 +1,6 @@
 # Release source contract 1.0
 
-Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. Check an adapter against it with the test kit in `adapters/testkit` (see "Testing an adapter" below).
+Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. Check an adapter against it with the [adapter test kit](../../extensions/testing.md) (see "Testing an adapter" below).
 
 A release source is a separately installed adapter that reads a tracker and tells the core which releases it saw (and which releases the tracker's users requested). The core decides what a sighting means (matching), never the adapter. An adapter needs no core tables, no ORM models, and no code in this repository.
 
@@ -227,7 +227,7 @@ Managers see every unresolved sighting with its reason and can confirm it (revie
 
 ## Testing an adapter
 
-`adapters/testkit` is a separate package (Python 3.12+, pytest, nothing from the core). It runs an adapter against a fake core that applies the rules above (withdrawals and `GET /items` included) and checks that its batches are valid, that a second pass changes nothing, that it resumes from its checkpoint, that a replay from scratch sends identical sightings, that it recovers when a request fails before or after the batch is stored, and that it reports refusals. See its README. The core's tests fail when the kit's rules drift from the core's.
+The [adapter test kit](../../extensions/testing.md) is a separate package (Python 3.12+, pytest, nothing from the core). It runs an adapter against a fake core that applies the rules above (withdrawals and `GET /items` included) and checks that its batches are valid, that a second pass changes nothing, that it resumes from its checkpoint, that a replay from scratch sends identical sightings, that it recovers when a request fails before or after the batch is stored, and that it reports refusals. The core's tests fail when the kit's rules drift from the core's.
 
 ## Scheduled jobs
 

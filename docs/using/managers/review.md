@@ -1,0 +1,32 @@
+# Review queue
+
+The matcher settles most sightings on its own; what it can't, it sends here with a reason. **Releases → Review** (`/releases/review`) is the staff's queue, filterable by source and status: **Needs review**, **Waiting for worker**, **Matched**, **Ignored**, **Dismissed**, **All**.
+
+## The actions
+
+| Action | What it does |
+| --- | --- |
+| **Confirm** | Vouch for a sighting from a `review`-mode source: it is recorded and matches as if its source were trusted, completing claims where it fits. |
+| **Complete** | Complete a claim **by hand**: a required reason, optionally tied to the sighting (or to no release at all). Use it for encodes that never appear as a release, or when matching can't settle it. The claim's completion records you as the actor. |
+| **Dismiss** | Ignore the sighting: it leaves the queue and never matches. |
+| **Rematch** | Run the matcher on it again — after a variant profile change, a parser fix, or a settings change. |
+
+What lands in review, and why:
+
+- **Review-mode sources**: every sighting (`untrusted_source`) until confirmed.
+- **No group tag / group tags unset**: the name or evidence doesn't carry one of the group's tags — or the group hasn't set which tags are its own yet ([release matching](settings.md)).
+- **No usable external ID**, an IMDb ID the catalog doesn't know, or IDs that disagree.
+- **Ambiguous variant** (several fit), **missing evidence** (a profile attribute the sighting doesn't mention and that has no default), **two named cuts**.
+- **Multi-season packs**, scope conflicts, **unknown scope**.
+- **Tolerance window**: a release published around the claim's creation time.
+- **Release conflict**: a name already matched to different work.
+
+The reason codes are what the queue and the API show; the full pipeline is [explained in concepts](../concepts.md#sightings-releases-and-matching) and the [release source contract](../../reference/contracts/release-source.md).
+
+## Unmatched requests
+
+**Releases → Unmatched requests** (`/releases/requests`) holds tracker requests ([Requests module](../modules/requests.md)) the matcher couldn't place: no usable ID, an unknown season, a scope the group doesn't claim, a variant the profile doesn't have. Managers **set the title/season** or **dismiss** each one. A dismissed request comes back if the tracker changes it.
+
+## Outdated variants
+
+Claims whose variant no longer fits the current [variant profile](settings.md) show up here too, with their oldest age on the [overview](dashboard.md), so a profile change doesn't leave stale claims hanging.

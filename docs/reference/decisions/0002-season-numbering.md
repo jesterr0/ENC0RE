@@ -15,7 +15,7 @@ Status: **accepted** (owner, 2026-12-02), with the simplification below: no per-
 3. **TMDB's default seasons are the suggestions**, as today. They are right for about 97% of series (measurements below).
 4. **Episode groups are optional per-series metadata.** TMDB-Service stores them; a manager can pick one group for a series as "how releases number this show" (Frieren: "Seasons", where Season 2 = S1E29–S1E38). Browse and the title page then show that group's parts as the seasons, with their episode counts. Groups are **never applied automatically**: most of them are production or DVD orders that releases don't follow.
 5. **Sightings for a season nobody claimed and TMDB doesn't list** are recorded as releases for that season number and show on the title page, not dropped out of view.
-6. **The release source contract** (`docs/contracts/release-source.md`) says plainly that `season` is the release's own numbering. No version change: that's what adapters already send.
+6. **The [release source contract](../contracts/release-source.md)** says plainly that `season` is the release's own numbering. No version change: that's what adapters already send.
 
 ### Why this is the low-regret core choice
 

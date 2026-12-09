@@ -1,4 +1,4 @@
-"""Transactional outbox for consumer events (docs/contracts/completion-event.md).
+"""Transactional outbox for consumer events (docs/reference/contracts/completion-event.md).
 
 An event row is inserted in the same transaction as the claim transition, so
 a committed completion always has its event and a rolled-back one never does.

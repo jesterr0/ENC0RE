@@ -1,4 +1,4 @@
-"""Release sources and their sightings (docs/contracts/release-source.md).
+"""Release sources and their sightings (docs/reference/contracts/release-source.md).
 
 A release source is an adapter a manager registered. It authenticates with a
 bearer token; only the token's SHA-256 is stored. A sighting is one tracker
@@ -29,7 +29,7 @@ from enc0re.db import Base
 
 MATCH_STATUSES = ("pending", "matched", "unresolved", "ignored", "dismissed")
 
-# What a source's sightings may do (docs/contracts/release-source.md, "Trust"):
+# What a source's sightings may do (docs/reference/contracts/release-source.md, "Trust"):
 # trusted  records releases and completes claims;
 # review   every sighting waits for a manager to confirm it;
 # observe  records releases but never completes a claim and never asks for review.

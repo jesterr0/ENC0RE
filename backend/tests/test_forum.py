@@ -590,7 +590,7 @@ def test_publishing_sends_forum_topic_published(boss, db):
     assert staff["category"]["visibility"] == "moderators"
     assert staff["category"]["announce"] is False
 
-    doc = (ROOT / "docs/contracts/completion-event.md").read_text("utf-8")
+    doc = (ROOT / "docs/reference/contracts/completion-event.md").read_text("utf-8")
     examples = {
         (ex := json.loads(block))["type"]: ex
         for block in re.findall(r"```json\n(.*?)```", doc, re.S)

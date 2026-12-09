@@ -1,4 +1,4 @@
-"""Every component's <style> sits in `@layer components` (docs/theming.md).
+"""Every component's <style> sits in `@layer components` (docs/operating/theming.md).
 
 Site, theme and personal CSS are unlayered, so they beat any built-in rule that
 is layered, whatever its selector. A component style left outside the layer
@@ -61,7 +61,7 @@ def test_every_component_style_is_in_the_components_layer():
     assert files, "found no component styles; is the path right?"
     assert not bad, (
         "Put each <style> block's rules inside `@layer components { … }` "
-        f"(docs/theming.md, 'Writing styles inside the app'): {bad}"
+        f"(docs/operating/theming.md, 'Writing styles inside the app'): {bad}"
     )
 
 

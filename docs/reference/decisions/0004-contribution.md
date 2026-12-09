@@ -1,6 +1,6 @@
 # 0004: Contribution module
 
-Status: **accepted** (owner approved the direction 2026-12-03: a core module, off by default; values, rules and the fall-off period are settings; one minimum for everyone). Built 2026-12-03. Scope: `docs/scope/contribution.md`.
+Status: **accepted** (owner approved the direction 2026-12-03: a core module, off by default; values, rules and the fall-off period are settings; one minimum for everyone). Built 2026-12-03. Scope: the [Contribution module](../../using/modules/contribution.md) page.
 
 ## Decision
 
@@ -16,7 +16,7 @@ Status: **accepted** (owner approved the direction 2026-12-03: a core module, of
 
 ## Added later
 
-- Per-label minimums and "exempt" (2026-12-03, `docs/scope/member-labels.md`): a member's minimum is the lowest among their member labels, else the site-wide one; an exempt label means always on track.
+- Per-label minimums and "exempt" (2026-12-03, [member labels](../../using/managers/members.md)): a member's minimum is the lowest among their member labels, else the site-wide one; an exempt label means always on track.
 - Episode counts in `claim.completed` (2026-12-03): `completion.episode_count` in the consumer contract, the same catalog count the contribution entry uses.
 
 ## Not done

@@ -46,7 +46,7 @@
 }
 
 /* Design tokens. Each token has a -light and a -dark value; themes override those
-   raw values from their stylesheets (lib/sheets.ts, docs/theming.md), and
+   raw values from their stylesheets (lib/sheets.ts, docs/operating/theming.md), and
    lib/palette.ts mirrors these defaults for the editor's contrast checks. Keep
    the token list in step with backend/src/enc0re/branding.py (Token).
 

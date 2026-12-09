@@ -2,9 +2,9 @@
 
 Checks that a release source or completion consumer follows the Enc0re contracts, without installing the core:
 
-- `docs/contracts/release-source.md` (release source 1.0, covering batch and item routes)
-- `docs/contracts/completion-event.md` (completion consumer 1.0)
-- `docs/contracts/extensions.md` (registration 1.0)
+- `docs/reference/contracts/release-source.md` (release source 1.0, covering batch and item routes)
+- `docs/reference/contracts/completion-event.md` (completion consumer 1.0)
+- `docs/reference/contracts/extensions.md` (registration 1.0)
 
 It needs Python 3.12+ and pytest, and imports nothing from the core. It carries its own copy of the contract rules; the core's test suite fails when the two disagree.
 

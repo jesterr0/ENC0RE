@@ -1,4 +1,4 @@
-"""Event types the core sends to consumers (docs/contracts/completion-event.md).
+"""Event types the core sends to consumers (docs/reference/contracts/completion-event.md).
 
 Kept free of imports so the registration parser (enc0re.extensions) can
 validate a consumer's `events` list without loading the database layer.

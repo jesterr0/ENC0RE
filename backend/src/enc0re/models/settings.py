@@ -39,7 +39,7 @@ class VariantProfile(Base):
 class CustomQualifierValue(Base):
     """A qualifier value (a cut, say) a member typed in when claiming, outside the
     profile's own list. Merged into the loaded profile; never part of a stored
-    profile version (docs/decisions/0006-custom-qualifier-values.md)."""
+    profile version (docs/reference/decisions/0006-custom-qualifier-values.md)."""
 
     __tablename__ = "custom_qualifier_value"
     __table_args__ = (UniqueConstraint("qualifier_key", "value_key"),)

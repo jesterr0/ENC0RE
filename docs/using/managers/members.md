@@ -1,0 +1,29 @@
+# Members and invites
+
+**Manage → Members** (`/members`) is the staff's people page. Most actions are manager-level; the destructive and administrative ones are admin-only.
+
+## Invites
+
+New members join through **invite links**, not open sign-up:
+
+1. Create an invite: pick the role (**member** or **manager** — invites never carry Admin), an expiry (1–30 days) and an optional note.
+2. Send the one-time link (`/join/<token>`); it works signed-out and creates the account with the invited role.
+3. Pending invites are listed with their expiry and can be **revoked**.
+
+Password resets work the same way: a one-time link (`/reset/<token>`) that sets a new password — two-factor codes are still asked.
+
+## Day-to-day actions
+
+| Action | Who | What it does |
+| --- | --- | --- |
+| Change role (member ↔ manager) | manager; admin changes involving Admins are admin-only | Sets what the member can do ([roles](../concepts.md#roles)). |
+| Deactivate / reactivate | manager (admin for Admins) | Deactivation revokes sessions and API tokens immediately. The group keeps at least one active Admin. |
+| Password reset | manager | Sends the one-time reset link. |
+| Two-factor reset | manager | Turns the member's two-factor login off and signs them out everywhere (lost authenticator). |
+| Remove avatar | manager | Clears their uploaded avatar. |
+| API tokens | view: staff; revoke: admin | See a member's personal tokens and revoke them. |
+| Activity links | staff | Jump to everything the member did in the [activity log](dashboard.md#activity-log). |
+
+## Member labels
+
+**Settings → Moderation → Member labels** defines manager-created labels shown next to usernames everywhere — "encoder", "tester", anything the group uses. Assignments live on the member; the label list is ordered, and a label can make its members [forum moderators](../modules/forum.md). Labels also feed the [contribution module](../modules/contribution.md): a member's minimum is the lowest among their labels, and an "exempt" label means always on track ([decision 0004](../../reference/decisions/0004-contribution.md)).

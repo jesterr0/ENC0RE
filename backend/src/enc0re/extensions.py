@@ -1,4 +1,4 @@
-"""Extension registration (docs/contracts/extensions.md).
+"""Extension registration (docs/reference/contracts/extensions.md).
 
 An extension is a Python distribution with one entry point in the group
 `enc0re.extensions`. The entry point's name is the extension's stable ID and
@@ -165,7 +165,7 @@ def _events(cap: dict, version: str) -> tuple[str, ...]:
 
 
 def parse_registration(ext_id: str, raw: Any, dist_version: str | None) -> Extension:
-    """Validate a registration. The format is in docs/contracts/extensions.md."""
+    """Validate a registration. The format is in docs/reference/contracts/extensions.md."""
     if callable(raw):
         raw = raw()
     if not isinstance(raw, dict):

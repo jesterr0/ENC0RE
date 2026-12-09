@@ -1,4 +1,4 @@
-"""Personal API tokens and the read API v1 (docs/scope/api-tokens.md, docs/contracts/read-api.md)."""
+"""Personal API tokens and the read API v1 (docs/scope/api-tokens.md, docs/reference/contracts/read-api.md)."""
 
 import hashlib
 from datetime import UTC, datetime, timedelta

@@ -1,6 +1,6 @@
 """Refresh the local catalog projection from TMDB-Service.
 
-Implements docs/decisions/0001-catalog-boundary.md:
+Implements docs/reference/decisions/0001-catalog-boundary.md:
 
 1. Build `<table>_new` copies, stream rows from TMDB-Service with COPY.
 2. Add primary keys and indexes under temporary names, then ANALYZE.

@@ -1,4 +1,4 @@
-"""Contribution module: points for completed claims (docs/decisions/0004-contribution.md).
+"""Contribution module: points for completed claims (docs/reference/decisions/0004-contribution.md).
 
 Off by default (`contribution.enabled`). When on, completing a claim writes one
 ledger entry in the completion's transaction (`award`, called by

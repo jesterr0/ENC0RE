@@ -2,8 +2,8 @@
 
 A release source and a completion consumer, built only against the public contracts:
 
-- `docs/contracts/release-source.md` (release source 1.0)
-- `docs/contracts/completion-event.md` (completion consumer 1.0)
+- `docs/reference/contracts/release-source.md` (release source 1.0)
+- `docs/reference/contracts/completion-event.md` (completion consumer 1.0)
 
 It uses the Python standard library only and imports nothing from the core. Use it as a starting point for a real tracker adapter.
 
@@ -29,7 +29,7 @@ ENC0RE_EXTENSIONS=reference
 ENC0RE_REFERENCE_EVENTS_FILE=/data/ext/completions.jsonl
 ```
 
-`enc0re extensions` shows it with its capabilities and settings; `enc0re check` fails if it is enabled but missing, incompatible, or `ENC0RE_REFERENCE_EVENTS_FILE` is unset. The registration is the `EXTENSION` dict in `src/enc0re_reference_adapter/__init__.py`, exposed through the `enc0re.extensions` entry point in `pyproject.toml` (format: `docs/contracts/extensions.md`).
+`enc0re extensions` shows it with its capabilities and settings; `enc0re check` fails if it is enabled but missing, incompatible, or `ENC0RE_REFERENCE_EVENTS_FILE` is unset. The registration is the `EXTENSION` dict in `src/enc0re_reference_adapter/__init__.py`, exposed through the `enc0re.extensions` entry point in `pyproject.toml` (format: `docs/reference/contracts/extensions.md`).
 
 The worker calls `enc0re_reference_adapter.consumer:deliver` for every completion. The consumer skips event ids it already wrote, because delivery is at least once.
 

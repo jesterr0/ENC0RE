@@ -1,6 +1,6 @@
 """Local projection of the TMDB-Service catalog.
 
-See docs/decisions/0001-catalog-boundary.md. These tables are rebuilt and
+See docs/reference/decisions/0001-catalog-boundary.md. These tables are rebuilt and
 swapped by enc0re.catalog.sync on every refresh, so:
 
 * nothing else may hold a foreign key to them, and

@@ -1,4 +1,4 @@
-"""docs/configuration.md lists every environment variable and instance setting (4.5).
+"""docs/operating/configuration.md lists every environment variable and instance setting (4.5).
 
 Variables come from the Config model, from direct os.environ reads in the
 code, and from the Compose files and .env.example. Extension settings are
@@ -16,7 +16,7 @@ from enc0re.config import Config
 from enc0re.settings import DEFAULTS
 
 ROOT = Path(__file__).resolve().parents[2]
-DOC = (ROOT / "docs" / "configuration.md").read_text("utf-8")
+DOC = (ROOT / "docs" / "operating" / "configuration.md").read_text("utf-8")
 # Defaults that depend on where the code runs; the doc explains them in words.
 PATH_DEFAULTS = {"frontend_dir", "media_dir"}
 
@@ -60,7 +60,7 @@ def used_variables() -> set[str]:
 
 def test_every_variable_is_documented():
     missing = used_variables() - set(ENV_ROWS)
-    assert not missing, f"add to docs/configuration.md: {sorted(missing)}"
+    assert not missing, f"add to docs/operating/configuration.md: {sorted(missing)}"
 
 
 def test_no_unknown_or_extension_variables_documented():
@@ -68,7 +68,7 @@ def test_no_unknown_or_extension_variables_documented():
     assert not stale, f"documented but not used: {sorted(stale)}"
     extension_vars = {f["name"] for f in enc0re_reference_adapter.EXTENSION["config"]}
     assert not extension_vars & set(re.findall(r"ENC0RE_[A-Z0-9_]+", DOC))
-    # docs/extensions.md promises the core never takes the reference adapter's names.
+    # docs/extensions/index.md promises the core never takes the reference adapter's names.
     assert not extension_vars & used_variables()
 
 

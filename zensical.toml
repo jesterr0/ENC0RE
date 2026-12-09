@@ -1,0 +1,80 @@
+[project]
+site_name = "Enc0re"
+site_url = "https://jesterr0.github.io/ENC0RE/"
+site_description = "Self-hosted release claims for encoding groups."
+repo_url = "https://github.com/jesterr0/ENC0RE"
+repo_name = "jesterr0/ENC0RE"
+
+nav = [
+  { Home = "index.md" },
+  {
+    Use = [
+      { Concepts = "using/concepts.md" },
+      {
+        "For members" = [
+          { "Browse and claim" = "using/members/browse-and-claim.md" },
+          { "My claims" = "using/members/my-claims.md" },
+          { Account = "using/members/account.md" },
+        ],
+      },
+      {
+        "For managers and admins" = [
+          { "Operations dashboard" = "using/managers/dashboard.md" },
+          { "Release sources" = "using/managers/sources.md" },
+          { "Review queue" = "using/managers/review.md" },
+          { "Members and invites" = "using/managers/members.md" },
+          { "Group settings" = "using/managers/settings.md" },
+        ],
+      },
+      {
+        "Optional modules" = [
+          { Forum = "using/modules/forum.md" },
+          { Tools = "using/modules/tools.md" },
+          { Contribution = "using/modules/contribution.md" },
+          { "Tracker requests" = "using/modules/requests.md" },
+        ],
+      },
+    ],
+  },
+  {
+    Operate = [
+      { Installation = "operating/installation.md" },
+      { Upgrading = "operating/upgrading.md" },
+      { Backups = "operating/backups.md" },
+      { Configuration = "operating/configuration.md" },
+      { Theming = "operating/theming.md" },
+    ],
+  },
+  {
+    Extend = [
+      { "Writing extensions" = "extensions/index.md" },
+      { "Build a release source" = "extensions/release-source.md" },
+      { "Build a completion consumer" = "extensions/completion-consumer.md" },
+      { Testing = "extensions/testing.md" },
+      { Deploying = "extensions/deploying.md" },
+    ],
+  },
+  {
+    Reference = [
+      { "Command line" = "reference/cli.md" },
+      {
+        Contracts = [
+          { "Extension registration" = "reference/contracts/extensions.md" },
+          { "Release source" = "reference/contracts/release-source.md" },
+          { "Completion events" = "reference/contracts/completion-event.md" },
+          { "Read API" = "reference/contracts/read-api.md" },
+        ],
+      },
+      {
+        Decisions = [
+          { "0001 Catalog boundary" = "reference/decisions/0001-catalog-boundary.md" },
+          { "0002 Season numbering" = "reference/decisions/0002-season-numbering.md" },
+          { "0003 Variant qualifiers" = "reference/decisions/0003-variant-qualifiers.md" },
+          { "0004 Contribution" = "reference/decisions/0004-contribution.md" },
+          { "0005 Claim form" = "reference/decisions/0005-claim-form.md" },
+          { "0006 Custom qualifier values" = "reference/decisions/0006-custom-qualifier-values.md" },
+        ],
+      },
+    ],
+  },
+]

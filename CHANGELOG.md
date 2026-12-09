@@ -8,6 +8,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+- **Docs** are restructured and published: user guide (`docs/using/`), operations (`docs/operating/`), extension tutorials (`docs/extensions/`), reference contracts and decisions (`docs/reference/`). Built with Zensical and deployed to GitHub Pages on every push to `main`; pull requests get a build check.
 - **Inbox** shows private notices and lets staff review requests to remove movies from Suggestions. Staff can restore approved removals in **Settings → Moderation**.
 - **Claim notices** reach the owner's inbox when a claim is about to expire (once per deadline, `claims.reminder_days` ahead), when it expires, and when staff cancel, delete, extend, change or complete it by hand. Changes the member makes themselves send nothing.
 - **Contracts** start at 1.0 for the first release: release source, completion consumer and read API each have one version, and every endpoint, field and event type is part of it.
@@ -35,26 +36,26 @@ First release.
 - Hover hints everywhere (full dates behind "2 days ago", badges, icon buttons) use the site's tooltip instead of the browser's `title` popup, so they match the theme and appear sooner. Buttons and links show theirs on keyboard focus too.
 
 ### Release automation
-- Release sources over HTTP (`docs/contracts/release-source.md`, contract 1.0): sightings, checkpoints, withdrawals of deleted items, and tracker requests. Each source is **trusted**, **review** or **observe only**.
+- Release sources over HTTP (`docs/reference/contracts/release-source.md`, contract 1.0): sightings, checkpoints, withdrawals of deleted items, and tracker requests. Each source is **trusted**, **review** or **observe only**.
 - Matching with the default parser 2, operator review, confirming sightings, and moving a release when re-matching corrects it (`enc0re reparse`).
-- Completion consumers (`docs/contracts/completion-event.md`, contract 1.0) with at-least-once delivery: `claim.completed`, `claim.created`, `claim.canceled`, `claim.expired`, `claim.renewed`, `tool.released`, `forum.topic_published` and `request.opened`, opt-in per consumer.
+- Completion consumers (`docs/reference/contracts/completion-event.md`, contract 1.0) with at-least-once delivery: `claim.completed`, `claim.created`, `claim.canceled`, `claim.expired`, `claim.renewed`, `tool.released`, `forum.topic_published` and `request.opened`, opt-in per consumer.
 - **Releases** for every member (seen on / not seen on a source, qualifier filters), **Requests** with badges and a strip above Browse, and **Stats** for releases and completions.
 - Extension registration through the `enc0re.extensions` entry point, `ENC0RE_EXTENSIONS`, `enc0re extensions` and `enc0re check`. The adapter test kit (`adapters/testkit/`) checks release sources and consumers; CI runs it against the reference adapter.
 
 ### Members
 - Invites, roles, password resets, avatars, member labels (colours, icons, visibility) and a manager activity log.
 - Two-factor login (TOTP and recovery codes), optionally required for managers or everyone.
-- Personal API tokens and the read API (`docs/contracts/read-api.md`, 1.0): `/me`, `/claims`, `/titles`, `/releases`, `/tools` and `/requests`.
+- Personal API tokens and the read API (`docs/reference/contracts/read-api.md`, 1.0): `/me`, `/claims`, `/titles`, `/releases`, `/tools` and `/requests`.
 - Contribution module (decision 0004), off by default: points per completion, windows, minimums per label, warnings and adjustments.
 - Tools module and forum module, both off by default.
-- Branding, themes, site and personal CSS. File pickers (logo, favicon, avatar, files for CSS) are a button like any other, not the browser's own "Browse…" control, so they match the theme; `--control-height` sets the height of fields and drop-downs. Every built-in style, each component's own included, sits in a cascade layer, so custom CSS beats it with a plain selector: no `!important`, no repeating a class to out-rank it (`docs/theming.md`, "When a rule still loses").
+- Branding, themes, site and personal CSS. File pickers (logo, favicon, avatar, files for CSS) are a button like any other, not the browser's own "Browse…" control, so they match the theme; `--control-height` sets the height of fields and drop-downs. Every built-in style, each component's own included, sits in a cascade layer, so custom CSS beats it with a plain selector: no `!important`, no repeating a class to out-rank it (`docs/operating/theming.md`, "When a rule still loses").
 - A grouped header: Browse, Claims, Releases and Manage menus beside Forum and Tools, with counts carried onto each menu's button. Below 64rem a menu button opens the same links in a side drawer, so the header never scrolls sideways.
 - **Settings** is split into six tabs, a page each like Releases: Group, Variants, Releases, Modules, Moderation and Appearance (`/settings`, `/settings/variants`, …). Leaving the Variants tab with unapplied edits asks first.
 - **Settings → Navigation**: managers choose which header links members see (`nav.hidden`). Browse and My claims always show; managers see every link; a hidden page still opens by URL.
 - A home page after sign-in: News, My status (active claims, contribution standing, tools to confirm), open requests, recent releases and claims, and a few suggestions. Sections hide when their module is off or their page is hidden from members. Browse is now just the title list; the logo links home.
 
 ### Installation and security
-- Docker Compose install, catalog setups, HTTPS, upgrading and backups (`docs/install.md`); every environment variable and setting in `docs/configuration.md`; extensions in `docs/extensions.md`.
+- Docker Compose install, catalog setups, HTTPS, upgrading and backups (`docs/operating/installation.md`); every environment variable and setting in `docs/operating/configuration.md`; extensions in `docs/extensions/`.
 - `enc0re web` and `enc0re worker` check extensions and apply migrations before starting. Tag-triggered image publishing to GHCR.
 - Failed logins limited per client address; security headers on every response; API responses not cached.
 - MIT `LICENSE` and `THIRD_PARTY_NOTICES.md`, both in the image under `/app/`; the frontend serves `/third-party-licenses.txt`.

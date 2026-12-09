@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Full title search results (?q=), up to 50, best first, each with its claim
 	// state and a Claim button. The header's search box lands here on Enter.
-	// Stable hooks for custom CSS (docs/theming.md): .search-page, .search-hit.
+	// Stable hooks for custom CSS (docs/operating/theming.md): .search-page, .search-hit.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, type SearchHit } from '#lib/api.ts';

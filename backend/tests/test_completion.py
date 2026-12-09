@@ -192,13 +192,13 @@ def _shape(value):
 
 
 def test_event_matches_the_documented_example(db, claim_id):
-    """docs/contracts/completion-event.md's example and the test kit's sample_event
+    """docs/reference/contracts/completion-event.md's example and the test kit's sample_event
     have exactly the fields and types of a real event."""
     sid = sighting(db, source(db))
     process_sighting(db, sid)
     db.commit()
     (event,) = db.scalars(select(OutboxEvent))
-    doc = (Path(__file__).resolve().parents[2] / "docs/contracts/completion-event.md").read_text(
+    doc = (Path(__file__).resolve().parents[2] / "docs/reference/contracts/completion-event.md").read_text(
         "utf-8"
     )
     example = json.loads(re.search(r"```json\n(.*?)```", doc, re.S)[1])

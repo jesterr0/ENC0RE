@@ -1,4 +1,4 @@
-"""Step 4.6: back up and restore with the commands in docs/install.md ("Backups").
+"""Back up and restore with the commands in docs/operating/backups.md.
 
 The test takes the pg_dump, pg_restore and tar options from the documented
 commands, so the procedure and this test cannot drift apart. It needs pg_dump
@@ -23,7 +23,7 @@ from enc0re.config import get_config
 from tests.conftest import ADMIN_URL, APP_DB, _clear_caches, db_url, login, make_user
 from tests.test_catalog_sync import seed_source
 
-INSTALL_DOC = Path(__file__).parents[2] / "docs" / "install.md"
+INSTALL_DOC = Path(__file__).parents[2] / "docs" / "operating" / "backups.md"
 RESTORED_DB = "enc0re_test_restored"
 PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
@@ -36,14 +36,13 @@ WOFF2 = b"wOF2" + b"\x00" * 60
 
 
 def _backup_section() -> str:
-    text = INSTALL_DOC.read_text(encoding="utf-8")
-    return text.split("\n## Backups\n", 1)[1].split("\n## ", 1)[0]
+    return INSTALL_DOC.read_text(encoding="utf-8")
 
 
 def documented(program: str) -> list[str]:
     """The `--` options of the documented `docker compose exec … <program>` line."""
     lines = [ln for ln in _backup_section().splitlines() if f" db {program} " in ln]
-    assert len(lines) == 1, f"expected one {program} command in docs/install.md Backups"
+    assert len(lines) == 1, f"expected one {program} command in docs/operating/backups.md"
     words = shlex.split(lines[0].split(f" db {program} ", 1)[1])
     return [w for w in words[: words.index(">" if ">" in words else "<")] if w.startswith("--")]
 

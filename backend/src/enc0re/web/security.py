@@ -4,7 +4,7 @@ The failed-login limit is kept in memory: the web server is one process, and a
 restart forgetting the counts is harmless. It counts per client address, which
 is the proxy-corrected one when ENC0RE_FORWARDED_ALLOW_IPS trusts the proxy;
 behind a proxy that isn't trusted, every member shares the proxy's address
-(docs/install.md, step 5).
+(docs/operating/installation.md, step 5).
 """
 
 from __future__ import annotations

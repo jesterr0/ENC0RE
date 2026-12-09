@@ -1,15 +1,15 @@
 """Reference adapter: a release source and a completion consumer.
 
 Source:   reads a synthetic tracker feed (JSON) and posts sightings through the
-          HTTP release source contract 1.0 (docs/contracts/release-source.md).
+          HTTP release source contract 1.0 (docs/reference/contracts/release-source.md).
 Consumer: appends completion events to a JSON Lines file
-          (docs/contracts/completion-event.md).
+          (docs/reference/contracts/completion-event.md).
 """
 
 CONTRACT = "1.0"
 
 # Registration, read by the core through the entry point in pyproject.toml
-# (group "enc0re.extensions"; docs/contracts/extensions.md). A plain dict, so
+# (group "enc0re.extensions"; docs/reference/contracts/extensions.md). A plain dict, so
 # declaring the extension imports nothing from the core.
 EXTENSION = {
     "contract": "1.0",

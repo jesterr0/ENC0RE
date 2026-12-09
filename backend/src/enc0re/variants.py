@@ -8,7 +8,7 @@ The canonical `variant_key` of a variant is its `attribute=value` pairs sorted
 by attribute and joined with `|`, e.g. `dr=hdr|res=2160p`. `variant_key()` is
 the only function that builds one.
 
-Qualifiers (cuts, extras; docs/decisions/0003-variant-qualifiers.md) are
+Qualifiers (cuts, extras; docs/reference/decisions/0003-variant-qualifiers.md) are
 optional attributes outside the enumerated variants: any variant may carry at
 most one value of each qualifier, or none. A qualifier with a value joins the
 key like any attribute (`cut=directors|res=2160p`); without one it is left
@@ -130,7 +130,7 @@ class ProfileDef(BaseModel):
     attributes: list[AttributeDef] = Field(min_length=1, max_length=MAX_ATTRIBUTES)
     # Each variant assigns exactly one value to every attribute.
     variants: list[dict[str, str]] = Field(min_length=1, max_length=MAX_VARIANTS)
-    # Optional on any variant, never enumerated (docs/decisions/0003-variant-qualifiers.md).
+    # Optional on any variant, never enumerated (docs/reference/decisions/0003-variant-qualifiers.md).
     qualifiers: list[QualifierDef] = Field(default_factory=list, max_length=MAX_QUALIFIERS)
 
     @model_validator(mode="after")
@@ -190,7 +190,7 @@ def with_qualifiers(key: str, qualifiers: dict[str, str | None]) -> str:
 
 # The preset lists a manager can add in Settings → Variants: guessit's
 # editions plus Open Matte. Keys `cut` and `extra` are the contract's evidence
-# fields of the same name (docs/contracts/release-source.md).
+# fields of the same name (docs/reference/contracts/release-source.md).
 def _v(key: str, label: str, *aliases: str) -> QualifierValueDef:
     return QualifierValueDef(key=key, label=label, aliases=list(aliases))
 

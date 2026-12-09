@@ -95,7 +95,7 @@ def test_a_matched_open_request_is_announced_once_with_its_title(db, world):
         "path": "/title/movie/603",
     }
 
-    doc = (ROOT / "docs/contracts/completion-event.md").read_text("utf-8")
+    doc = (ROOT / "docs/reference/contracts/completion-event.md").read_text("utf-8")
     examples = {
         (ex := json.loads(block))["type"]: ex
         for block in re.findall(r"```json\n(.*?)```", doc, re.S)

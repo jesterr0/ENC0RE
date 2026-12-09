@@ -1,0 +1,40 @@
+# My claims
+
+Everything about the claims you hold: **My claims** (`/claims`), your notices, and where the old ones go.
+
+## My claims
+
+`/claims` lists your **active** claims — the work you're holding right now. Each card shows the title, season and variant, when it expires, and its actions:
+
+| Action | What it does |
+| --- | --- |
+| **Renew** | Extends the expiry, so the claim stays yours. |
+| **Edit** | Changes the season, variant or your private notes. |
+| **Release** | Cancels the claim with a reason. It stays in your history, and the unit becomes claimable by others. |
+| **Delete** | Removes the claim record. (Completed claims can't be deleted by their owner — an Admin can.) |
+
+Claims that expire soon are highlighted, and a banner warns you when any are close.
+
+Managers get an extra **Everyone** tab on this page: they can **Extend** any member's claim (extra days plus a reason) and edit, release or delete others' claims — but not their private notes.
+
+## Expiry and the Inbox
+
+The group sets a claim lifetime and a reminder window (in [group settings](../managers/settings.md)). Before a claim expires, the worker sends you a notice in your **Inbox** (the header icon, with an unread badge) — linked to where the claim can be renewed. Expiring claims leave the unit free for others; the notice is also where you'll find other personal messages (expiry, staff changes).
+
+## History
+
+`/history` is the full record: every claim you ever made, in its state — **active**, **completed**, **canceled** or **expired** — with the events that moved it (created, matched, completed by release or by hand, extended, released…). Managers can flip on **Everyone** to see the whole group's history, or filter to one member.
+
+Completed claims are the group's proof of work: with the [contribution module](../modules/contribution.md) on, they feed each member's standing; the [stats](#stats) page counts them per month.
+
+## Lists
+
+**Lists** (`/lists`) are checklists you keep alongside your claiming — private, or visible to the group. Each list has items you tick off; useful for tracking encodes per title outside the claim itself.
+
+## Stats
+
+`/stats` shows the group's releases and completions per month and per member, over a selectable range. Any signed-in member can see it; it's one of the links admins can hide per member.
+
+## Next
+
+- [Account](account.md): two-factor login, personal API tokens (script against your own claims), theme and personal CSS.

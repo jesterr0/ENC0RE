@@ -345,7 +345,7 @@ def test_release_publishes_tool_released(boss, db):
     boss.delete(f"/api/tools/releases/{rel}")
     assert len(outbox(db)) == 1
 
-    doc = (ROOT / "docs/contracts/completion-event.md").read_text("utf-8")
+    doc = (ROOT / "docs/reference/contracts/completion-event.md").read_text("utf-8")
     examples = {
         (ex := json.loads(block))["type"]: ex
         for block in re.findall(r"```json\n(.*?)```", doc, re.S)

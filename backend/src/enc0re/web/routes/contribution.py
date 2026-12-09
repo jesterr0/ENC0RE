@@ -1,4 +1,4 @@
-"""Contribution module routes (docs/decisions/0004-contribution.md).
+"""Contribution module routes (docs/reference/decisions/0004-contribution.md).
 
 Every route but the settings answers 404 `module_disabled` while the module is
 off, for every role. Settings stay reachable so a manager can switch it on.

@@ -3,7 +3,7 @@
 	// titles as you type. Arrow keys move through the suggestions, Enter opens
 	// one, or the full results on /search when none is picked. "/" anywhere
 	// outside a text field focuses it.
-	// Stable hooks for custom CSS (docs/theming.md): .site-search, .site-search-list.
+	// Stable hooks for custom CSS (docs/operating/theming.md): .site-search, .site-search-list.
 	import Search from '@lucide/svelte/icons/search';
 	import { goto } from '$app/navigation';
 	import { api, type SearchHit } from '#lib/api.ts';

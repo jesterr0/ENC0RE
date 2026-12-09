@@ -49,7 +49,7 @@ COPY scripts/third_party_notices.py /tmp/third_party_notices.py
 RUN python /tmp/third_party_notices.py > /app/python-third-party-notices.md
 COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # /data/ext: a writable place for extensions' own files; mount a volume there
-# (docs/extensions.md).
+# (docs/extensions/deploying.md).
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
     && useradd --system --uid 10001 enc0re \
     && mkdir -p /data/media /data/ext && chown enc0re /data/media /data/ext

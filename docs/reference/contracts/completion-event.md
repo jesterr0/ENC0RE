@@ -1,6 +1,6 @@
 # Completion consumer contract 1.0
 
-Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the test kit in `adapters/testkit`.
+Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the [adapter test kit](../../extensions/testing.md).
 
 A completion consumer (an "event consumer") is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet), created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). It can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version), `forum.topic_published` from the forum (announcing News) and `request.opened` for a new tracker request (announcing it to chat). It never changes claims.
 
@@ -215,7 +215,7 @@ The member renewed the claim (its lifetime restarts), or a manager extended it. 
 
 ## Event: `tool.released`, version 1
 
-A manager published a new release of a tool (Tools module, `docs/scope/tools.md`). Sent once per release, in the same transaction. Editing or deleting a release sends nothing. There is no `claim` section.
+A manager published a new release of a tool ([Tools module](../../using/modules/tools.md)). Sent once per release, in the same transaction. Editing or deleting a release sends nothing. There is no `claim` section.
 
 ```json
 {
@@ -286,7 +286,7 @@ A topic became visible in the forum: posted straight away, or a draft published.
 
 ## Event: `request.opened`, version 1
 
-A tracker request is open: first seen open on a release source (docs/scope/request-sources.md), or reopened after the tracker had it pending or filled. Sent once per opening, in the worker's transaction, after the request was matched, so the event can name the title. Updates (a raised reward, a new description), fills and withdrawals send nothing. There is no `claim` section.
+A tracker request is open: first seen open on a release source ([Requests module](../../using/modules/requests.md)), or reopened after the tracker had it pending or filled. Sent once per opening, in the worker's transaction, after the request was matched, so the event can name the title. Updates (a raised reward, a new description), fills and withdrawals send nothing. There is no `claim` section.
 
 ```json
 {

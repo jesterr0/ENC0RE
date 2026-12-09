@@ -1,4 +1,4 @@
-"""Read API v1 (docs/contracts/read-api.md): members' own tools, with a personal API token.
+"""Read API v1 (docs/reference/contracts/read-api.md): members' own tools, with a personal API token.
 
 Only `Authorization: Bearer pt_…` is accepted here, never the session cookie,
 and these tokens are accepted nowhere else. Every route is read-only, so there

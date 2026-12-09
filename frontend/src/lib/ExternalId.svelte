@@ -3,7 +3,7 @@
 	// icon beside it copies the ID. The ID itself shows only in the copy button's
 	// tooltip and accessible name ("Copy the TMDB ID 1420"): members paste IDs
 	// into forms far more often than they read them.
-	// Stable hook for custom CSS (docs/theming.md): .external-id[data-site].
+	// Stable hook for custom CSS (docs/operating/theming.md): .external-id[data-site].
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import CopyButton from './CopyButton.svelte';
 

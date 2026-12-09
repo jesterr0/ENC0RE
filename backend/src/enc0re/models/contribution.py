@@ -1,6 +1,6 @@
 """Contribution module: the points ledger and each member's last standing.
 
-docs/decisions/0004-contribution.md. One ledger entry per completed claim
+docs/reference/decisions/0004-contribution.md. One ledger entry per completed claim
 (unique), plus manual adjustments. Active points are summed at read time over
 the window, so changing the window applies to everyone at once.
 """

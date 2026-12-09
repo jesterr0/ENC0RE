@@ -1,6 +1,6 @@
 """Variant qualifiers (cuts, extras) outside the enumerated variants.
 
-docs/scope/variant-qualifiers.md, docs/decisions/0003-variant-qualifiers.md.
+docs/scope/variant-qualifiers.md, docs/reference/decisions/0003-variant-qualifiers.md.
 """
 
 from __future__ import annotations

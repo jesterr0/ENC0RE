@@ -2,7 +2,7 @@
 	// An icon button that copies `text`. The bubble beside it is both the visible
 	// feedback and the live region ("Copied" / "Copy failed"); it stays in the
 	// accessibility tree (hidden with opacity) so the message is announced.
-	// Stable hook for custom CSS (docs/theming.md): .copy-button.
+	// Stable hook for custom CSS (docs/operating/theming.md): .copy-button.
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Hint from './components/Hint.svelte';

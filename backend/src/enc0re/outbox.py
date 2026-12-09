@@ -1,4 +1,4 @@
-"""Writing consumer events (docs/contracts/completion-event.md).
+"""Writing consumer events (docs/reference/contracts/completion-event.md).
 
 `publish()` adds an `outbox_event` row in the caller's transaction, so an
 event exists exactly when the claim change it describes commits. The worker

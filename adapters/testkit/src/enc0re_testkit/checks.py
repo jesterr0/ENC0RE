@@ -75,7 +75,7 @@ def _counts(posts: list[Request]) -> dict[str, int]:
 
 
 class AdapterChecks:
-    """Release source conformance (docs/contracts/release-source.md)."""
+    """Release source conformance (docs/reference/contracts/release-source.md)."""
 
     @pytest.fixture
     def adapter(self) -> Adapter:
@@ -177,7 +177,7 @@ class AdapterChecks:
 def sample_event(
     *, manual: bool = False, event_id: str | None = None, event_type: str = "claim.completed"
 ) -> dict:
-    """A version 1 event of `event_type`, as docs/contracts/completion-event.md shows."""
+    """A version 1 event of `event_type`, as docs/reference/contracts/completion-event.md shows."""
     if event_type == "request.opened":
         # Not about a claim. manual=True: a request the matcher couldn't
         # place yet, so `work` is null.
@@ -317,7 +317,7 @@ def sample_event(
 
 
 class ConsumerChecks:
-    """Consumer conformance (docs/contracts/completion-event.md).
+    """Consumer conformance (docs/reference/contracts/completion-event.md).
 
     Define `deliver`; if the registration names `events`, define an `events`
     fixture returning the same list.

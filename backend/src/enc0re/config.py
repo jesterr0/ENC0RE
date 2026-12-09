@@ -20,7 +20,7 @@ class Config(BaseSettings):
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/enc0re"
 
     # TMDB-Service database, read-only. Empty means "not configured yet".
-    # See docs/decisions/0001-catalog-boundary.md for the tables read.
+    # See docs/reference/decisions/0001-catalog-boundary.md for the tables read.
     catalog_database_url: str = ""
 
     # Empty disables browser setup; the local create-admin command remains available.
@@ -46,7 +46,7 @@ class Config(BaseSettings):
     branding_favicon_file: str = ""
 
     # Extensions to load: their IDs (entry point names in group "enc0re.extensions"),
-    # comma-separated (docs/contracts/extensions.md). Installed but unlisted
+    # comma-separated (docs/reference/contracts/extensions.md). Installed but unlisted
     # extensions are never loaded.
     extensions: str = ""
 

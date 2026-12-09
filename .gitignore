@@ -22,6 +22,9 @@ frontend/build/
 # Spike output
 spike/results/*.raw.txt
 
+# Zensical docs site output
+site/
+
 # OS / editors
 .DS_Store
 Thumbs.db

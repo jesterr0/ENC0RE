@@ -1,6 +1,6 @@
 """Release source contract 1.x rules, standard library only.
 
-The same rules as the core's ingest (docs/contracts/release-source.md), so an
+The same rules as the core's ingest (docs/reference/contracts/release-source.md), so an
 adapter can be checked without installing the core. The core's test suite
 runs a table of batches through both and fails when they disagree.
 """

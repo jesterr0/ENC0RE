@@ -1,4 +1,4 @@
-"""Release source ingestion: docs/contracts/release-source.md.
+"""Release source ingestion: docs/reference/contracts/release-source.md.
 
 `submit()` is the one entry point for sightings. The HTTP endpoint and
 in-process adapters both call it. It only stores sightings; the worker matches

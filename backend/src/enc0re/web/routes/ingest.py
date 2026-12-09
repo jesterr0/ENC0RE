@@ -1,4 +1,4 @@
-"""Release source HTTP API (docs/contracts/release-source.md).
+"""Release source HTTP API (docs/reference/contracts/release-source.md).
 
 Authenticated by a per-source bearer token, never by a cookie, so these routes
 sit outside the CSRF-protected /api router.

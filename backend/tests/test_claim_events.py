@@ -173,7 +173,7 @@ def test_rolled_back_change_writes_no_event(group, db):
 
 
 def test_events_match_the_documented_examples(group, db):
-    """Each type's example in docs/contracts/completion-event.md and the test kit's
+    """Each type's example in docs/reference/contracts/completion-event.md and the test kit's
     sample have the fields of a real event."""
     cid = claim(group)
     group.post(f"/api/claims/{cid}/renew")
@@ -188,7 +188,7 @@ def test_events_match_the_documented_examples(group, db):
     real = {e.type: e.payload for e in outbox(db)}
     assert set(real) == set(NEW_TYPES)
 
-    doc = (ROOT / "docs/contracts/completion-event.md").read_text("utf-8")
+    doc = (ROOT / "docs/reference/contracts/completion-event.md").read_text("utf-8")
     examples = {
         (ex := json.loads(block))["type"]: ex
         for block in re.findall(r"```json\n(.*?)```", doc, re.S)

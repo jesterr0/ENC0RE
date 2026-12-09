@@ -1,6 +1,6 @@
 # 0003: Variant qualifiers (cuts and extras)
 
-Status: **accepted** (owner approved the scope in outline, 2026-12-03; built 2026-12-03). Scope: `docs/scope/variant-qualifiers.md`.
+Status: **accepted** (owner approved the scope in outline, 2026-12-03; built 2026-12-03). Scope: the variant and qualifier rules, as used on the [concepts](../../using/concepts.md) page.
 
 ## Decision
 

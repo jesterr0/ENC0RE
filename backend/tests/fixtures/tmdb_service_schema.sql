@@ -1,7 +1,7 @@
 -- The subset of TMDB-Service's schema (v1.4.0 plus its episode-groups change)
 -- that enc0re.catalog.sync reads.
 -- Column names and types follow tmdb_service/models/movies.py and series.py.
--- Keep in sync with docs/decisions/0001-catalog-boundary.md ("The interface").
+-- Keep in sync with docs/reference/decisions/0001-catalog-boundary.md ("The interface").
 
 CREATE TABLE movie_genres (id bigint PRIMARY KEY, name varchar(255));
 CREATE TABLE series_genres (id bigint PRIMARY KEY, name varchar(255));

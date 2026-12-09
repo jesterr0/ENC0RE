@@ -266,7 +266,7 @@
 						></textarea>
 						<small id="theme-css-hint" class="muted">Applied after the site CSS for members using this theme. Up to 100
 							KB. No <code>@import</code>; <code>url()</code> only to files uploaded below. See
-							<code>docs/theming.md</code> for the tokens and class names that stay stable.</small>
+							<code>docs/operating/theming.md</code> for the tokens and class names that stay stable.</small>
 						{#if cssProblem}<p class="error" role="alert">{cssProblem}</p>{/if}
 						<div><button type="button" class="secondary small" onclick={previewDraftCss}>Preview CSS</button></div>
 					</div>

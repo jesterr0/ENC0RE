@@ -5,7 +5,7 @@
 	// scheme switch and the account menu. From 64rem the groups are drop-down
 	// menus in one row; below that a menu button opens them in a side drawer, so
 	// the header never scrolls sideways.
-	// Stable hooks for custom CSS (docs/theming.md): .site-header, .site-brand,
+	// Stable hooks for custom CSS (docs/operating/theming.md): .site-header, .site-brand,
 	// .site-nav, .site-nav-menu, .site-menu-button, .site-drawer, .site-scheme, .nav-count,
 	// .site-search (TitleSearch), .site-search-link (phones).
 	import AccountMenu from '#lib/components/AccountMenu.svelte';

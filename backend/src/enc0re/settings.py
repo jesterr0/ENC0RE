@@ -32,7 +32,7 @@ DEFAULTS: dict[str, Any] = {
     "matching.group_tags": [],
     # Hours around a claim's creation in which a sighting goes to review
     # instead of completing it (clock and timezone error). 0 by default: sources
-    # send timestamps with an offset (docs/contracts/release-source.md), so a
+    # send timestamps with an offset (docs/reference/contracts/release-source.md), so a
     # release published after the claim completes it (owner 2026-12-02).
     "matching.tolerance_hours": 0,
     # Branding (enc0re.branding). site_name None falls back to group.name.
