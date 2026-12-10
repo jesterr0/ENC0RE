@@ -8,6 +8,7 @@
 	import MemberName from '#lib/MemberName.svelte';
 	import Segmented from '../Segmented.svelte';
 	import { navShown } from './nav.ts';
+	import ClaimPoster from '#lib/ClaimPoster.svelte';
 
 	type Tab = 'releases' | 'claims';
 	const COUNT = 8;
@@ -91,16 +92,19 @@
 			<ul class="m-0 grid list-none gap-2 p-0" role="list">
 				{#each claims as c (c.id)}
 					{@const when = c.closed_at ?? c.created_at}
-					<li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-						<span class="min-w-0">
-							<MemberName name={c.member} size={16} />
-							<span class="text-(--muted)">{VERB[c.state]}</span>
-							<a href={`/title/${c.media_type}/${c.tmdb_id}`}>{c.title}{season(c.season_number)}</a>
-							<span class="text-(--muted)">· {c.variant_label}</span>
+					<li class="flex items-center gap-3">
+						<ClaimPoster path={c.poster_path} size="sm" />
+						<span class="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+							<span class="min-w-0">
+								<MemberName name={c.member} size={16} />
+								<span class="text-(--muted)">{VERB[c.state]}</span>
+								<a href={`/title/${c.media_type}/${c.tmdb_id}`}>{c.title}{season(c.season_number)}</a>
+								<span class="text-(--muted)">· {c.variant_label}</span>
+							</span>
+							<Hint text={dateTime(when)}><time class="text-(length:--text-sm) text-(--subtle)" datetime={when}>
+								{ago(when)}
+							</time></Hint>
 						</span>
-						<Hint text={dateTime(when)}><time class="text-(length:--text-sm) text-(--subtle)" datetime={when}>
-							{ago(when)}
-						</time></Hint>
 					</li>
 				{/each}
 			</ul>

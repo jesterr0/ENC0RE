@@ -12,6 +12,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - **Seasonal snow.** **Settings → Themes and CSS → Seasonal effects** turns on falling snow on every page, the sign-in page included: always, or automatically from December 1 to January 1. Members can turn it off on **Account**, and it never shows when a device asks for reduced motion. Themes can recolour it with `--snow-color` ([theming](docs/operating/theming.md#snow-colour)).
 - **The user guide on your own site.** The image now includes this guide. Set `ENC0RE_DOCS_PATH` (for example `/docs`) to serve it there; the account menu then links to it. Off unless set ([serving the user guide](docs/operating/installation.md#serving-the-user-guide)).
 - **List progress.** Lists show a progress bar on their card and page. **All**, **To do** and **Done**, with counts, replace the item filter menu.
+- **Posters on claims.** **My claims**, **All claims**, **History** and the home page's status and activity show each claim's TMDB poster (a season shows its series'), or a placeholder when TMDB has none. Claims in the API carry `poster_path`.
 
 ### Changed
 - An open list shows other members' changes within about 3 seconds (was 15), and the Lists page keeps its progress current. Checks answer "not modified" when nothing changed, so they cost the server almost nothing, and stop while the tab is hidden.

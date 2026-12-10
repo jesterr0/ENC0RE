@@ -1075,6 +1075,8 @@ export interface ClaimInfo extends WorkRef {
 	completion: Completion | null;
 	/** The owner's private notes; null for everyone else. */
 	notes: string | null;
+	/** The title's TMDB poster (a season's is its series'), when the catalog has one. */
+	poster_path: string | null;
 }
 
 /** What completed a claim (automatic: the matched release; manual: maybe nothing). */

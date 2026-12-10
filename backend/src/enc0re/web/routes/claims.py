@@ -6,7 +6,7 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, tuple_
 
 from enc0re import activity
 from enc0re.blocks import for_title
@@ -169,6 +169,8 @@ class ClaimOut(BaseModel):
     completion: CompletionOut | None = None
     # The owner's private notes: only in answers to the owner.
     notes: str | None = None
+    # The title's TMDB poster (a season shows its series'), when the catalog has one.
+    poster_path: str | None = None
 
 
 def claims_out(db: Db, claims: list[Claim], viewer: User | None = None) -> list[ClaimOut]:
@@ -180,6 +182,7 @@ def claims_out(db: Db, claims: list[Claim], viewer: User | None = None) -> list[
     reminder = timedelta(days=get_setting(db, "claims.reminder_days"))
     now = datetime.now(UTC)
     completions = _completions(db, [c for c in claims if c.completion_mode])
+    posters = _posters(db, claims)
     return [
         ClaimOut(
             id=c.id,
@@ -201,9 +204,23 @@ def claims_out(db: Db, claims: list[Claim], viewer: User | None = None) -> list[
             close_reason=c.close_reason,
             completion=completions.get(c.id),
             notes=c.notes if viewer is not None and viewer.id == c.member_id else None,
+            poster_path=posters.get((c.media_type, c.tmdb_id)),
         )
         for c in claims
     ]
+
+
+def _posters(db: Db, claims: list[Claim]) -> dict[tuple[str, int], str]:
+    keys = {(c.media_type, c.tmdb_id) for c in claims}
+    if not keys:
+        return {}
+    rows = db.execute(
+        select(CatalogTitle.media_type, CatalogTitle.tmdb_id, CatalogTitle.poster_path).where(
+            tuple_(CatalogTitle.media_type, CatalogTitle.tmdb_id).in_(keys),
+            CatalogTitle.poster_path.is_not(None),
+        )
+    )
+    return {(media_type, tmdb_id): path for media_type, tmdb_id, path in rows}
 
 
 def _completions(db: Db, claims: list[Claim]) -> dict[int, CompletionOut]:

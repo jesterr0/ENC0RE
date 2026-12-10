@@ -327,3 +327,18 @@ def test_cancel_permissions(client, db, catalog):
 def test_claims_require_login(client, db, catalog):
     r = client.post("/api/claims", json=MOVIE, headers={"X-CSRF-Token": "anonymous"})
     assert r.status_code == 401
+
+
+def test_claims_carry_the_title_poster(client, db):
+    db.add(
+        CatalogTitle(media_type="movie", tmdb_id=4242, title="Poster Movie", poster_path="/p.jpg")
+    )
+    db.add(CatalogTitle(media_type="movie", tmdb_id=4243, title="No Poster"))
+    db.commit()
+    make_user(db, "ann")
+    login(client, "ann")
+    for tmdb_id in (4242, 4243):
+        body = {"media_type": "movie", "tmdb_id": tmdb_id, "variant_key": "res=1080p"}
+        assert client.post("/api/claims", json=body).status_code == 201
+    posters = {c["tmdb_id"]: c["poster_path"] for c in client.get("/api/me/claims").json()}
+    assert posters == {4242: "/p.jpg", 4243: None}

@@ -8,6 +8,7 @@
 	import { ago, dateTime } from '#lib/format.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { navShown } from './nav.ts';
+	import ClaimPoster from '#lib/ClaimPoster.svelte';
 
 	const SHOWN = 5;
 	let claims = $state<ClaimInfo[] | null>(null);
@@ -70,22 +71,25 @@
 		</p>
 		<ul class="m-0 grid list-none gap-1.5 p-0" role="list">
 			{#each claims.slice(0, SHOWN) as c (c.id)}
-				<li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-					<span class="min-w-0">
-						<a href={`/title/${c.media_type}/${c.tmdb_id}`}>{c.title}{season(c)}</a>
-						<span class="text-(--muted)">· {c.variant_label}</span>
+				<li class="flex items-center gap-3">
+					<ClaimPoster path={c.poster_path} size="sm" />
+					<span class="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+						<span class="min-w-0">
+							<a href={`/title/${c.media_type}/${c.tmdb_id}`}>{c.title}{season(c)}</a>
+							<span class="text-(--muted)">· {c.variant_label}</span>
+						</span>
+						{#if c.expires_at}
+							<Hint text={dateTime(c.expires_at)}><time
+								class={[
+									'text-(length:--text-sm)',
+									c.expiring_soon ? 'font-semibold text-(--danger)' : 'text-(--subtle)'
+								]}
+								datetime={c.expires_at}
+							>
+								{#if c.expiring_soon}<span class="visually-hidden">Expiring soon: </span>{/if}expires {ago(c.expires_at)}
+							</time></Hint>
+						{/if}
 					</span>
-					{#if c.expires_at}
-						<Hint text={dateTime(c.expires_at)}><time
-							class={[
-								'text-(length:--text-sm)',
-								c.expiring_soon ? 'font-semibold text-(--danger)' : 'text-(--subtle)'
-							]}
-							datetime={c.expires_at}
-						>
-							{#if c.expiring_soon}<span class="visually-hidden">Expiring soon: </span>{/if}expires {ago(c.expires_at)}
-						</time></Hint>
-					{/if}
 				</li>
 			{/each}
 		</ul>

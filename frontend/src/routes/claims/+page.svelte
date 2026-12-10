@@ -7,6 +7,7 @@
 	import Modal from '#lib/components/Modal.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import MemberName from '#lib/MemberName.svelte';
+	import ClaimPoster from '#lib/ClaimPoster.svelte';
 
 	type Action = { kind: 'release' | 'extend'; claim: ClaimInfo };
 
@@ -110,16 +111,19 @@
 		<ul class="list">
 			{#each claims as c (c.id)}
 				<li class="card" class:soon={c.expiring_soon}>
-					<div>
-						<strong>{c.title}</strong>
-						<span class="muted">· {scope(c)} · {c.variant_label}</span>
-						<div class="muted small">
-							{#if view === 'all'}<MemberName name={c.member} />{' · '}{/if}Claimed {date(c.created_at)}
-							{#if c.expires_at}
-								· <span class:due={c.expiring_soon}>expires {date(c.expires_at)}</span>
-							{/if}
+					<div class="claim">
+						<ClaimPoster path={c.poster_path} />
+						<div>
+							<strong>{c.title}</strong>
+							<span class="muted">· {scope(c)} · {c.variant_label}</span>
+							<div class="muted small">
+								{#if view === 'all'}<MemberName name={c.member} />{' · '}{/if}Claimed {date(c.created_at)}
+								{#if c.expires_at}
+									· <span class:due={c.expiring_soon}>expires {date(c.expires_at)}</span>
+								{/if}
+							</div>
+							{#if c.notes}<p class="notes small"><span class="muted">Notes:</span> {c.notes}</p>{/if}
 						</div>
-						{#if c.notes}<p class="notes small"><span class="muted">Notes:</span> {c.notes}</p>{/if}
 					</div>
 					<div class="actions">
 						{#if view === 'mine' && c.expires_at}
@@ -194,6 +198,12 @@
 			align-items: center;
 			flex-wrap: wrap;
 			gap: 0.75rem;
+		}
+		.claim {
+			display: flex;
+			align-items: center;
+			gap: var(--space-3);
+			min-inline-size: 0;
 		}
 		.list li.soon {
 			border-left: 4px solid var(--danger);

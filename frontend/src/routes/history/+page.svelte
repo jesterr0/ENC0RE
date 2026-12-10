@@ -5,6 +5,7 @@
 	import { api, type HistoryPage } from '#lib/api.ts';
 	import Select from '#lib/components/Select.svelte';
 	import MemberName from '#lib/MemberName.svelte';
+	import ClaimPoster from '#lib/ClaimPoster.svelte';
 
 	const PAGE_SIZE = 50;
 	const STATES = ['active', 'completed', 'canceled', 'expired'] as const;
@@ -86,22 +87,25 @@
 		<ul class="list">
 			{#each result.items as c (c.id)}
 				<li class="card">
-					<div>
-						<a href={`/title/${c.media_type}/${c.tmdb_id}`}><strong>{c.title}</strong></a>
-						<span class="muted">
-							· {c.media_type === 'movie' ? 'Movie' : `Season ${c.season_number}`} · {c.variant_label}
-						</span>
-						<div class="muted small">
-							{#if everyone || member}<MemberName name={c.member} />{' · '}{/if}Claimed {date(c.created_at)}
-							{#if c.closed_at}· {c.state} {date(c.closed_at)}{/if}
-							{#if c.close_reason}· “{c.close_reason}”{/if}
+					<div class="claim">
+						<ClaimPoster path={c.poster_path} />
+						<div>
+							<a href={`/title/${c.media_type}/${c.tmdb_id}`}><strong>{c.title}</strong></a>
+							<span class="muted">
+								· {c.media_type === 'movie' ? 'Movie' : `Season ${c.season_number}`} · {c.variant_label}
+							</span>
+							<div class="muted small">
+								{#if everyone || member}<MemberName name={c.member} />{' · '}{/if}Claimed {date(c.created_at)}
+								{#if c.closed_at}· {c.state} {date(c.closed_at)}{/if}
+								{#if c.close_reason}· “{c.close_reason}”{/if}
+							</div>
+							{#if c.completion}
+								<div class="small"><CompletionNote completion={c.completion} /></div>
+							{/if}
+							{#if c.notes}
+								<div class="small notes"><span class="muted">Your notes:</span> {c.notes}</div>
+							{/if}
 						</div>
-						{#if c.completion}
-							<div class="small"><CompletionNote completion={c.completion} /></div>
-						{/if}
-						{#if c.notes}
-							<div class="small notes"><span class="muted">Your notes:</span> {c.notes}</div>
-						{/if}
 					</div>
 					<span class="badge state-{c.state}">{c.state}</span>
 				</li>
@@ -144,6 +148,12 @@
 			justify-content: space-between;
 			align-items: center;
 			gap: 1rem;
+		}
+		.claim {
+			display: flex;
+			align-items: center;
+			gap: var(--space-3);
+			min-inline-size: 0;
 		}
 		.small {
 			font-size: var(--text-sm);
