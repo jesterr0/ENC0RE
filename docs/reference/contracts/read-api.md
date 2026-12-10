@@ -22,6 +22,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 | --- | --- | --- |
 | 401 | `token_required` | No `Authorization: Bearer …` header (a session cookie alone counts as none). `WWW-Authenticate: Bearer`. |
 | 401 | `invalid_token` | An unknown or revoked token, or its member is deactivated. |
+| 403 | `two_factor_setup_required` | The member must enroll in two-factor login before using their token. |
 | 429 | `rate_limited` | Too many wrong tokens or failed logins from this address. `Retry-After` gives the seconds to wait. |
 | 404 | `not_found` | The title is not in the catalog and has no claims. |
 | 404 | `module_disabled` | `/tools` while the group's Tools module is off. |
@@ -30,7 +31,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 
 ### `GET /api/v1/me`
 
-The token's member. `200` means an active member; `401` means not (or no longer).
+The token's member. `200` means an active member with access. Check the authentication errors above for `401` and `403`.
 
 ```json
 {

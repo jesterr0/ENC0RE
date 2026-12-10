@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from enc0re.auth.access import lock_member_access
@@ -86,6 +87,25 @@ def require_user(request: Request, db: Db, session: CurrentSession) -> User:
             },
         )
     return user
+
+
+def lock_live_session(request: Request, db: Db, user: User, session: CurrentSession) -> None:
+    """Serialize sensitive mutations with role changes, password resets and deactivation."""
+    if session is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
+    with db.no_autoflush:
+        lock_member_access(db)
+        live = db.scalar(
+            select(UserSession.id).where(
+                UserSession.id == session.id, UserSession.expires_at > func.now()
+            )
+        )
+        if live is None:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
+        db.refresh(user)
+        if not user.is_active:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
+        require_user(request, db, session)
 
 
 CurrentUser = Annotated[User, Depends(require_user)]

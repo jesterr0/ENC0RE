@@ -6,7 +6,7 @@ accepted by the read API under /api/v1 (web/routes/read_api.py).
 
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from enc0re import activity
@@ -18,7 +18,7 @@ from enc0re.auth.tokens import (
     revoke_token,
 )
 from enc0re.models import ApiToken, User
-from enc0re.web.deps import Admin, CurrentUser, Db
+from enc0re.web.deps import Admin, CurrentSession, CurrentUser, Db, lock_live_session
 
 router = APIRouter(tags=["api tokens"])
 
@@ -52,7 +52,10 @@ def my_tokens(db: Db, user: CurrentUser) -> list[TokenOut]:
 
 
 @router.post("/account/tokens", response_model=TokenCreatedOut, status_code=201)
-def new_token(body: TokenIn, db: Db, user: CurrentUser) -> TokenCreatedOut:
+def new_token(
+    body: TokenIn, db: Db, user: CurrentUser, request: Request, session: CurrentSession
+) -> TokenCreatedOut:
+    lock_live_session(request, db, user, session)
     name = body.name.strip()
     if not name:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Give the token a name.")

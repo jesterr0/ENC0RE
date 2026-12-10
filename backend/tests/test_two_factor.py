@@ -209,6 +209,7 @@ def test_reset_link_asks_for_the_code(client, db, clock):
     path = client.post(f"/api/members/{ann.id}/password-reset", json={}).json()["path"]
     client.cookies.clear()
     client.headers.pop("X-CSRF-Token")
+    previous_challenge = password_step(client, "ann")
     r = client.post(
         f"/api{path.replace('/reset/', '/password-reset/')}",
         json={"password": "a brand new password"},
@@ -217,7 +218,9 @@ def test_reset_link_asks_for_the_code(client, db, clock):
     assert r.status_code == 200, r.text
     assert r.json()["two_factor"] is True
     assert client.get("/api/session").json()["user"] is None
-    r = code_step(client, r.json()["challenge"], totp.code_at(secret, STEP + 1))
+    code = totp.code_at(secret, STEP + 1)
+    assert code_step(client, previous_challenge, code).status_code == 410
+    r = code_step(client, r.json()["challenge"], code)
     assert r.status_code == 200, r.text
 
 

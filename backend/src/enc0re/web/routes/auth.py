@@ -18,7 +18,7 @@ from enc0re.auth.passwords import (
     password_problem,
     verify_password,
 )
-from enc0re.auth.sessions import create_session, end_all_sessions, end_session
+from enc0re.auth.sessions import create_session, end_session
 from enc0re.auth.totp import check_second_factor, create_challenge, find_challenge, setup_required
 from enc0re.avatars import avatar_url
 from enc0re.config import get_config
@@ -30,7 +30,7 @@ from enc0re.tools import acknowledgments as tools_acknowledgments
 from enc0re.tools import enabled as tools_enabled
 from enc0re.tools import outdated_counts
 from enc0re.tracker_requests import any_requests, open_count
-from enc0re.web.deps import CurrentSession, CurrentUser, Db, require_user
+from enc0re.web.deps import CurrentSession, CurrentUser, Db, lock_live_session
 
 router = APIRouter(tags=["auth"])
 
@@ -312,21 +312,7 @@ class ChangePasswordIn(BaseModel):
 def _confirm_account_password(
     request: Request, db: Db, user: User, session: UserSession, password: str
 ) -> None:
-    # A concurrent password reset or access change may have ended this session.
-    # Check it again before flushing any refresh of the session's expiry.
-    with db.no_autoflush:
-        lock_member_access(db)
-        live = db.scalar(
-            select(UserSession.id).where(
-                UserSession.id == session.id, UserSession.expires_at > func.now()
-            )
-        )
-        if live is None:
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
-        db.refresh(user)
-        if not user.is_active:
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
-        require_user(request, db, session)
+    lock_live_session(request, db, user, session)
     limiter = request.app.state.login_limiter
     address = _client(request)
     _check_limit(limiter, address)
@@ -444,7 +430,7 @@ def reset_password(
         raise HTTPException(status.HTTP_410_GONE, LINK_GONE)
     user.password_hash = hash_password(body.password)
     link.used_by_id = user.id
-    end_all_sessions(db, user.id)  # sign out everywhere else
+    end_member_logins(db, user)
     if user.two_factor_enabled:
         # A reset link sets the password; it never stands in for the second factor.
         challenge = create_challenge(db, user)
