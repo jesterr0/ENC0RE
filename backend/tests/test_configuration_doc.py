@@ -1,8 +1,8 @@
 """docs/operating/configuration.md lists every environment variable and instance setting (4.5).
 
-Variables come from the Config model, from direct os.environ reads in the
-code, and from the Compose files and .env.example. Extension settings are
-declared by each extension and must not appear in the core's list.
+Variables come from the Config model, direct environment reads, Docker build
+arguments, the deployment scripts, and Compose and its example configuration.
+Extension settings are declared by each extension.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from enc0re.settings import DEFAULTS
 
 ROOT = Path(__file__).resolve().parents[2]
 DOC = (ROOT / "docs" / "operating" / "configuration.md").read_text("utf-8")
+ENV_READ = re.compile(r"(?:environ(?:\.get\(|\[)|getenv\()\s*[\"'](ENC0RE_[A-Z0-9_]+)")
 # Defaults that depend on where the code runs; the doc explains them in words.
 PATH_DEFAULTS = {"frontend_dir", "media_dir", "docs_dir"}
 
@@ -46,13 +47,14 @@ SETTING_ROWS = rows(section("Instance settings"))
 
 def used_variables() -> set[str]:
     names = {f"ENC0RE_{name.upper()}" for name in Config.model_fields}
-    for folder in ("backend/src", "backend/tests"):
+    for folder in ("backend/src", "backend/tests", "scripts"):
         for path in (ROOT / folder).rglob("*.py"):
-            names |= set(
-                re.findall(r"environ(?:\.get\(|\[)\s*[\"'](ENC0RE_[A-Z0-9_]+)", path.read_text())
-            )
+            names.update(ENV_READ.findall(path.read_text()))
     for name in ("compose.yaml", "deploy/compose.shared-catalog.yaml"):
         names |= set(re.findall(r"\$\{([A-Z][A-Z0-9_]*)", (ROOT / name).read_text()))
+    role_script = (ROOT / "deploy" / "tmdb-readonly-role.sh").read_text()
+    names.update(re.findall(r"\$\{?(ENC0RE_[A-Z0-9_]+)", role_script))
+    names.update(re.findall(r"^ARG (ENC0RE_[A-Z0-9_]+)", (ROOT / "Dockerfile").read_text(), re.M))
     example = (ROOT / ".env.example").read_text()
     names |= set(re.findall(r"^#?\s*([A-Z][A-Z0-9_]*)=", example, re.M))
     return names
@@ -70,6 +72,14 @@ def test_no_unknown_or_extension_variables_documented():
     assert not extension_vars & set(re.findall(r"ENC0RE_[A-Z0-9_]+", DOC))
     # docs/extensions/index.md promises the core never takes the reference adapter's names.
     assert not extension_vars & used_variables()
+
+
+def test_reference_adapter_variables_are_documented():
+    adapter = ROOT / "adapters" / "reference"
+    used = {f["name"] for f in enc0re_reference_adapter.EXTENSION["config"]}
+    for path in (adapter / "src").rglob("*.py"):
+        used.update(ENV_READ.findall(path.read_text()))
+    assert used == set(rows((adapter / "README.md").read_text()))
 
 
 def _env_default(value) -> str:

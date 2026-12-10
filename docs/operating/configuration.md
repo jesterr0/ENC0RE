@@ -10,7 +10,19 @@ Enc0re has three kinds of settings:
 
 ## Environment variables
 
-Booleans accept `true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`. In Compose, `.env` reaches both `web` and `worker`.
+Booleans accept `true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`.
+Compose uses the installation's `.env` for interpolation and passes that
+file to both `web` and `worker`. Its service-level `environment` entries
+take precedence over the file, including the generated
+`ENC0RE_DATABASE_URL`. If you set a Compose interpolation variable in your
+shell, that value takes precedence over the corresponding value in `.env`.
+
+Outside Compose, Core settings and first-run branding seeds are read from
+the process environment and from `.env` in the current working directory.
+Exported variables take precedence. Command-specific variables, build
+metadata and extension settings are read directly from the process
+environment. Export those before starting the command or use the service's
+environment configuration.
 
 ### Core
 
@@ -19,13 +31,13 @@ Read by `web`, `worker` and the `enc0re` command.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `ENC0RE_DATABASE_URL` | `postgresql+psycopg://postgres:postgres@localhost:5432/enc0re` | Enc0re's own PostgreSQL database. Compose sets it from `ENC0RE_DB_PASSWORD`; don't set it in `.env` there. |
-| `ENC0RE_CATALOG_DATABASE_URL` | (empty) | TMDB-Service's PostgreSQL, read-only, e.g. `postgresql+psycopg://enc0re_reader:PASSWORD@tmdb_postgres:5432/tmdb`. Only the worker uses it, to copy the catalog. Empty: no catalog copies; Browse says TMDB-Service is not configured. |
+| `ENC0RE_CATALOG_DATABASE_URL` | (empty) | Read-only PostgreSQL URL for TMDB-Service, used by the worker and `enc0re catalog-refresh`. The web process reads Enc0re's local copy. An empty URL disables catalog copies. |
 | `ENC0RE_SETUP_TOKEN` | (empty) | Operator secret required for browser setup of the first Admin. Empty disables browser setup. |
 | `ENC0RE_SECURE_COOKIES` | `true` | Mark the session cookie `Secure`, so browsers send it over HTTPS only. Set `false` only to test over plain HTTP; logins don't work over HTTP while it is `true`. |
-| `ENC0RE_SESSION_DAYS` | `30` | Days a login lasts. |
+| `ENC0RE_SESSION_DAYS` | `30` | Days a login lasts. Set a whole number of at least 1. |
 | `ENC0RE_SESSION_COOKIE_NAME` | `enc0re_session` | Name of the session cookie. Change it if two installations share a host name (different ports, same name: browsers would mix their cookies). |
 | `ENC0RE_EXTENSIONS` | (empty) | Comma-separated IDs of the extensions to load ([the registration contract](../reference/contracts/extensions.md)). Installed but unlisted extensions are never loaded. `enc0re check` refuses to start when a listed one is missing, incompatible or lacks a required setting. |
-| `ENC0RE_WORKER_POLL_SECONDS` | `15` | Seconds the worker sleeps between rounds (matching, deliveries, expiry, catalog schedule). |
+| `ENC0RE_WORKER_POLL_SECONDS` | `15` | Seconds the worker waits between rounds of matching, deliveries, expiry and scheduled catalog copies. Accepts positive fractional values. |
 | `ENC0RE_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. |
 | `ENC0RE_MEDIA_DIR` | `backend/media` in a checkout; `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files. A persistent volume (`enc0re_media`) in Compose. |
 | `ENC0RE_FRONTEND_DIR` | `frontend/build` in a checkout; `/app/frontend` in the image | The built web UI that `web` serves. Empty: serve the API only. |
@@ -37,21 +49,33 @@ Read by `web`, `worker` and the `enc0re` command.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ENC0RE_FORWARDED_ALLOW_IPS` | `127.0.0.1` | `enc0re web`: addresses of reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted (comma-separated, or `*` for any). They decide the client address in the access log and the scheme of redirects. Behind a proxy in Compose, see [the installation guide](installation.md). |
+| `ENC0RE_FORWARDED_ALLOW_IPS` | `127.0.0.1` | Addresses or CIDR ranges of reverse proxies that `enc0re web` trusts for `X-Forwarded-For` and `X-Forwarded-Proto`. Use a comma-separated list or `*` to trust any sender. These headers affect the client address used for login throttling and the scheme of redirects. See [HTTPS setup](installation.md#5-https-with-a-reverse-proxy). |
 | `ENC0RE_NEW_PASSWORD` | (empty) | `enc0re create-admin NAME` and `enc0re create-manager NAME`: the password, for scripts. Without it the command prompts. |
 
 ### Build metadata
 
-The Docker build sets these values. The version endpoint and site footer use them to identify the running build.
+Pass these as Docker build arguments to include them in the image's
+environment. The version endpoint and site footer use them to identify the
+running build.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `ENC0RE_BUILD_REVISION` | (empty) | Git revision of the source used to build the image. Empty omits revision metadata. |
 | `ENC0RE_BUILD_MODIFIED` | `0` | Set to `1` when the build includes uncommitted source changes. Used when a revision is set. |
 
+The Dockerfile configures uv to compile bytecode (`UV_COMPILE_BYTECODE=1`)
+and copy installed dependencies (`UV_LINK_MODE=copy`). Its project
+environment is `UV_PROJECT_ENVIRONMENT=/opt/venv`, with
+`/opt/venv/bin` first on `PATH`. It uses the image's Python
+(`UV_PYTHON=/usr/local/bin/python3`, `UV_PYTHON_DOWNLOADS=never`).
+
 ### First-run branding
 
-Applied by `enc0re migrate` (which `enc0re web` and `enc0re worker` also run on every start) until someone saves the value under **Settings → Appearance**. The saved value takes precedence on later starts.
+Each seed is applied by `enc0re migrate` when its setting has no stored
+value. Startup runs that same step by default for both `web` and `worker`.
+The seed itself stores the setting. Make later changes under **Settings →
+Appearance**. If you seed images in Compose, mount the files at the same
+paths in both services so either process can apply the seeds on startup.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -83,15 +107,22 @@ Bundled TMDB-Service only (`--profile bundled-catalog`):
 | `ENC0RE_READER_PASSWORD` | (empty) | Password for the read-only `enc0re_reader` role, created on the TMDB database's first start by `deploy/tmdb-readonly-role.sh`. Use the same password in `ENC0RE_CATALOG_DATABASE_URL`. |
 | `TMDB_SERVICE_VERSION` | `1.5.0` | TMDB-Service image tag. 1.5.0 or later stores TMDB's episode groups; with 1.4.0 the catalog copy works but has none. |
 
+The bundled database images receive `POSTGRES_USER`, `POSTGRES_PASSWORD`
+and `POSTGRES_DB` from Compose. The catalog role script uses
+`POSTGRES_USER` and `POSTGRES_DB` from the TMDB database container when run
+manually. Compose also supplies `DATABASE_URI` and `API_ENABLED=false` to
+the bundled TMDB-Service worker. Set the corresponding Compose inputs above
+when using the supplied stack.
+
 ### Development only
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ENC0RE_TEST_ADMIN_URL` | `postgresql://postgres:postgres@localhost:5432/postgres` | The tests connect here to create and drop their `enc0re_test*` databases. |
+| `ENC0RE_TEST_ADMIN_URL` | `postgresql://postgres:postgres@localhost:5432/postgres` | Export a libpq URL to a disposable PostgreSQL server with a superuser login. The backend tests replace `enc0re_test` and `enc0re_test_catalog`. The upgrade check replaces `enc0re_upgrade` and `enc0re_upgrade_catalog` and removes them on exit unless run with `--keep`. |
 
 ## Instance settings
 
-Managers change these in the app, under **Settings**. The configuration tabs are **Group** (Group, Sign-in, Navigation), **Variants** (Release variants, Claims needing review), **Releases** (Release matching, Catalog), **Modules** (Contribution, Tools, Forum, Requests), **Moderation** (Member labels, Blocked titles) and **Appearance** (Branding, Themes and CSS). "Settings → X" below names a card on one of them. A setting that was never saved uses its default, so a later release that changes a default changes it for installations that never touched it (the CHANGELOG says so when that happens). The values are JSON, and `null` means "not set".
+Admins change these in the app under **Settings**. The configuration tabs are **Group** (Group, Sign-in, Navigation), **Variants** (Release variants, Claims needing review), **Releases** (Release matching, Catalog), **Modules** (Contribution, Tools, Forum, Requests), **Moderation** (Member labels, Blocked titles) and **Appearance** (Branding, Themes and CSS). "Settings → X" below names a card on one of them. A setting that was never saved uses its default, so a later release that changes a default changes it for installations that never touched it (the CHANGELOG says so when that happens). The values are JSON, and `null` means "not set".
 
 **Settings → Overview** shows staff the review queues, worker and catalog health, delivery failures, and source activity. **Settings → Jobs** shows task results, and Admins can request a catalog or tracker adapter run there.
 

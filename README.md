@@ -23,34 +23,99 @@ Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Develop
 
-Needs PostgreSQL. The defaults assume `postgres:postgres@localhost:5432`.
+Use Git, [uv](https://docs.astral.sh/uv/), Python 3.12+ (uv selects 3.13
+from `backend/.python-version`), Node 22.17+ and pnpm 11.10.0
+(`frontend/package.json`). The backend needs PostgreSQL and, on Linux,
+the libpq client library when using psycopg without its binary extra.
+CI uses PostgreSQL 18 and Node 26.
+
+Create an empty development database owned by the user in your connection
+URL. With the default local PostgreSQL credentials, for example:
 
 ```sh
-# backend
-cd backend
-uv sync
-uv run pytest                      # creates enc0re_test* databases
-# Put settings in backend/.env (gitignored; see .env.example) or export them:
-#   ENC0RE_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/enc0re_dev
-#   ENC0RE_CATALOG_DATABASE_URL=postgresql+psycopg://user:pw@host:5432/tmdb   # TMDB-Service DB
-#   ENC0RE_SECURE_COOKIES=false
-uv run enc0re migrate             # optional: web and worker also migrate on start
-uv run enc0re catalog-refresh      # or run `uv run enc0re worker`
-uv run enc0re web --port 8080
-uv run enc0re worker               # matching, event delivery, expiry, catalog refresh
-uv run enc0re reparse              # match stored sightings again after a parser fix
-
-# frontend (second terminal)
-cd frontend
-pnpm install
-pnpm dev                           # proxies /api to :8080
+createdb -h localhost -U postgres enc0re_dev
 ```
+
+Install the PostgreSQL client tools for `createdb` and the backup tests.
+The database server must have `pg_trgm` and `unaccent` available and the
+migration user must be able to install them into the database.
+
+Create `backend/.env` with your local settings:
+
+```dotenv
+ENC0RE_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/enc0re_dev
+ENC0RE_SECURE_COOKIES=false
+# Optional read-only TMDB-Service connection for Browse and catalog-backed search
+# ENC0RE_CATALOG_DATABASE_URL=postgresql+psycopg://enc0re_reader:PASSWORD@localhost:5433/tmdb
+```
+
+See the [configuration reference](docs/operating/configuration.md) for
+setting defaults and which variables need to be exported. Run each block
+from the repository root in its own terminal:
+
+```sh
+cd backend
+uv sync --frozen
+uv run enc0re migrate
+uv run enc0re create-admin admin
+uv run enc0re web --host 127.0.0.1 --port 8080
+```
+
+```sh
+cd backend
+uv run enc0re worker
+```
+
+```sh
+cd frontend
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open the URL printed by Vite. It proxies `/api` and `/media` to the backend
+on port 8080. For optional browser setup, see [the install guide](docs/operating/installation.md#7-first-run-setup).
+With a catalog connection configured, the worker copies it on its first
+due round. Use `uv run enc0re catalog-refresh` from `backend/` to copy it
+on demand.
 
 A component's `<style>` rules go inside `@layer components { … }`, so that site, theme and personal CSS win over them (see [docs/operating/theming.md](docs/operating/theming.md#writing-styles-inside-the-app)).
 
-From the backend directory, run `uv run enc0re create-admin admin`, then sign in at the dev server URL. For optional browser setup, see [the install guide](docs/operating/installation.md#7-first-run-setup).
-
 To feed releases in, add a source under **Releases → Sources**, set the group's release tags under **Settings → Releases → Release matching**, and run the reference adapter (see [adapters/reference/README.md](adapters/reference/README.md)).
+
+### Run checks
+
+From `backend/`, run `uv run pytest`. Use a disposable PostgreSQL instance.
+The fixtures replace `enc0re_test` and `enc0re_test_catalog` on the server
+selected by the exported `ENC0RE_TEST_ADMIN_URL`. For the backup integration
+test, put `pg_dump`, `pg_restore` and `tar` on `PATH`. Use PostgreSQL client
+tools that match the server's major version.
+
+From `frontend/`, run `pnpm run check` and `pnpm run build`. The build goes
+to `frontend/build/`, which the backend serves when present at startup.
+Build the published guide from the repository root:
+
+```sh
+uvx --from zensical==0.1.6 zensical build --clean --strict
+```
+
+The guide build goes to `site/`. To serve it from the backend, set
+`ENC0RE_DOCS_PATH=/docs` in `backend/.env` and restart the web process.
+Open the guide at the backend's URL.
+
+The upgrade check exercises two Core wheels and the reference adapter against
+one database and media directory. Run it from the repository root with a
+locally available older Git ref and a disposable PostgreSQL server:
+
+```sh
+uv run --project backend python scripts/upgrade_check.py --from OLD_GIT_REF
+```
+
+It recreates `enc0re_upgrade` and `enc0re_upgrade_catalog` using
+`ENC0RE_TEST_ADMIN_URL`. Pass `--keep` to retain the databases and the
+temporary work directory for inspection.
+
+In CI, `UPGRADE_FROM` in the `upgrade` job selects the old ref. The image
+job computes `RELEASE` from the Git ref and publishes on version tags.
 
 ### Test Core changes with extensions
 
@@ -60,7 +125,14 @@ From the Enc0re repo, pass the directory of your extension test stack:
 ./scripts/rebuild-extension-stack.sh /path/to/test-stack
 ```
 
-The test stack needs a configured `.env` and a Compose build that uses `ENC0RE_IMAGE` for its base. The helper builds Core from your working tree, including uncommitted edits, then builds the extension image and prints the command to start the stack when you’re ready. Run that command from the test stack’s directory so Compose uses the same settings and image tags.
+The test stack needs a configured `.env` and a Compose build that passes
+`ENC0RE_IMAGE` as a build argument to its extension Dockerfile. To use the
+helper's output tag, set the stack's image to `${GROUP_IMAGE}`. The helper
+sets `BUILDX_BUILDER=default`, `ENC0RE_IMAGE=enc0re:local` and
+`GROUP_IMAGE=enc0re-extensions:local` when building. It builds Core from your
+working tree, including uncommitted edits, then builds the extension image
+and prints the command to start the stack. Run that command from the test
+stack's directory.
 
 To build directly from upstream, pass a branch or exact release tag as the second argument:
 

@@ -10,7 +10,7 @@ Consumers and registrations are read inside Enc0re's image, so install the exten
 # Dockerfile.extensions
 # The image your installation runs: a published release, or enc0re:local
 # when you build Enc0re from the checkout (docs/operating/installation.md, step 2).
-ARG ENC0RE_IMAGE=ghcr.io/jesterr0/enc0re:0.2.0
+ARG ENC0RE_IMAGE
 FROM ${ENC0RE_IMAGE}
 USER root
 # Hold every package Enc0re already has at its version, so a clash fails the
@@ -30,10 +30,16 @@ USER enc0re
 services:
   web:
     image: enc0re-local:0.1.0-ext
-    build: {context: ., dockerfile: Dockerfile.extensions}
+    build:
+      context: .
+      dockerfile: Dockerfile.extensions
+      args: {ENC0RE_IMAGE: "${ENC0RE_IMAGE:?set ENC0RE_IMAGE in .env}"}
   worker:
     image: enc0re-local:0.1.0-ext
-    build: {context: ., dockerfile: Dockerfile.extensions}
+    build:
+      context: .
+      dockerfile: Dockerfile.extensions
+      args: {ENC0RE_IMAGE: "${ENC0RE_IMAGE:?set ENC0RE_IMAGE in .env}"}
     volumes:
       - enc0re_ext:/data/ext   # the extension's own files
 
@@ -47,14 +53,21 @@ In `.env`, add the file to `COMPOSE_FILE` (keep any others already there), enabl
 
 ```sh
 COMPOSE_FILE=compose.yaml:compose.extensions.yaml
+ENC0RE_IMAGE=ghcr.io/jesterr0/enc0re:X.Y.Z
 ENC0RE_EXTENSIONS=my-tracker
 MY_TRACKER_API_KEY=...
 MY_TRACKER_STATE_FILE=/data/ext/my-tracker.json
 ```
 
-Then `docker compose build && docker compose up -d`, and check with `docker compose exec web enc0re extensions`. When you upgrade Enc0re, change `ENC0RE_IMAGE` (in `.env` and in `Dockerfile.extensions`) and the image tag, and rebuild ([Upgrading](../operating/upgrading.md)).
+Then `docker compose build && docker compose up -d`, and check with
+`docker compose exec web enc0re extensions`. When you upgrade Enc0re, set
+the new base tag in `ENC0RE_IMAGE` and update the derived image tag in the
+Compose override before rebuilding. [Upgrading](../operating/upgrading.md)
 
-When the base is `enc0re:local`, the build must use Docker's own builder: a `docker-container` buildx builder (`docker buildx ls` marks the current one with `*`) can't see local images and fails with `pull access denied … enc0re:local`. With `compose.extensions.yaml` in `COMPOSE_FILE`, `docker compose build` builds only the derived image, so build the base first:
+For a local source build, set `ENC0RE_IMAGE=enc0re:local` in `.env`. Use
+Docker's default builder so the derived build can see your locally built
+base image. Run the first command from the Core checkout and the second
+from the extension stack directory.
 
 ```sh
 BUILDX_BUILDER=default docker build -t enc0re:local .

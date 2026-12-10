@@ -55,7 +55,7 @@ Set at least:
 
 | Variable | Value |
 | --- | --- |
-| `ENC0RE_DB_PASSWORD` | A long random password, e.g. from `openssl rand -hex 24`. Set it before the first start. |
+| `ENC0RE_DB_PASSWORD` | A long, URL-safe random password, e.g. from `openssl rand -hex 24`. Compose embeds it in the database URL. Set it before the first start. |
 | `ENC0RE_PORT` | `127.0.0.1:8080` when a reverse proxy on this machine serves the site (step 5). A different port per installation. |
 | `ENC0RE_SECURE_COOKIES` | `true` (the default). Only `false` to try it out over plain HTTP on a LAN. |
 | `ENC0RE_CATALOG_DATABASE_URL` | The worker’s read-only catalog connection string. Choose one setup in step 4. |
@@ -76,7 +76,11 @@ Several installations on one machine share one TMDB-Service this way. Taking one
    ```sh
    docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' tmdb_postgres
    ```
-2. Create the read-only role once per TMDB-Service (pick a password; installations can share the role):
+2. Create the read-only role once per TMDB-Service. Generate a URL-safe
+   password with `openssl rand -hex 24` and use it for both the command
+   and the URL in step 3. The script uses the database container's
+   `POSTGRES_USER` and `POSTGRES_DB`. If your container name or DNS alias
+   differs from `tmdb_postgres`, use the actual name in the examples.
    ```sh
    docker exec -i -e ENC0RE_READER_PASSWORD='…' tmdb_postgres sh < deploy/tmdb-readonly-role.sh
    ```
@@ -106,13 +110,20 @@ Compose runs TMDB-Service next to Enc0re with the `bundled-catalog` profile. In 
 
 ```sh
 TMDB_READ_ACCESS_TOKEN=<your TMDB API read access token>
-TMDB_DB_PASSWORD=<random>
-ENC0RE_READER_PASSWORD=<random>
+TMDB_DB_PASSWORD=<random hex password>
+ENC0RE_READER_PASSWORD=<different random hex password>
 ENC0RE_CATALOG_DATABASE_URL=postgresql+psycopg://enc0re_reader:<the same reader password>@tmdb_postgres:5432/tmdb
 COMPOSE_PROFILES=bundled-catalog
 ```
 
-Write the reader password literally in the URL. After step 6, start TMDB-Service's first import once:
+Generate both passwords with `openssl rand -hex 24` and paste the reader
+password directly into the URL. PostgreSQL uses these values to initialize
+the bundled database and reader role on the first start with an empty
+volume. Changing `.env` later needs a matching password change in
+PostgreSQL. For a remote catalog URL, percent-encode any URL-reserved
+characters in an existing password.
+
+After step 6, start TMDB-Service's first import once:
 
 ```sh
 docker compose exec tmdb_service manage_jobs full_sweep --force
@@ -136,7 +147,7 @@ nginx (inside a `server` block that already has `listen 443 ssl` and a certifica
 
 ```nginx
 access_log off;  # invite and reset URLs contain bearer tokens
-client_max_body_size 4m;  # avatars and ingest batches are up to 2 MB
+client_max_body_size 4m;  # supports the largest upload, the sign-in background
 location / {
     proxy_pass http://127.0.0.1:8080;
     proxy_set_header Host $host;
@@ -147,13 +158,17 @@ location / {
 
 Leave Caddy access logging disabled for this site. Disable raw request URL logging at any CDN or upstream proxy as well. Enc0re disables Uvicorn access logs and retains failed-login security events.
 
-Then tell Enc0re to trust the proxy's forwarded headers, so its log shows real client addresses and its redirects use `https`. From inside the container, the proxy's requests come from the Docker network's gateway, not from `127.0.0.1`. When the port is published on `127.0.0.1` only, trusting any sender is safe:
+Set `ENC0RE_FORWARDED_ALLOW_IPS` to the address Enc0re sees for the proxy.
+With a host proxy reaching the published port, this is typically the
+Docker network gateway. After starting the stack in step 6, look up its
+gateway and use that address in `.env`.
 
 ```sh
-ENC0RE_FORWARDED_ALLOW_IPS=*
+docker network inspect <project>_default --format '{{range .IPAM.Config}}{{println .Gateway}}{{end}}'
 ```
 
-Otherwise set it to the gateway's address (`docker network inspect <project>_default`, field `Gateway`), or a range such as `172.16.0.0/12`. The session cookie's `Secure` flag comes from `ENC0RE_SECURE_COOKIES`, not from these headers.
+Run `docker compose up -d` after updating the trusted address. Use
+`ENC0RE_SECURE_COOKIES=true` to mark session cookies Secure.
 
 Get this right before members log in: Enc0re refuses logins from an address after 10 failed attempts in 15 minutes. If it doesn't trust the proxy, every member appears to come from the proxy's address, so one member's typos lock everyone out for a while. Check that the web log (`docker compose logs web`) shows members' real addresses. After 10 failures it logs `login: 10 failed attempts from <address>`.
 
@@ -166,7 +181,28 @@ real_ip_header CF-Connecting-IP;
 
 Caddy: `trusted_proxies` with those ranges and `client_ip_headers CF-Connecting-IP` in its global `servers` options. The ranges change rarely; refresh them now and then.
 
-**A proxy in a Docker container** (such as SWAG) on a shared network: don't publish a port for the proxy. Put Enc0re's `web` service on the proxy's network too (a Compose override with `networks:`), point the proxy at `http://<project>-web-1:8080`, and set `ENC0RE_FORWARDED_ALLOW_IPS` to that network's subnet (`docker network inspect <network> -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}'`).
+**A proxy in a Docker container** can reach Enc0re on a shared Docker
+network. Add this override to `COMPOSE_FILE` and replace
+`existing-proxy-network` with the proxy's network name. This keeps Enc0re
+on its database network and removes the host port mapping.
+
+```yaml
+# compose.proxy.yaml
+services:
+  web:
+    ports: !reset []
+    networks: [default, proxy]
+
+networks:
+  proxy:
+    name: existing-proxy-network
+    external: true
+```
+
+Point the proxy at `http://<project>-web-1:8080`. Set
+`ENC0RE_FORWARDED_ALLOW_IPS` to the proxy's address or a subnet dedicated
+to trusted proxies. Find the subnet with
+`docker network inspect <network> -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}'`.
 
 Enc0re sends its own security headers: no framing by other sites, `nosniff`, `Referrer-Policy: no-referrer`, `no-store` on API responses. The proxy doesn't need to add them. Add `Strict-Transport-Security` at the proxy once HTTPS works.
 
@@ -224,17 +260,27 @@ signs them out, and revokes their API tokens and pending password reset links.
 Re-enabled users must sign in again and create new API tokens as needed.
 The group must keep at least one active Admin.
 
-For browser setup instead, generate a token with `openssl rand -hex 32`, set `ENC0RE_SETUP_TOKEN` in the private `.env` file and recreate the web container. Enter the token on the HTTPS setup page with the group name and Admin credentials. Once a user exists the setup endpoint closes. Clear the token and recreate the container after setup.
+For browser setup, generate a token with `openssl rand -hex 32` and set
+`ENC0RE_SETUP_TOKEN` in the private `.env` file. Apply the change with
+`docker compose up -d` and open `/setup` on the HTTPS site before creating
+any account. Enter the token, group name and Admin credentials. Once a user
+exists the setup endpoint closes. Clear the token and run
+`docker compose up -d` again after setup.
 
 After setup, use **Members** to promote an existing account to Admin. Invite links can create Members or Managers. Managers handle member onboarding, claims, releases, tools, and forum moderation, including categories. Admins control staff access, account recovery, instance settings, source credentials, and manual job runs.
 
 ## 8. First catalog copy
 
-The worker copies the catalog in its first round after start (about 20 seconds for 1.2 million titles), then every 6 hours. The worker's log shows `catalog refreshed`. **Settings → Releases → Catalog** shows the last copy and its counts, has **Copy now**, and sets the interval. If the copy fails, the error is shown there and in the worker log, and the worker retries within 30 minutes.
+On a new installation with a catalog URL, the worker attempts its first
+copy on startup and schedules subsequent copies every 6 hours by default.
+The worker's log shows `catalog refreshed`. **Settings → Releases →
+Catalog** shows the last copy and its counts, has **Copy now**, and sets
+the interval. If the copy fails, the error appears there and in the worker
+log. The next attempt becomes due 30 minutes after the error.
 
 ## 9. Set up the group
 
-1. **Settings → Group**: what members can claim, claim limits and lifetime.
+1. In **Settings → Group**, set the group name if you used the CLI for setup, then choose what members can claim, claim limits and lifetime.
 2. **Settings → Variants → Release variants**: the variants your group releases (resolution, dynamic range…).
 3. **Settings → Releases → Release matching**: your group's release tags. Until they are set, every sighting waits in review.
 4. **Members**: invite members.

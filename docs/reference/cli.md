@@ -23,7 +23,7 @@
 
 | Command | What it does |
 | --- | --- |
-| `enc0re create-admin NAME` | Create an Admin account. Prompts for the password twice (or reads `ENC0RE_NEW_PASSWORD`). |
+| `enc0re create-admin NAME` | Create an Admin account. Reads the exported `ENC0RE_NEW_PASSWORD` or prompts once for the password. |
 | `enc0re create-manager NAME` | Create a Manager — or, on an empty database, the first Admin. Same password handling. |
 | `enc0re promote-admin NAME` | Promote an existing active account to Admin. |
 | `enc0re disable-user NAME` | Deactivate an account and revoke its access (sessions and API tokens). Refuses to deactivate the group's last active Admin. |

@@ -20,6 +20,12 @@ It uses the Python standard library only and imports nothing from the core. Use 
 
 It maps each tracker item onto a sighting, posts batches (`--batch-size`, default 100), and sends the last item id as the checkpoint. A second run resumes after the checkpoint. `--replay` sends everything again; the core ignores unchanged items.
 
+| Environment variable | Default | Used by |
+| --- | --- | --- |
+| `ENC0RE_URL` | `http://localhost:8080` | Source CLI. Override it with `--url`. |
+| `ENC0RE_SOURCE_TOKEN` | Required | Source CLI. Use the token for the registered release source. |
+| `ENC0RE_REFERENCE_EVENTS_FILE` | Required for the enabled extension | Completion consumer. Use a writable file path in the worker's environment and persist its parent directory across worker replacements. |
+
 ## Completion consumer
 
 Install the package into the core's environment, then enable the extension by its ID and set its file:
