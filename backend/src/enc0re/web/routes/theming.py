@@ -28,7 +28,7 @@ from enc0re.theming import (
     stylesheet,
     themes,
 )
-from enc0re.web.deps import Admin, CurrentUser, Db
+from enc0re.web.deps import Admin, CurrentUser, Db, current_session
 
 router = APIRouter(tags=["theming"])
 # Outside /api: no CSRF check, no session needed.
@@ -312,16 +312,26 @@ def update_appearance(body: AppearancePatch, db: Db, user: CurrentUser) -> Appea
 
 
 @media_router.get("/media/css/{name}")
-def css_file(name: str, db: Db) -> Response:
+def css_file(name: str, request: Request, db: Db) -> Response:
+    personal = name.startswith("user-")
+    if personal:
+        session = current_session(request, db)
+        if session is None or not name.startswith(f"user-{session.user_id}-"):
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND, headers={"Cache-Control": "private, no-store"}
+            )
     text = stylesheet(db, name)
+    cache = "private, no-store" if personal else "public, max-age=31536000, immutable"
     if text is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND)
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, headers={"Cache-Control": cache} if personal else None
+        )
     return Response(
         text,
         media_type="text/css; charset=utf-8",
         headers={
             # The name carries the hash of the text, so a URL never changes meaning.
-            "Cache-Control": "public, max-age=31536000, immutable",
+            "Cache-Control": cache,
             "X-Content-Type-Options": "nosniff",
         },
     )

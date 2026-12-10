@@ -12,6 +12,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Password resets invalidate pending two-factor challenges. Personal API tokens respect required two-factor enrollment, and credential issuance rechecks the initiating browser session before writing.
 - Adapter writes recheck source authorization under a transaction lock. Automatic matching respects source disablement and trust changes, and material edits to unfinished sightings clear prior manager approval.
 - HTTP request bodies and variant matching are bounded. Catalog status keeps database diagnostics out of member-facing responses.
+- Personal stylesheets require the owner's session. After sign-in, redirects stay on the site, and the reference adapter rejects redirects from its configured ingest endpoint.
 
 ## [0.2.3] - 2026-12-10
 

@@ -29,6 +29,13 @@ from typing import Any
 from enc0re_reference_adapter import CONTRACT
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A source credential belongs to the configured core endpoint."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class CoreError(Exception):
     def __init__(self, status: int, body: Any):
         detail = body.get("detail") if isinstance(body, dict) else None
@@ -60,7 +67,8 @@ class Core:
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as res:
+            opener = urllib.request.build_opener(NoRedirect())
+            with opener.open(req, timeout=self.timeout) as res:
                 return json.load(res)
         except urllib.error.HTTPError as exc:
             try:

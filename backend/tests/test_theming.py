@@ -1,6 +1,7 @@
 """Step 7.1: the CSS checker, themes, site and personal CSS, assets, stylesheet serving."""
 
 import pytest
+from fastapi.testclient import TestClient
 
 from enc0re.config import get_config
 from enc0re.css import CssRejected, check_css, palette_css
@@ -198,7 +199,11 @@ def test_member_appearance(client, db, manager):
     assert r.json()["custom_css"] == "h1{color:red}"
     session = client.get("/api/session").json()["appearance"]
     assert session["theme_id"] == forest["id"] and session["color_scheme"] == "light"
-    assert client.get(session["css_url"]).text == "h1{color:red}"
+    css = client.get(session["css_url"])
+    assert css.text == "h1{color:red}"
+    assert css.headers["cache-control"] == "private, no-store"
+    with TestClient(client.app) as visitor:
+        assert visitor.get(session["css_url"]).status_code == 404
 
     assert client.patch("/api/account/appearance", json={"theme_id": 999}).status_code == 404
     assert client.patch("/api/account/appearance", json={"color_scheme": "blue"}).status_code == 422
