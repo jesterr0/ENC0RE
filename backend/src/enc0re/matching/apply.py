@@ -124,7 +124,7 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
             sighting=sighting,
         )
         if claim is None:
-            # Completed, cancelled, or expired since decide() looked.
+            # Closed or changed to a different unit since decide() looked.
             decision.reason = "claim_closed"
 
     sighting.match_status = decision.status

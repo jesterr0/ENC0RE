@@ -444,6 +444,10 @@ def test_claim_detail_shows_what_completed_it(db, client, claim_id):
     sid = sighting(db, source(db))
     process_sighting(db, sid)
     db.commit()
+    current_sighting = db.get(Sighting, sid)
+    current_sighting.url = "https://tracker.example/t/corrected"
+    current_sighting.published_at += timedelta(days=1)
+    db.commit()
     login(client, "ann")
     body = client.get(f"/api/claims/{claim_id}").json()
     published = datetime.fromisoformat(body["completion"].pop("published_at"))

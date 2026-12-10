@@ -24,6 +24,7 @@ from enc0re.claiming import (
     extend_claim,
     renew_claim,
 )
+from enc0re.event_types import CLAIM_COMPLETED
 from enc0re.models import (
     CatalogEpisodeGroupPart,
     CatalogGenre,
@@ -31,6 +32,7 @@ from enc0re.models import (
     CatalogTitleGenre,
     Claim,
     ClaimEvent,
+    OutboxEvent,
     Release,
     ReleaseSource,
     Sighting,
@@ -236,10 +238,15 @@ def _completions(db: Db, claims: list[Claim]) -> dict[int, CompletionOut]:
             Sighting.source_item_id,
             Sighting.published_at,
             Sighting.url,
+            OutboxEvent.payload["sighting"].label("snapshot"),
         )
         .outerjoin(Release, Release.id == Claim.completed_release_id)
         .outerjoin(Sighting, Sighting.id == Claim.completed_sighting_id)
         .outerjoin(ReleaseSource, ReleaseSource.id == Sighting.source_id)
+        .outerjoin(
+            OutboxEvent,
+            (OutboxEvent.claim_id == Claim.id) & (OutboxEvent.type == CLAIM_COMPLETED),
+        )
         .where(Claim.id.in_([c.id for c in claims]))
     ).all()
     return {
@@ -249,8 +256,8 @@ def _completions(db: Db, claims: list[Claim]) -> dict[int, CompletionOut]:
             release_name=r.name,
             source=r.label,
             source_item_id=r.source_item_id,
-            published_at=r.published_at,
-            url=r.url,
+            published_at=(r.snapshot or {}).get("published_at", r.published_at),
+            url=(r.snapshot or {}).get("url", r.url),
         )
         for r in rows
     }

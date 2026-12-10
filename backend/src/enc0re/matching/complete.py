@@ -77,6 +77,12 @@ def complete_claim(
     )
     if claim is None or claim.state != "active":
         return None
+    if mode == "automatic" and (
+        release is None
+        or (claim.media_type, claim.tmdb_id, claim.season_number, claim.variant_key)
+        != (release.media_type, release.tmdb_id, release.season_number, release.variant_key)
+    ):
+        return None
     claim.state = "completed"
     claim.closed_at = func.now()
     claim.closed_by_id = actor.id if actor else None

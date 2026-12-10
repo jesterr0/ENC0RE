@@ -253,7 +253,9 @@ def _require_sighting_revision(sighting: Sighting, updated_at: datetime | None) 
 
 
 @router.post("/sightings/{sighting_id}/confirm", response_model=SightingOut)
-def confirm(sighting_id: int, body: ConfirmIn, db: Db, manager: Manager) -> SightingOut:
+def confirm(
+    sighting_id: int, db: Db, manager: Manager, body: ConfirmIn | None = None
+) -> SightingOut:
     """Vouch for a sighting (from a review-mode source), then match it again at once.
 
     It is matched as if its source were trusted: the release is recorded, and an
@@ -263,7 +265,7 @@ def confirm(sighting_id: int, body: ConfirmIn, db: Db, manager: Manager) -> Sigh
     if s.match_reason == "completed":
         raise ClaimError(409, "completed", "This sighting completed a claim.")
     _not_withdrawn(s)
-    _require_sighting_revision(s, body.updated_at)
+    _require_sighting_revision(s, body.updated_at if body else None)
     if s.confirmed_at is None:
         s.confirmed_at = func.now()
         s.confirmed_by = manager.id
