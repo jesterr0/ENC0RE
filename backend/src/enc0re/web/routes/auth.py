@@ -235,7 +235,10 @@ def login(body: LoginIn, request: Request, db: Db, response: Response) -> MeOut 
     limiter = request.app.state.login_limiter
     address = _client(request)
     _check_limit(limiter, address)
-    user = db.scalar(select(User).where(func.lower(User.username) == body.username.lower()))
+    # A cookie on a login request may have scheduled a session renewal.
+    # Wait until after the account lock before writing it.
+    with db.no_autoflush:
+        user = db.scalar(select(User).where(func.lower(User.username) == body.username.lower()))
     verified_hash = user.password_hash if user else None
     ok = verify_password(verified_hash, body.password)
     if not ok or user is None or not user.is_active:

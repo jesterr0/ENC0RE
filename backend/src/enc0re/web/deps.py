@@ -91,15 +91,15 @@ def require_user(request: Request, db: Db, session: CurrentSession) -> User:
 
 
 def lock_live_session(request: Request, db: Db, user: User, session: CurrentSession) -> None:
-    """Serialize sensitive mutations with role changes, password resets and deactivation."""
+    """Serialize sensitive mutations with account and session revocation."""
     if session is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
     with db.no_autoflush:
         lock_member_access(db)
         live = db.scalar(
-            select(UserSession.id).where(
-                UserSession.id == session.id, UserSession.expires_at > func.clock_timestamp()
-            )
+            select(UserSession.id)
+            .where(UserSession.id == session.id, UserSession.expires_at > func.clock_timestamp())
+            .with_for_update(key_share=True)
         )
         if live is None:
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")

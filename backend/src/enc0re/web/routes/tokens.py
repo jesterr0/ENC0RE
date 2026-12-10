@@ -18,7 +18,7 @@ from enc0re.auth.tokens import (
     revoke_token,
 )
 from enc0re.models import ApiToken, User
-from enc0re.web.deps import Admin, CurrentSession, CurrentUser, Db, lock_live_session
+from enc0re.web.deps import Admin, CurrentSession, CurrentUser, Db, lock_live_session, require_admin
 
 router = APIRouter(tags=["api tokens"])
 
@@ -85,7 +85,11 @@ def member_tokens(user_id: int, db: Db, _manager: Admin) -> list[TokenOut]:
 
 
 @router.delete("/members/{user_id}/tokens/{token_id}", status_code=204)
-def delete_member_token(user_id: int, token_id: int, db: Db, manager: Admin) -> None:
+def delete_member_token(
+    user_id: int, token_id: int, db: Db, manager: Admin, request: Request, session: CurrentSession
+) -> None:
+    lock_live_session(request, db, manager, session)
+    require_admin(manager)
     token = db.get(ApiToken, token_id)
     name = token.name if token is not None else None
     if not revoke_token(db, user_id, token_id):

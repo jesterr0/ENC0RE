@@ -91,7 +91,7 @@ Read by `compose.yaml` and `deploy/compose.shared-catalog.yaml`, not by Enc0re i
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `ENC0RE_DB_PASSWORD` | (required) | Password of the bundled `db` service's `enc0re` user. Set it before the first start; changing it later needs `ALTER USER` in the database too. |
-| `ENC0RE_PORT` | `8080` | Host port for the web UI. `127.0.0.1:8080` publishes it on the loopback interface only, for a reverse proxy on the same machine. |
+| `ENC0RE_PORT` | `127.0.0.1:8080` | Host address and port for the web UI. The default binds only to loopback for a host proxy. For a container proxy, use the [proxy network override](installation.md#5-https-with-a-reverse-proxy) to remove the host port mapping. |
 | `ENC0RE_IMAGE` | `enc0re:local` | Image for `web` and `worker`. Set `ghcr.io/jesterr0/enc0re:X.Y.Z` to run a published release instead of building. |
 | `ENC0RE_CATALOG_NETWORK` | (required with the shared-catalog file) | The existing Docker network of a TMDB-Service stack the worker joins. |
 | `COMPOSE_FILE` | `compose.yaml` | Compose's own variable. `compose.yaml:deploy/compose.shared-catalog.yaml` turns on the shared TMDB-Service setup. |

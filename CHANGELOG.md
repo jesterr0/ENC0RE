@@ -9,7 +9,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ## [Unreleased]
 
 ### Security
-- Password resets invalidate pending two-factor challenges. Personal API tokens respect required two-factor enrollment, and credential issuance rechecks the initiating browser session before writing.
+- Password resets invalidate pending two-factor challenges. Personal API tokens respect required two-factor enrollment, and credential changes recheck the initiating browser session before writing.
 - Adapter writes recheck source authorization under a transaction lock. Automatic matching respects source disablement and trust changes, and material edits to unfinished sightings clear prior manager approval. Review actions reject withdrawn sightings and sightings that changed after they were opened, and automatic completion rechecks the claim’s work under lock. Claim history preserves the URL and publication time recorded at completion.
 - HTTP request bodies, variant matching, and each member’s hidden suggestions are bounded. Catalog status keeps database diagnostics out of member-facing responses.
 - Personal stylesheets require the owner's session. Avatar replacement reclaims unreferenced files after the database commit. After sign-in, redirects stay on the site, and the reference adapter rejects redirects from its configured ingest endpoint.
