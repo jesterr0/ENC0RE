@@ -10,6 +10,7 @@ from enc0re import cli
 from enc0re.auth import totp
 from enc0re.models import ActivityEntry, LoginChallenge, RecoveryCode, User, UserSession
 from enc0re.settings import set_setting
+from enc0re.web.security import FailureLimiter
 from tests.conftest import PASSWORD, login, make_user
 
 ANON = {"X-CSRF-Token": "anonymous"}
@@ -258,6 +259,28 @@ def test_turn_off_and_new_codes(client, db, clock):
     assert db.scalar(select(func.count()).select_from(RecoveryCode)) == 0
     client.cookies.clear()
     assert login(client, "ann")["two_factor_enabled"] is False
+
+
+def test_factor_attempt_limit_applies_across_account_settings(client, db, clock):
+    make_user(db, "ann")
+    login(client, "ann")
+    secret, _ = enable(client, clock)
+    client.app.state.login_limiter = FailureLimiter(1, 900)
+
+    rejected = client.post(
+        "/api/account/two-factor/recovery-codes",
+        json={"password": PASSWORD, "code": "not-a-code"},
+    )
+    assert rejected.status_code == 403
+
+    locked = client.request(
+        "DELETE",
+        "/api/account/two-factor",
+        json={"password": PASSWORD, "code": totp.code_at(secret, STEP + 1)},
+    )
+    assert locked.status_code == 429
+    assert int(locked.headers["Retry-After"]) > 0
+    assert client.get("/api/account/two-factor").json()["enabled"] is True
 
 
 # ---------------------------------------------------------------- manager reset

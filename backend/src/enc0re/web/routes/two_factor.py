@@ -15,6 +15,7 @@ from enc0re.auth.sessions import end_all_sessions, end_other_sessions
 from enc0re.models import User
 from enc0re.settings import get_setting
 from enc0re.web.deps import Admin, CurrentSession, CurrentUser, Db, lock_live_session, require_admin
+from enc0re.web.security import FailureLimiter
 
 router = APIRouter(tags=["two-factor"])
 
@@ -78,14 +79,29 @@ def _check_password(request: Request, user: User, password: str) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "That password isn't right.")
 
 
-def _check_factor(db: Db, user: User, code: str, *, recovery: bool) -> None:
+def _factor_attempt(request: Request, user: User) -> tuple[FailureLimiter, str]:
+    limiter = request.app.state.login_limiter
+    key = f"two-factor-maintenance:{user.id}"
+    if (wait := limiter.retry_after(key)) is not None:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many verification attempts. Try again later.",
+            headers={"Retry-After": str(wait)},
+        )
+    return limiter, key
+
+
+def _check_factor(request: Request, db: Db, user: User, code: str, *, recovery: bool) -> None:
+    limiter, key = _factor_attempt(request, user)
     ok = (
         totp.check_second_factor(db, user, code)
         if recovery
         else totp.is_code(code) and totp.check_code(db, user, code)
     )
     if not ok:
+        limiter.fail(key)
         raise HTTPException(status.HTTP_403_FORBIDDEN, "That code isn't right.")
+    limiter.clear(key)
 
 
 @router.get("/account/two-factor", response_model=TwoFactorOut)
@@ -119,12 +135,15 @@ def confirm_two_factor(
         raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is already on.")
     if user.totp_pending_secret is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Start the setup again.")
+    limiter, key = _factor_attempt(request, user)
     step = totp.matching_step(user.totp_pending_secret, body.code, None)
     if step is None:
+        limiter.fail(key)
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "That code doesn't match. Check the time on your device and try the newest code.",
         )
+    limiter.clear(key)
     codes = totp.turn_on(db, user, step)
     end_other_sessions(db, user.id, session.id)
     db.commit()
@@ -140,7 +159,7 @@ def renew_recovery_codes(
     if not user.two_factor_enabled:
         raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is off.")
     _check_password(request, user, body.password)
-    _check_factor(db, user, body.code, recovery=False)
+    _check_factor(request, db, user, body.code, recovery=False)
     codes = totp.new_recovery_codes(db, user)
     db.commit()
     return RecoveryCodesOut(recovery_codes=codes, status=_status(db, user))
@@ -158,7 +177,7 @@ def turn_off_two_factor(
             status.HTTP_409_CONFLICT, "The group requires two-factor login for your account."
         )
     _check_password(request, user, body.password)
-    _check_factor(db, user, body.code, recovery=True)
+    _check_factor(request, db, user, body.code, recovery=True)
     totp.turn_off(db, user)
     db.commit()
     return _status(db, user)
