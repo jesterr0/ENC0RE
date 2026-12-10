@@ -196,7 +196,12 @@
 		if (!session.info?.user) return;
 		try {
 			const saved = await api.updateAppearance({ color_scheme: override });
-			setAppearance({ theme_id: saved.theme_id, color_scheme: saved.color_scheme, css_url: saved.css_url });
+			setAppearance({
+				theme_id: saved.theme_id,
+				color_scheme: saved.color_scheme,
+				css_url: saved.css_url,
+				seasonal_effects: saved.seasonal_effects
+			});
 		} catch {
 			// Not saved to the account; this browser still shows the switch.
 		}

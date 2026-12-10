@@ -15,6 +15,7 @@ from enc0re.branding import (
     store_image,
 )
 from enc0re.settings import set_setting
+from enc0re.theming import Seasonal
 from enc0re.web.deps import Admin, Db
 
 router = APIRouter(tags=["branding"])
@@ -36,6 +37,7 @@ class BrandingOut(BaseModel):
     default_theme_id: int | None
     site_css_url: str | None
     personal_css: bool
+    seasonal: Seasonal
 
 
 class BrandingPatch(BaseModel):

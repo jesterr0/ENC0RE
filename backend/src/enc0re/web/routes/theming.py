@@ -17,6 +17,7 @@ from enc0re.theming import (
     DEFAULT_THEME_NAME,
     MAX_ASSET_BYTES,
     AssetRejected,
+    Seasonal,
     appearance,
     asset_list,
     default_theme_id,
@@ -72,6 +73,7 @@ class ThemingOut(BaseModel):
     site_css: str
     personal_css: bool
     default_theme_id: int | None
+    seasonal: Seasonal
     themes: list[ThemeOut]
     assets: list[AssetOut]
 
@@ -81,6 +83,7 @@ class ThemingPatch(BaseModel):
     personal_css: bool | None = None
     # null picks the built-in theme.
     default_theme_id: int | None = None
+    seasonal: Seasonal | None = None
 
 
 class ThemeIn(BaseModel):
@@ -106,6 +109,7 @@ def _theming(db: Db) -> ThemingOut:
         site_css=site_text(db),
         personal_css=personal_enabled(db),
         default_theme_id=default_theme_id(db),
+        seasonal=get_setting(db, "branding.seasonal"),
         themes=[_theme_out(t) for t in themes(db)],
         assets=[AssetOut(**a) for a in asset_list(db)],
     )
@@ -137,7 +141,12 @@ def get_theming(db: Db, _manager: Admin) -> ThemingOut:
 
 @router.patch("/theming", response_model=ThemingOut)
 def update_theming(body: ThemingPatch, db: Db, manager: Admin) -> ThemingOut:
-    keys = ("branding.site_css", "branding.personal_css", "branding.default_theme")
+    keys = (
+        "branding.site_css",
+        "branding.personal_css",
+        "branding.default_theme",
+        "branding.seasonal",
+    )
     with activity.watch_settings(
         db, manager, "settings.theming", keys, long=("branding.site_css",)
     ):
@@ -152,6 +161,8 @@ def _apply_theming(body: ThemingPatch, db: Db, manager: Admin) -> None:
         set_setting(db, "branding.site_css", _css(body.site_css), actor_id=manager.id)
     if "personal_css" in fields and body.personal_css is not None:
         set_setting(db, "branding.personal_css", body.personal_css, actor_id=manager.id)
+    if body.seasonal is not None:
+        set_setting(db, "branding.seasonal", body.seasonal, actor_id=manager.id)
     if "default_theme_id" in fields:
         if body.default_theme_id is not None:
             _get_theme(db, body.default_theme_id)
@@ -254,6 +265,7 @@ class AppearanceOut(BaseModel):
     custom_css: str
     css_url: str | None
     personal_css: bool
+    seasonal_effects: bool
 
 
 class AppearancePatch(BaseModel):
@@ -261,6 +273,7 @@ class AppearancePatch(BaseModel):
     theme_id: int | None = None
     color_scheme: Literal["dark", "light"] | None = None
     custom_css: str | None = None
+    seasonal_effects: bool | None = None
 
 
 def _appearance(db: Db, user) -> AppearanceOut:
@@ -284,6 +297,8 @@ def update_appearance(body: AppearancePatch, db: Db, user: CurrentUser) -> Appea
         user.theme_id = None if body.theme_id == BUILTIN_THEME else body.theme_id
     if "color_scheme" in fields:
         user.color_scheme = body.color_scheme
+    if body.seasonal_effects is not None:
+        user.seasonal_effects = body.seasonal_effects
     if "custom_css" in fields:
         css = _css(body.custom_css)
         if css and not personal_enabled(db):

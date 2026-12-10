@@ -55,13 +55,23 @@
 		await feedback.run(async () => {
 			a = await api.updateAppearance(patch);
 			settings = a;
-			setAppearance({ theme_id: a.theme_id, color_scheme: a.color_scheme, css_url: a.css_url });
+			setAppearance({
+				theme_id: a.theme_id,
+				color_scheme: a.color_scheme,
+				css_url: a.css_url,
+				seasonal_effects: a.seasonal_effects
+			});
 		}, message);
 		return a as AppearanceSettings | null;
 	}
 
 	function setTheme(value: string) {
 		save({ theme_id: value ? Number(value) : null }, 'Theme saved.');
+	}
+
+	function setSeasonal(event: Event) {
+		const on = (event.currentTarget as HTMLInputElement).checked;
+		save({ seasonal_effects: on }, on ? 'Seasonal effects are on.' : 'Seasonal effects are off for you.');
 	}
 
 	function setScheme(value: '' | 'dark' | 'light') {
@@ -204,6 +214,12 @@
 					<small id="scheme-hint" class="muted">The sun and moon button in the header changes this too.</small>
 				</div>
 			</div>
+			{#if brand.info.seasonal !== 'off'}
+				<label class="check">
+					<input type="checkbox" checked={settings.seasonal_effects} onchange={setSeasonal} />
+					Show seasonal effects, like snow
+				</label>
+			{/if}
 			<FeedbackLine {feedback} at="appearance" />
 		</section>
 
@@ -291,6 +307,11 @@
 
 <style>
 	@layer components {
+		.check {
+			display: flex;
+			align-items: center;
+			gap: var(--space-2);
+		}
 		main {
 			--page-width: 48rem;
 			display: grid;

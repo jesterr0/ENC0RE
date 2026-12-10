@@ -41,7 +41,12 @@ export interface Appearance {
 	color_scheme: 'dark' | 'light' | null;
 	/** Personal CSS stylesheet, or null when there is none or it is turned off. */
 	css_url: string | null;
+	/** false: this member turned the site's seasonal effects off. */
+	seasonal_effects: boolean;
 }
+
+/** Site-wide seasonal effects: "auto" snows from December 1 to January 1. */
+export type Seasonal = 'off' | 'snow' | 'auto';
 
 export interface SessionInfo {
 	user: User | null;
@@ -974,6 +979,7 @@ export interface Branding {
 	site_css_url: string | null;
 	/** Whether members may add personal CSS. */
 	personal_css: boolean;
+	seasonal: Seasonal;
 }
 
 export interface ThemeChoice {
@@ -1001,6 +1007,7 @@ export interface Theming {
 	site_css: string;
 	personal_css: boolean;
 	default_theme_id: number | null;
+	seasonal: Seasonal;
 	themes: Theme[];
 	assets: Asset[];
 }
@@ -1700,7 +1707,12 @@ export const api = {
 	deleteBrandingImage: (kind: 'logo' | 'favicon') =>
 		request<Branding>('DELETE', `/branding/${kind}`),
 	theming: () => request<Theming>('GET', '/theming'),
-	updateTheming: (patch: { site_css?: string; personal_css?: boolean; default_theme_id?: number | null }) =>
+	updateTheming: (patch: {
+		site_css?: string;
+		personal_css?: boolean;
+		default_theme_id?: number | null;
+		seasonal?: Seasonal;
+	}) =>
 		request<Theming>('PATCH', '/theming', patch),
 	createTheme: (body: { name: string; palette?: Palette; css?: string }) =>
 		request<Theme>('POST', '/theming/themes', body),
@@ -1712,7 +1724,7 @@ export const api = {
 	uploadAsset,
 	deleteAsset: (file: string) => request<void>('DELETE', `/theming/assets/${encodeURIComponent(file)}`),
 	appearance: () => request<AppearanceSettings>('GET', '/account/appearance'),
-	updateAppearance: (patch: Partial<Pick<AppearanceSettings, 'theme_id' | 'color_scheme' | 'custom_css'>>) =>
+	updateAppearance: (patch: Partial<Pick<AppearanceSettings, 'theme_id' | 'color_scheme' | 'custom_css' | 'seasonal_effects'>>) =>
 		request<AppearanceSettings>('PATCH', '/account/appearance', patch),
 	myClaims: () => request<ClaimInfo[]>('GET', '/me/claims'),
 	activeClaims: () => request<ClaimInfo[]>('GET', '/claims/active'),

@@ -111,6 +111,7 @@ Managers change these in the app, under **Settings**. The configuration tabs are
 | `branding.default_theme` | `null` | **Settings → Themes and CSS**, "Default theme" | ID of the theme visitors get. `null`: the built-in "Default". |
 | `branding.site_css` | `""` | **Settings → Themes and CSS**, "Site CSS" | CSS for every page, under the limits in [theming](theming.md). |
 | `branding.personal_css` | `true` | **Settings → Themes and CSS** | Whether members may add personal CSS on their Account page (only they see it). |
+| `branding.seasonal` | `"off"` | **Settings → Themes and CSS**, "Seasonal effects" | `off`, `snow` (falling snow on every page, sign-in included), or `auto` (snow from December 1 to January 1, by each visitor's own date). Members can turn it off on **Account**; nobody whose device asks for reduced motion sees it. |
 | `branding.assets` | `[]` | **Settings → Themes and CSS**, "Files for CSS" | Uploaded fonts and images that CSS may reference (`/media/asset-…`). |
 | `contribution.enabled` | `false` | **Settings → Contribution**, "Track contribution" | The contribution module (decision 0004). Off: its page, navigation and endpoints are hidden and blocked; entries are kept. |
 | `contribution.window_days` | `42` | **Settings → Contribution**, "Points count for (days)" | Points count toward a member's active total for this many days, then fall off. Applies to everyone at once. |

@@ -4,7 +4,7 @@
 	// browser only (lib/sheets.ts); saving publishes them. CSS is previewed only
 	// after the server's check accepts it, so a preview never loads other sites.
 	import { onMount } from 'svelte';
-	import { api, type Palette, type Theming } from './api.ts';
+	import { api, type Palette, type Seasonal, type Theming } from './api.ts';
 	import { applyBranding, brand, loadBranding } from './branding.svelte.ts';
 	import PaletteEditor from './PaletteEditor.svelte';
 	import { emptyPalette } from './palette.ts';
@@ -141,6 +141,20 @@
 		}, 'Default theme saved.');
 	}
 
+	const SEASONAL_SAVED: Record<Seasonal, string> = {
+		off: 'Seasonal effects are off.',
+		snow: 'It snows for everyone who hasn’t turned it off.',
+		auto: 'It snows from December 1 to January 1.'
+	};
+
+	function setSeasonal(value: string) {
+		const seasonal = value as Seasonal;
+		run(async () => {
+			theming = await api.updateTheming({ seasonal });
+			await loadBranding();
+		}, SEASONAL_SAVED[seasonal], 'seasonal');
+	}
+
 	async function previewSiteCss() {
 		siteCssProblem = await problemWith(siteCss);
 		if (!siteCssProblem) {
@@ -215,6 +229,20 @@
 				]} />
 			<small id="default-theme-hint" class="muted">What visitors and members see until they pick another theme.</small>
 			<FeedbackLine {feedback} at="default" />
+		</div>
+
+		<div class="field" data-feedback="seasonal">
+			<label for="seasonal">Seasonal effects</label>
+			<Select id="seasonal" value={theming.seasonal} onchange={setSeasonal} aria-describedby="seasonal-hint" options={[
+				{ value: 'off', label: 'Off' },
+				{ value: 'auto', label: 'Snow from December 1 to January 1' },
+				{ value: 'snow', label: 'Snow now' }
+			]} />
+			<small id="seasonal-hint" class="muted">
+				Falling snow over every page, the sign-in page included. Members can turn it off on their Account page;
+				it never shows to people who ask their device for reduced motion.
+			</small>
+			<FeedbackLine {feedback} at="seasonal" />
 		</div>
 
 		<div class="stack" data-feedback="themes">

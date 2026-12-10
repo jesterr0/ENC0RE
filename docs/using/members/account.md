@@ -6,6 +6,7 @@ Your account page (`/account`) holds everything personal: avatar, appearance, tw
 
 - **Avatar**: upload your own; shown next to your username wherever members appear.
 - **Theme and color scheme**: pick the site theme and light/dark.
+- **Seasonal effects**: when the group turns on snow, untick **Show seasonal effects, like snow** to hide it for yourself, on every device. Snow never shows if your device asks for reduced motion.
 - **Personal CSS**: your own stylesheet, on top of the group's — within the limits the group's [theming policy](../../operating/theming.md) sets.
 
 ## Two-factor login

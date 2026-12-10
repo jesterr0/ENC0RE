@@ -48,6 +48,9 @@ DEFAULTS: dict[str, Any] = {
     "branding.personal_css": True,
     # Uploaded files CSS may use: [{"file": "asset-<hash>.woff2", "label": str, "bytes": int}].
     "branding.assets": [],
+    # Seasonal effects: "off", "snow", or "auto" (snow from December 1 to January 1,
+    # by each visitor's own date). Members can turn them off on Account.
+    "branding.seasonal": "off",
     # Contribution module (enc0re.contribution, decision 0004). Off by default.
     "contribution.enabled": False,
     # Points count toward a member's standing for this many days, then fall off.

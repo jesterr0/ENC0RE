@@ -183,7 +183,12 @@ def test_member_appearance(client, db, manager):
     client.cookies.clear()
     make_user(db, "pat")
     me = login(client, "pat")
-    assert me["appearance"] == {"theme_id": None, "color_scheme": None, "css_url": None}
+    assert me["appearance"] == {
+        "theme_id": None,
+        "color_scheme": None,
+        "css_url": None,
+        "seasonal_effects": True,
+    }
 
     r = client.patch(
         "/api/account/appearance",
@@ -288,3 +293,27 @@ def test_check_css_endpoint(client, db):
     assert client.post("/api/theming/check-css", json={"css": "a{color:red}"}).status_code == 204
     r = client.post("/api/theming/check-css", json={"css": "@import 'x';"})
     assert r.status_code == 422 and "@import" in r.json()["detail"]
+
+
+# ---------------------------------------------------------------- seasonal effects
+
+
+def test_seasonal_setting_is_public_and_admin_only(client, db, manager):
+    assert client.get("/api/branding").json()["seasonal"] == "off"
+    r = client.patch("/api/theming", json={"seasonal": "auto"})
+    assert r.status_code == 200 and r.json()["seasonal"] == "auto"
+    assert client.patch("/api/theming", json={"seasonal": "rain"}).status_code == 422
+    client.cookies.clear()
+    assert client.get("/api/branding").json()["seasonal"] == "auto"
+    make_user(db, "ann")
+    login(client, "ann")
+    assert client.patch("/api/theming", json={"seasonal": "off"}).status_code == 403
+
+
+def test_member_turns_seasonal_effects_off(client, db):
+    make_user(db, "ann")
+    login(client, "ann")
+    assert client.get("/api/account/appearance").json()["seasonal_effects"] is True
+    r = client.patch("/api/account/appearance", json={"seasonal_effects": False})
+    assert r.status_code == 200 and r.json()["seasonal_effects"] is False
+    assert client.get("/api/session").json()["appearance"]["seasonal_effects"] is False

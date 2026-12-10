@@ -78,6 +78,10 @@ Read a token with `var(--accent)`. It already resolves to the current scheme. To
 
 Text tokens should keep at least 4.5:1 contrast with the surfaces they sit on. The palette editor warns when they don't.
 
+### Snow colour
+
+Seasonal snow (`branding.seasonal`) draws in `--snow-color`: white in the dark scheme and a cool grey (`#9fb3c8`) in the light one, where white would vanish. Set it in a theme or site CSS to change both, or under `[data-scheme='light']` for one.
+
 ## Type, spacing and shape tokens
 
 | Token | Default |

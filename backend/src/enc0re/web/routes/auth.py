@@ -46,6 +46,7 @@ class Appearance(BaseModel):
     theme_id: int | None
     color_scheme: str | None
     css_url: str | None
+    seasonal_effects: bool = True
 
 
 class MeOut(BaseModel):

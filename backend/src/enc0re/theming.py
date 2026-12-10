@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from typing import Literal
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -23,6 +24,8 @@ from enc0re.branding import ImageRejected, media_dir, sniff
 from enc0re.css import palette_css
 from enc0re.models import Theme, User
 from enc0re.settings import get_setting, set_setting
+
+Seasonal = Literal["off", "snow", "auto"]
 
 DEFAULT_THEME_NAME = "Default"
 STYLESHEET = re.compile(r"^(site|theme|user)-(default|\d{1,18})-([0-9a-f]{16})\.css$")
@@ -96,6 +99,7 @@ def public_view(db: Session) -> dict:
         "default_theme_id": default_theme_id(db),
         "site_css_url": _url("site", "default", site_text(db)),
         "personal_css": personal_enabled(db),
+        "seasonal": get_setting(db, "branding.seasonal"),
     }
 
 
@@ -109,6 +113,7 @@ def appearance(db: Session, user: User) -> dict:
         "theme_id": BUILTIN_THEME if user.builtin_theme else user.theme_id,
         "color_scheme": user.color_scheme,
         "css_url": _url("user", user.id, user_text(db, user)),
+        "seasonal_effects": user.seasonal_effects,
     }
 
 

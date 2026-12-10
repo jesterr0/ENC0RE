@@ -11,6 +11,8 @@
 	import { applyAccountScheme, initScheme } from '#lib/scheme.svelte.ts';
 	import { applySheets, sheetsFor } from '#lib/sheets.ts';
 	import { applySession, loadSession, session } from '#lib/session.svelte.ts';
+	import Snow from '#lib/Snow.svelte';
+	import { snowing } from '#lib/seasonal.ts';
 	import TwoFactorSettings from '#lib/TwoFactorSettings.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -33,6 +35,13 @@
 		contributionNotice = null;
 		api.dismissContributionNotice().catch(() => {});
 	}
+
+	// Seasonal snow: the site's setting, unless this member turned it off.
+	const snow = $derived(
+		!!brand.info &&
+			snowing(brand.info.seasonal, new Date()) &&
+			session.info?.appearance?.seasonal_effects !== false
+	);
 
 	const PUBLIC_PATHS = ['/login', '/setup'];
 	// One-time links work whether or not someone is signed in.
@@ -130,6 +139,8 @@
 	{@render children()}
 {/if}
 </Tooltip.Provider>
+
+{#if snow}<Snow />{/if}
 
 <!-- TMDB's terms require this notice wherever its data or images appear. -->
 <footer class="site-footer">

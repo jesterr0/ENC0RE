@@ -49,6 +49,7 @@ def test_public_defaults_follow_group_name(client, db, manager):
         "default_theme_id": None,
         "site_css_url": None,
         "personal_css": True,
+        "seasonal": "off",
     }
 
 
