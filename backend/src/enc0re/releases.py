@@ -94,13 +94,16 @@ def _like(q: str) -> str:
     return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
+_HIDDEN_SEEN_ON_STATES = ("pending", "dismissed")
+
+
 def _seen_on(source_name: str):
     return exists(
         select(Sighting.id)
         .join(ReleaseSource, ReleaseSource.id == Sighting.source_id)
         .where(
             Sighting.release_id == Release.id,
-            Sighting.match_status != "dismissed",
+            Sighting.match_status.not_in(_HIDDEN_SEEN_ON_STATES),
             Sighting.withdrawn_at.is_(None),
             ReleaseSource.name == source_name,
         )
@@ -176,7 +179,7 @@ def list_releases(
             .join(ReleaseSource, ReleaseSource.id == Sighting.source_id)
             .where(
                 Sighting.release_id.in_([r.Release.id for r in rows]),
-                Sighting.match_status.not_in(("pending", "dismissed")),
+                Sighting.match_status.not_in(_HIDDEN_SEEN_ON_STATES),
             )
             .order_by(Sighting.published_at, Sighting.id)
         ):

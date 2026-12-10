@@ -151,7 +151,9 @@ def create_app() -> FastAPI:
 def _mount_frontend(app: FastAPI, root: Path) -> None:
     """Serve the static SvelteKit build with an SPA fallback to index.html."""
     root = root.resolve()
-    index = root / "index.html"
+    index = (root / "index.html").resolve()
+    if not index.is_relative_to(root):
+        return
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str):

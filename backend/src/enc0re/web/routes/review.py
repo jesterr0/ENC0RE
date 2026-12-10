@@ -295,6 +295,7 @@ def complete_manually(claim_id: int, body: CompleteIn, db: Db, manager: Manager)
     sighting = release = None
     if body.sighting_id is not None:
         sighting = _locked_sighting(db, body.sighting_id)
+        _not_withdrawn(sighting)
         _require_sighting_revision(sighting, body.sighting_updated_at)
         release = db.get(Release, sighting.release_id) if sighting.release_id else None
     claim = complete_claim(
