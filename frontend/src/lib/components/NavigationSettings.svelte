@@ -3,6 +3,7 @@
 	// Browse and My claims always show; managers see every link. Hiding a link
 	// doesn't close its page, which still opens by URL.
 	import { api, type NavItem } from '#lib/api.ts';
+	import { brand } from '#lib/branding.svelte.ts';
 	import { Feedback } from '#lib/feedback.svelte.ts';
 	import FeedbackLine from '#lib/FeedbackLine.svelte';
 	import { loadSession, session } from '#lib/session.svelte.ts';
@@ -45,7 +46,8 @@
 				options: [
 					{ key: 'lists', label: 'Lists' },
 					{ key: 'forum', label: 'Forum', off: info?.forum_enabled ? undefined : 'module off' },
-					{ key: 'tools', label: 'Tools', off: info?.tools_enabled ? undefined : 'module off' }
+					{ key: 'tools', label: 'Tools', off: info?.tools_enabled ? undefined : 'module off' },
+					{ key: 'docs', label: 'Docs', off: brand.info?.docs_url ? undefined : 'not served' }
 				]
 			}
 		];

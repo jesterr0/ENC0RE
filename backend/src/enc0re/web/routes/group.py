@@ -67,6 +67,7 @@ NavItem = Literal[
     "forum",
     "lists",
     "tools",
+    "docs",
 ]
 assert set(get_args(NavItem)) == set(NAV_ITEMS)
 

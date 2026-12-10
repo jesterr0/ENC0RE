@@ -182,3 +182,14 @@ def test_env_seed_applies_once(db, tmp_path, monkeypatch):
     db.commit()
     assert seed_from_env(db) == []
     assert get_setting(db, "branding.site_name") is None
+
+
+def test_favicon_address_follows_the_upload(client, db, manager):
+    """index.html links /api/branding/favicon so the tab never shows the built-in icon first."""
+    r = client.get("/api/branding/favicon", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/favicon.svg"
+    assert r.headers["cache-control"] == "no-cache"
+    url = upload(client, "favicon", PNG).json()["favicon_url"]
+    client.cookies.clear()  # public, like the sign-in page
+    r = client.get("/api/branding/favicon", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == url

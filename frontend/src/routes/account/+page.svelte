@@ -312,8 +312,8 @@
 			align-items: center;
 			gap: var(--space-2);
 		}
+		/* The same width as every other page, so the header and content line up. */
 		main {
-			--page-width: 48rem;
 			display: grid;
 			gap: var(--space-5);
 			align-content: start;

@@ -93,7 +93,8 @@ export type NavItem =
 	| 'stats'
 	| 'forum'
 	| 'lists'
-	| 'tools';
+	| 'tools'
+	| 'docs';
 
 /** The password was right; the member has two-factor on and must send a code. */
 export interface TwoFactorChallenge {

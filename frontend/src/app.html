@@ -26,7 +26,16 @@
 						: m.content;
 			})(document.querySelector('meta[name="color-scheme"]'));
 		</script>
+		<!-- The group's icon and name from the first paint: the icon address redirects to
+		     the uploaded favicon (or the built-in one), and lib/branding.svelte.ts caches
+		     the name, so the built-in ones never flash in the tab. -->
+		<link rel="icon" href="/api/branding/favicon" />
 		<title>Enc0re</title>
+		<script>
+			try {
+				document.title = localStorage.getItem('site-name') || document.title;
+			} catch (e) {}
+		</script>
 		<style>
 			/* The cascade layers, in order, before any stylesheet link. The built-in
 			   styles (app.css and each component's <style>) live in these layers, so

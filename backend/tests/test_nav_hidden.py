@@ -40,3 +40,11 @@ def test_anonymous_session_has_no_hidden_items(client, db):
     client.patch("/api/group", json={"nav_hidden": ["forum"]})
     client.cookies.clear()
     assert client.get("/api/session").json()["nav_hidden"] == []
+
+
+def test_docs_link_can_be_hidden(client, db):
+    make_user(db, "boss", role="admin")
+    login(client, "boss")
+    r = client.patch("/api/group", json={"nav_hidden": ["docs", "tools"]})
+    assert r.status_code == 200, r.text
+    assert r.json()["nav_hidden"] == ["tools", "docs"]

@@ -6,6 +6,15 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Added
+- **Docs in the header.** When the guide is served (`ENC0RE_DOCS_PATH`), the header and the phone menu link to it as **Docs**. Managers can hide it from members in **Settings → Navigation**; the account menu's **User guide** stays.
+
+### Fixed
+- A new tab no longer shows Enc0re's icon and name for a moment before the group's. The page links the new `/api/branding/favicon`, which redirects to the uploaded favicon, and the tab title is the site name from the browser's last visit until branding loads.
+- **Account** is now as wide as every other page.
+
 ## [0.2.2] - 2026-12-10
 
 ### Added

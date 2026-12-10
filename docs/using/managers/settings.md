@@ -10,7 +10,7 @@ The admin's configuration pages, under **Manage → Settings**. Everything here 
 - **Existing-release rule**: what happens when a release already exists for what a member wants to claim (warn, allow, block).
 - **Active-claim limit**: how many claims one member may hold at once.
 - **Sign-in**: the two-factor policy — off, staff, or everyone ([Account](../members/account.md#two-factor-login)).
-- **Navigation**: which header links members see. Admins can hide optional links per member (suggestions, requests, history, contribution, releases, stats, forum, lists, tools); Browse and My claims always show. Hidden pages still open by URL.
+- **Navigation**: which header links members see. Admins can hide optional links per member (suggestions, requests, history, contribution, releases, stats, forum, lists, tools, docs); Browse and My claims always show. Hidden pages still open by URL.
 
 ### Changing how long claims last
 

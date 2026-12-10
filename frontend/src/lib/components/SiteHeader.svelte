@@ -31,7 +31,8 @@
 
 	/** A count badge: n, how many of those are important, its tooltip and its screen-reader text. */
 	type Count = { n: number; important: number; title: string; sr: string };
-	type NavLink = { href: string; label: string; current: boolean; count?: Count };
+	/** external: served outside the app (the guide), so it needs a full page load. */
+	type NavLink = { href: string; label: string; current: boolean; count?: Count; external?: boolean };
 	type NavGroup = {
 		label: string;
 		links: NavLink[];
@@ -139,6 +140,9 @@
 		if (shown('lists')) list.push({ kind: 'link', ...link('/lists', 'Lists', under('/lists')) });
 		if (info.forum_enabled && shown('forum')) list.push({ kind: 'link', ...link('/forum', 'Forum', under('/forum'), unread) });
 		if (info.tools_enabled && shown('tools')) list.push({ kind: 'link', ...link('/tools', 'Tools', at('/tools'), tools) });
+		// The guide (ENC0RE_DOCS_PATH) when this server serves it.
+		const docs = brand.info?.docs_url;
+		if (docs && shown('docs')) list.push({ kind: 'link', ...link(docs, 'Docs', false), external: true });
 		if (isStaff(info.user.role)) {
 			list.push({
 				kind: 'group',
@@ -236,6 +240,7 @@
 	<DropdownMenu.Item>
 		{#snippet child({ props })}
 			<a href={l.href} {...props} class={[props.class, menuItem]} aria-current={l.current ? 'page' : undefined}
+				data-sveltekit-reload={l.external || undefined}
 				>{l.label}{#if l.count}{@render badge(l.count)}{/if}</a
 			>
 		{/snippet}
@@ -245,6 +250,7 @@
 {#snippet drawerLinkTo(l: NavLink)}
 	<li>
 		<a href={l.href} class={drawerLink} aria-current={l.current ? 'page' : undefined}
+			data-sveltekit-reload={l.external || undefined}
 			>{l.label}{#if l.count}{@render badge(l.count)}{/if}</a
 		>
 	</li>
@@ -267,6 +273,7 @@
 		{#each items as item (item.label)}
 			{#if item.kind === 'link'}
 				<a href={item.href} class={topItem} aria-current={item.current ? 'page' : undefined}
+					data-sveltekit-reload={item.external || undefined}
 					>{item.label}{#if item.count}{@render badge(item.count)}{/if}</a
 				>
 			{:else}

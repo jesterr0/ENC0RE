@@ -1,6 +1,7 @@
 """Branding API: public read, manager edits, image upload as a raw request body."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from enc0re import activity
@@ -54,6 +55,17 @@ class BrandingPatch(BaseModel):
 def get_branding(db: Db) -> BrandingOut:
     """Public: the login page is branded too."""
     return BrandingOut(**branding(db))
+
+
+@router.get("/branding/favicon", include_in_schema=False)
+def get_favicon(db: Db) -> RedirectResponse:
+    """The group's favicon at a fixed address, for the page's first paint.
+
+    index.html is the same for every group, so it links here rather than to
+    the built-in icon, which would show until branding loads.
+    """
+    url = branding(db)["favicon_url"] or "/favicon.svg"
+    return RedirectResponse(url, status_code=307, headers={"Cache-Control": "no-cache"})
 
 
 @router.patch("/branding", response_model=BrandingOut)

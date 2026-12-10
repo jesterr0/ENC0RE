@@ -1,13 +1,12 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import tmdbLogo from '#lib/assets/tmdb-logo.svg';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
-	import { brand, loadBranding } from '#lib/branding.svelte.ts';
+	import { brand, cachedSiteName, loadBranding } from '#lib/branding.svelte.ts';
 	import { applyAccountScheme, initScheme } from '#lib/scheme.svelte.ts';
 	import { applySheets, sheetsFor } from '#lib/sheets.ts';
 	import { applySession, loadSession, session } from '#lib/session.svelte.ts';
@@ -97,8 +96,9 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={brand.info?.favicon_url ?? favicon} />
-	<title>{brand.info?.site_name ?? session.info?.group_name ?? 'Enc0re'}</title>
+	<!-- Until branding loads, app.html's icon (the group's, via /api/branding/favicon) stays. -->
+	{#if brand.info}<link rel="icon" href={brand.info.favicon_url ?? '/favicon.svg'} />{/if}
+	<title>{brand.info?.site_name ?? session.info?.group_name ?? cachedSiteName() ?? 'Enc0re'}</title>
 </svelte:head>
 
 <!-- Every hover hint (Hint.svelte) shares this provider: one delay, and moving

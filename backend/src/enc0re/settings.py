@@ -120,6 +120,7 @@ NAV_ITEMS = (
     "forum",
     "lists",
     "tools",
+    "docs",
 )
 
 
