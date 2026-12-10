@@ -6,6 +6,11 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Added
+- **A members-only guide.** `ENC0RE_DOCS_ACCESS=members` keeps the guide at `ENC0RE_DOCS_PATH` to signed-in members: anyone else is sent to sign in and brought back to the page they asked for. `ENC0RE_DOCS_DIR` can point at your group's own static guide (MkDocs, Zensical) to serve it instead of this one ([serving the user guide](docs/operating/installation.md#serving-the-user-guide)). The default, `public`, changes nothing.
+
 ## [0.2.1] - 2026-12-10
 
 ### Added

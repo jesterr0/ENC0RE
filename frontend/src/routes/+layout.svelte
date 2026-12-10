@@ -13,6 +13,7 @@
 	import { applySession, loadSession, session } from '#lib/session.svelte.ts';
 	import Snow from '#lib/Snow.svelte';
 	import { snowing } from '#lib/seasonal.ts';
+	import { returnPath } from '#lib/returnPath.ts';
 	import TwoFactorSettings from '#lib/TwoFactorSettings.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -83,7 +84,9 @@
 		} else if (!session.info.user) {
 			if (path !== '/login') goto('/login', { replace: true });
 		} else if (PUBLIC_PATHS.includes(path)) {
-			goto('/', { replace: true });
+			const next = path === '/login' && returnPath(page.url);
+			if (next) location.replace(next);
+			else goto('/', { replace: true });
 		}
 	});
 

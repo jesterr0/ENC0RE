@@ -5,6 +5,8 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from enc0re.config import Config, get_config
+from enc0re.settings import set_setting
+from tests.conftest import login, make_user
 
 
 @pytest.fixture
@@ -63,3 +65,51 @@ def test_docs_path_must_be_a_free_site_path(value):
 
 def test_docs_path_drops_a_trailing_slash():
     assert Config(docs_path="/help/guide/").docs_path == "/help/guide"
+
+
+def test_members_only_guide_sends_strangers_to_sign_in(monkeypatch, guide, db):
+    (guide / "search").mkdir()
+    (guide / "search" / "search_index.json").write_text("{}")
+    monkeypatch.setattr(get_config(), "docs_access", "members")
+    with app_client(monkeypatch, "/docs") as c:
+        for page in ("/docs/", "/docs/using/concepts/", "/docs/search/search_index.json"):
+            r = c.get(page, follow_redirects=False)
+            assert r.status_code == 303, page
+            assert r.headers["location"].startswith("/login?next=%2Fdocs%2F")
+        r = c.get("/docs/using/concepts/?q=claims", follow_redirects=False)
+        assert r.headers["location"] == "/login?next=%2Fdocs%2Fusing%2Fconcepts%2F%3Fq%3Dclaims"
+        # A missing page doesn't reveal itself either.
+        assert c.get("/docs/nope/", follow_redirects=False).status_code == 303
+
+        make_user(db, "ann")
+        login(c, "ann")
+        r = c.get("/docs/using/concepts/")
+        assert r.text == "<p>concepts</p>"
+        assert r.headers["cache-control"] == "private, no-cache"
+        assert c.get("/docs/search/search_index.json").text == "{}"
+        assert c.get("/docs/nope/").status_code == 404
+        assert c.get("/docs/../secret.txt").status_code == 404
+
+
+def test_members_only_guide_waits_for_required_two_factor(monkeypatch, guide, db):
+    monkeypatch.setattr(get_config(), "docs_access", "members")
+    make_user(db, "kim", role="admin")
+    set_setting(db, "auth.require_two_factor", "managers")
+    db.commit()
+    with app_client(monkeypatch, "/docs") as c:
+        login(c, "kim")
+        r = c.get("/docs/", follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"] == "/"
+
+
+def test_public_guide_needs_no_session(monkeypatch, guide):
+    with app_client(monkeypatch, "/docs") as c:
+        r = c.get("/docs/")
+        assert r.text == "<p>home</p>" and r.headers["cache-control"] == "no-cache"
+
+
+def test_docs_access_is_public_or_members():
+    assert Config().docs_access == "public"
+    assert Config(docs_access="members").docs_access == "members"
+    with pytest.raises(ValidationError):
+        Config(docs_access="staff")

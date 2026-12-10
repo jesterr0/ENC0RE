@@ -7,6 +7,7 @@ branding are instance settings stored in the database (see enc0re.settings).
 import re
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -43,6 +44,8 @@ class Config(BaseSettings):
     docs_path: str = ""
     # Directory holding the built guide (`zensical build`). The image sets it.
     docs_dir: str = str(Path(__file__).resolve().parents[3] / "site")
+    # Who may read it: anyone who reaches the site, or only signed-in members.
+    docs_access: Literal["public", "members"] = "public"
 
     @field_validator("docs_path")
     @classmethod

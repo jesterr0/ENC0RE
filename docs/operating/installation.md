@@ -266,6 +266,24 @@ ENC0RE_DOCS_PATH=/docs
 
 It is then at `https://your-site/docs/`, open to anyone who can reach the site (the guide holds nothing private), and the account menu links to it. Pick a path no page of the app uses; `/docs` and `/guide` are free. The API reference stays at `/api/docs`.
 
+To serve your group's own guide instead, point `ENC0RE_DOCS_DIR` at its build: any static site with an `index.html` whose links are relative, as MkDocs and Zensical builds are. Mount it read-only into `web`, and set `ENC0RE_DOCS_ACCESS=members` to keep it to signed-in members:
+
+```yaml
+# a compose override, in COMPOSE_FILE
+services:
+  web:
+    volumes:
+      - /srv/group-docs:/group-docs:ro
+```
+
+```sh
+ENC0RE_DOCS_PATH=/docs
+ENC0RE_DOCS_DIR=/group-docs/site
+ENC0RE_DOCS_ACCESS=members
+```
+
+Mount the folder above the build, not the build itself, if it is replaced by renaming (a build into a new folder moved into place): a bind mount follows the original folder, so the container would keep the old build. New pages show up without a restart. `web` checks for `index.html` only when it starts, so build the guide before then. Its files must be readable by the container's `enc0re` user.
+
 ## Useful commands
 
 | Command | Does |

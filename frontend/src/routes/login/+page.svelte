@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { brand } from '#lib/branding.svelte.ts';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { api, isChallenge, type SessionInfo } from '#lib/api.ts';
 	import { applySession, session } from '#lib/session.svelte.ts';
 	import SignInBackdrop from '#lib/SignInBackdrop.svelte';
 	import TwoFactorCodeForm from '#lib/TwoFactorCodeForm.svelte';
+	import { returnPath } from '#lib/returnPath.ts';
 
 	let error = $state<string | null>(null);
 	let busy = $state(false);
@@ -13,6 +15,9 @@
 	let challenge = $state<string | null>(null);
 
 	function signedIn(info: SessionInfo) {
+		// A full load: the page asked for may be served outside the app (the guide).
+		const next = returnPath(page.url);
+		if (next) return location.assign(next);
 		applySession(info);
 		goto('/', { replace: true });
 	}
