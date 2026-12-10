@@ -1,6 +1,6 @@
 [project]
 name = "enc0re"
-version = "0.2.1"
+version = "0.2.2"
 description = "Enc0re: self-hosted release claims for encoding groups"
 license = "MIT"
 authors = [
