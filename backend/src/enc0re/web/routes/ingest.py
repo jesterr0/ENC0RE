@@ -9,6 +9,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
+from sqlalchemy import select
 
 from enc0re.ingest import (
     MAX_BODY_BYTES,
@@ -43,6 +44,19 @@ def require_source(request: Request, db: Db) -> ReleaseSource:
 
 
 Source = Annotated[ReleaseSource, Depends(require_source)]
+
+
+def lock_source_for_write(db: Db, source: ReleaseSource) -> ReleaseSource:
+    """Revalidate the authorized token under the lock held through the write."""
+    current = db.scalar(
+        select(ReleaseSource)
+        .where(ReleaseSource.id == source.id, ReleaseSource.token_hash == source.token_hash)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if current is None:
+        raise IngestError(401, "bad_token", "Missing or unknown source token.")
+    return current
 
 
 class SourceInfo(BaseModel):
@@ -86,7 +100,7 @@ async def json_body(request: Request) -> object:
 
 @router.post("/sightings", response_model=IngestResult)
 def post_sightings(db: Db, source: Source, payload: object = Depends(json_body)) -> IngestResult:
-    result = submit(db, source, payload)
+    result = submit(db, lock_source_for_write(db, source), payload)
     db.commit()
     return result
 
@@ -96,7 +110,7 @@ def post_withdrawals(
     db: Db, source: Source, payload: object = Depends(json_body)
 ) -> WithdrawalResult:
     """Contract 1.3: the source's tracker no longer has these items."""
-    result = withdraw(db, source, payload)
+    result = withdraw(db, lock_source_for_write(db, source), payload)
     db.commit()
     return result
 
@@ -118,7 +132,7 @@ def get_items(
 @router.post("/requests", response_model=RequestResult)
 def post_requests(db: Db, source: Source, payload: object = Depends(json_body)) -> RequestResult:
     """The tracker's requests (docs/scope/request-sources.md)."""
-    result = submit_requests(db, source, payload)
+    result = submit_requests(db, lock_source_for_write(db, source), payload)
     db.commit()
     return result
 
@@ -128,7 +142,7 @@ def post_request_withdrawals(
     db: Db, source: Source, payload: object = Depends(json_body)
 ) -> WithdrawalResult:
     """Contract 1.4: requests the tracker deleted or no longer aims at the group."""
-    result = withdraw_requests(db, source, payload)
+    result = withdraw_requests(db, lock_source_for_write(db, source), payload)
     db.commit()
     return result
 

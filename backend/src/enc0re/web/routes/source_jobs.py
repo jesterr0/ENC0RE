@@ -11,7 +11,7 @@ from sqlalchemy import select
 from enc0re import activity
 from enc0re.models import ReleaseSource
 from enc0re.web.deps import Admin, Db, Manager
-from enc0re.web.routes.ingest import Source
+from enc0re.web.routes.ingest import Source, lock_source_for_write
 
 router = APIRouter()
 adapter_router = APIRouter(prefix="/api/ingest/v1")
@@ -54,7 +54,7 @@ def locked_source(db, source_id):
 
 @adapter_router.put("/jobs")
 def report_jobs(body: Heartbeat, db: Db, source: Source):
-    source = locked_source(db, source.id)
+    source = lock_source_for_write(db, source)
     if not source.enabled:
         raise HTTPException(403, "Source disabled.")
     now = datetime.now(UTC)

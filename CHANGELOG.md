@@ -10,6 +10,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ### Security
 - Password resets invalidate pending two-factor challenges. Personal API tokens respect required two-factor enrollment, and credential issuance rechecks the initiating browser session before writing.
+- Adapter writes recheck source authorization under a transaction lock. Automatic matching respects source disablement and trust changes, and material edits to unfinished sightings clear prior manager approval.
 
 ## [0.2.3] - 2026-12-10
 

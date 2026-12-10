@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from enc0re.db import session_scope
 from enc0re.matching.apply import process_sighting
-from enc0re.models import Sighting
+from enc0re.models import ReleaseSource, Sighting
 
 log = logging.getLogger("enc0re.matching")
 
@@ -108,6 +108,18 @@ def process_pending(limit: int = BATCH) -> QueueStats:
     for sid in _due_ids(limit):
         try:
             with session_scope() as db:
+                # Lock the trust decision before the sighting. Source changes and
+                # adapter writes take the source lock before changing sightings.
+                source_id = db.scalar(
+                    select(ReleaseSource.id)
+                    .where(
+                        ReleaseSource.id
+                        == select(Sighting.source_id).where(Sighting.id == sid).scalar_subquery()
+                    )
+                    .with_for_update(read=True, skip_locked=True)
+                )
+                if source_id is None:
+                    continue
                 decision = process_sighting(db, sid)
         except Exception as exc:
             log.exception("matching sighting %s failed", sid)
