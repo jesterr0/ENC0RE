@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path
+from fastapi import APIRouter, HTTPException, Path, Request, Response
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import func, select
@@ -92,6 +92,11 @@ class ChecklistSummary(ChecklistOut):
     owner: str | None
 
 
+class ChecklistCard(ChecklistSummary):
+    item_count: int
+    done_count: int
+
+
 class ItemOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -140,14 +145,52 @@ def _item(db: Db, list_id: int, item_id: int) -> ChecklistItem:
     return item
 
 
-@router.get("", response_model=list[ChecklistSummary])
-def index(db: Db, user: CurrentUser) -> list[ChecklistSummary]:
+# Open lists check for changes every few seconds. Every change to a list sets its
+# updated_at, so an ETag built from it (and from what decides this member's view)
+# lets an unchanged list answer 304 without reading its items.
+
+
+def _unchanged(request: Request, etag: str) -> Response | None:
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    return None
+
+
+def _member_tag(user: User) -> str:
+    return f"{user.id}.{user.role}"
+
+
+def _count(*where):
+    return (
+        select(func.count())
+        .where(ChecklistItem.checklist_id == Checklist.id, *where)
+        .correlate(Checklist)
+        .scalar_subquery()
+    )
+
+
+@router.get("", response_model=list[ChecklistCard])
+def index(request: Request, response: Response, db: Db, user: CurrentUser):
+    visible = visible_lists(user).subquery()
+    count, latest = db.execute(select(func.count(), func.max(visible.c.updated_at))).one()
+    stamp = latest.timestamp() if latest else 0
+    etag = f'W/"lists.{count}.{stamp}.{_member_tag(user)}"'
+    if (unchanged := _unchanged(request, etag)) is not None:
+        return unchanged
+    response.headers["ETag"] = etag
     rows = db.execute(
-        visible_lists(user).order_by(Checklist.updated_at.desc(), Checklist.id.desc())
+        visible_lists(user)
+        .add_columns(_count(), _count(ChecklistItem.done.is_(True)))
+        .order_by(Checklist.updated_at.desc(), Checklist.id.desc())
     )
     return [
-        ChecklistSummary(**ChecklistOut.model_validate(checklist).model_dump(), owner=owner)
-        for checklist, owner, _, _ in rows
+        ChecklistCard(
+            **ChecklistOut.model_validate(checklist).model_dump(),
+            owner=owner,
+            item_count=items,
+            done_count=done,
+        )
+        for checklist, owner, _, _, items, done in rows
     ]
 
 
@@ -165,8 +208,15 @@ def create(body: ChecklistIn, db: Db, user: CurrentUser) -> Checklist:
 
 
 @router.get("/{list_id}", response_model=ChecklistDetail)
-def detail(list_id: RowId, db: Db, user: CurrentUser) -> ChecklistDetail:
+def detail(list_id: RowId, request: Request, response: Response, db: Db, user: CurrentUser):
     checklist, owner, access = _access(db, user, list_id)
+    etag = (
+        f'W/"list.{list_id}.{checklist.updated_at.timestamp()}.{_member_tag(user)}'
+        f'.{int(access.can_edit)}{int(access.can_manage)}"'
+    )
+    if (unchanged := _unchanged(request, etag)) is not None:
+        return unchanged
+    response.headers["ETag"] = etag
     members = []
     if access.can_manage:
         rows = db.execute(

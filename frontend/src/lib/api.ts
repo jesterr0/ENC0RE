@@ -1313,6 +1313,18 @@ export interface ChecklistSummary extends ChecklistInfo {
 	updated_at: string;
 }
 
+/** A list on the Lists page, with its progress. */
+export interface ChecklistCard extends ChecklistSummary {
+	item_count: number;
+	done_count: number;
+}
+
+/** A GET that may answer "not modified" (null) when the ETag still matches. */
+export interface Fresh<T> {
+	data: T;
+	etag: string | null;
+}
+
 export interface ChecklistItem {
 	id: number;
 	title: string;
@@ -1394,20 +1406,34 @@ async function request<T>(
 	});
 	if (res.status === 204) return undefined as T;
 	const data = await res.json().catch(() => null);
-	if (!res.ok) {
-		const detail = data?.detail;
-		if (detail && typeof detail === 'object' && !Array.isArray(detail) && 'code' in detail) {
-			throw new ApiError(res.status, String(detail.message), String(detail.code), detail);
-		}
-		const message =
-			typeof detail === 'string'
-				? detail
-				: Array.isArray(detail)
-					? detail.map((d: { msg?: string }) => d.msg).join(' ')
-					: `Request failed (${res.status})`;
-		throw new ApiError(res.status, message);
-	}
+	if (!res.ok) throw errorFrom(res.status, data);
 	return data as T;
+}
+
+/** GET `path`, or null when it hasn't changed since the response tagged `etag`. */
+async function getIfChanged<T>(path: string, etag: string | null, signal?: AbortSignal): Promise<Fresh<T> | null> {
+	const headers: Record<string, string> = { Accept: 'application/json' };
+	if (etag) headers['If-None-Match'] = etag;
+	// The browser keeps no copy of API answers (no-store), so the tag is ours to send.
+	const res = await fetch(`/api${path}`, { headers, credentials: 'same-origin', cache: 'no-store', signal });
+	if (res.status === 304) return null;
+	const data = await res.json().catch(() => null);
+	if (!res.ok) throw errorFrom(res.status, data);
+	return { data: data as T, etag: res.headers.get('ETag') };
+}
+
+function errorFrom(status: number, data: { detail?: unknown } | null): ApiError {
+	const detail = data?.detail as Record<string, unknown> | string | { msg?: string }[] | undefined;
+	if (detail && typeof detail === 'object' && !Array.isArray(detail) && 'code' in detail) {
+		return new ApiError(status, String(detail.message), String(detail.code), detail);
+	}
+	const message =
+		typeof detail === 'string'
+			? detail
+			: Array.isArray(detail)
+				? detail.map((d) => d.msg).join(' ')
+				: `Request failed (${status})`;
+	return new ApiError(status, message);
 }
 
 // Pages that only read the group (Browse, Suggestions, the claim form) need its
@@ -1434,11 +1460,11 @@ function clearingGroup<T>(pending: Promise<T>): Promise<T> {
 }
 
 export const api = {
-	checklists: () => request<ChecklistSummary[]>('GET', '/lists'),
+	checklists: (etag: string | null = null) => getIfChanged<ChecklistCard[]>('/lists', etag),
 	createChecklist: (body: ChecklistInfo & { visibility: ChecklistVisibility }) =>
 		request<{ id: number }>('POST', '/lists', body),
-	checklist: (id: number, signal?: AbortSignal) =>
-		request<ChecklistDetail>('GET', `/lists/${id}`, undefined, signal),
+	checklist: (id: number, etag: string | null = null, signal?: AbortSignal) =>
+		getIfChanged<ChecklistDetail>(`/lists/${id}`, etag, signal),
 	updateChecklist: (id: number, body: ChecklistInfo) =>
 		request<void>('PATCH', `/lists/${id}`, body),
 	deleteChecklist: (id: number) => request<void>('DELETE', `/lists/${id}`),

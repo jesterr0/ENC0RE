@@ -2,6 +2,9 @@
 	import { goto } from '$app/navigation';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import Modal from '#lib/components/Modal.svelte';
+	import Segmented from '#lib/components/Segmented.svelte';
+	import Progress from '#lib/Progress.svelte';
+	import { poll } from '#lib/poll.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { ApiError, api, type ChecklistDetail, type ChecklistItem } from '#lib/api.ts';
 
@@ -21,6 +24,8 @@
 	let originalItem: ChecklistItem | null = null;
 	let filter = $state<'all' | 'open' | 'done'>('all');
 	let pendingRead: AbortController | undefined;
+	// The shown list's ETag: an unchanged list answers 304, so checking often is cheap.
+	let etag: string | null = null;
 	let active = false;
 	let confirmOpen = $state(false);
 	let confirmation = $state<{
@@ -37,16 +42,21 @@
 		list?.items.filter((item) => filter === 'all' || item.done === (filter === 'done')) ?? []
 	);
 	const done = $derived(list?.items.filter((item) => item.done).length ?? 0);
+	const total = $derived(list?.items.length ?? 0);
+
+	// Other members' changes show within a few seconds.
+	const CHECK_EVERY_MS = 3_000;
 
 	$effect(() => {
 		active = true;
+		etag = null;
 		void load();
-		const timer = window.setInterval(() => {
-			if (!document.hidden && !busy && !pendingRead) void load();
-		}, 15_000);
+		const stop = poll(() => {
+			if (!busy && !pendingRead) void load();
+		}, CHECK_EVERY_MS);
 		return () => {
 			active = false;
-			window.clearInterval(timer);
+			stop();
 			pendingRead?.abort();
 		};
 	});
@@ -57,15 +67,19 @@
 		pendingRead = read;
 		try {
 			if (!Number.isSafeInteger(id) || id <= 0) throw new ApiError(404, 'Checklist not found.');
-			const next = await api.checklist(id, read.signal);
+			const next = await api.checklist(id, list ? etag : null, read.signal);
 			if (!read.signal.aborted) {
-				list = next;
+				if (next) {
+					list = next.data;
+					etag = next.etag;
+				}
 				loadError = '';
 			}
 		} catch (cause) {
 			if (read.signal.aborted) return;
 			if (cause instanceof ApiError && [401, 403, 404].includes(cause.status)) {
 				list = null;
+				etag = null;
 				editingList = false;
 				editingItem = null;
 				text = '';
@@ -208,23 +222,20 @@
 
 		<section class="stack" aria-labelledby="items-heading">
 			<div class="heading-row">
-				<div class="actions">
-					<h2 id="items-heading">Items</h2>
-					{#if list.items.length}<span class="muted item-count">{done} of {list.items.length} complete</span>{/if}
-				</div>
-				{#if list.items.length}
-					<div class="item-filter">
-						<label for="checklist-filter">Show</label>
-						<select id="checklist-filter" bind:value={filter}>
-							<option value="all">All items</option>
-							<option value="open">Open</option>
-							<option value="done">Complete</option>
-						</select>
-					</div>
+				<h2 id="items-heading">Items</h2>
+				{#if total}
+					<Segmented label="Show items" value={filter} onchange={(v) => (filter = v)} options={[
+						{ value: 'all', label: `All ${total}` },
+						{ value: 'open', label: `To do ${total - done}` },
+						{ value: 'done', label: `Done ${done}` }
+					]} />
 				{/if}
 			</div>
+			{#if total}<Progress {done} {total} label="Items done" />{/if}
 			{#if items.length === 0}
-				<p class="muted empty-items">{list.items.length ? 'No items match this filter.' : 'No items yet.'}</p>
+				<p class="muted empty-items">
+					{!total ? 'No items yet.' : filter === 'open' ? 'Everything is done.' : 'Nothing is done yet.'}
+				</p>
 			{:else}
 				<ul class="rows">
 					{#each items as item (item.id)}
@@ -401,16 +412,8 @@
 			flex: 1 1 18rem;
 		}
 
-		.composer-footer p,
-		.item-count,
-		.item-filter {
+		.composer-footer p {
 			font-size: var(--text-sm);
-		}
-
-		.item-filter {
-			display: flex;
-			align-items: center;
-			gap: var(--space-2);
 		}
 
 		.empty-items {

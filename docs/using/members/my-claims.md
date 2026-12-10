@@ -31,6 +31,8 @@ Completed claims are the group's proof of work: with the [contribution module](.
 
 **Lists** (`/lists`) are checklists you keep alongside your claiming — private, or visible to the group. Each list has items you tick off; useful for tracking encodes per title outside the claim itself.
 
+Each list shows a progress bar, on its card and on its page, and **All**, **To do** and **Done** pick which items show, with their counts. When several people work on one list, each sees the others' ticks within a few seconds while the list is open. Nothing is checked while the tab is in the background; coming back to it catches up at once.
+
 ## Stats
 
 `/stats` shows the group's releases and completions per month and per member, over a selectable range. Any signed-in member can see it; it's one of the links admins can hide per member.

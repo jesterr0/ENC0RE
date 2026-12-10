@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { api, type ChecklistSummary, type ChecklistVisibility } from '#lib/api.ts';
+	import { api, type ChecklistCard, type ChecklistVisibility } from '#lib/api.ts';
 	import { ago } from '#lib/format.ts';
+	import { poll } from '#lib/poll.ts';
+	import Progress from '#lib/Progress.svelte';
 	import { session } from '#lib/session.svelte.ts';
 
-	let lists = $state<ChecklistSummary[] | null>(null);
+	let lists = $state<ChecklistCard[] | null>(null);
 	let loadError = $state('');
 	let createError = $state('');
 	let creating = $state(false);
@@ -14,11 +16,30 @@
 	let visibility = $state<ChecklistVisibility>('private');
 	const groupName = $derived(session.info?.group_name || 'this site');
 
+	let etag: string | null = null;
+	let reading = false;
+
+	// Progress here follows other members' changes too; an unchanged answer is a 304.
+	async function load() {
+		if (reading) return;
+		reading = true;
+		try {
+			const next = await api.checklists(lists ? etag : null);
+			if (next) {
+				lists = next.data;
+				etag = next.etag;
+			}
+			loadError = '';
+		} catch (error) {
+			if (!lists) loadError = (error as Error).message;
+		} finally {
+			reading = false;
+		}
+	}
+
 	$effect(() => {
-		api.checklists().then(
-			(rows) => (lists = rows),
-			(error: Error) => (loadError = error.message)
-		);
+		void load();
+		return poll(() => void load(), 5_000);
 	});
 
 	async function create(event: SubmitEvent) {
@@ -83,6 +104,11 @@
 				<li class="card checklist">
 					<h2><a href={`/lists/${list.id}`}>{list.name}</a></h2>
 					{#if list.description}<p class="muted description">{list.description}</p>{/if}
+					{#if list.item_count}
+						<Progress done={list.done_count} total={list.item_count} label={`${list.name}: items done`} />
+					{:else}
+						<p class="subtle">No items yet</p>
+					{/if}
 					<p class="subtle">
 						{list.visibility === 'private' ? 'Private' : 'All signed-in members'}
 						{#if list.owner} · {list.owner}{/if}

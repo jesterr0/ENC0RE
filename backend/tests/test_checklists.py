@@ -1,7 +1,9 @@
 """Checklist permission boundaries across the index, mutations, and export."""
 
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
+from enc0re.models import User
 from tests.conftest import login, make_user
 
 
@@ -75,3 +77,49 @@ def test_group_visibility_and_staff_oversight(client, db):
         assert admin.put(f"{path}/visibility", json={"visibility": "private"}).status_code == 204
         assert client.get(path).status_code == 404
         assert manager.get(path).status_code == 404
+
+
+def test_index_counts_items_and_done(client, db):
+    make_user(db, "owner")
+    login(client, "owner")
+    path = f"/api/lists/{client.post('/api/lists', json={'name': 'Upgrades'}).json()['id']}"
+    client.post(f"{path}/items", json={"text": "- [x] One\n- [ ] Two\n- [x] Three"})
+    (card,) = client.get("/api/lists").json()
+    assert (card["item_count"], card["done_count"]) == (3, 2)
+
+
+def test_unchanged_lists_answer_not_modified(client, db):
+    make_user(db, "owner")
+    make_user(db, "guest")
+    login(client, "owner")
+    path = f"/api/lists/{client.post('/api/lists', json={'name': 'Upgrades'}).json()['id']}"
+    client.post(f"{path}/items", json={"text": "One"})
+
+    for url in (path, "/api/lists"):
+        first = client.get(url)
+        etag = first.headers["ETag"]
+        again = client.get(url, headers={"If-None-Match": etag})
+        assert again.status_code == 304 and again.headers["ETag"] == etag and not again.content
+
+    detail_tag = client.get(path).headers["ETag"]
+    index_tag = client.get("/api/lists").headers["ETag"]
+    item = client.get(path).json()["items"][0]["id"]
+    assert client.patch(f"{path}/items/{item}", json={"done": True}).status_code == 204
+    assert client.get(path, headers={"If-None-Match": detail_tag}).status_code == 200
+    changed = client.get("/api/lists", headers={"If-None-Match": index_tag})
+    assert changed.status_code == 200 and changed.json()[0]["done_count"] == 1
+
+    # Another member's tag never matches: what they may do can differ.
+    assert client.put(f"{path}/members", json={"username": "guest"}).status_code == 204
+    owner_tag = client.get(path).headers["ETag"]
+    with TestClient(client.app) as guest_client:
+        login(guest_client, "guest")
+        assert guest_client.get(path, headers={"If-None-Match": owner_tag}).status_code == 200
+        # Losing access still answers 404, whatever tag is sent.
+        guest_tag = guest_client.get(path).headers["ETag"]
+        assert client.delete(f"{path}/members/{db_user_id(db, 'guest')}").status_code == 204
+        assert guest_client.get(path, headers={"If-None-Match": guest_tag}).status_code == 404
+
+
+def db_user_id(db, username):
+    return db.scalar(select(User.id).where(User.username == username))
