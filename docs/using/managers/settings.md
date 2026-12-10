@@ -50,4 +50,4 @@ Changing the profile re-matches live requests and waiting sightings; claims whos
 
 ## Appearance
 
-**Settings → Appearance** (`/settings/appearance`, admin): the group's branding — logo, favicon, color palette, site CSS — the built-in themes, and the policy on members' personal CSS. All within the layering rules of [theming](../../operating/theming.md), so site, theme and personal CSS win over component styles.
+**Settings → Appearance** (`/settings/appearance`, admin): the group's branding — logo, favicon, sign-in background, color palette, site CSS — the built-in themes, and the policy on members' personal CSS. All within the layering rules of [theming](../../operating/theming.md), so site, theme and personal CSS win over component styles.

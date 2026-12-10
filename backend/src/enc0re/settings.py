@@ -40,6 +40,7 @@ DEFAULTS: dict[str, Any] = {
     "branding.palette": None,
     "branding.logo": None,
     "branding.favicon": None,
+    "branding.background": None,
     "branding.default_scheme": None,  # None means enc0re.branding.DEFAULT_SCHEME
     # Theming (enc0re.theming). default_theme None is the built-in "Default" theme.
     "branding.default_theme": None,

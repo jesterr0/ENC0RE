@@ -3,7 +3,7 @@
 	import FileButton from './FileButton.svelte';
 
 	let { kind, url, accept, onfile, compact = false }: {
-		kind: 'avatar' | 'logo' | 'favicon';
+		kind: 'avatar' | 'logo' | 'favicon' | 'background';
 		url: string | null | undefined;
 		accept: string;
 		onfile: (file: File) => void;

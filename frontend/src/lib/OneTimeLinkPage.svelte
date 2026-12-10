@@ -3,6 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { api, isChallenge, type LinkInfo, type SessionInfo } from './api.ts';
 	import { applySession, session } from './session.svelte.ts';
+	import { brand } from './branding.svelte.ts';
+	import SignInBackdrop from './SignInBackdrop.svelte';
 	import TwoFactorCodeForm from './TwoFactorCodeForm.svelte';
 
 	let { token, expect }: { token: string; expect: LinkInfo['kind'] } = $props();
@@ -54,7 +56,9 @@
 	}
 </script>
 
-<main class="narrow">
+{#if brand.info?.background_url}<SignInBackdrop url={brand.info.background_url} />{/if}
+
+<main class="narrow" class:on-picture={!!brand.info?.background_url}>
 	{#if gone}
 		<h1>Link unavailable</h1>
 		<p class="error" role="alert">{gone}</p>

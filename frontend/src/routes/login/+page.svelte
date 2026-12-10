@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { api, isChallenge, type SessionInfo } from '#lib/api.ts';
 	import { applySession, session } from '#lib/session.svelte.ts';
+	import SignInBackdrop from '#lib/SignInBackdrop.svelte';
 	import TwoFactorCodeForm from '#lib/TwoFactorCodeForm.svelte';
 
 	let error = $state<string | null>(null);
@@ -33,7 +34,9 @@
 	}
 </script>
 
-<main class="narrow">
+{#if brand.info?.background_url}<SignInBackdrop url={brand.info.background_url} />{/if}
+
+<main class="narrow" class:on-picture={!!brand.info?.background_url}>
 	{#if brand.info?.logo_url}<img class="logo" src={brand.info.logo_url} alt="" />{/if}
 	<h1>Sign in{brand.info?.site_name ? ` to ${brand.info.site_name}` : ''}</h1>
 	{#if challenge}

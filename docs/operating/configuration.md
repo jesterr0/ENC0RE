@@ -109,6 +109,7 @@ Managers change these in the app, under **Settings**. The configuration tabs are
 | `branding.default_scheme` | `null` | **Settings → Branding**, "Default colour scheme" | `dark`, `light` or `system` for visitors who haven't chosen. `null`: dark. |
 | `branding.logo` | `null` | **Settings → Branding** | File name of the uploaded logo in the media directory. |
 | `branding.favicon` | `null` | **Settings → Branding** | File name of the uploaded favicon in the media directory. |
+| `branding.background` | `null` | **Settings → Branding**, "Sign-in background" | File name of the uploaded picture behind the sign-in page and invite and reset links (up to 4 MB). |
 | `branding.palette` | `null` | **Settings → Themes and CSS**, editing "Default" | The built-in theme's colours ([theming](theming.md)). `null`: the shipped palette. |
 | `branding.default_theme` | `null` | **Settings → Themes and CSS**, "Default theme" | ID of the theme visitors get. `null`: the built-in "Default". |
 | `branding.site_css` | `""` | **Settings → Themes and CSS**, "Site CSS" | CSS for every page, under the limits in [theming](theming.md). |

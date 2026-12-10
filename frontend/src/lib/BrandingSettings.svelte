@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Manager branding editor: site name, logo, favicon, and the default scheme.
 	// Colours and CSS live in ThemeSettings.svelte.
-	import { api, type Branding } from './api.ts';
+	import { api, type Branding, type BrandingImage } from './api.ts';
 	import { applyBranding, brand } from './branding.svelte.ts';
 	import { Feedback } from './feedback.svelte.ts';
 	import FeedbackLine from './FeedbackLine.svelte';
@@ -32,11 +32,17 @@
 		}, 'Branding saved.');
 	}
 
-	function upload(kind: 'logo' | 'favicon', file: File) {
-		run(async () => applyBranding(await api.uploadBrandingImage(kind, file)), kind === 'logo' ? 'Logo updated.' : 'Favicon updated.');
+	const UPDATED: Record<BrandingImage, string> = {
+		logo: 'Logo updated.',
+		favicon: 'Favicon updated.',
+		background: 'Sign-in background updated.'
+	};
+
+	function upload(kind: BrandingImage, file: File) {
+		run(async () => applyBranding(await api.uploadBrandingImage(kind, file)), UPDATED[kind]);
 	}
 
-	function removeImage(kind: 'logo' | 'favicon', label: string) {
+	function removeImage(kind: BrandingImage, label: string) {
 		feedback.run(async () => applyBranding(await api.deleteBrandingImage(kind)), `${label} removed.`, kind);
 	}
 </script>
@@ -52,14 +58,17 @@
 				hint: 'PNG, JPEG, WebP, GIF, or SVG, up to 512 KB. Shown in the header.' },
 			{ kind: 'favicon', label: 'Favicon', url: brand.info?.favicon_url,
 				accept: 'image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml,.ico',
-				hint: 'PNG, ICO, or SVG, up to 128 KB. Square works best.' }
+				hint: 'PNG, ICO, or SVG, up to 128 KB. Square works best.' },
+			{ kind: 'background', label: 'Sign-in background', url: brand.info?.background_url,
+				accept: 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml',
+				hint: 'PNG, JPEG, WebP, GIF, or SVG, up to 4 MB. Fills the sign-in page and invite and reset links; a wide picture works best.' }
 		] as const as { kind, label, url, accept, hint } (kind)}
 			<div class="field image" data-feedback={kind}>
 				<label for={`${kind}-file`}>{label}</label>
 				<ImageUploadPreview {kind} {url} {accept} compact={kind === 'favicon'} onfile={(file) => upload(kind, file)} />
 				<small id={`${kind}-hint`} class="muted">{hint}</small>
 				{#if url}
-					<button type="button" class="secondary small" onclick={() => removeImage(kind, label)}>Remove {kind}</button>
+					<button type="button" class="secondary small" onclick={() => removeImage(kind, label)}>Remove {label.toLowerCase()}</button>
 				{/if}
 				<FeedbackLine {feedback} at={kind} />
 			</div>

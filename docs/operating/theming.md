@@ -27,7 +27,7 @@ Every stylesheet is checked when it is saved, and again when it is previewed:
 
 - At most 100 KB.
 - No `@import` or `@namespace`.
-- `url()`, `src()` and the addresses in `image-set()` may point only at a file uploaded under **Files for CSS** (`/media/asset-…`), at the logo or favicon, at `data:`, or at a fragment such as `url(#blur)`. Nothing loads from other sites. This keeps visitors' IP addresses, and anything a selector could reveal about the page, on this site.
+- `url()`, `src()` and the addresses in `image-set()` may point only at a file uploaded under **Files for CSS** (`/media/asset-…`), at the logo, favicon or sign-in background, at `data:`, or at a fragment such as `url(#blur)`. Nothing loads from other sites. This keeps visitors' IP addresses, and anything a selector could reveal about the page, on this site.
 
 Errors name the line and column.
 
@@ -82,6 +82,10 @@ Text tokens should keep at least 4.5:1 contrast with the surfaces they sit on. T
 
 Seasonal snow (`branding.seasonal`) draws in `--snow-color`: white in the dark scheme and a cool grey (`#9fb3c8`) in the light one, where white would vanish. Set it in a theme or site CSS to change both, or under `[data-scheme='light']` for one.
 
+### Sign-in background
+
+With a **Sign-in background** uploaded (**Settings → Branding**), the sign-in page and the invite and reset pages show it behind a scrim in the page colour, and their `<main>` gets the class `on-picture`, a translucent panel. Restyle them with `.app-sign-in-backdrop` (the picture; its `::after` is the scrim) and `main.on-picture`.
+
 ## Type, spacing and shape tokens
 
 | Token | Default |
@@ -122,7 +126,7 @@ body[data-page='browse'] main {
 | `main` | Each page's content |
 | `.card` | A panel |
 | `.field` | A label with its input and hint |
-| `.file-button` | The button that opens a file picker (logo, favicon, avatar, files for CSS). It is a `button.secondary`; the picker itself is a hidden input next to it |
+| `.file-button` | The button that opens a file picker (logo, favicon, sign-in background, avatar, files for CSS). It is a `button.secondary`; the picker itself is a hidden input next to it |
 | `.muted`, `.subtle`, `.error`, `.ok` | Secondary text, hint text, error text, success text |
 | `.member-name`, `.avatar` | A username with its avatar in front (claim owners, history); the avatar or initial circle itself |
 | `.member-name[data-labels]`, `.member-name-text`, `.member-name-icon[data-label]` | A username's member labels: `data-labels` holds the slugs of the labels the viewer can see (`[data-labels~="encoder"]` selects one), `.member-name-text` is the name (coloured by a label that colours names), `.member-name-icon` each label's icon after it |

@@ -22,8 +22,8 @@ import tinycss2
 from tinycss2 import ast
 
 MAX_CSS_BYTES = 100 * 1024
-# Files a stylesheet may load: uploaded assets, logo and favicon.
-LOCAL_URL = re.compile(r"^/media/(?:asset|logo|favicon)-[0-9a-f]{16}\.[a-z0-9]{2,5}$")
+# Files a stylesheet may load: uploaded assets, logo, favicon and sign-in background.
+LOCAL_URL = re.compile(r"^/media/(?:asset|logo|favicon|background)-[0-9a-f]{16}\.[a-z0-9]{2,5}$")
 BLOCKED_AT_RULES = {"import", "namespace"}
 URL_FUNCTIONS = {"url", "src"}
 # Functions whose string arguments are URLs.

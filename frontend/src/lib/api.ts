@@ -966,10 +966,14 @@ export interface Palette {
 	dark: Partial<Record<PaletteToken, string>>;
 }
 
+export type BrandingImage = 'logo' | 'favicon' | 'background';
+
 export interface Branding {
 	site_name: string;
 	logo_url: string | null;
 	favicon_url: string | null;
+	/** The picture behind the sign-in page and invite and reset links. */
+	background_url: string | null;
 	/** The user guide's address when this server serves it (ENC0RE_DOCS_PATH). */
 	docs_url: string | null;
 	/** The built-in theme's palette. */
@@ -1354,7 +1358,7 @@ async function failure(res: Response): Promise<ApiError> {
 }
 
 /** Upload a branding image as the raw request body (the server sniffs the type). */
-async function uploadImage(kind: 'logo' | 'favicon', file: File): Promise<Branding> {
+async function uploadImage(kind: BrandingImage, file: File): Promise<Branding> {
 	const res = await fetch(`/api/branding/${kind}`, {
 		method: 'PUT',
 		headers: { 'X-CSRF-Token': csrfToken ?? 'anonymous', Accept: 'application/json' },
@@ -1734,7 +1738,7 @@ export const api = {
 	}) =>
 		request<Branding>('PATCH', '/branding', patch),
 	uploadBrandingImage: uploadImage,
-	deleteBrandingImage: (kind: 'logo' | 'favicon') =>
+	deleteBrandingImage: (kind: BrandingImage) =>
 		request<Branding>('DELETE', `/branding/${kind}`),
 	theming: () => request<Theming>('GET', '/theming'),
 	updateTheming: (patch: {

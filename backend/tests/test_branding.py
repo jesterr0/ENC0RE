@@ -43,6 +43,7 @@ def test_public_defaults_follow_group_name(client, db, manager):
         "site_name": "Night Owls",
         "logo_url": None,
         "favicon_url": None,
+        "background_url": None,
         "docs_url": None,
         "palette": {"light": {}, "dark": {}},
         "default_scheme": "dark",
@@ -86,7 +87,7 @@ def test_surface_tiers_and_default_scheme(client, db, manager):
     assert reset["default_scheme"] == "dark"
 
 
-@pytest.mark.parametrize("kind", ["logo", "favicon"])
+@pytest.mark.parametrize("kind", ["logo", "favicon", "background"])
 def test_image_upload_serve_replace_delete(client, db, manager, media, kind):
     url_key = f"{kind}_url"
     r = upload(client, kind, PNG)
@@ -114,6 +115,10 @@ def test_upload_limits_and_permissions(client, db, manager):
     assert upload(client, "logo", b"").status_code == 422
     assert upload(client, "logo", b"GIF-not-really").status_code == 422
     assert upload(client, "banner", PNG).status_code == 422
+    # A background may be a photo: larger than a logo may be.
+    big_png = PNG + b"\x00" * 1024 * 1024
+    assert upload(client, "logo", big_png).status_code == 413
+    assert upload(client, "background", big_png).status_code == 200
 
     client.cookies.clear()
     make_user(db, "ann")

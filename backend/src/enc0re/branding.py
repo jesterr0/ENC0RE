@@ -1,4 +1,4 @@
-"""Branding: site name, colour palette, logo, and favicon.
+"""Branding: site name, colour palette, logo, favicon, and sign-in background.
 
 Managers set these in the UI. They are instance settings (enc0re.settings) so
 they survive upgrades. Images live in ENC0RE_MEDIA_DIR under content-addressed
@@ -34,12 +34,17 @@ from enc0re.settings import get_setting, set_setting
 
 log = logging.getLogger("enc0re.branding")
 
-ImageKind = Literal["logo", "favicon"]
-MAX_BYTES: dict[str, int] = {"logo": 512 * 1024, "favicon": 128 * 1024}
+# background: the photo or picture behind the sign-in page and one-time link pages.
+ImageKind = Literal["logo", "favicon", "background"]
+MAX_BYTES: dict[str, int] = {
+    "logo": 512 * 1024,
+    "favicon": 128 * 1024,
+    "background": 4 * 1024 * 1024,
+}
 # The design tokens in frontend/src/app.css; each has a light and a dark value.
 HEX = r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
 MEDIA_NAME = re.compile(
-    r"^(logo|favicon|asset|avatar)-[0-9a-f]{16}\.(png|jpg|webp|gif|ico|svg|woff2|woff)$"
+    r"^(logo|favicon|background|asset|avatar)-[0-9a-f]{16}\.(png|jpg|webp|gif|ico|svg|woff2|woff)$"
 )
 CONTENT_TYPES = {
     "png": "image/png",
@@ -195,10 +200,12 @@ def branding(db: Session) -> dict:
     site_name = get_setting(db, "branding.site_name") or get_setting(db, "group.name") or "Enc0re"
     logo = get_setting(db, "branding.logo")
     favicon = get_setting(db, "branding.favicon")
+    background = get_setting(db, "branding.background")
     return {
         "site_name": site_name,
         "logo_url": f"/media/{logo}" if logo else None,
         "favicon_url": f"/media/{favicon}" if favicon else None,
+        "background_url": f"/media/{background}" if background else None,
         "palette": get_setting(db, "branding.palette") or {"light": {}, "dark": {}},
         "default_scheme": get_setting(db, "branding.default_scheme") or DEFAULT_SCHEME,
         "docs_url": docs_url(),
