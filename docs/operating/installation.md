@@ -133,7 +133,7 @@ The first sweep takes hours. Until it finishes, Browse has no titles.
 
 ## 5. HTTPS with a reverse proxy
 
-Run the proxy on the host and point it at the published port. With `ENC0RE_PORT=127.0.0.1:8080`, only the proxy can reach Enc0re.
+Run the proxy on the host and point it at the published port. Compose defaults to `ENC0RE_PORT=127.0.0.1:8080`, which limits direct access to the host. If an existing `.env` sets `ENC0RE_PORT=8080`, change it to the loopback binding for a host proxy.
 
 Caddy (gets a certificate by itself):
 

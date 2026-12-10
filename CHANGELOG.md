@@ -13,6 +13,8 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Adapter writes recheck source authorization under a transaction lock. Automatic matching respects source disablement and trust changes, and material edits to unfinished sightings clear prior manager approval.
 - HTTP request bodies and variant matching are bounded. Catalog status keeps database diagnostics out of member-facing responses.
 - Personal stylesheets require the owner's session. After sign-in, redirects stay on the site, and the reference adapter rejects redirects from its configured ingest endpoint.
+- Compose publishes the web port on loopback by default. Existing deployments using a host reverse proxy should set `ENC0RE_PORT=127.0.0.1:8080` in their `.env`.
+- The docs verification job runs with read-only permissions. Bundled catalog initialization safely quotes the reader password and database identifiers.
 
 ## [0.2.3] - 2026-12-10
 

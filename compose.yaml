@@ -39,7 +39,7 @@ services:
     environment:
       ENC0RE_DATABASE_URL: postgresql+psycopg://enc0re:${ENC0RE_DB_PASSWORD}@db:5432/enc0re
     ports:
-      - "${ENC0RE_PORT:-8080}:8080"
+      - "${ENC0RE_PORT:-127.0.0.1:8080}:8080"
     volumes:
       - enc0re_media:/data/media
     # Healthy once it serves requests (after its migrations); a release source
