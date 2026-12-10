@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -22,13 +22,23 @@ from enc0re.avatars import (
     MAX_AVATAR_BYTES,
     AvatarRejected,
     avatar_url,
-    remove_avatar,
+    reclaim_avatar,
+    replace_avatar,
     store_avatar,
 )
 from enc0re.labels import assignments
 from enc0re.models import AccessLink, ApiToken, Claim, User
 from enc0re.models.users import EMAIL_PATTERN, USERNAME_PATTERN, InviteRole, Role
-from enc0re.web.deps import Admin, CurrentUser, Db, Manager, lock_staff_access, require_admin
+from enc0re.web.deps import (
+    Admin,
+    CurrentSession,
+    CurrentUser,
+    Db,
+    Manager,
+    lock_live_session,
+    lock_staff_access,
+    require_admin,
+)
 
 router = APIRouter(tags=["members"])
 
@@ -195,9 +205,10 @@ def delete_member_avatar(user_id: int, db: Db, manager: Manager) -> MemberOut:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
     if user.is_staff:
         require_admin(manager)
-    remove_avatar(db, user)
+    previous = replace_avatar(user, None)
     activity.record(db, manager, "member.avatar_removed", activity.member_target(user))
     db.commit()
+    reclaim_avatar(db, previous)
     return next(m for m in list_members(db, manager) if m.id == user.id)
 
 
@@ -232,21 +243,32 @@ def member_avatars(db: Db, _user: CurrentUser) -> dict[str, str]:
 
 
 @router.put("/account/avatar", response_model=AvatarOut)
-async def upload_avatar(request: Request, db: Db, user: CurrentUser) -> AvatarOut:
+def upload_avatar(
+    request: Request,
+    db: Db,
+    user: CurrentUser,
+    session: CurrentSession,
+    data: bytes = Depends(_avatar_body),
+) -> AvatarOut:
     """Body: the image bytes. The type is detected from the bytes, not the headers."""
-    data = await _avatar_body(request)
+    lock_live_session(request, db, user, session)
     try:
-        store_avatar(db, user, data)
+        previous = store_avatar(user, data)
     except AvatarRejected as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
     db.commit()
+    reclaim_avatar(db, previous)
     return AvatarOut(avatar_url=avatar_url(user))
 
 
 @router.delete("/account/avatar", response_model=AvatarOut)
-def delete_avatar(db: Db, user: CurrentUser) -> AvatarOut:
-    remove_avatar(db, user)
+def delete_avatar(
+    request: Request, db: Db, user: CurrentUser, session: CurrentSession
+) -> AvatarOut:
+    lock_live_session(request, db, user, session)
+    previous = replace_avatar(user, None)
     db.commit()
+    reclaim_avatar(db, previous)
     return AvatarOut(avatar_url=None)
 
 
