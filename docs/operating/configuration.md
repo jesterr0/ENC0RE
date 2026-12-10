@@ -29,6 +29,8 @@ Read by `web`, `worker` and the `enc0re` command.
 | `ENC0RE_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. |
 | `ENC0RE_MEDIA_DIR` | `backend/media` in a checkout; `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files. A persistent volume (`enc0re_media`) in Compose. |
 | `ENC0RE_FRONTEND_DIR` | `frontend/build` in a checkout; `/app/frontend` in the image | The built web UI that `web` serves. Empty: serve the API only. |
+| `ENC0RE_DOCS_PATH` | (empty) | Serve this user guide at this path, such as `/docs`, and link it from the account menu. Empty: not served. It must start with `/` and can't be under `/api`, `/media` or `/_app`; pick one no page of the app uses ([serving the guide](installation.md#serving-the-user-guide)). |
+| `ENC0RE_DOCS_DIR` | `site` in a checkout; `/app/docs` in the image | The built guide (`zensical build`). The image includes it. |
 
 ### Read by one command
 

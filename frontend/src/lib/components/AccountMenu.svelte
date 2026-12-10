@@ -3,6 +3,8 @@
 	// Stable hooks for custom CSS: .site-account (the button), .site-account-menu (the list).
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import Avatar from '#lib/Avatar.svelte';
+	import { brand } from '#lib/branding.svelte.ts';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import UserRound from '@lucide/svelte/icons/user-round';
@@ -38,6 +40,17 @@
 				</a>
 			{/snippet}
 		</DropdownMenu.Item>
+		{#if brand.info?.docs_url}
+			<!-- The guide is its own site (ENC0RE_DOCS_PATH), not a page of the app. -->
+			<DropdownMenu.Item>
+				{#snippet child({ props })}
+					<a href={brand.info?.docs_url} target="_blank" rel="noopener" data-sveltekit-reload {...props}
+						class={[props.class, 'no-underline text-inherit']}>
+						<BookOpen aria-hidden="true" /> User guide
+					</a>
+				{/snippet}
+			</DropdownMenu.Item>
+		{/if}
 		<DropdownMenu.Separator />
 		<DropdownMenu.Item onSelect={onsignout}>
 			<LogOut aria-hidden="true" /> Sign out

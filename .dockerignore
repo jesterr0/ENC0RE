@@ -10,4 +10,5 @@ frontend/node_modules
 frontend/.svelte-kit
 frontend/build
 spike
-docs
+# The docs build inside the image (Dockerfile, stage docs); a local build is not sent.
+site

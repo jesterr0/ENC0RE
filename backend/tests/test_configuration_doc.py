@@ -18,7 +18,7 @@ from enc0re.settings import DEFAULTS
 ROOT = Path(__file__).resolve().parents[2]
 DOC = (ROOT / "docs" / "operating" / "configuration.md").read_text("utf-8")
 # Defaults that depend on where the code runs; the doc explains them in words.
-PATH_DEFAULTS = {"frontend_dir", "media_dir"}
+PATH_DEFAULTS = {"frontend_dir", "media_dir", "docs_dir"}
 
 sys.path.insert(0, str(ROOT / "adapters" / "reference" / "src"))
 import enc0re_reference_adapter  # noqa: E402

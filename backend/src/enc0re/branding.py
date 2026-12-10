@@ -190,6 +190,7 @@ def media_path(name: str) -> Path | None:
 
 def branding(db: Session) -> dict:
     from enc0re.theming import public_view  # theming imports this module
+    from enc0re.web.docs_site import docs_url
 
     site_name = get_setting(db, "branding.site_name") or get_setting(db, "group.name") or "Enc0re"
     logo = get_setting(db, "branding.logo")
@@ -200,6 +201,7 @@ def branding(db: Session) -> dict:
         "favicon_url": f"/media/{favicon}" if favicon else None,
         "palette": get_setting(db, "branding.palette") or {"light": {}, "dark": {}},
         "default_scheme": get_setting(db, "branding.default_scheme") or DEFAULT_SCHEME,
+        "docs_url": docs_url(),
         **public_view(db),
     }
 

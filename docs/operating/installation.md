@@ -255,6 +255,17 @@ For a fresh database, register the sources again and update the adapters with
 the new tokens. See [the extension deployment guide](../extensions/deploying.md).
 
 After the first start, keep the installation current: [Upgrading](upgrading.md) walks through a release update; [Backups](backups.md) covers what to save and how to restore.
+
+## Serving the user guide
+
+The image includes this guide, built for its version. To let members read it on your site, set a path in `.env` and restart `web`:
+
+```sh
+ENC0RE_DOCS_PATH=/docs
+```
+
+It is then at `https://your-site/docs/`, open to anyone who can reach the site (the guide holds nothing private), and the account menu links to it. Pick a path no page of the app uses; `/docs` and `/guide` are free. The API reference stays at `/api/docs`.
+
 ## Useful commands
 
 | Command | Does |

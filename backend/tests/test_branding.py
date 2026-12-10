@@ -43,6 +43,7 @@ def test_public_defaults_follow_group_name(client, db, manager):
         "site_name": "Night Owls",
         "logo_url": None,
         "favicon_url": None,
+        "docs_url": None,
         "palette": {"light": {}, "dark": {}},
         "default_scheme": "dark",
         "themes": [{"id": None, "name": "Default", "css_url": None}],

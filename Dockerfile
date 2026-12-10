@@ -9,6 +9,14 @@ RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
 RUN pnpm run build
 
+# --- user guide (served at ENC0RE_DOCS_PATH when set) -------------------------
+FROM python:3.13.18-slim-trixie AS docs
+RUN pip install --no-cache-dir zensical==0.1.6
+WORKDIR /src
+COPY zensical.toml ./
+COPY docs/ ./docs/
+RUN zensical build --clean
+
 # --- backend ----------------------------------------------------------------
 FROM python:3.13.18-slim-trixie AS runtime
 RUN apt-get update \
@@ -26,6 +34,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH" \
     ENC0RE_FRONTEND_DIR=/app/frontend \
+    ENC0RE_DOCS_DIR=/app/docs \
     ENC0RE_MEDIA_DIR=/data/media
 
 ENV UV_PYTHON_DOWNLOADS=never UV_PYTHON=/usr/local/bin/python3
@@ -44,6 +53,7 @@ FROM runtime AS app
 COPY --from=backend-build /opt/venv /opt/venv
 COPY --from=backend-build /app/backend /app/backend
 COPY --from=frontend /src/frontend/build /app/frontend
+COPY --from=docs /src/site /app/docs
 COPY LICENSE THIRD_PARTY_NOTICES.md /app/
 COPY scripts/third_party_notices.py /tmp/third_party_notices.py
 RUN python /tmp/third_party_notices.py > /app/python-third-party-notices.md

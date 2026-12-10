@@ -31,6 +31,8 @@ class BrandingOut(BaseModel):
     site_name: str
     logo_url: str | None
     favicon_url: str | None
+    # The user guide's address, when this server serves it (ENC0RE_DOCS_PATH).
+    docs_url: str | None
     palette: Palette  # the built-in theme's palette
     default_scheme: Scheme
     themes: list[ThemeChoice]

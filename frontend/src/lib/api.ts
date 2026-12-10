@@ -970,6 +970,8 @@ export interface Branding {
 	site_name: string;
 	logo_url: string | null;
 	favicon_url: string | null;
+	/** The user guide's address when this server serves it (ENC0RE_DOCS_PATH). */
+	docs_url: string | null;
 	/** The built-in theme's palette. */
 	palette: Palette;
 	default_scheme: 'dark' | 'light' | 'system';

@@ -4,11 +4,16 @@ Deployment-level settings only (connections, secrets, ports). Group rules and
 branding are instance settings stored in the database (see enc0re.settings).
 """
 
+import re
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DOCS_PATH = re.compile(r"(/[A-Za-z0-9_.-]+)+")
+# Paths the app itself answers; the guide can't live under them.
+RESERVED_PATHS = {"api", "media", "_app"}
 
 
 class Config(BaseSettings):
@@ -33,6 +38,24 @@ class Config(BaseSettings):
 
     # Directory holding the built SvelteKit frontend. Empty disables static serving.
     frontend_dir: str = str(Path(__file__).resolve().parents[3] / "frontend" / "build")
+
+    # Serve the bundled user guide at this path, such as /docs. Empty: not served.
+    docs_path: str = ""
+    # Directory holding the built guide (`zensical build`). The image sets it.
+    docs_dir: str = str(Path(__file__).resolve().parents[3] / "site")
+
+    @field_validator("docs_path")
+    @classmethod
+    def _docs_path(cls, value: str) -> str:
+        path = value.strip().rstrip("/")
+        if not path:
+            return ""
+        if not DOCS_PATH.fullmatch(path) or path.split("/")[1] in RESERVED_PATHS:
+            raise ValueError(
+                "ENC0RE_DOCS_PATH must look like /docs: a path from the site root, of letters,"
+                " digits, '-', '_' and '.', not under /api, /media or /_app"
+            )
+        return path
 
     # Uploaded branding images (a persistent volume in production).
     media_dir: str = str(Path(__file__).resolve().parents[2] / "media")

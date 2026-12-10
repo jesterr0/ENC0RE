@@ -14,6 +14,7 @@ from enc0re.ingest import IngestError
 from enc0re.tools import ToolError
 from enc0re.version import version_info
 from enc0re.web.deps import csrf_protect
+from enc0re.web.docs_site import mount_docs
 from enc0re.web.routes import (
     activity,
     auth,
@@ -139,6 +140,7 @@ def create_app() -> FastAPI:
         # detail is an object with a stable `code` and a human `message`.
         return JSONResponse({"detail": exc.detail()}, status_code=exc.status)
 
+    mount_docs(app)
     frontend = Path(get_config().frontend_dir) if get_config().frontend_dir else None
     if frontend and (frontend / "index.html").is_file():
         _mount_frontend(app, frontend)
