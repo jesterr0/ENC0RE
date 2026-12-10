@@ -60,6 +60,7 @@ def create_app() -> FastAPI:
         docs_url="/api/docs",
         redoc_url=None,
         openapi_url="/api/openapi.json",
+        max_body_size=4 * 1024 * 1024,  # Match the largest supported upload.
     )
     app.add_middleware(SecurityHeaders)
     app.state.login_limiter = FailureLimiter(LOGIN_FAILURES, LOGIN_WINDOW_SECONDS)
