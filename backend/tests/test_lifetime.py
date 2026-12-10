@@ -181,3 +181,31 @@ def test_cancel_and_create_are_audited(client, db, catalog):
         .order_by(ClaimEvent.id)
     ).all()
     assert [tuple(r) for r in rows] == [("created", None), ("canceled", "changed my mind")]
+
+
+def set_group(client, **settings):
+    client.cookies.clear()
+    login(client, "boss")
+    assert client.patch("/api/group", json=settings).status_code == 200
+    client.cookies.clear()
+    login(client, "ann")
+
+
+def test_clearing_the_lifetime_drops_active_deadlines(client, db, catalog):
+    setup_group(client, db, lifetime_days=10, reminder_days=3)
+    c = client.post("/api/claims", json=MOVIE).json()
+    backdate(db, c["id"], hours=1)
+    set_group(client, lifetime_days=None)
+    claim = client.get("/api/me/claims").json()[0]
+    assert claim["expires_at"] is None and claim["expiring_soon"] is False
+    assert expire_claims() == 0
+    db.expire_all()
+    assert db.get(Claim, c["id"]).state == "active"
+
+
+def test_changing_the_lifetime_keeps_active_deadlines(client, db, catalog):
+    setup_group(client, db, lifetime_days=10)
+    c = client.post("/api/claims", json=MOVIE).json()
+    set_group(client, lifetime_days=30)
+    claim = client.get("/api/me/claims").json()[0]
+    assert claim["expires_at"] == c["expires_at"]

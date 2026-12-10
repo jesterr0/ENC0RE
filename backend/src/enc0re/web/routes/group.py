@@ -8,6 +8,7 @@ from sqlalchemy import select
 
 from enc0re import activity
 from enc0re.auth import totp
+from enc0re.claiming import clear_deadlines
 from enc0re.matching.match import project_evidence, read_name
 from enc0re.matching.queue import requeue
 from enc0re.models import Claim, User
@@ -237,6 +238,9 @@ def _apply_group(body: GroupPatch, db: Db, manager: Admin) -> None:
             db, "claims.existing_release_rule", body.existing_release_rule, actor_id=manager.id
         )
     if "lifetime_days" in body.model_fields_set:
+        if body.lifetime_days is None and get_setting(db, "claims.lifetime_days") is not None:
+            # Claims no longer expire, so the ones that would have don't either.
+            clear_deadlines(db)
         set_setting(db, "claims.lifetime_days", body.lifetime_days, actor_id=manager.id)
     if body.reminder_days is not None:
         set_setting(db, "claims.reminder_days", body.reminder_days, actor_id=manager.id)

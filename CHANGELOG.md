@@ -6,6 +6,14 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Changed
+- **Days until a claim expires** (was "Claim lifetime (days)") and **Reminder, days before expiry** (was "Remind before expiry (days)") in **Settings**.
+
+### Fixed
+- Emptying **Days until a claim expires** now drops the deadline of every active claim. Before, those claims still expired on their old date, and their **Renew** button failed. A shorter or longer lifetime still leaves existing deadlines alone until the claim is renewed ([group settings](docs/using/managers/settings.md#changing-how-long-claims-last)).
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

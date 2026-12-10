@@ -6,11 +6,18 @@ The admin's configuration pages, under **Manage → Settings**. Everything here 
 
 **Settings** (`/settings`) decides who claims what and how:
 
-- **Scopes and durations**: which scopes the group claims (movies, seasons), the claim lifetime, and the reminder window before expiry.
+- **Scopes and durations**: which scopes the group claims (movies, seasons), **Days until a claim expires**, and **Reminder, days before expiry**. See [Changing how long claims last](#changing-how-long-claims-last).
 - **Existing-release rule**: what happens when a release already exists for what a member wants to claim (warn, allow, block).
 - **Active-claim limit**: how many claims one member may hold at once.
 - **Sign-in**: the two-factor policy — off, staff, or everyone ([Account](../members/account.md#two-factor-login)).
 - **Navigation**: which header links members see. Admins can hide optional links per member (suggestions, requests, history, contribution, releases, stats, forum, lists, tools); Browse and My claims always show. Hidden pages still open by URL.
+
+### Changing how long claims last
+
+A new lifetime applies to claims made or renewed after you save it:
+
+- **Shorter or longer**: active claims keep the deadline they have. Each picks up the new lifetime the next time its owner renews it.
+- **Emptied (claims never expire)**: active claims lose their deadline too, so none of them expire later and their **Renew** and **Extend** buttons go away. Setting a lifetime again later doesn't bring the old deadlines back: active claims get one when their owner renews them.
 
 ## Variant profile
 

@@ -99,13 +99,13 @@
 					<small id="limit-hint" class="muted">Most active claims one member can hold at once. Leave empty for no limit.</small>
 				</div>
 				<div class="field">
-					<label for="lifetime">Claim lifetime (days)</label>
+					<label for="lifetime">Days until a claim expires</label>
 					<input id="lifetime" type="number" inputmode="numeric" min="1" max="3650"
 						bind:value={lifetime} placeholder="Never expire" aria-describedby="lifetime-hint" />
-					<small id="lifetime-hint" class="muted">Empty: never. Applies to new claims and renewals.</small>
+					<small id="lifetime-hint" class="muted">Leave empty so claims never expire. Applies to new claims and renewals; emptying it also drops the deadline of every active claim.</small>
 				</div>
 				<div class="field">
-					<label for="reminder">Remind before expiry (days)</label>
+					<label for="reminder">Reminder, days before expiry</label>
 					<input id="reminder" type="number" inputmode="numeric" min="0" max="365"
 						bind:value={reminder} disabled={!lifetime} />
 				</div>

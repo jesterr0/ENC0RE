@@ -534,6 +534,21 @@ def lifetime(db: Session) -> timedelta | None:
     return None if days is None else timedelta(days=days)
 
 
+def clear_deadlines(db: Session) -> int:
+    """Drop the deadline of every active claim, for a group whose claims stopped expiring.
+
+    Returns how many claims had one. A shorter or longer lifetime leaves existing
+    deadlines alone: it applies from each claim's next renewal.
+    """
+    ids = db.scalars(
+        update(Claim)
+        .where(Claim.state == "active", Claim.expires_at.is_not(None))
+        .values(expires_at=None, reminded_at=None)
+        .returning(Claim.id)
+    ).all()
+    return len(ids)
+
+
 def _new_expiry(db: Session):
     """Expiry for a claim created or renewed now (a SQL expression), or None."""
     life = lifetime(db)
