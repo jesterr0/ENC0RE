@@ -1794,11 +1794,13 @@ export const api = {
 	dismissSighting: (id: number, reason: string) =>
 		request<Sighting>('POST', `/sightings/${id}/dismiss`, { reason: reason || null }),
 	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),
-	confirmSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/confirm`),
-	completeClaim: (id: number, reason: string, sighting_id: number | null) =>
+	confirmSighting: (id: number, updated_at: string) =>
+		request<Sighting>('POST', `/sightings/${id}/confirm`, { updated_at }),
+	completeClaim: (id: number, reason: string, sighting: Sighting | null) =>
 		request<{ id: number; state: string }>('POST', `/claims/${id}/complete`, {
 			reason,
-			sighting_id
+			sighting_id: sighting?.id ?? null,
+			sighting_updated_at: sighting?.updated_at ?? null
 		}),
 	consumers: () => request<ConsumerInfo[]>('GET', '/consumers'),
 	deliveries: (status: Delivery['status'] = 'failed') =>

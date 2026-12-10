@@ -74,11 +74,12 @@ def require_user(request: Request, db: Db, session: CurrentSession) -> User:
     if session is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login required.")
     user = session.user
-    if (
-        not user.two_factor_enabled
-        and not request.url.path.startswith(TWO_FACTOR_SETUP_PATHS)
-        and setup_required(db, user)
-    ):
+    # Reading the policy must not flush a session touch before a mutation lock.
+    with db.no_autoflush:
+        needs_enrollment = not request.url.path.startswith(
+            TWO_FACTOR_SETUP_PATHS
+        ) and setup_required(db, user)
+    if needs_enrollment:
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
             {
@@ -97,7 +98,7 @@ def lock_live_session(request: Request, db: Db, user: User, session: CurrentSess
         lock_member_access(db)
         live = db.scalar(
             select(UserSession.id).where(
-                UserSession.id == session.id, UserSession.expires_at > func.now()
+                UserSession.id == session.id, UserSession.expires_at > func.clock_timestamp()
             )
         )
         if live is None:

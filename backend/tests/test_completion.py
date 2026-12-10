@@ -363,7 +363,17 @@ def test_confirming_an_untrusted_sighting(db, client, claim_id):
     db.commit()
     make_user(db, "boss", role="manager")
     login(client, "boss")
-    r = client.post(f"/api/sightings/{sid}/confirm")
+    updated_at = db.get(Sighting, sid).updated_at
+    stale = client.post(
+        f"/api/sightings/{sid}/confirm",
+        json={"updated_at": (updated_at - timedelta(seconds=1)).isoformat()},
+    )
+    assert stale.status_code == 409
+    assert stale.json()["detail"]["code"] == "sighting_changed"
+    r = client.post(
+        f"/api/sightings/{sid}/confirm",
+        json={"updated_at": updated_at.isoformat()},
+    )
     assert r.status_code == 200, r.text
     body = r.json()
     assert (body["status"], body["reason"], body["confirmed_by"]) == (
@@ -379,7 +389,13 @@ def test_confirming_an_untrusted_sighting(db, client, claim_id):
     event = db.scalar(select(ClaimEvent).where(ClaimEvent.kind == "completed"))
     assert "confirmed by boss" in event.reason
     # A completed sighting can't be confirmed again.
-    assert client.post(f"/api/sightings/{sid}/confirm").status_code == 409
+    assert (
+        client.post(
+            f"/api/sightings/{sid}/confirm",
+            json={"updated_at": db.get(Sighting, sid).updated_at.isoformat()},
+        ).status_code
+        == 409
+    )
 
 
 def test_confirming_without_a_claim_records_the_release(db, client, claim_id):
@@ -391,7 +407,10 @@ def test_confirming_without_a_claim_records_the_release(db, client, claim_id):
     make_user(db, "boss", role="manager")
     login(client, "boss")
     assert check_releases(client, claim_id, db) == 0
-    body = client.post(f"/api/sightings/{sid}/confirm").json()
+    body = client.post(
+        f"/api/sightings/{sid}/confirm",
+        json={"updated_at": db.get(Sighting, sid).updated_at.isoformat()},
+    ).json()
     assert (body["status"], body["reason"]) == ("matched", "no_active_claim")
     assert check_releases(client, claim_id, db) == 1
 

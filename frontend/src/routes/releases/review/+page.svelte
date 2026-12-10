@@ -99,7 +99,7 @@
 
 	function confirm(s: Sighting) {
 		act(async () => {
-			const done = await api.confirmSighting(s.id);
+			const done = await api.confirmSighting(s.id, s.updated_at);
 			if (done.reason === 'completed') return;
 			if (done.status !== 'matched') throw new Error(`Confirmed, but: ${done.message ?? done.reason}`);
 		}, s.claim?.state === 'active' ? 'Confirmed. The claim is complete.' : 'Confirmed. The release is recorded.');
@@ -119,7 +119,7 @@
 		try {
 			if (kind === 'complete' && sighting.claim) {
 				await act(
-					() => api.completeClaim(sighting.claim!.id, reason.trim(), sighting.id),
+					() => api.completeClaim(sighting.claim!.id, reason.trim(), sighting),
 					`Claim on ${sighting.claim.title} completed.`
 				);
 			} else {

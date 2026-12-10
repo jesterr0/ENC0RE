@@ -285,7 +285,7 @@ UPSERT = text(
         url = excluded.url,
         evidence = excluded.evidence,
         external_ids = excluded.external_ids,
-        updated_at = now(),
+        updated_at = clock_timestamp(),
         -- A completion is never undone; anything else is matched again.
         match_status = CASE WHEN s.match_reason = 'completed'
             THEN s.match_status ELSE 'pending' END,

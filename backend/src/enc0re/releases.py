@@ -176,7 +176,7 @@ def list_releases(
             .join(ReleaseSource, ReleaseSource.id == Sighting.source_id)
             .where(
                 Sighting.release_id.in_([r.Release.id for r in rows]),
-                Sighting.match_status != "dismissed",
+                Sighting.match_status.not_in(("pending", "dismissed")),
             )
             .order_by(Sighting.published_at, Sighting.id)
         ):

@@ -275,7 +275,11 @@ def test_manual_completion_from_a_review_item(client, db, setup, consumer):
     assert r.json()["detail"]["code"] == "reason_required"
     r = client.post(
         f"/api/claims/{setup['claim']}/complete",
-        json={"reason": "Checked the upload log", "sighting_id": sid},
+        json={
+            "reason": "Checked the upload log",
+            "sighting_id": sid,
+            "sighting_updated_at": db.get(Sighting, sid).updated_at.isoformat(),
+        },
     )
     assert r.status_code == 200, r.text
     db.expire_all()

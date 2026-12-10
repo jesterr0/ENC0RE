@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import aliased
 
@@ -241,8 +241,19 @@ def rematch(sighting_id: int, db: Db, manager: Manager) -> SightingOut:
     return _sighting(db, sighting_id)
 
 
+class ConfirmIn(BaseModel):
+    updated_at: AwareDatetime
+
+
+def _require_sighting_revision(sighting: Sighting, updated_at: datetime | None) -> None:
+    if sighting.updated_at != updated_at:
+        raise ClaimError(
+            409, "sighting_changed", "The sighting changed. Reload it and review again."
+        )
+
+
 @router.post("/sightings/{sighting_id}/confirm", response_model=SightingOut)
-def confirm(sighting_id: int, db: Db, manager: Manager) -> SightingOut:
+def confirm(sighting_id: int, body: ConfirmIn, db: Db, manager: Manager) -> SightingOut:
     """Vouch for a sighting (from a review-mode source), then match it again at once.
 
     It is matched as if its source were trusted: the release is recorded, and an
@@ -252,6 +263,7 @@ def confirm(sighting_id: int, db: Db, manager: Manager) -> SightingOut:
     if s.match_reason == "completed":
         raise ClaimError(409, "completed", "This sighting completed a claim.")
     _not_withdrawn(s)
+    _require_sighting_revision(s, body.updated_at)
     if s.confirmed_at is None:
         s.confirmed_at = func.now()
         s.confirmed_by = manager.id
@@ -270,6 +282,7 @@ class CompleteIn(BaseModel):
     reason: str = Field(min_length=1, max_length=500)
     # The sighting that justifies it, when there is one (e.g. a review item).
     sighting_id: int | None = None
+    sighting_updated_at: AwareDatetime | None = None
 
 
 @router.post("/claims/{claim_id}/complete")
@@ -280,6 +293,7 @@ def complete_manually(claim_id: int, body: CompleteIn, db: Db, manager: Manager)
     sighting = release = None
     if body.sighting_id is not None:
         sighting = _locked_sighting(db, body.sighting_id)
+        _require_sighting_revision(sighting, body.sighting_updated_at)
         release = db.get(Release, sighting.release_id) if sighting.release_id else None
     claim = complete_claim(
         db,
