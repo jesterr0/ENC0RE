@@ -93,10 +93,10 @@
 			</fieldset>
 			<div class="fields">
 				<div class="field">
-					<label for="active-limit">Active claims per member</label>
+					<label for="active-limit">Claim limit per member</label>
 					<input id="active-limit" type="number" inputmode="numeric" min="1" max="1000"
 						bind:value={limit} placeholder="No limit" aria-describedby="limit-hint" />
-					<small id="limit-hint" class="muted">Leave empty for no limit.</small>
+					<small id="limit-hint" class="muted">Most active claims one member can hold at once. Leave empty for no limit.</small>
 				</div>
 				<div class="field">
 					<label for="lifetime">Claim lifetime (days)</label>

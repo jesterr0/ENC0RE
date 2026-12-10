@@ -96,7 +96,7 @@ Managers change these in the app, under **Settings**. The configuration tabs are
 | --- | --- | --- | --- |
 | `group.name` | `""` | First-run setup, **Settings → Group** | The group's name. Also the site name while `branding.site_name` is unset. |
 | `claims.scopes` | `["movie", "season"]` | **Settings → Group**, "What members can claim" | Which kinds of work members can claim: movies, seasons or both. |
-| `claims.active_limit` | `null` | **Settings → Group**, "Active claims per member" | Most active claims one member may hold. `null`: no limit. |
+| `claims.active_limit` | `null` | **Settings → Group**, "Claim limit per member" | Most active claims one member may hold. `null`: no limit. |
 | `claims.existing_release_rule` | `"warn"` | **Settings → Group**, "When a release already exists" | `warn`: the claim form shows the existing releases and asks to confirm. `block`: no claim on a variant that already has a release. |
 | `claims.lifetime_days` | `null` | **Settings → Group**, "Claim lifetime (days)" | Days a claim lives without renewal before the worker expires it. `null`: claims never expire. |
 | `claims.reminder_days` | `3` | **Settings → Group**, "Remind before expiry (days)" | Days before expiry when the member starts seeing the expiry notice on **My claims** and gets one inbox notice per deadline. `0` turns both off. |
