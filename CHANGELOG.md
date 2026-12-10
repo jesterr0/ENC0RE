@@ -6,7 +6,7 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
-## [Unreleased]
+## [0.2.3] - 2026-12-10
 
 ### Added
 - **Docs in the header.** When the guide is served (`ENC0RE_DOCS_PATH`), the header and the phone menu link to it as **Docs**. Managers can hide it from members in **Settings → Navigation**; the account menu's **User guide** stays.
