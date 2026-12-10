@@ -81,6 +81,7 @@ ACTIONS: dict[str, Action] = {
     "member.password_changed": Action("members", "changed their password"),
     "member.reset_link": Action("members", "issued a password reset link for {target}"),
     "member.admin_created": Action("members", "created Admin account {target}"),
+    "member.imported": Action("members", "imported account {target}"),
     "member.username_changed": Action("members", "renamed {target}"),
     "member.email_changed": Action("members", "updated the contact email for {target}"),
     "member.role_changed": Action("members", "changed the role of {target}"),
@@ -121,6 +122,7 @@ ACTIONS: dict[str, Action] = {
     "contribution.adjusted": Action("contribution", "adjusted the points of {target}"),
     "contribution.value_set": Action("contribution", "set a contribution value for {target}"),
     "contribution.recomputed": Action("contribution", "recomputed the points of {target}"),
+    "contribution.imported": Action("contribution", "imported the points of {target}"),
     # Tools
     "tool.created": Action("tools", "added tool {target}"),
     "tool.edited": Action("tools", "edited tool {target}"),

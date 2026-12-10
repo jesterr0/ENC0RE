@@ -31,6 +31,17 @@
 | `enc0re reset-password NAME` | Set a new password for an active account (prompts twice); ends that account's sessions. |
 | `enc0re reset-two-factor NAME` | Turn off a member's two-factor login and sign them out everywhere — for recovering an account when no Admin can reset it from the UI. |
 
+## Moving from another site
+
+Both read a CSV file, or `-` for standard input (`docker compose exec -T web enc0re import-members - < members.csv`). The whole file is checked first: any bad row and nothing is written, with each problem listed by line. Rows already imported are skipped, so a file can be run again. `--dry-run` checks the file and reports what it would do without changing anything.
+
+| Command | What it does |
+| --- | --- |
+| `enc0re import-members FILE` | Create accounts. Columns: `username` (required), `email` (contact email), `role` (`member` or `manager`, default `member`), `joined_at` (keeps their join date, so they aren't "new" for contribution). Imported accounts get a password nobody knows: an Admin sends each one a password reset link from **Members**. Existing usernames are skipped. |
+| `enc0re import-contribution FILE` | Add contribution entries with their original dates. Columns: `member`, `points` (non-zero, up to ±100,000), `earned_at`, `reason`. Each row is an adjustment earned at `earned_at`: within the window it counts as active and falls off on time; older, it counts toward all-time points only. Prints each member's resulting active and all-time points. |
+
+`earned_at` and `joined_at` are ISO dates (`2024-03-01`, midnight UTC) or date and time (`2024-03-01T18:30:00`, UTC unless it has an offset).
+
 ## Maintenance
 
 | Command | What it does |

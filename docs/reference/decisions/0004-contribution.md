@@ -11,7 +11,7 @@ Status: **accepted** (owner approved the direction 2026-12-03: a core module, of
 5. **Notices.** The worker stores each member's status (`contribution_standing`) every iteration; a change resets the member's notice. A member whose stored status is at risk or below sees one banner under the header until they dismiss it; the next change shows it again. No email.
 6. **Rule changes** apply to new entries only. A manager revalues a member's entries on purpose ("Revalue under current rules"); an entry the rules still can't value keeps the points a manager set.
 7. **Enabling late.** Turning the module on offers a backfill: entries for every completed claim without one, under the current rules, earned at the claim's completion time. Idempotent.
-8. **Views.** Members: their own totals, status, active entries with the date each falls off (older ones on request), and what their active claims would earn ("pending", not counted). Managers: every member with active and all-time points, status and last completion, sorted below → at risk → new → on track, filterable by status; per member, adjustments (±, with a reason, recorded with the manager), setting an entry's points, and revaluing.
+8. **Views.** Members: their own totals, status, active entries with the date each falls off (older ones on request), and what their active claims would earn ("pending", not counted). Managers: every member with active and all-time points, status and last completion, sorted below → at risk → new → on track, filterable by status; per member, adjustments (±, with a reason, recorded with the manager, optionally dated in the past), setting an entry's points, and revaluing.
 9. **API.** Read API: `GET /api/v1/me` adds `contribution` (active, all-time, status).
 
 ## Added later

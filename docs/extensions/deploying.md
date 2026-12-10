@@ -10,7 +10,7 @@ Consumers and registrations are read inside Enc0re's image, so install the exten
 # Dockerfile.extensions
 # The image your installation runs: a published release, or enc0re:local
 # when you build Enc0re from the checkout (docs/operating/installation.md, step 2).
-ARG ENC0RE_IMAGE=ghcr.io/jesterr0/enc0re:0.1.0
+ARG ENC0RE_IMAGE=ghcr.io/jesterr0/enc0re:0.2.0
 FROM ${ENC0RE_IMAGE}
 USER root
 # Hold every package Enc0re already has at its version, so a clash fails the

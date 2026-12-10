@@ -6,6 +6,12 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [0.2.0] - 2026-12-10
+
+### Added
+- **Moving from another site.** `enc0re import-members FILE` creates accounts from a CSV (username, contact email, role, join date); imported accounts get a password nobody knows, and an Admin sends each a password reset link from **Members**. `enc0re import-contribution FILE` adds contribution entries with their original dates (member, points, earned at, reason). Both check the whole file before writing anything, skip rows imported before, and take `--dry-run` ([command line reference](docs/reference/cli.md#moving-from-another-site)).
+- **Backdated adjustments.** A manager's contribution adjustment can be dated in the past (**Earned on**). It falls off at that date plus the window, so one older than the window counts toward all-time points only.
+
 ## [0.1.0] - 2026-12-09
 
 First release.

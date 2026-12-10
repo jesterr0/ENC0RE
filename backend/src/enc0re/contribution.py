@@ -237,15 +237,29 @@ def recompute_member(db: Session, member_id: int) -> int:
 
 
 def adjust(
-    db: Session, member_id: int, points: float, reason: str, actor: User
+    db: Session,
+    member_id: int,
+    points: float | Decimal,
+    reason: str,
+    actor: User | None,
+    earned_at: datetime | None = None,
 ) -> ContributionEntry:
+    """Add an adjustment, earned now or on an earlier date (`earned_at`).
+
+    A backdated adjustment falls off at `earned_at + window` like any entry, so
+    one older than the window counts toward all-time points only. `actor` is
+    None for the server operator (`enc0re import-contribution`).
+    """
+    now = datetime.now(UTC)
+    if earned_at is not None and earned_at > now:
+        raise ContributionError(422, "future_date", "An adjustment can't be earned in the future.")
     entry = ContributionEntry(
         member_id=member_id,
         kind="adjustment",
         points=Decimal(str(points)),
-        earned_at=datetime.now(UTC),
+        earned_at=earned_at or now,
         reason=reason,
-        actor_id=actor.id,
+        actor_id=actor.id if actor else None,
     )
     db.add(entry)
     db.flush()

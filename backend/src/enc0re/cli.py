@@ -12,6 +12,8 @@ enc0re disable-user NAME       deactivate an account and revoke access
 enc0re enable-user NAME        reactivate an account
 enc0re reset-password NAME     set a new password for an active account
 enc0re promote-admin NAME      promote an existing active account to Admin
+enc0re import-members FILE     create accounts from a CSV (--dry-run to check)
+enc0re import-contribution FILE  add dated contribution entries from a CSV (--dry-run)
 enc0re catalog-refresh         refresh the catalog projection now
 enc0re reparse [--unresolved]  match stored sightings again (after a parser fix)
 """
@@ -235,6 +237,83 @@ def cmd_reset_two_factor(args) -> int:
     return 0
 
 
+def _read_input(path: str) -> str:
+    if path == "-":
+        return sys.stdin.read()
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def cmd_import_members(args) -> int:
+    from enc0re.db import session_scope
+    from enc0re.imports import ImportProblems, import_members, read_members
+
+    try:
+        rows = read_members(_read_input(args.file))
+        with session_scope() as db:
+            result = import_members(db, rows, dry_run=args.dry_run)
+            if args.dry_run:
+                db.rollback()
+    except ImportProblems as e:
+        print("\n".join(e.problems), file=sys.stderr)
+        print("nothing imported", file=sys.stderr)
+        return 1
+    verb = "would create" if args.dry_run else "created"
+    print(f"{verb} {len(result.created)} account(s): {', '.join(result.created) or '-'}")
+    if result.skipped:
+        print(f"skipped {len(result.skipped)} that already exist: {', '.join(result.skipped)}")
+    if result.created and not args.dry_run:
+        print("Their passwords are unknown: send each a password reset link from Members.")
+    return 0
+
+
+def cmd_import_contribution(args) -> int:
+    from enc0re.db import session_scope
+    from enc0re.imports import (
+        ImportProblems,
+        import_contribution,
+        member_totals,
+        read_contribution,
+    )
+    from enc0re.models import User
+
+    try:
+        rows = read_contribution(_read_input(args.file))
+        with session_scope() as db:
+            result = import_contribution(db, rows, dry_run=args.dry_run)
+            db.flush()
+            names = {
+                u.username: u.id for u in db.query(User).filter(User.username.in_(result.added))
+            }
+            totals = member_totals(db, names.values())
+            if args.dry_run:
+                db.rollback()
+    except ImportProblems as e:
+        print("\n".join(e.problems), file=sys.stderr)
+        print("nothing imported", file=sys.stderr)
+        return 1
+
+    def num(value) -> str:
+        text = f"{value:f}"
+        return text.rstrip("0").rstrip(".") if "." in text else text
+
+    verb = "would add" if args.dry_run else "added"
+    for name, t in sorted(result.added.items(), key=lambda kv: kv[0].lower()):
+        line = (
+            f"{name}: {verb} {t.entries} entries,"
+            f" {num(t.active)} active and {num(t.all_time)} all-time"
+        )
+        if not args.dry_run:
+            active, all_time = totals.get(names[name], (0, 0))
+            line += f" (now {num(active)} active, {num(all_time)} all-time)"
+        print(line)
+    if result.skipped:
+        print(f"skipped {result.skipped} entries imported before")
+    if not result.added:
+        print("nothing to add")
+    return 0
+
+
 def cmd_catalog_refresh(_args) -> int:
     from enc0re.catalog.sync import refresh_catalog
 
@@ -342,6 +421,18 @@ def main(argv: list[str] | None = None) -> int:
     r2 = sub.add_parser("reset-two-factor", help="turn off a member's two-factor login")
     r2.add_argument("username")
     r2.set_defaults(func=cmd_reset_two_factor)
+    for command, func, help_text in (
+        ("import-members", cmd_import_members, "create accounts from a CSV (another site's)"),
+        (
+            "import-contribution",
+            cmd_import_contribution,
+            "add dated contribution entries from a CSV (another site's points)",
+        ),
+    ):
+        imp = sub.add_parser(command, help=help_text)
+        imp.add_argument("file", help="CSV file, or - for standard input")
+        imp.add_argument("--dry-run", action="store_true", help="check and report; change nothing")
+        imp.set_defaults(func=func)
     sub.add_parser("catalog-refresh").set_defaults(func=cmd_catalog_refresh)
     rp = sub.add_parser("reparse")
     rp.add_argument("--unresolved", action="store_true", help="only sightings in review")

@@ -4,7 +4,7 @@ Every route but the settings answers 404 `module_disabled` while the module is
 off, for every role. Settings stay reachable so a manager can switch it on.
 """
 
-from datetime import datetime
+from datetime import UTC, date, datetime, time
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Response, status
@@ -311,6 +311,9 @@ Reason = Annotated[str, Field(min_length=1, max_length=500)]
 class AdjustIn(BaseModel):
     points: float = Field(ge=-1000, le=1000)
     reason: Reason
+    # Backdate it: earned on this day (UTC midnight) instead of now. Older than
+    # the window, it counts toward all-time points only.
+    earned_on: date | None = None
 
 
 class PointsIn(BaseModel):
@@ -323,7 +326,8 @@ def add_adjustment(member_id: int, body: AdjustIn, db: Db, manager: Manager) -> 
     if body.points == 0:
         raise ContributionError(422, "zero_points", "An adjustment needs points.")
     _view(db, member_id)  # an active member
-    adjust(db, member_id, body.points, body.reason.strip(), manager)
+    earned_at = datetime.combine(body.earned_on, time(), tzinfo=UTC) if body.earned_on else None
+    adjust(db, member_id, body.points, body.reason.strip(), manager, earned_at)
     member = db.get(User, member_id)
     activity.record(
         db,
@@ -332,6 +336,7 @@ def add_adjustment(member_id: int, body: AdjustIn, db: Db, manager: Manager) -> 
         activity.member_target(member),
         points=body.points,
         reason=body.reason.strip(),
+        earned_on=body.earned_on,
     )
     db.commit()
     return _member_out(db, _view(db, member_id))

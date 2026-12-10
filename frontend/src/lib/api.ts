@@ -1492,8 +1492,12 @@ export const api = {
 		request<ContributionSummary[]>('GET', `/contribution/members${status ? `?status=${status}` : ''}`),
 	memberContribution: (id: number, all = false) =>
 		request<ContributionMember>('GET', `/contribution/members/${id}${all ? '?all=true' : ''}`),
-	adjustContribution: (id: number, points: number, reason: string) =>
-		request<ContributionMember>('POST', `/contribution/members/${id}/adjustments`, { points, reason }),
+	adjustContribution: (id: number, points: number, reason: string, earnedOn: string | null = null) =>
+		request<ContributionMember>('POST', `/contribution/members/${id}/adjustments`, {
+			points,
+			reason,
+			earned_on: earnedOn
+		}),
 	setEntryPoints: (entryId: number, points: number, reason: string) =>
 		request<ContributionMember>('PUT', `/contribution/entries/${entryId}/points`, { points, reason }),
 	recomputeContribution: (id: number) =>

@@ -23,6 +23,9 @@
 	let showAll = $state(false);
 	let adjustPoints = $state<number | null>(null);
 	let adjustReason = $state('');
+	// Empty: earned now. A day older than the window counts toward all-time only.
+	let adjustEarnedOn = $state('');
+	const today = new Date().toISOString().slice(0, 10);
 	// Entry being given a value by a manager.
 	let valuing = $state<ContributionEntry | null>(null);
 	let valuePoints = $state<number | null>(null);
@@ -42,9 +45,15 @@
 		event.preventDefault();
 		if (!adjustPoints) return;
 		feedback.run(async () => {
-			data = await api.adjustContribution(data.summary.member_id, adjustPoints!, adjustReason.trim());
+			data = await api.adjustContribution(
+				data.summary.member_id,
+				adjustPoints!,
+				adjustReason.trim(),
+				adjustEarnedOn || null
+			);
 			adjustPoints = null;
 			adjustReason = '';
+			adjustEarnedOn = '';
 			onchanged?.();
 		}, 'Adjustment added.');
 	}
@@ -183,6 +192,10 @@
 			<div class="field grow">
 				<label for="adjust-reason">Reason</label>
 				<input id="adjust-reason" required maxlength="500" bind:value={adjustReason} />
+			</div>
+			<div class="field">
+				<label for="adjust-earned">Earned on <span class="muted">(optional)</span></label>
+				<input id="adjust-earned" type="date" max={today} bind:value={adjustEarnedOn} />
 			</div>
 			<button type="submit" disabled={!adjustPoints}>Add adjustment</button>
 			<button type="button" class="secondary" onclick={recompute}>Revalue under current rules</button>
