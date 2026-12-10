@@ -1,6 +1,6 @@
 [project]
 name = "enc0re"
-version = "0.2.0"
+version = "0.2.1"
 description = "Enc0re: self-hosted release claims for encoding groups"
 license = "MIT"
 authors = [
@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "argon2-cffi>=25.1.0",
-    "fastapi>=0.165.0",
+    "fastapi>=0.167.0",
     "markdown-it-py>=3",
     "nh3>=0.2",
     "psycopg>=3.2",

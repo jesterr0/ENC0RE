@@ -6,7 +6,7 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
-## [Unreleased]
+## [0.2.1] - 2026-12-10
 
 ### Added
 - **Seasonal snow.** **Settings → Themes and CSS → Seasonal effects** turns on falling snow on every page, the sign-in page included: always, or automatically from December 1 to January 1. Members can turn it off on **Account**, and it never shows when a device asks for reduced motion. Themes can recolour it with `--snow-color` ([theming](docs/operating/theming.md#snow-colour)).
