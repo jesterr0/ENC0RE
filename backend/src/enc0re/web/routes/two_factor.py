@@ -14,7 +14,7 @@ from enc0re.auth.passwords import verify_password
 from enc0re.auth.sessions import end_all_sessions, end_other_sessions
 from enc0re.models import User
 from enc0re.settings import get_setting
-from enc0re.web.deps import Admin, CurrentSession, CurrentUser, Db, lock_staff_access, require_admin
+from enc0re.web.deps import Admin, CurrentSession, CurrentUser, Db, lock_live_session, require_admin
 
 router = APIRouter(tags=["two-factor"])
 
@@ -94,8 +94,11 @@ def get_two_factor(db: Db, user: CurrentUser) -> TwoFactorOut:
 
 
 @router.post("/account/two-factor", response_model=EnrolmentOut)
-def start_two_factor(body: PasswordIn, request: Request, db: Db, user: CurrentUser) -> EnrolmentOut:
+def start_two_factor(
+    body: PasswordIn, request: Request, db: Db, user: CurrentUser, session: CurrentSession
+) -> EnrolmentOut:
     """Step 1: a new key, kept as pending until a code from it is confirmed."""
+    lock_live_session(request, db, user, session)
     if user.two_factor_enabled:
         raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is already on.")
     _check_password(request, user, body.password)
@@ -108,9 +111,10 @@ def start_two_factor(body: PasswordIn, request: Request, db: Db, user: CurrentUs
 
 @router.post("/account/two-factor/confirm", response_model=RecoveryCodesOut)
 def confirm_two_factor(
-    body: ConfirmIn, db: Db, user: CurrentUser, session: CurrentSession
+    body: ConfirmIn, db: Db, user: CurrentUser, session: CurrentSession, request: Request
 ) -> RecoveryCodesOut:
     """Step 2: a code from the pending key turns two-factor on. Other sessions end."""
+    lock_live_session(request, db, user, session)
     if user.two_factor_enabled:
         raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is already on.")
     if user.totp_pending_secret is None:
@@ -129,9 +133,10 @@ def confirm_two_factor(
 
 @router.post("/account/two-factor/recovery-codes", response_model=RecoveryCodesOut)
 def renew_recovery_codes(
-    body: PasswordCodeIn, request: Request, db: Db, user: CurrentUser
+    body: PasswordCodeIn, request: Request, db: Db, user: CurrentUser, session: CurrentSession
 ) -> RecoveryCodesOut:
     """New recovery codes; the old ones stop working."""
+    lock_live_session(request, db, user, session)
     if not user.two_factor_enabled:
         raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is off.")
     _check_password(request, user, body.password)
@@ -143,8 +148,9 @@ def renew_recovery_codes(
 
 @router.delete("/account/two-factor", response_model=TwoFactorOut)
 def turn_off_two_factor(
-    body: PasswordCodeIn, request: Request, db: Db, user: CurrentUser
+    body: PasswordCodeIn, request: Request, db: Db, user: CurrentUser, session: CurrentSession
 ) -> TwoFactorOut:
+    lock_live_session(request, db, user, session)
     if not user.two_factor_enabled:
         raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is off.")
     if totp.required_for(user, totp.required_level(db)):
@@ -159,11 +165,13 @@ def turn_off_two_factor(
 
 
 @router.post("/members/{user_id}/two-factor/reset", status_code=status.HTTP_204_NO_CONTENT)
-def reset_member_two_factor(user_id: int, db: Db, manager: Admin) -> None:
+def reset_member_two_factor(
+    user_id: int, db: Db, manager: Admin, request: Request, session: CurrentSession
+) -> None:
     """A lost device: turn the member's two-factor off and sign them out everywhere.
 
     They set it up again at their next login if the group requires it."""
-    lock_staff_access(db, manager)
+    lock_live_session(request, db, manager, session)
     require_admin(manager)
     user = db.get(User, user_id)
     if user is None:

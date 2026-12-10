@@ -46,6 +46,7 @@ def end_member_logins(db: Session, user: User, *, keep_session_id: int | None = 
         end_all_sessions(db, user.id)
     else:
         end_other_sessions(db, user.id, keep_session_id)
+    user.totp_pending_secret = None
     db.execute(delete(LoginChallenge).where(LoginChallenge.user_id == user.id))
     _revoke_links(db, AccessLink.user_id == user.id, AccessLink.kind == "password_reset")
 
