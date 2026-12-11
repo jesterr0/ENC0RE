@@ -36,8 +36,8 @@ from enc0re.web.deps import (
     Db,
     Manager,
     lock_live_session,
-    lock_staff_access,
     require_admin,
+    require_manager,
 )
 
 router = APIRouter(tags=["members"])
@@ -144,8 +144,16 @@ def list_members(db: Db, manager: Manager) -> list[MemberOut]:
 
 
 @router.patch("/members/{user_id}", response_model=MemberOut, response_model_exclude_unset=True)
-def update_member(user_id: int, body: MemberPatch, db: Db, manager: Manager) -> MemberOut:
-    lock_staff_access(db, manager)
+def update_member(
+    user_id: int,
+    body: MemberPatch,
+    db: Db,
+    manager: Manager,
+    request: Request,
+    session: CurrentSession,
+) -> MemberOut:
+    lock_live_session(request, db, manager, session)
+    require_manager(manager)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
@@ -198,8 +206,11 @@ def update_member(user_id: int, body: MemberPatch, db: Db, manager: Manager) -> 
 @router.delete(
     "/members/{user_id}/avatar", response_model=MemberOut, response_model_exclude_unset=True
 )
-def delete_member_avatar(user_id: int, db: Db, manager: Manager) -> MemberOut:
-    lock_staff_access(db, manager)
+def delete_member_avatar(
+    user_id: int, db: Db, manager: Manager, request: Request, session: CurrentSession
+) -> MemberOut:
+    lock_live_session(request, db, manager, session)
+    require_manager(manager)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
@@ -277,8 +288,10 @@ def delete_avatar(
     response_model=IssuedLinkOut,
     status_code=status.HTTP_201_CREATED,
 )
-def create_password_reset(user_id: int, body: ResetIn, db: Db, manager: Admin) -> IssuedLinkOut:
-    lock_staff_access(db, manager)
+def create_password_reset(
+    user_id: int, body: ResetIn, db: Db, manager: Admin, request: Request, session: CurrentSession
+) -> IssuedLinkOut:
+    lock_live_session(request, db, manager, session)
     require_admin(manager)
     user = db.get(User, user_id)
     if user is None:
@@ -329,8 +342,11 @@ def list_invites(db: Db, manager: Manager) -> list[InviteOut]:
 
 
 @router.post("/invites", response_model=IssuedLinkOut, status_code=status.HTTP_201_CREATED)
-def create_invite(body: InviteIn, db: Db, manager: Manager) -> IssuedLinkOut:
-    lock_staff_access(db, manager)
+def create_invite(
+    body: InviteIn, db: Db, manager: Manager, request: Request, session: CurrentSession
+) -> IssuedLinkOut:
+    lock_live_session(request, db, manager, session)
+    require_manager(manager)
     if body.role == "manager":
         require_admin(manager)
     note = body.note.strip() if body.note else None
@@ -351,8 +367,11 @@ def create_invite(body: InviteIn, db: Db, manager: Manager) -> IssuedLinkOut:
 
 
 @router.post("/invites/{invite_id}/revoke", status_code=status.HTTP_204_NO_CONTENT)
-def revoke_invite(invite_id: int, db: Db, manager: Manager) -> None:
-    lock_staff_access(db, manager)
+def revoke_invite(
+    invite_id: int, db: Db, manager: Manager, request: Request, session: CurrentSession
+) -> None:
+    lock_live_session(request, db, manager, session)
+    require_manager(manager)
     link = db.get(AccessLink, invite_id)
     if link is None or link.kind != "invite":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Invite not found.")

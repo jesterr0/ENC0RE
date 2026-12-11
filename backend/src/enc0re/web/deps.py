@@ -4,7 +4,7 @@ import secrets
 from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -33,6 +33,19 @@ def get_db() -> Iterator[Session]:
 
 
 Db = Annotated[Session, Depends(get_db)]
+
+
+def set_session_cookie(response: Response, token: str) -> None:
+    cfg = get_config()
+    response.set_cookie(
+        cfg.session_cookie_name,
+        token,
+        max_age=cfg.session_days * 86400,
+        httponly=True,
+        secure=cfg.secure_cookies,
+        samesite="lax",
+        path="/",
+    )
 
 
 def current_session(request: Request, db: Db) -> UserSession | None:
@@ -98,7 +111,11 @@ def lock_live_session(request: Request, db: Db, user: User, session: CurrentSess
         lock_member_access(db)
         live = db.scalar(
             select(UserSession.id)
-            .where(UserSession.id == session.id, UserSession.expires_at > func.clock_timestamp())
+            .where(
+                UserSession.id == session.id,
+                UserSession.token_hash == session.token_hash,
+                UserSession.expires_at > func.clock_timestamp(),
+            )
             .with_for_update(key_share=True)
         )
         if live is None:

@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from enc0re import activity, forum
-from enc0re.auth.access import end_member_logins, lock_member_access
+from enc0re.auth.access import end_member_logins, lock_member_access, revoke_member_credentials
 from enc0re.auth.links import consume_link, find_usable_link
 from enc0re.auth.passwords import (
     hash_password,
@@ -30,7 +30,7 @@ from enc0re.tools import acknowledgments as tools_acknowledgments
 from enc0re.tools import enabled as tools_enabled
 from enc0re.tools import outdated_counts
 from enc0re.tracker_requests import any_requests, open_count
-from enc0re.web.deps import CurrentSession, CurrentUser, Db, lock_live_session
+from enc0re.web.deps import CurrentSession, CurrentUser, Db, lock_live_session, set_session_cookie
 
 router = APIRouter(tags=["auth"])
 
@@ -110,19 +110,6 @@ def _user_out(user: User) -> UserOut:
     return UserOut(id=user.id, username=user.username, role=user.role, avatar_url=avatar_url(user))
 
 
-def _set_cookie(response: Response, token: str) -> None:
-    cfg = get_config()
-    response.set_cookie(
-        cfg.session_cookie_name,
-        token,
-        max_age=cfg.session_days * 86400,
-        httponly=True,
-        secure=cfg.secure_cookies,
-        samesite="lax",
-        path="/",
-    )
-
-
 def _needs_setup(db: Db) -> bool:
     return db.scalar(select(func.count()).select_from(User)) == 0
 
@@ -171,7 +158,7 @@ def _signed_in(db: Db, user: User, response: Response) -> MeOut:
     """Start a session for `user`, commit, set the cookie and answer as /session does."""
     token, session = create_session(db, user, get_config().session_days)
     db.commit()
-    _set_cookie(response, token)
+    set_session_cookie(response, token)
     return MeOut(
         user=_user_out(user),
         appearance=Appearance(**appearance(db, user)),
@@ -217,7 +204,7 @@ def first_run_setup(body: SetupIn, db: Db, response: Response) -> MeOut:
     set_setting(db, "group.name", body.group_name.strip(), actor_id=user.id)
     token, session = create_session(db, user, get_config().session_days)
     db.commit()
-    _set_cookie(response, token)
+    set_session_cookie(response, token)
     return MeOut(
         user=_user_out(user),
         appearance=Appearance(**appearance(db, user)),
@@ -407,7 +394,7 @@ def accept_invite(token: str, body: AcceptInviteIn, db: Db, response: Response) 
     link.used_by_id = user.id
     token_value, session = create_session(db, user, get_config().session_days)
     db.commit()
-    _set_cookie(response, token_value)
+    set_session_cookie(response, token_value)
     return MeOut(
         user=_user_out(user),
         appearance=Appearance(**appearance(db, user)),
@@ -433,7 +420,7 @@ def reset_password(
         raise HTTPException(status.HTTP_410_GONE, LINK_GONE)
     user.password_hash = hash_password(body.password)
     link.used_by_id = user.id
-    end_member_logins(db, user)
+    revoke_member_credentials(db, user)
     if user.two_factor_enabled:
         # A reset link sets the password; it never stands in for the second factor.
         challenge = create_challenge(db, user)

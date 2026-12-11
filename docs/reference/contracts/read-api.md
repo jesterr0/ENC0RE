@@ -8,6 +8,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 
 - A member creates a **personal API token** on **Account → API tokens**: a name (up to 64 characters), shown once. Up to 5 per member. The page shows when each was created and last used (updated at most once a minute), and revokes them.
 - Admins see each member's tokens (names and dates, never the token) under **Members** and can revoke them. Deactivating a member revokes all of their tokens; reactivating them does not bring the tokens back.
+- Password recovery and changes to two-factor enrollment revoke existing personal tokens. Create replacements from **Account → API tokens**.
 - A token looks like `pt_` followed by 43 characters. The core stores only its SHA-256.
 - Send it as `Authorization: Bearer pt_…`. It is accepted under `/api/v1/` and nowhere else: not by the browser API under `/api/`, not as a release source token. The read API in turn never accepts the browser's session cookie. There is no cookie, so there is no CSRF header.
 - Wrong tokens count toward the same per-address limit as failed logins (10 in 15 minutes). Past it, every request with a bearer token from that address gets `429` until the oldest failure leaves the window. A valid token does not reset the count.
