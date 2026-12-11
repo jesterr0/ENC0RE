@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 from sqlalchemy import select
 
+from enc0re import ops
 from enc0re.ingest import (
     MAX_BODY_BYTES,
     MAX_ITEMS_PAGE,
@@ -156,3 +157,19 @@ def get_request_items(
 ) -> ItemsPage:
     """The source's live request IDs, a page at a time, for diffing."""
     return live_request_items(db, source, cursor, limit)
+
+
+class StatusAck(BaseModel):
+    key: str
+    state: str
+
+
+@router.post("/status", response_model=StatusAck)
+def post_status(db: Db, source: Source, payload: object = Depends(json_body)) -> StatusAck:
+    """An extension reports one thing about its own health (extension-status contract)."""
+    try:
+        row = ops.record_status(db, lock_source_for_write(db, source), payload)
+    except ops.StatusError as exc:
+        raise IngestError(422, "invalid_status", str(exc), errors=[]) from None
+    db.commit()
+    return StatusAck(key=row.key, state=row.state)

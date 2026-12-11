@@ -585,6 +585,26 @@ export interface WorkerStatus {
 	}[];
 }
 
+export interface ExtensionStatusReport {
+	source: string;
+	source_label: string;
+	key: string;
+	label: string;
+	state: 'ok' | 'degraded' | 'down';
+	/** The report is older than it said it would stay current, so it reads "down". */
+	stale: boolean;
+	detail: string | null;
+	reported_at: string;
+}
+
+export interface PointsReportSchedule {
+	enabled: boolean;
+	/** Monday is 0. */
+	weekday: number;
+	/** UTC. */
+	hour: number;
+}
+
 export type Role = 'admin' | 'manager' | 'member';
 export type InviteRole = Exclude<Role, 'admin'>;
 
@@ -1629,6 +1649,11 @@ export const api = {
 	reviewQueues: () => request<ReviewQueues>('GET', '/settings/overview/review-queues'),
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
 	workerStatus: () => request<WorkerStatus>('GET', '/worker-status'),
+	extensionStatus: () =>
+		request<ExtensionStatusReport[]>('GET', '/settings/overview/extension-status'),
+	pointsReport: () => request<PointsReportSchedule>('GET', '/settings/points-report'),
+	updatePointsReport: (body: PointsReportSchedule) =>
+		request<PointsReportSchedule>('PUT', '/settings/points-report', body),
 	requestCoreTask: (key: string) => request('POST', `/worker-status/tasks/${key}`),
 
 	members: () => request<Member[]>('GET', '/members'),

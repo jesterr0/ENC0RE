@@ -178,6 +178,76 @@ def sample_event(
     *, manual: bool = False, event_id: str | None = None, event_type: str = "claim.completed"
 ) -> dict:
     """A version 1 event of `event_type`, as docs/reference/contracts/completion-event.md shows."""
+    base = {
+        "event_id": event_id or str(uuid.uuid4()),
+        "type": event_type,
+        "version": 1,
+        "occurred_at": "2026-12-01T20:15:00+00:00",
+    }
+    if event_type == "ops.error":
+        return {
+            **base,
+            "error": {
+                "origin": "worker",
+                "task": "release-matching",
+                "label": "Match release sightings",
+                "message": "RuntimeError. See the worker log for details.",
+                # manual=True: no traceback.
+                "traceback": None if manual else "Traceback (most recent call last): ...",
+            },
+        }
+    if event_type == "ops.claim_review":
+        # manual=True: the matcher found no claim, so there is no `claim` section.
+        out = {
+            **base,
+            "review": {"reason": "tolerance_window", "detail": None},
+            "sighting": {
+                "id": 19,
+                "source": "tracker",
+                "source_label": "Tracker",
+                "name": "Show.S01.2160p.WEB-DL.DV-GRP",
+            },
+        }
+        if not manual:
+            out["claim"] = {
+                "id": 42,
+                "member": "alice",
+                "media_type": "tv",
+                "tmdb_id": 1399,
+                "season_number": 1,
+                "variant_key": "res=2160p",
+                "title": "Game of Thrones",
+                "year": 2011,
+                "created_at": "2026-11-20T10:00:00+00:00",
+                "expires_at": None,
+            }
+        return out
+    if event_type == "ops.points_report":
+        # manual=True: no members to report.
+        return {
+            **base,
+            "report": {
+                "generated_at": "2026-12-07T09:00:04+00:00",
+                "window_days": 42,
+                "minimum": 10.0,
+                "counts": {} if manual else {"at_risk": 1},
+                "members": []
+                if manual
+                else [
+                    {
+                        "member": "alice",
+                        "status": "at_risk",
+                        "active": 11.0,
+                        "all_time": 80.0,
+                        "falling": 3.0,
+                        "minimum": 10.0,
+                        "exempt": False,
+                        "last_completion": "2026-11-20T10:00:00+00:00",
+                        "needs_value": 0,
+                    }
+                ],
+            },
+        }
     if event_type == "request.opened":
         # Not about a claim. manual=True: a request the matcher couldn't
         # place yet, so `work` is null.
@@ -355,6 +425,9 @@ class ConsumerChecks:
                 "tool.released",
                 "forum.topic_published",
                 "request.opened",
+                "ops.error",
+                "ops.claim_review",
+                "ops.points_report",
             ):
                 deliver(sample_event(event_type=event_type, manual=True))
 

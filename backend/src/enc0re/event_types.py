@@ -12,6 +12,10 @@ CLAIM_RENEWED = "claim.renewed"
 TOOL_RELEASED = "tool.released"
 FORUM_TOPIC_PUBLISHED = "forum.topic_published"
 REQUEST_OPENED = "request.opened"
+# Operator events (completion_consumer 1.1): for the group's staff, not members.
+OPS_ERROR = "ops.error"
+OPS_CLAIM_REVIEW = "ops.claim_review"
+OPS_POINTS_REPORT = "ops.points_report"
 
 # Event type -> (payload version, consumer contract version that introduced it).
 EVENT_TYPES: dict[str, tuple[int, str]] = {
@@ -23,6 +27,9 @@ EVENT_TYPES: dict[str, tuple[int, str]] = {
     TOOL_RELEASED: (1, "1.0"),
     FORUM_TOPIC_PUBLISHED: (1, "1.0"),
     REQUEST_OPENED: (1, "1.0"),
+    OPS_ERROR: (1, "1.1"),
+    OPS_CLAIM_REVIEW: (1, "1.1"),
+    OPS_POINTS_REPORT: (1, "1.1"),
 }
 
 # What a consumer receives when its registration names no `events`.

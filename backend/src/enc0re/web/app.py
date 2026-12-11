@@ -29,6 +29,7 @@ from enc0re.web.routes import (
     ingest,
     labels,
     members,
+    ops,
     overview,
     read_api,
     releases,
@@ -103,6 +104,7 @@ def create_app() -> FastAPI:
     api.include_router(stats.router)
     api.include_router(requests.router)
     api.include_router(overview.router)
+    api.include_router(ops.router)
     app.include_router(api)
     # Read API v1 for members' tools: personal API tokens only, no cookie, no CSRF.
     app.include_router(read_api.router)

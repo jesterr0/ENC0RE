@@ -12,6 +12,8 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 - **Date and time preferences.** In **Account → Date and time**, members can search for a time zone, choose a date format, and preview both before saving. Preferences follow the member across devices. By default, timestamps follow the device’s time zone and dates use the browser’s regional format. Date-only values, such as release dates, keep their original calendar day.
 
+- **Operator events and extension status.** Completion consumers (contract 1.1) can receive `ops.error` (a worker task started failing), `ops.claim_review` (a sighting waits for a person) and a weekly `ops.points_report`, for a staff chat room or similar. Admins schedule the report under Contribution settings. Extensions report their own health (an IRC bot, a poller) to `POST /api/ingest/v1/status`, and managers see it on Settings → Overview.
+
 ### Security
 - Completion delivery and consumer status expose safe error summaries. Detailed extension errors stay in worker logs.
 - Session renewal keeps a fixed idle window. Staff membership and access-link changes recheck the current session. Account recovery revokes personal tokens, and two-factor enrollment rotates the retained session cookie.

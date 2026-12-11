@@ -1,10 +1,11 @@
 <script lang="ts">
 	// Settings → Contribution (decision 0004): the switch, the window, the
 	// minimum and the point rules. Reachable while the module is off.
-	import { api, type ContributionRule, type ContributionSettings } from './api.ts';
+	import { api, type ContributionRule, type ContributionSettings, type PointsReportSchedule } from './api.ts';
 	import { Feedback } from './feedback.svelte.ts';
 	import FeedbackLine from './FeedbackLine.svelte';
-	import { loadSession } from './session.svelte.ts';
+	import { isAdmin } from './permissions.ts';
+	import { loadSession, session } from './session.svelte.ts';
 
 	const feedback = new Feedback();
 	let current = $state<ContributionSettings | null>(null);
@@ -37,6 +38,26 @@
 	$effect(() => {
 		api.contributionSettings().then(load, (e) => feedback.show('error', (e as Error).message));
 	});
+
+	// The weekly report to staff (operator event ops.points_report); admins set it.
+	const reportFeedback = new Feedback();
+	const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+	let report = $state<PointsReportSchedule | null>(null);
+
+	$effect(() => {
+		if (isAdmin(session.info?.user?.role)) {
+			api.pointsReport().then((r) => (report = r), (e) => reportFeedback.show('error', (e as Error).message));
+		}
+	});
+
+	function saveReport(event: SubmitEvent) {
+		event.preventDefault();
+		if (!report) return;
+		const body = report;
+		reportFeedback
+			.run(async () => (report = await api.updatePointsReport(body)))
+			.then((ok) => ok && reportFeedback.show('ok', 'Weekly report saved.'));
+	}
 
 	function parseMatch(text: string): Record<string, string> {
 		const out: Record<string, string> = {};
@@ -167,6 +188,33 @@
 	{/if}
 	<FeedbackLine {feedback} />
 </form>
+
+{#if report}
+	<form class="card stack" onsubmit={saveReport} aria-labelledby="points-report-heading" {@attach reportFeedback.track}>
+		<h2 id="points-report-heading">Weekly points report</h2>
+		<p class="muted">
+			Sends every member's points and standing to staff once a week, through an extension that listens for it
+			(a staff chat room, for example). Nothing is sent without such an extension, or while Contribution is off.
+		</p>
+		<label class="inline"><input type="checkbox" bind:checked={report.enabled} /> Send the weekly report</label>
+		{#if report.enabled}
+			<div class="row top">
+				<div class="field">
+					<label for="r-day">Day</label>
+					<select id="r-day" bind:value={report.weekday}>
+						{#each weekdays as day, i (i)}<option value={i}>{day}</option>{/each}
+					</select>
+				</div>
+				<div class="field">
+					<label for="r-hour">Hour (UTC)</label>
+					<input id="r-hour" type="number" min="0" max="23" required bind:value={report.hour} />
+				</div>
+			</div>
+		{/if}
+		<div><button type="submit">Save</button></div>
+		<FeedbackLine feedback={reportFeedback} />
+	</form>
+{/if}
 
 <style>
 	@layer components {

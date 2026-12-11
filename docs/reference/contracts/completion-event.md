@@ -1,12 +1,13 @@
-# Completion consumer contract 1.0
+# Completion consumer contract 1.1
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the [adapter test kit](../../extensions/testing.md).
 
-A completion consumer (an "event consumer") is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet), created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). It can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version), `forum.topic_published` from the forum (announcing News) and `request.opened` for a new tracker request (announcing it to chat). It never changes claims.
+A completion consumer (an "event consumer") is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet), created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). It can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version), `forum.topic_published` from the forum (announcing News) and `request.opened` for a new tracker request (announcing it to chat). From 1.1 it can also receive **operator events** meant for the group's staff (errors, sightings waiting for a person, a weekly points report). It never changes claims.
 
 | Version | Change |
 | --- | --- |
 | 1.0 | First version. |
+| 1.1 | Operator events for staff: `ops.error`, `ops.claim_review`, `ops.points_report`. A consumer that names one registers `"contract": "1.1"`. |
 
 ## Registration
 
@@ -321,3 +322,74 @@ A tracker request is open: first seen open on a release source ([Requests module
 - `work.path` is relative to the site, as `tool.path` is: an announcer adds its own base URL.
 - `request.url`, `claimed_on_tracker` and `reward` may be `null`. `reward.amount` is a JSON number.
 - Not sent for a request already filled (a release of the group was found before the worker got to it), or for one first seen more than 3 days after `requested_at` (a tracker's first sweep of its request list would otherwise flood a chat). Those are skipped for good.
+
+## Operator events (1.1)
+
+Operator events are for the group's staff, never members: send them to a staff chat room, a mailbox or a ticket queue. Naming one needs `"contract": "1.1"`. They have no `claim` section unless the table says so. Nothing is written when no enabled consumer names the type.
+
+### Event: `ops.error`, version 1
+
+A worker task started failing. Sent once when a task goes from succeeding to failing, and again only after it has succeeded in between, so a task that keeps failing does not repeat. The same text a manager sees on **Settings → Jobs** is `error.message`.
+
+```json
+{
+  "event_id": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+  "type": "ops.error",
+  "version": 1,
+  "occurred_at": "2026-12-01T20:15:00+00:00",
+  "error": {
+    "origin": "worker",
+    "task": "release-matching",
+    "label": "Match release sightings",
+    "message": "RuntimeError. See the worker log for details.",
+    "traceback": "Traceback (most recent call last): ..."
+  }
+}
+```
+
+- `traceback` is the last 4,000 characters, or `null`. It can contain internal paths and values: send this event only to a private staff channel.
+- `message` alone is the safe summary the Jobs page shows.
+
+### Event: `ops.claim_review`, version 1
+
+A release sighting could not be matched on its own and waits in the review queue (a conflicting title, several seasons, a release inside the tolerance window, a closed claim). A review-mode source sends every sighting to review by design (`untrusted_source`); those are not reported.
+
+```json
+{
+  "event_id": "1d2e3f4a-5b6c-4d7e-9f80-0a1b2c3d4e5f",
+  "type": "ops.claim_review",
+  "version": 1,
+  "occurred_at": "2026-12-01T20:15:00+00:00",
+  "review": { "reason": "tolerance_window", "detail": null },
+  "sighting": { "id": 19, "source": "tracker", "source_label": "Tracker", "name": "Show.S01.2160p.WEB-DL.DV-GRP" },
+  "claim": { "id": 42, "member": "alice", "media_type": "tv", "tmdb_id": 1399, "season_number": 1, "variant_key": "res=2160p", "title": "Show", "year": 2011, "created_at": "2026-11-20T10:00:00+00:00", "expires_at": null }
+}
+```
+
+- `review.reason` is the matcher's reason code (as on the Review page); `detail` is a sentence or `null`.
+- `claim` is present only when the matcher found the claim the sighting is about. It has the shape of the `claim` section of every claim event.
+
+### Event: `ops.points_report`, version 1
+
+The weekly [contribution](../../using/modules/contribution.md) report. An admin turns it on and picks the day and hour (UTC) under **Contribution settings**. It is sent once after each scheduled slot, only while the Contribution module is on. Enabling or changing the schedule starts the clock: no report is sent for a slot already gone.
+
+```json
+{
+  "event_id": "2e3f4a5b-6c7d-4e8f-a091-1b2c3d4e5f60",
+  "type": "ops.points_report",
+  "version": 1,
+  "occurred_at": "2026-12-07T09:00:04+00:00",
+  "report": {
+    "generated_at": "2026-12-07T09:00:04+00:00",
+    "window_days": 42,
+    "minimum": 10.0,
+    "counts": { "on_track": 12, "at_risk": 2, "below": 1 },
+    "members": [
+      { "member": "alice", "status": "at_risk", "active": 11.0, "all_time": 80.0, "falling": 3.0,
+        "minimum": 10.0, "exempt": false, "last_completion": "2026-11-20T10:00:00+00:00", "needs_value": 0 }
+    ]
+  }
+}
+```
+
+- `status` is `on_track`, `at_risk`, `below` or `new`. `minimum` is the member's own (a label's override, else the site-wide one) and may be `null`. Deactivated members are left out. Members are in name order.

@@ -248,3 +248,18 @@ request to the same executor as scheduled work and include its ID as
 `request_id` in the run report. The adapter owns execution and scheduling.
 Keep scheduled ingestion working if reporting is unavailable or the core
 returns 404. Enc0re reports offline after 60 seconds without a heartbeat.
+
+## Status reports
+
+Any extension that authenticates with a source token can report one thing about its own health, such as an IRC connection or the age of its last poll. Managers see the reports on **Settings → Overview**. The endpoint is additive: it needs no contract version beyond the source's own.
+
+`POST /api/ingest/v1/status`, `Authorization: Bearer <token>`:
+
+```json
+{ "key": "irc", "label": "LST IRC bot", "state": "ok", "detail": "joined #announce", "ttl_seconds": 300 }
+```
+
+- `key` (1 to 64 ASCII characters) names the thing, per source. Reporting the same key again replaces the last report. `label` (1 to 80 characters) is what managers read.
+- `state` is `ok`, `degraded` or `down`. `detail` is optional text (kept to 500 characters); never put secrets in it.
+- `ttl_seconds` (30 to 86,400, default 300) is how long the report counts. After that it shows as **down** and stale, so a dead extension does not look healthy. Report at least twice per TTL.
+- Answers `200` with `{"key", "state"}`, or `422` (`invalid_status`) for a bad body and `401` for a bad token. A disabled source's reports are still stored.

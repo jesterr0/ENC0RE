@@ -19,11 +19,11 @@
 	};
 
 	async function load() {
-		const [review, worker, catalog, deliveries, sources, jobs] = await Promise.allSettled([
+		const [review, worker, catalog, deliveries, sources, jobs, extensions] = await Promise.allSettled([
 			api.reviewQueues(), api.workerStatus(), api.catalogStatus(), api.consumers(),
-			api.sources(), api.sourceJobs()
+			api.sources(), api.sourceJobs(), api.extensionStatus()
 		]);
-		return { review, worker, catalog, deliveries, sources, jobs };
+		return { review, worker, catalog, deliveries, sources, jobs, extensions };
 	}
 
 	let snapshot = $state<Awaited<ReturnType<typeof load>>>();
@@ -45,6 +45,8 @@
 	const deliveries = $derived(snapshot?.deliveries);
 	const sources = $derived(snapshot?.sources);
 	const jobs = $derived(snapshot?.jobs);
+	const extensions = $derived(snapshot?.extensions);
+	const stateLabels = { ok: 'Online', degraded: 'Degraded', down: 'Down' };
 </script>
 
 {#snippet timestamp(value: string)}
@@ -139,6 +141,29 @@
 		</div>
 	</div>
 </section>
+
+{#if extensions?.status === 'rejected'}
+	<section aria-labelledby="overview-extensions">
+		<h3 id="overview-extensions">Extensions</h3>
+		<p class="error">Could not load extension status.</p>
+	</section>
+{:else if extensions?.status === 'fulfilled' && extensions.value.length}
+	<section aria-labelledby="overview-extensions">
+		<h3 id="overview-extensions">Extensions</h3>
+		<div class="cards">
+			{#each extensions.value as report (`${report.source}:${report.key}`)}
+				<div class="card stack">
+					<h4>{report.label}</h4>
+					<p class="summary" class:error={report.state !== 'ok'}>
+						{stateLabels[report.state]}{report.stale ? ' (no recent report)' : ''}
+					</p>
+					{#if report.detail && !report.stale}<p class="muted small">{report.detail}</p>{/if}
+					<p class="muted small">{report.source_label} · last report {@render timestamp(report.reported_at)}</p>
+				</div>
+			{/each}
+		</div>
+	</section>
+{/if}
 
 <section aria-labelledby="overview-sources">
 	<h3 id="overview-sources"><a href="/releases/sources">Release sources</a></h3>

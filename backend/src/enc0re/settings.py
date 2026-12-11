@@ -83,6 +83,10 @@ DEFAULTS: dict[str, Any] = {
     "nav.hidden": [],
     # Who must use two-factor login (docs/scope/two-factor.md): "off", "managers", "everyone".
     "auth.require_two_factor": "off",
+    # Weekly points report for staff (operator event ops.points_report): None is off,
+    # else {"weekday": 0-6 (Monday is 0), "hour": 0-23} in UTC. The time of the last one.
+    "ops.points_report": None,
+    "ops.points_report_last": None,
 }
 
 

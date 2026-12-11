@@ -20,6 +20,8 @@ The module's values are instance settings ([decision 0004](../../reference/decis
 - **Active window**: how far back points count.
 - **Minimum**: the standing every member keeps; per-[member label](../managers/members.md#member-labels) minimums apply (the lowest among a member's labels wins), and an "exempt" label means always on track.
 
+- **Weekly report** (admins): once a week, at a day and hour in UTC, every member's points and standing go to staff through an extension that listens for it, such as a staff chat room ([`ops.points_report`](../../reference/contracts/completion-event.md#event-opspoints_report-version-1)). Nothing is sent without such an extension.
+
 ## Integration
 
 `GET /api/v1/me` on the [read API](../../reference/contracts/read-api.md) carries a contribution snapshot, so your own tools can show a member's standing.

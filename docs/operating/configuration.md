@@ -130,6 +130,7 @@ Admins change these in the app under **Settings**. The configuration tabs are **
 | --- | --- | --- | --- |
 | `group.name` | `""` | First-run setup, **Settings → Group** | The group's name. Also the site name while `branding.site_name` is unset. |
 | `claims.scopes` | `["movie", "season"]` | **Settings → Group**, "What members can claim" | Which kinds of work members can claim: movies, seasons or both. |
+| `claims.manual_completion_role` | `"manager"` | **Settings → Group**, who may complete claims by hand | `"manager"` or `"admin"`. With `"admin"`, only admins complete a claim by hand; managers and members can request it. |
 | `claims.active_limit` | `null` | **Settings → Group**, "Claim limit per member" | Most active claims one member may hold. `null`: no limit. |
 | `claims.existing_release_rule` | `"warn"` | **Settings → Group**, "When a release already exists" | `warn`: the claim form shows the existing releases and asks to confirm. `block`: no claim on a variant that already has a release. |
 | `claims.lifetime_days` | `null` | **Settings → Group**, "Days until a claim expires" | Days a claim lives without renewal before the worker expires it. `null`: claims never expire; setting it to `null` also drops the deadline of every active claim. |
@@ -155,6 +156,8 @@ Admins change these in the app under **Settings**. The configuration tabs are **
 | `contribution.minimum` | `null` | **Settings → Contribution**, "Minimum active points" | `null`: no minimum, everyone is on track. |
 | `contribution.grace_days` | `42` | **Settings → Contribution**, "New members' grace (days)" | Members who joined this recently show as "new" instead of at risk or below. |
 | `contribution.warning_days` | `14` | **Settings → Contribution**, "Warn this many days ahead" | "At risk": on track now, below once the points falling off within this many days are gone. |
+| `ops.points_report` | `null` | **Settings → Contribution**, "Weekly points report" | `null`: off. Otherwise `{"weekday": 0-6, "hour": 0-23}` in UTC (Monday is 0): the day and hour the `ops.points_report` event is sent to consumers that name it ([Completion events](../reference/contracts/completion-event.md#operator-events-11)). |
+| `ops.points_report_last` | `null` | (kept by the worker) | When the last report was sent, or when the schedule was last changed. |
 | `tools.enabled` | `false` | **Settings → Tools**, "Tools module" | The Tools module ([Tools module guide](../using/modules/tools.md)). Off: its page, navigation and endpoints are hidden and blocked; tools and releases are kept. |
 | `tools.acknowledgments` | `true` | **Settings → Tools**, "Members confirm they're up to date" | Off: no "I'm up to date" ticks, nav count or important-release callout; recorded ticks are kept. |
 | `forum.enabled` | `false` | **Settings → Forum**, "Forum module" | The forum ([forum module guide](../using/modules/forum.md)). Off: its pages, navigation, News notice and endpoints are hidden and blocked; categories, topics and posts are kept. |

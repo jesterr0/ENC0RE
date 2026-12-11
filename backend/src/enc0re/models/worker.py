@@ -2,7 +2,19 @@
 
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, SmallInteger, text
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -19,3 +31,26 @@ class WorkerStatus(Base):
     requests: Mapped[dict[str, str]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
 
     __table_args__ = (CheckConstraint("id = 1", name="singleton"),)
+
+
+class ExtensionStatus(Base):
+    """What an extension last reported about itself (docs/reference/contracts/extension-status.md)."""
+
+    __tablename__ = "extension_status"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("release_source.id", ondelete="CASCADE"))
+    key: Mapped[str] = mapped_column(String(64))
+    label: Mapped[str] = mapped_column(String(80))
+    state: Mapped[str] = mapped_column(String(16))
+    detail: Mapped[str | None] = mapped_column(Text)
+    # Seconds after reported_at that the report stops counting; then it reads "down".
+    ttl_seconds: Mapped[int] = mapped_column(Integer)
+    reported_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    __table_args__ = (
+        UniqueConstraint("source_id", "key"),
+        CheckConstraint("state IN ('ok', 'degraded', 'down')", name="state"),
+    )

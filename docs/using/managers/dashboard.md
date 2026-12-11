@@ -10,6 +10,7 @@ The staff's day-to-day pages: what needs attention, how the machine is doing, an
 - **Worker status** — is the worker alive and what it's doing.
 - **Catalog status** — when the catalog projection last refreshed.
 - **Consumers and sources** — completion consumers and release sources with their health; a failing consumer shows here and under Deliveries.
+- **Extensions** — what an extension says about itself, such as an IRC bot's connection ([status reports](../../reference/contracts/release-source.md#status-reports)). A report that stops arriving shows as **Down**, so a dead extension doesn't look healthy. The section is hidden when no extension reports.
 - **Source jobs** — the heartbeats your long-running sources report ([release source contract](../../reference/contracts/release-source.md#scheduled-jobs)); a source is reported offline after 60 seconds without one.
 
 ## Jobs

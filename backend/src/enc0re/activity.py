@@ -62,6 +62,7 @@ ACTIONS: dict[str, Action] = {
     "settings.variant_profile": Action("settings", "applied variant profile {target}"),
     "settings.branding": Action("settings", "changed the branding"),
     "settings.branding_image": Action("settings", "changed the {target}"),
+    "settings.points_report": Action("settings", "changed the weekly points report"),
     "settings.theming": Action("settings", "changed the theme settings"),
     "settings.theme_created": Action("settings", "added theme {target}"),
     "settings.theme_edited": Action("settings", "edited theme {target}"),

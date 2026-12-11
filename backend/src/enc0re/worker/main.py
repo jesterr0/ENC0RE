@@ -5,10 +5,12 @@ from __future__ import annotations
 import logging
 import signal
 import threading
+import traceback
 from collections.abc import Callable
 from datetime import UTC, datetime
 from time import monotonic
 
+from enc0re import ops
 from enc0re.catalog.sync import CatalogNotConfigured, catalog_next_run, refresh_catalog
 from enc0re.claiming import expire_due_claims, remind_expiring_claims
 from enc0re.config import get_config
@@ -16,7 +18,13 @@ from enc0re.db import session_scope
 from enc0re.events import deliver_due, ensure_consumers
 from enc0re.matching.queue import process_pending
 from enc0re.models import CatalogSyncState
-from enc0re.worker.status import TaskResult, heartbeat_loop, pending_requests, record_results
+from enc0re.worker.status import (
+    TaskResult,
+    heartbeat_loop,
+    pending_requests,
+    previous_results,
+    record_results,
+)
 
 log = logging.getLogger("enc0re.worker")
 
@@ -98,15 +106,18 @@ def core_tasks() -> tuple[tuple[str, str, Callable[[], object]], ...]:
         ("request-matching", "Match and update tracker requests", match_requests),
         ("event-delivery", "Deliver events", deliver_events),
         ("contribution", "Refresh contribution standings", refresh_contribution),
+        ("points-report", "Send the weekly points report", ops.send_points_report),
     )
 
 
-def run_task(job: Callable[[], object]) -> TaskResult:
+def run_task(job: Callable[[], object], tracebacks: dict[str, str] | None = None) -> TaskResult:
     try:
         result = job()
         error = result if isinstance(result, str) else None
     except Exception as exc:
         log.exception("%s failed", job.__name__)
+        if tracebacks is not None:
+            tracebacks[job.__name__] = traceback.format_exc()
         error = f"{type(exc).__name__}. See the worker log for details."
     return TaskResult(finished_at=datetime.now(UTC), error=error)
 
@@ -124,7 +135,19 @@ def run_requested_tasks(stop: threading.Event) -> None:
 
 def run_once() -> None:
     requests = pending_requests()
-    results = {key: run_task(job) for key, _, job in core_tasks()}
+    tasks = core_tasks()
+    tracebacks: dict[str, str] = {}
+    previous = previous_results()
+    results = {key: run_task(job, tracebacks) for key, _, job in tasks}
+    try:
+        ops.report_task_errors(
+            results,
+            {key: label for key, label, _ in tasks},
+            previous,
+            {key: tracebacks.get(job.__name__, "") for key, _, job in tasks},
+        )
+    except Exception:
+        log.exception("could not report worker errors")
     record_results(results, requests, core_pass=True)
     if not get_config().catalog_database_url:
         return

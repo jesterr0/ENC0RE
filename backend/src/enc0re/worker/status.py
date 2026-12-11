@@ -52,6 +52,11 @@ def pending_requests() -> dict[str, str]:
         return db.scalar(select(WorkerStatus.requests).where(WorkerStatus.id == 1)) or {}
 
 
+def previous_results() -> dict[str, dict]:
+    with session_scope() as db:
+        return db.scalar(select(WorkerStatus.tasks).where(WorkerStatus.id == 1)) or {}
+
+
 def record_results(
     tasks: dict[str, TaskResult], requests: dict[str, str], *, core_pass: bool = False
 ) -> None:
