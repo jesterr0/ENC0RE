@@ -893,6 +893,15 @@ export interface EpisodeGroup {
 	parts: GroupPart[];
 }
 
+/** A release under a search result, with the sources that saw it. */
+export interface SearchRelease {
+	id: number;
+	season_number: number | null;
+	variant_label: string;
+	name: string | null;
+	seen_on: { source: string; source_label: string; url: string | null; withdrawn: boolean }[];
+}
+
 /** One title search result (GET /search). */
 export interface SearchHit {
 	media_type: 'movie' | 'tv';
@@ -909,6 +918,8 @@ export interface SearchHit {
 	releases: number;
 	/** A manager blocked new claims on the whole title. */
 	blocked: boolean;
+	/** Newest releases and where each was seen; only when searched with releases. */
+	release_list: SearchRelease[];
 }
 
 export interface TitleHistory {
@@ -952,6 +963,7 @@ export interface TitleHistory {
 		title: string;
 		name: string | null;
 		first_seen_at: string;
+		seen_on: { source: string; source_label: string; url: string | null; withdrawn: boolean }[];
 	}[];
 	/** Managers' blocks on new claims, whole-title block first (docs/scope/blocked-titles.md). */
 	blocks: TitleBlock[];
@@ -1777,8 +1789,13 @@ export const api = {
 		request<ClaimInfo>('POST', `/claims/${id}/cancel`, { reason: reason || null }),
 	history: (q: URLSearchParams) => request<HistoryPage>('GET', `/claims/history?${q}`),
 	/** Titles by name, TMDB link or ID, or IMDb ID, best first. */
-	search: (q: string, limit = 10, signal?: AbortSignal) =>
-		request<SearchHit[]>('GET', `/search?${new URLSearchParams({ q, limit: String(limit) })}`, undefined, signal),
+	search: (q: string, limit = 10, signal?: AbortSignal, withReleases = false) =>
+		request<SearchHit[]>(
+			'GET',
+			`/search?${new URLSearchParams({ q, limit: String(limit), ...(withReleases ? { with_releases: 'true' } : {}) })}`,
+			undefined,
+			signal
+		),
 	titleHistory: (mediaType: string, tmdbId: number) =>
 		request<TitleHistory>('GET', `/titles/${mediaType}/${tmdbId}/history`),
 	blocks: (page = 1, pageSize = 50) =>

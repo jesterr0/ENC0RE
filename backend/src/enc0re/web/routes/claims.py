@@ -41,6 +41,7 @@ from enc0re.models import (
     User,
 )
 from enc0re.releases import counts as release_counts
+from enc0re.releases import seen_on_map
 from enc0re.settings import get_setting
 from enc0re.tracker_requests import RequestFilter, list_requests, open_for_work
 from enc0re.variants import current_profile, with_qualifiers
@@ -697,6 +698,12 @@ def title_history(
         )
     )
     profile = current_profile(db)
+    release_rows = db.scalars(
+        select(Release)
+        .where(Release.media_type == media_type, Release.tmdb_id == tmdb_id, release_counts())
+        .order_by(Release.season_number.nulls_first(), Release.first_seen_at)
+    ).all()
+    seen = seen_on_map(db, [r.id for r in release_rows])
     releases = [
         {
             "id": r.id,
@@ -706,12 +713,17 @@ def title_history(
             "title": r.title_snapshot,
             "name": r.name,
             "first_seen_at": r.first_seen_at,
+            "seen_on": [
+                {
+                    "source": x.source,
+                    "source_label": x.source_label,
+                    "url": x.url,
+                    "withdrawn": x.withdrawn,
+                }
+                for x in seen.get(r.id, [])
+            ],
         }
-        for r in db.scalars(
-            select(Release)
-            .where(Release.media_type == media_type, Release.tmdb_id == tmdb_id, release_counts())
-            .order_by(Release.season_number.nulls_first(), Release.first_seen_at)
-        )
+        for r in release_rows
     ]
     return TitleHistoryOut(
         media_type=media_type,

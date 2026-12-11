@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from sqlalchemy import Text, and_, exists, func, or_, select
+from sqlalchemy import Text, and_, exists, func, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Session, aliased
 
@@ -110,6 +110,88 @@ def _seen_on(source_name: str):
     )
 
 
+def seen_on_map(db: Session, release_ids: list[int]) -> dict[int, list[SeenOn]]:
+    """Each release's sightings as "seen on" entries, oldest first."""
+    seen: dict[int, list[SeenOn]] = {}
+    if not release_ids:
+        return seen
+    for release_id, name, label, url, published_at, withdrawn_at in db.execute(
+        select(
+            Sighting.release_id,
+            ReleaseSource.name,
+            ReleaseSource.label,
+            Sighting.url,
+            Sighting.published_at,
+            Sighting.withdrawn_at,
+        )
+        .join(ReleaseSource, ReleaseSource.id == Sighting.source_id)
+        .where(
+            Sighting.release_id.in_(release_ids),
+            Sighting.match_status.not_in(_HIDDEN_SEEN_ON_STATES),
+        )
+        .order_by(Sighting.published_at, Sighting.id)
+    ):
+        seen.setdefault(release_id, []).append(
+            SeenOn(name, label, url, published_at, withdrawn_at is not None)
+        )
+    return seen
+
+
+def releases_for_titles(
+    db: Session, titles: list[tuple[str, int]], *, per_title: int = 12
+) -> dict[tuple[str, int], list[ReleaseRow]]:
+    """The newest `per_title` counting releases of each (media_type, tmdb_id), any season.
+
+    Search results show these under each title, with where each was seen.
+    """
+    out: dict[tuple[str, int], list[ReleaseRow]] = {t: [] for t in titles}
+    if not titles:
+        return out
+    ranked = (
+        select(
+            Release.id.label("id"),
+            func.row_number()
+            .over(
+                partition_by=(Release.media_type, Release.tmdb_id),
+                order_by=(
+                    func.coalesce(Release.published_at, Release.first_seen_at).desc(),
+                    Release.id.desc(),
+                ),
+            )
+            .label("n"),
+        )
+        .where(tuple_(Release.media_type, Release.tmdb_id).in_(titles), counts())
+        .subquery()
+    )
+    rows = db.scalars(
+        select(Release)
+        .join(ranked, ranked.c.id == Release.id)
+        .where(ranked.c.n <= per_title)
+        .order_by(ranked.c.n)
+    ).all()
+    seen = seen_on_map(db, [r.id for r in rows])
+    profile = current_profile(db)
+    for r in rows:
+        out[(r.media_type, r.tmdb_id)].append(
+            ReleaseRow(
+                id=r.id,
+                media_type=r.media_type,
+                tmdb_id=r.tmdb_id,
+                season_number=r.season_number,
+                variant_key=r.variant_key,
+                variant_label=profile.label_or_key(r.variant_key),
+                title=r.title_snapshot,
+                poster_path=None,
+                name=r.name,
+                group_tag=r.group_tag,
+                published_at=r.published_at,
+                first_seen_at=r.first_seen_at,
+                seen_on=seen.get(r.id, []),
+            )
+        )
+    return out
+
+
 def list_releases(
     db: Session, f: ReleaseFilter, *, page: int, page_size: int
 ) -> tuple[int, list[ReleaseRow]]:
@@ -165,27 +247,7 @@ def list_releases(
         .limit(page_size)
     ).all()
 
-    seen: dict[int, list[SeenOn]] = {}
-    if rows:
-        for release_id, name, label, url, published_at, withdrawn_at in db.execute(
-            select(
-                Sighting.release_id,
-                ReleaseSource.name,
-                ReleaseSource.label,
-                Sighting.url,
-                Sighting.published_at,
-                Sighting.withdrawn_at,
-            )
-            .join(ReleaseSource, ReleaseSource.id == Sighting.source_id)
-            .where(
-                Sighting.release_id.in_([r.Release.id for r in rows]),
-                Sighting.match_status.not_in(_HIDDEN_SEEN_ON_STATES),
-            )
-            .order_by(Sighting.published_at, Sighting.id)
-        ):
-            seen.setdefault(release_id, []).append(
-                SeenOn(name, label, url, published_at, withdrawn_at is not None)
-            )
+    seen = seen_on_map(db, [r.Release.id for r in rows])
 
     profile = current_profile(db)
     items = [

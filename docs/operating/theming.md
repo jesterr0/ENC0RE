@@ -120,6 +120,7 @@ body[data-page='browse'] main {
 | `.site-search`, `.site-search-list` | The header's title search box, and its list of suggestions (`[role='option'][aria-selected='true']` is the highlighted one) |
 | `.site-search-link` | Below 40rem: the search button that replaces `.site-search` and opens the search page |
 | `.search-page`, `.search-hit` | The search page (`/search`) and one result |
+| `.seen-badges`, `.seen-badge` | The row of tracker badges under a search result and on a title's Releases list. `.seen-badge[data-source="slug"]` is one source (colour it per tracker), and `[data-state="seen"\|"missing"\|"withdrawn"]` says whether that source has the release |
 | `.site-scheme` | The sun and moon button that switches dark and light |
 | `.site-account`, `.site-account-menu` | The avatar and name button in the header, and the menu it opens (Account, Sign out) |
 | `.site-footer` | The footer with the TMDB notice (the notice itself must stay visible) |

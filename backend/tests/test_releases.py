@@ -366,3 +366,18 @@ def test_read_api_releases(db, client, anon, releases):
     )
     # The browser's cookie isn't enough.
     assert client.get("/api/v1/releases").status_code == 401
+
+
+def test_search_lists_a_titles_releases_and_where_each_was_seen(db, client, releases):
+    set_setting(db, "claims.scopes", ["movie", "season"])
+    db.commit()
+    make_user(db, "bob")
+    login(client, "bob")
+    # Without the flag a hit carries no releases.
+    plain = client.get("/api/search", params={"q": "tmdb:603"}).json()
+    assert plain[0]["releases"] == 1 and plain[0]["release_list"] == []
+    hit = client.get("/api/search", params={"q": "tmdb:603", "with_releases": "true"}).json()[0]
+    [release] = hit["release_list"]
+    assert release["name"] == "The.Matrix.1999.2160p.UHD.BluRay-GRP"
+    assert [s["source"] for s in release["seen_on"]] == ["tracker"]
+    assert release["seen_on"][0]["url"] == "https://tracker.example/t/2"

@@ -7,6 +7,7 @@
 	import { api, type SearchHit } from '#lib/api.ts';
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import Poster from '#lib/Poster.svelte';
+	import SeenBadges from '#lib/SeenBadges.svelte';
 
 	const LIMIT = 50;
 
@@ -15,6 +16,7 @@
 	let hits = $state<SearchHit[] | null>(null);
 	let error = $state<string | null>(null);
 	let scopes = $state<string[]>([]);
+	let sources = $state<{ name: string; label: string }[]>([]);
 	let claimDialog: ClaimDialog;
 
 	$effect(() => {
@@ -28,6 +30,14 @@
 		);
 	});
 
+	// The group's sources, so a release shows every tracker it is and isn't on.
+	$effect(() => {
+		api.releases(new URLSearchParams({ page_size: '1' })).then(
+			(r) => (sources = r.sources),
+			() => {}
+		);
+	});
+
 	async function load(text: string) {
 		error = null;
 		if (!text) {
@@ -36,7 +46,7 @@
 		}
 		hits = null;
 		try {
-			hits = await api.search(text, LIMIT);
+			hits = await api.search(text, LIMIT, undefined, true);
 		} catch (e) {
 			error = (e as Error).message;
 			hits = [];
@@ -116,6 +126,22 @@
 							{#if h.releases}<span>{h.releases} released</span>{/if}
 						</span>
 					</div>
+					{#if h.release_list.length}
+						<ul class="releases" aria-label="Releases">
+							{#each h.release_list as r (r.id)}
+								<li>
+									<SeenBadges {sources} seen={r.seen_on} />
+									<span class="rname">
+										{#if r.season_number !== null}<span class="muted">S{String(r.season_number).padStart(2, '0')} ·</span>{/if}
+										{r.name ?? r.variant_label}
+									</span>
+								</li>
+							{/each}
+							{#if h.releases > h.release_list.length}
+								<li class="muted more"><a href={href}>All {h.releases} releases</a></li>
+							{/if}
+						</ul>
+					{/if}
 					{#if canClaim(h)}
 						<button type="button" class="secondary small claim"
 							aria-label={`Claim ${h.title ?? `TMDB ${h.tmdb_id}`}${year(h) ? ` (${year(h)})` : ''}`}
@@ -161,6 +187,7 @@
 		.search-hit {
 			display: grid;
 			grid-template-columns: 3.5rem 1fr auto;
+			grid-template-areas: 'poster body claim' '. releases releases';
 			gap: var(--space-3);
 			align-items: center;
 			padding: var(--space-2);
@@ -169,9 +196,33 @@
 			background: var(--surface);
 		}
 		.poster {
+			grid-area: poster;
 			display: block;
 		}
+		.releases {
+			grid-area: releases;
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			display: grid;
+			gap: 0.35rem;
+		}
+		.releases li {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.3rem var(--space-2);
+			align-items: center;
+		}
+		.rname {
+			font-size: var(--text-sm);
+			overflow-wrap: anywhere;
+			min-inline-size: 0;
+		}
+		.more {
+			font-size: var(--text-sm);
+		}
 		.body {
+			grid-area: body;
 			display: grid;
 			gap: 0.1rem;
 			min-inline-size: 0;
@@ -201,6 +252,7 @@
 			color: var(--danger);
 		}
 		.claim {
+			grid-area: claim;
 			padding: 0.2rem 0.75rem;
 		}
 	}

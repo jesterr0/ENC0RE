@@ -14,6 +14,7 @@ from enc0re.catalog.search import search_titles
 from enc0re.catalog.sync import SYNC_LOCK_ID, catalog_next_run
 from enc0re.config import get_config
 from enc0re.models import CatalogGenre, CatalogSyncState
+from enc0re.releases import releases_for_titles
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes
 from enc0re.variants import MAX_ALIASES, CustomValueError, add_custom_value, current_profile
 from enc0re.web.deps import Admin, CurrentUser, Db
@@ -125,6 +126,21 @@ def browse_catalog(
     return BrowseOut.model_validate(result, from_attributes=True)
 
 
+class SearchSeenOnOut(BaseModel):
+    source: str
+    source_label: str
+    url: str | None
+    withdrawn: bool
+
+
+class SearchReleaseOut(BaseModel):
+    id: int
+    season_number: int | None
+    variant_label: str
+    name: str | None
+    seen_on: list[SearchSeenOnOut]
+
+
 class SearchHitOut(BaseModel):
     media_type: str
     tmdb_id: int
@@ -136,6 +152,8 @@ class SearchHitOut(BaseModel):
     active_claims: int
     releases: int
     blocked: bool
+    # Newest releases of the title and where each was seen; only with `with_releases`.
+    release_list: list[SearchReleaseOut] = []
 
 
 @router.get("/search", response_model=list[SearchHitOut])
@@ -144,14 +162,39 @@ def search_catalog(
     _user: CurrentUser,
     q: str = Query(max_length=200),
     limit: int = Query(default=10, ge=1, le=SEARCH_MAX_LIMIT),
+    with_releases: bool = False,
 ) -> list[SearchHitOut]:
-    """Titles by name, TMDB link or ID, or IMDb ID; only media types the group claims."""
+    """Titles by name, TMDB link or ID, or IMDb ID; only media types the group claims.
+
+    `with_releases` adds each title's newest releases and where they were seen."""
     scopes = enabled_scopes(db)
     media_types = [mt for mt, scope in MEDIA_TYPE_SCOPE.items() if scope in scopes]
-    return [
+    hits = [
         SearchHitOut.model_validate(h, from_attributes=True)
         for h in search_titles(db, q, media_types, limit)
     ]
+    if with_releases:
+        found = releases_for_titles(db, [(h.media_type, h.tmdb_id) for h in hits if h.releases])
+        for h in hits:
+            h.release_list = [
+                SearchReleaseOut(
+                    id=r.id,
+                    season_number=r.season_number,
+                    variant_label=r.variant_label,
+                    name=r.name,
+                    seen_on=[
+                        SearchSeenOnOut(
+                            source=s.source,
+                            source_label=s.source_label,
+                            url=s.url,
+                            withdrawn=s.withdrawn,
+                        )
+                        for s in r.seen_on
+                    ],
+                )
+                for r in found.get((h.media_type, h.tmdb_id), [])
+            ]
+    return hits
 
 
 @router.get("/genres", response_model=list[GenreOut])

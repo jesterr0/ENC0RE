@@ -27,6 +27,7 @@
 	import TitleDiscussion from './TitleDiscussion.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import { session } from './session.svelte.ts';
+	import SeenBadges from './SeenBadges.svelte';
 
 	let { mediaType, tmdbId }: { mediaType: 'movie' | 'tv'; tmdbId: number } = $props();
 
@@ -38,6 +39,7 @@
 	let claimDialog: ClaimDialog;
 	let deleteDialog: ClaimDeleteDialog;
 	let blockDialog: BlockDialog;
+	let sources = $state<{ name: string; label: string }[]>([]);
 	const isManager = $derived(isStaff(session.info?.user?.role));
 	const me = $derived(session.info?.user?.username);
 	// Owners change their own active claims; managers anyone's (the API decides too).
@@ -53,6 +55,7 @@
 				api.cachedGroup()
 			]);
 			[data, variants] = [history, vs];
+			api.releases(new URLSearchParams({ page_size: '1' })).then((r) => (sources = r.sources), () => {});
 			claimable = group.scopes.includes(mediaType === 'movie' ? 'movie' : 'season');
 		} catch (e) {
 			error = (e as Error).message;
@@ -445,8 +448,10 @@
 				<h2 id="releases-heading">Releases</h2>
 				<ul>
 					{#each data.releases as r (r.id)}
-						<li>{scope(r.season_number)} · {r.variant_label} · {#if r.name}<code>{r.name}</code>{:else}{r.title}{/if}
-							<span class="muted">· seen {date(r.first_seen_at)}</span></li>
+						<li class="release-row">
+							<SeenBadges {sources} seen={r.seen_on} />
+							<span>{scope(r.season_number)} · {r.variant_label} · {#if r.name}<code>{r.name}</code>{:else}{r.title}{/if}
+								<span class="muted">· seen {date(r.first_seen_at)}</span></span></li>
 					{/each}
 				</ul>
 			</section>
@@ -474,6 +479,12 @@
 
 <style>
 	@layer components {
+		.release-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.3rem var(--space-2);
+			align-items: center;
+		}
 		.title-head {
 			display: grid;
 			grid-template-columns: clamp(7rem, 22vw, 12rem) 1fr;
