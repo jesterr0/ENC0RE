@@ -15,7 +15,7 @@ If the database is unreachable, entries are dropped (one line goes to the contai
 
 ## Reading the list
 
-Newest first. Filter by **level** (a minimum), **component**, **text** (in the message or traceback, 100 characters at most; no patterns) and **dates**. The filters are in the address, so a view can be linked: the [Overview](dashboard.md)'s "Worker warnings and errors" opens the worker's entries. **Load older** reads further back. The copy button copies one entry with its traceback.
+Newest first. Filter by **level** (a minimum), **component**, **text** (in the message or traceback, 100 characters at most; no patterns) and **dates**. The filters are in the address, so a view can be linked: the [Overview](dashboard.md)'s "Worker warnings and errors" and each extension card's "Warnings and errors" open the matching entries. **Load older** reads further back. The copy button copies one entry with its traceback.
 
 ## How long entries are kept
 

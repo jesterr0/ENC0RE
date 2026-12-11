@@ -162,6 +162,9 @@
 					</p>
 					{#if report.detail && !report.stale}<p class="muted small">{report.detail}</p>{/if}
 					<p class="muted small">{report.source_label} · last report {@render timestamp(report.reported_at)}</p>
+					{#if isAdmin(session.info?.user?.role)}
+						<p class="small"><a href={`/settings/logs?component=${encodeURIComponent(report.source)}`}>Warnings and errors</a></p>
+					{/if}
 				</div>
 			{/each}
 		</div>
