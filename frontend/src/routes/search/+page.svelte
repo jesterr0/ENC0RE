@@ -132,9 +132,6 @@
 <style>
 	@layer components {
 		main {
-			max-width: 48rem;
-			margin: 0 auto;
-			padding: 1rem 1.5rem 3rem;
 			display: grid;
 			gap: var(--space-3);
 		}
