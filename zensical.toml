@@ -79,6 +79,12 @@ nav = [
   },
 ]
 
+# No web fonts. The theme's default is Inter and JetBrains Mono from Google
+# Fonts: a separate request to another site, and the page repaints when the
+# fonts arrive (a visible text shift). The system fonts are already there.
+[project.theme]
+font = false
+
 # Light/dark mode: follows the operating system on first visit, and the
 # toggle in the header overrides it.
 [[project.theme.palette]]

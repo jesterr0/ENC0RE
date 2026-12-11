@@ -111,6 +111,24 @@ def test_public_guide_needs_no_session(monkeypatch, guide):
         assert r.text == "<p>home</p>" and r.headers["cache-control"] == "no-cache"
 
 
+@pytest.mark.parametrize("access, scope", [("public", "public"), ("members", "private")])
+def test_hashed_theme_files_are_kept_by_the_browser(monkeypatch, guide, db, access, scope):
+    (guide / "assets").mkdir()
+    (guide / "assets" / "main.66234c7e.min.css").write_text("a{}")
+    (guide / "assets" / "favicon.png").write_text("x")
+    monkeypatch.setattr(get_config(), "docs_access", access)
+    with app_client(monkeypatch, "/docs") as c:
+        if access == "members":
+            make_user(db, "ann")
+            login(c, "ann")
+        r = c.get("/docs/assets/main.66234c7e.min.css")
+        assert r.headers["cache-control"] == f"{scope}, max-age=31536000, immutable"
+        # A file without a hash in its name can change under the same name.
+        assert (
+            c.get("/docs/assets/favicon.png").headers["cache-control"] != r.headers["cache-control"]
+        )
+
+
 def test_docs_access_is_public_or_members():
     assert Config().docs_access == "public"
     assert Config(docs_access="members").docs_access == "members"

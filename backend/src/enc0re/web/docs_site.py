@@ -9,6 +9,7 @@ read it: anyone else is sent to sign in and brought back to the page after.
 """
 
 import logging
+import re
 from pathlib import Path
 from urllib.parse import quote
 
@@ -20,6 +21,11 @@ from enc0re.config import get_config
 from enc0re.web.deps import CurrentSession, Db
 
 log = logging.getLogger(__name__)
+
+# The theme's own files carry a content hash (main.66234c7e.min.css): a changed
+# file has a new name, so a browser may keep one for good instead of asking
+# again on every page view.
+HASHED_ASSET = re.compile(r"^assets/.+\.[0-9a-f]{8}\.min\.(css|js)$")
 
 
 def docs_root() -> Path | None:
@@ -82,5 +88,9 @@ def mount_docs(app: FastAPI) -> None:
                     return RedirectResponse(f"{prefix}/{path}/", status_code=308)
                 candidate = (candidate / "index.html").resolve()
             if candidate.is_relative_to(root) and candidate.is_file():
-                return FileResponse(candidate, headers={"Cache-Control": cache})
+                headers = {"Cache-Control": cache}
+                if HASHED_ASSET.match(path):
+                    scope = "private" if members_only else "public"
+                    headers["Cache-Control"] = f"{scope}, max-age=31536000, immutable"
+                return FileResponse(candidate, headers=headers)
         return PlainTextResponse("Not Found", status_code=404)
