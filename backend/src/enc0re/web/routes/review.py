@@ -13,7 +13,7 @@ from sqlalchemy.orm import aliased
 
 from enc0re import activity
 from enc0re.claiming import ClaimError
-from enc0re.events import enabled_names, retry_delivery
+from enc0re.events import CONSUMER_ERROR, DELIVERY_ERROR, enabled_names, retry_delivery
 from enc0re.matching.apply import process_sighting
 from enc0re.matching.complete import complete_claim
 from enc0re.matching.match import REASONS
@@ -367,7 +367,7 @@ def list_consumers(db: Db, _manager: Manager) -> list[ConsumerOut]:
                 first_seen_at=c.first_seen_at if c else None,
                 last_success_at=c.last_success_at if c else None,
                 last_error_at=c.last_error_at if c else None,
-                last_error=c.last_error if c else None,
+                last_error=CONSUMER_ERROR if c and c.last_error else None,
                 pending=counts.get((name, "pending"), 0),
                 failed=counts.get((name, "failed"), 0),
                 delivered=counts.get((name, "delivered"), 0),
@@ -425,7 +425,7 @@ def list_deliveries(
             status=d.status,
             attempts=d.attempts,
             next_attempt_at=d.next_attempt_at,
-            last_error=d.last_error,
+            last_error=DELIVERY_ERROR if d.last_error else None,
             delivered_at=d.delivered_at,
             event_type=event_type,
             claim_id=claim_id,
