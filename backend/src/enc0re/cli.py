@@ -37,6 +37,13 @@ def _logging() -> None:
     )
 
 
+def _store_logs(component: str) -> None:
+    """Also keep warnings and errors in the database for Settings → Logs."""
+    from enc0re import logs
+
+    logs.install(component, logging.getLevelNamesMapping()[get_config().log_db_level])
+
+
 def cmd_migrate(_args) -> int:
     from enc0re.migrate import upgrade
 
@@ -69,6 +76,7 @@ def cmd_web(args) -> int:
         return code
     import uvicorn
 
+    _store_logs("web")
     uvicorn.run(
         "enc0re.web.app:create_app",
         factory=True,
@@ -88,6 +96,7 @@ def cmd_worker(args) -> int:
         return code
     from enc0re.worker.main import run_forever
 
+    _store_logs("worker")
     run_forever()
     return 0
 

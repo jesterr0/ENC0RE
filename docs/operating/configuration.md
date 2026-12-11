@@ -38,7 +38,8 @@ Read by `web`, `worker` and the `enc0re` command.
 | `ENC0RE_SESSION_COOKIE_NAME` | `enc0re_session` | Name of the session cookie. Change it if two installations share a host name (different ports, same name: browsers would mix their cookies). |
 | `ENC0RE_EXTENSIONS` | (empty) | Comma-separated IDs of the extensions to load ([the registration contract](../reference/contracts/extensions.md)). Installed but unlisted extensions are never loaded. `enc0re check` refuses to start when a listed one is missing, incompatible or lacks a required setting. |
 | `ENC0RE_WORKER_POLL_SECONDS` | `15` | Seconds the worker waits between rounds of matching, deliveries, expiry and scheduled catalog copies. Accepts positive fractional values. |
-| `ENC0RE_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. |
+| `ENC0RE_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. What goes to the container's output. |
+| `ENC0RE_LOG_DB_LEVEL` | `WARNING` | The lowest level that is also stored for the [log viewer](../using/managers/logs.md): `INFO`, `WARNING` or `ERROR`. |
 | `ENC0RE_MEDIA_DIR` | `backend/media` in a checkout; `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files. A persistent volume (`enc0re_media`) in Compose. |
 | `ENC0RE_FRONTEND_DIR` | `frontend/build` in a checkout; `/app/frontend` in the image | The built web UI that `web` serves. Empty: serve the API only. |
 | `ENC0RE_DOCS_PATH` | (empty) | Serve this user guide at this path, such as `/docs`, and link it from the account menu. Empty: not served. It must start with `/` and can't be under `/api`, `/media` or `/_app`; pick one no page of the app uses ([serving the guide](installation.md#serving-the-user-guide)). |
@@ -158,6 +159,8 @@ Admins change these in the app under **Settings**. The configuration tabs are **
 | `contribution.warning_days` | `14` | **Settings → Contribution**, "Warn this many days ahead" | "At risk": on track now, below once the points falling off within this many days are gone. |
 | `ops.points_report` | `null` | **Settings → Contribution**, "Weekly points report" | `null`: off. Otherwise `{"weekday": 0-6, "hour": 0-23}` in UTC (Monday is 0): the day and hour the `ops.points_report` event is sent to consumers that name it ([Completion events](../reference/contracts/completion-event.md#operator-events-11)). |
 | `ops.points_report_last` | `null` | (kept by the worker) | When the last report was sent, or when the schedule was last changed. |
+| `logs.retention_days` | `14` | **Settings → Logs**, "Keep entries for" | Log entries older than this many days are deleted by the worker's `log-retention` task. |
+| `logs.max_rows` | `50000` | **Settings → Logs**, "Keep at most" | When more entries are stored, the oldest are deleted. Whichever limit is reached first applies. |
 | `tools.enabled` | `false` | **Settings → Tools**, "Tools module" | The Tools module ([Tools module guide](../using/modules/tools.md)). Off: its page, navigation and endpoints are hidden and blocked; tools and releases are kept. |
 | `tools.acknowledgments` | `true` | **Settings → Tools**, "Members confirm they're up to date" | Off: no "I'm up to date" ticks, nav count or important-release callout; recorded ticks are kept. |
 | `forum.enabled` | `false` | **Settings → Forum**, "Forum module" | The forum ([forum module guide](../using/modules/forum.md)). Off: its pages, navigation, News notice and endpoints are hidden and blocked; categories, topics and posts are kept. |

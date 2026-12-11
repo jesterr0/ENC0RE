@@ -17,6 +17,8 @@ The staff's day-to-day pages: what needs attention, how the machine is doing, an
 
 **Settings → Jobs** (`/settings/jobs`) lists every scheduled job — catalog refresh, source jobs — with its status. Staff see the status; **Admins get "Run now"** buttons (including a catalog refresh, the same as `enc0re catalog-refresh` on the [CLI](../../reference/cli.md)).
 
+**Settings → Logs** (admins) shows the warnings and errors behind a failed task: see [Logs](logs.md).
+
 ## Deliveries
 
 **Releases → Deliveries** (`/releases/deliveries`) shows what the worker owes your [completion consumers](../../extensions/completion-consumer.md): **failed** deliveries (after 20 attempts, from 30 seconds doubling to 6 hours) and **pending** ones, with **Retry** — "the worker sends it shortly". A failed delivery never changed the claim; retrying is always safe, and consumers deduplicate on `event_id`.

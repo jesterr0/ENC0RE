@@ -23,7 +23,7 @@ def test_worker_status_reports_pass_and_heartbeat(client, db, monkeypatch):
     initial = client.get("/api/worker-status").json()
     assert not initial["online"]
     assert initial["last_pass_at"] is None
-    assert len(initial["tasks"]) == 7
+    assert len(initial["tasks"]) == 8
     assert all(task["last_run"] is None for task in initial["tasks"])
 
     def fail():

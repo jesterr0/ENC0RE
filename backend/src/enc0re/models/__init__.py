@@ -37,6 +37,7 @@ from enc0re.models.forum import (
 from enc0re.models.inbox import InboxNotice
 from enc0re.models.labels import MemberLabel, MemberLabelAssignment
 from enc0re.models.links import LINK_KINDS, AccessLink
+from enc0re.models.logs import LogEntry
 from enc0re.models.requests import REQUEST_MATCH_STATUSES, REQUEST_STATUSES, TrackerRequest
 from enc0re.models.settings import CustomQualifierValue, InstanceSetting, VariantProfile
 from enc0re.models.sources import MATCH_STATUSES, SOURCE_MODES, ReleaseSource, Sighting
@@ -125,5 +126,6 @@ __all__ = [
     "VariantProfile",
     "UserSession",
     "ExtensionStatus",
+    "LogEntry",
     "WorkerStatus",
 ]

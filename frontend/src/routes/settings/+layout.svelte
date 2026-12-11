@@ -13,6 +13,7 @@
 		{ href: '/settings/variants', label: 'Variants' },
 		...(admin ? [{ href: '/settings/releases', label: 'Releases' }] : []),
 		{ href: '/settings/jobs', label: 'Jobs' },
+		...(admin ? [{ href: '/settings/logs', label: 'Logs' }] : []),
 		...(admin || session.info?.forum_enabled
 			? [{ href: '/settings/modules', label: admin ? 'Modules' : 'Forum' }]
 			: []),

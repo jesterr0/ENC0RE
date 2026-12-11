@@ -80,6 +80,8 @@ class Config(BaseSettings):
     worker_poll_seconds: float = Field(default=15.0, gt=0)
 
     log_level: str = "INFO"
+    # Lowest level also stored for the staff log viewer (enc0re.logs).
+    log_db_level: Literal["INFO", "WARNING", "ERROR"] = "WARNING"
 
 
 @lru_cache

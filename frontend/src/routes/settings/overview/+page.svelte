@@ -101,6 +101,9 @@
 				{#if failed.length}
 					<p class="error small">{failed.length} {failed.length === 1 ? 'task' : 'tasks'} failed on the last pass</p>
 				{/if}
+				{#if isAdmin(session.info?.user?.role)}
+					<p class="small"><a href="/settings/logs?component=worker">Worker warnings and errors</a></p>
+				{/if}
 			{:else if worker?.status === 'rejected'}
 				<p class="error">Could not load worker status.</p>
 			{/if}

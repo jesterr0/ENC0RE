@@ -97,6 +97,15 @@ def deliver_events() -> str | None:
     return f"Failed to deliver {stats.failed} events." if stats.failed else None
 
 
+def prune_logs() -> None:
+    from enc0re import logs
+
+    with session_scope() as db:
+        removed = logs.prune(db)
+    if removed:
+        log.info("removed %d old log entries", removed)
+
+
 def core_tasks() -> tuple[tuple[str, str, Callable[[], object]], ...]:
     """Tasks in execution order, with the labels shown in Settings."""
     return (
@@ -107,6 +116,7 @@ def core_tasks() -> tuple[tuple[str, str, Callable[[], object]], ...]:
         ("event-delivery", "Deliver events", deliver_events),
         ("contribution", "Refresh contribution standings", refresh_contribution),
         ("points-report", "Send the weekly points report", ops.send_points_report),
+        ("log-retention", "Remove old log entries", prune_logs),
     )
 
 

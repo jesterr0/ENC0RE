@@ -20,6 +20,7 @@ nav = [
       {
         "For managers and admins" = [
           { "Operations dashboard" = "using/managers/dashboard.md" },
+          { Logs = "using/managers/logs.md" },
           { "Release sources" = "using/managers/sources.md" },
           { "Review queue" = "using/managers/review.md" },
           { "Members and invites" = "using/managers/members.md" },

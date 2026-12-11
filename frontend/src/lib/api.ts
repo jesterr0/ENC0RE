@@ -597,6 +597,29 @@ export interface ExtensionStatusReport {
 	reported_at: string;
 }
 
+export interface LogEntry {
+	id: number;
+	/** First and latest occurrence; identical entries within a minute share one row. */
+	at: string;
+	last_at: string;
+	repeat_count: number;
+	level: 'warning' | 'error' | 'critical';
+	component: string;
+	logger: string;
+	message: string;
+	traceback: string | null;
+}
+
+export interface LogPage {
+	items: LogEntry[];
+	next_before_id: number | null;
+}
+
+export interface LogConfig {
+	retention_days: number;
+	max_rows: number;
+}
+
 export interface PointsReportSchedule {
 	enabled: boolean;
 	/** Monday is 0. */
@@ -1651,6 +1674,10 @@ export const api = {
 	workerStatus: () => request<WorkerStatus>('GET', '/worker-status'),
 	extensionStatus: () =>
 		request<ExtensionStatusReport[]>('GET', '/settings/overview/extension-status'),
+	logs: (q: URLSearchParams) => request<LogPage>('GET', `/settings/logs?${q}`),
+	logComponents: () => request<string[]>('GET', '/settings/logs/components'),
+	logConfig: () => request<LogConfig>('GET', '/settings/logs/config'),
+	updateLogConfig: (body: LogConfig) => request<LogConfig>('PUT', '/settings/logs/config', body),
 	pointsReport: () => request<PointsReportSchedule>('GET', '/settings/points-report'),
 	updatePointsReport: (body: PointsReportSchedule) =>
 		request<PointsReportSchedule>('PUT', '/settings/points-report', body),

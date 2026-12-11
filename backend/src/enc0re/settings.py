@@ -87,6 +87,9 @@ DEFAULTS: dict[str, Any] = {
     # else {"weekday": 0-6 (Monday is 0), "hour": 0-23} in UTC. The time of the last one.
     "ops.points_report": None,
     "ops.points_report_last": None,
+    # Log entries kept in the database (enc0re.logs): whichever limit is reached first.
+    "logs.retention_days": 14,
+    "logs.max_rows": 50000,
 }
 
 
