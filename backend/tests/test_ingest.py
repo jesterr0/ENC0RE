@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 import pytest
 from sqlalchemy import select, text
 
@@ -319,3 +321,22 @@ def test_source_jobs_queue_and_restart(manager):
         manager.patch(f"/api/sources/{tracker['id']}", json={"enabled": False}).status_code == 200
     )
     assert manager.post(queue).status_code == 409
+
+
+def test_sighting_edits_clear_approval_but_replays_preserve_it(manager, db):
+    token = create_source(manager, mode="review")["token"]
+    original = batch(item())
+    assert post(manager, token, original).status_code == 200
+    sighting = sightings(db)[0]
+    sighting.confirmed_at = datetime.now(UTC)
+    sighting.confirmed_by = manager.get("/api/session").json()["user"]["id"]
+    db.commit()
+
+    assert post(manager, token, original).status_code == 200
+    assert sightings(db)[0].confirmed_at is not None
+
+    edited = batch(item(raw_name="Show.S01.1080p.WEB-DL-GRP"))
+    assert post(manager, token, edited).status_code == 200
+    sighting = sightings(db)[0]
+    assert sighting.confirmed_at is None
+    assert sighting.confirmed_by is None

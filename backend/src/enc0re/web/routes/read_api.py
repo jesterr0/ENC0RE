@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 
 from enc0re.auth.tokens import find_token
+from enc0re.auth.totp import setup_required
 from enc0re.contribution import enabled as contribution_enabled
 from enc0re.contribution import summaries
 from enc0re.labels import member_labels
@@ -74,6 +75,12 @@ def token_user(request: Request, db: Db) -> User:
             "invalid_token",
             "This API token is invalid or revoked, or its member is deactivated.",
             {"WWW-Authenticate": 'Bearer error="invalid_token"'},
+        )
+    if setup_required(db, row.user):
+        raise _error(
+            status.HTTP_403_FORBIDDEN,
+            "two_factor_setup_required",
+            "The group requires two-factor login: set it up on your Account page.",
         )
     return row.user
 

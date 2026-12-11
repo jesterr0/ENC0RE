@@ -6,6 +6,19 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Security
+- Completion delivery and consumer status expose safe error summaries. Detailed extension errors stay in worker logs.
+- Session renewal keeps a fixed idle window. Staff membership and access-link changes recheck the current session. Account recovery revokes personal tokens, and two-factor enrollment rotates the retained session cookie.
+- Backup restore instructions invalidate restored credentials and require checking changes to member access before reopening the site.
+- Password resets invalidate pending two-factor challenges. Personal API tokens respect required two-factor enrollment, and credential changes recheck the initiating browser session before writing. Two-factor settings limit failed code attempts per account.
+- Adapter writes recheck source authorization under a transaction lock. Automatic matching respects source disablement and trust changes, and material edits to unfinished sightings clear prior manager approval. Review actions reject withdrawn sightings and sightings that changed after they were opened, and automatic completion rechecks the claim’s work under lock. Claim history preserves the URL and publication time recorded at completion.
+- HTTP request bodies, variant matching, and each member’s hidden suggestions are bounded. Catalog status keeps database diagnostics out of member-facing responses.
+- Personal stylesheets require the owner's session. Avatar replacement reclaims unreferenced files after the database commit. After sign-in, redirects stay on the site, and the reference adapter rejects redirects from its configured ingest endpoint.
+- Compose publishes the web port on loopback by default. Existing deployments using a host reverse proxy should set `ENC0RE_PORT=127.0.0.1:8080` in their `.env`.
+- Static guides serve files only from the configured guide directory. The docs verification job runs with read-only permissions. Bundled catalog initialization safely quotes the reader password and database identifiers.
+
 ## [0.2.3] - 2026-12-10
 
 ### Added

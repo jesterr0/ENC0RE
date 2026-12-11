@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from enc0re.db import session_scope
 from enc0re.matching.apply import process_sighting
-from enc0re.models import Sighting
+from enc0re.models import ReleaseSource, Sighting
 
 log = logging.getLogger("enc0re.matching")
 
@@ -71,12 +71,15 @@ class QueueStats:
     reasons: dict[str, int] = field(default_factory=dict)
 
 
-def _due_ids(limit: int) -> list[int]:
+def _due_ids(limit: int, after: int, blocked_sources: set[int]) -> list[tuple[int, int]]:
     with session_scope() as db:
-        return list(
-            db.scalars(
-                select(Sighting.id)
+        return [
+            (sighting_id, source_id)
+            for sighting_id, source_id in db.execute(
+                select(Sighting.id, Sighting.source_id)
                 .where(
+                    Sighting.id > after,
+                    Sighting.source_id.not_in(blocked_sources),
                     Sighting.match_status == "pending",
                     Sighting.withdrawn_at.is_(None),
                     or_(Sighting.next_attempt_at.is_(None), Sighting.next_attempt_at <= func.now()),
@@ -84,7 +87,7 @@ def _due_ids(limit: int) -> list[int]:
                 .order_by(Sighting.id)
                 .limit(limit)
             )
-        )
+        ]
 
 
 def _record_failure(sighting_id: int, error: str) -> None:
@@ -105,16 +108,37 @@ def _record_failure(sighting_id: int, error: str) -> None:
 def process_pending(limit: int = BATCH) -> QueueStats:
     """Match due pending sightings, oldest first. Safe to run in several workers."""
     stats = QueueStats()
-    for sid in _due_ids(limit):
-        try:
-            with session_scope() as db:
-                decision = process_sighting(db, sid)
-        except Exception as exc:
-            log.exception("matching sighting %s failed", sid)
-            _record_failure(sid, f"{type(exc).__name__}: {exc}")
-            stats.failed += 1
-            continue
-        if decision is not None:
-            stats.processed += 1
-            stats.reasons[decision.reason] = stats.reasons.get(decision.reason, 0) + 1
+    blocked_sources: set[int] = set()
+    after = 0
+    remaining = limit
+    while remaining > 0:
+        due = _due_ids(remaining, after, blocked_sources)
+        if not due:
+            break
+        for sid, source_id in due:
+            after = sid
+            if source_id in blocked_sources:
+                continue
+            try:
+                with session_scope() as db:
+                    # Take the source lock before the sighting, as adapter writes do.
+                    source_locked = db.scalar(
+                        select(ReleaseSource.id)
+                        .where(ReleaseSource.id == source_id)
+                        .with_for_update(read=True, skip_locked=True)
+                    )
+                    if source_locked is None:
+                        # Backfill the batch from other sources.
+                        blocked_sources.add(source_id)
+                        continue
+                    decision = process_sighting(db, sid)
+            except Exception as exc:
+                log.exception("matching sighting %s failed", sid)
+                _record_failure(sid, f"{type(exc).__name__}: {exc}")
+                stats.failed += 1
+            else:
+                if decision is not None:
+                    stats.processed += 1
+                    stats.reasons[decision.reason] = stats.reasons.get(decision.reason, 0) + 1
+            remaining -= 1
     return stats

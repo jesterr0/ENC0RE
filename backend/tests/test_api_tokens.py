@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from enc0re.auth.tokens import MAX_PER_MEMBER
 from enc0re.models import ApiToken, CatalogSeason, CatalogTitle, Claim, Release
+from enc0re.settings import set_setting
 from enc0re.web.security import LOGIN_FAILURES
 from tests.conftest import login, make_user
 
@@ -99,6 +100,19 @@ def test_last_used_is_recorded(client, anon, db):
     assert anon.get("/api/v1/me", headers=bearer(token)).status_code == 200
     (listed,) = client.get("/api/account/tokens").json()
     assert listed["last_used_at"] is not None
+
+
+def test_required_enrollment_applies_to_existing_tokens(client, anon, db):
+    ann = make_user(db, "ann")
+    login(client, "ann")
+    headers = bearer(new_token(client)["token"])
+    assert anon.get("/api/v1/me", headers=headers).status_code == 200
+
+    set_setting(db, "auth.require_two_factor", "everyone", actor_id=ann.id)
+    db.commit()
+    response = anon.get("/api/v1/me", headers=headers)
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == "two_factor_setup_required"
 
 
 def test_revoke_takes_effect_on_the_next_request(client, anon, db):

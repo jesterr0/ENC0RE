@@ -7,6 +7,10 @@ export function returnPath(url: {
 }): string | null {
 	const next = url.searchParams.get('next');
 	if (!next?.startsWith('/')) return null;
-	const target = new URL(next, url.origin);
-	return target.origin === url.origin ? target.pathname + target.search + target.hash : null;
+	try {
+		const target = new URL(next, url.origin);
+		return target.origin === url.origin ? target.href : null;
+	} catch {
+		return null;
+	}
 }

@@ -46,8 +46,17 @@ def end_member_logins(db: Session, user: User, *, keep_session_id: int | None = 
         end_all_sessions(db, user.id)
     else:
         end_other_sessions(db, user.id, keep_session_id)
+    user.totp_pending_secret = None
     db.execute(delete(LoginChallenge).where(LoginChallenge.user_id == user.id))
     _revoke_links(db, AccessLink.user_id == user.id, AccessLink.kind == "password_reset")
+
+
+def revoke_member_credentials(
+    db: Session, user: User, *, keep_session_id: int | None = None
+) -> None:
+    """Invalidate everything issued before a credential recovery or factor change."""
+    end_member_logins(db, user, keep_session_id=keep_session_id)
+    revoke_all_tokens(db, user.id)
 
 
 def _revoke_links(db: Session, *criteria) -> None:

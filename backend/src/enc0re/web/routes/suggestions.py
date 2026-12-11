@@ -15,7 +15,7 @@ from enc0re.catalog.suggestions import (
     SuggestionReason,
     ranked_suggestions,
 )
-from enc0re.models import CatalogTitle, HiddenSuggestion
+from enc0re.models import CatalogTitle, HiddenSuggestion, User
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes
 from enc0re.variants import current_profile
 from enc0re.web.deps import CurrentUser, Db
@@ -23,6 +23,8 @@ from enc0re.web.routes.catalog import BrowseItemOut
 from enc0re.web.routes.claims import MAX_SEASON
 
 router = APIRouter(tags=["suggestions"])
+
+MAX_HIDDEN_PER_MEMBER = 10_000
 
 MediaType = Literal["movie", "tv"]
 
@@ -127,13 +129,29 @@ HideWork = HideIn | Annotated[list[HideIn], Field(min_length=1, max_length=MAX_S
 def hide(body: HideWork, db: Db, user: CurrentUser) -> None:
     """Hide the displayed work in one transaction, including every season on a series card."""
     work = body if isinstance(body, list) else [body]
-    db.execute(
+    # Serialize quota checks for this member and allow idempotent replays.
+    db.execute(select(User.id).where(User.id == user.id).with_for_update(key_share=True))
+    added = db.scalar(
         insert(HiddenSuggestion)
         .values(
             [{**w.model_dump(), "user_id": user.id, "variant_key": w.stored_variant} for w in work]
         )
         .on_conflict_do_nothing()
+        .returning(HiddenSuggestion.id)
     )
+    if (
+        added is not None
+        and db.scalar(
+            select(func.count())
+            .select_from(HiddenSuggestion)
+            .where(HiddenSuggestion.user_id == user.id)
+        )
+        > MAX_HIDDEN_PER_MEMBER
+    ):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"You can hide up to {MAX_HIDDEN_PER_MEMBER:,} suggestions. Unhide some first.",
+        )
     db.commit()
 
 

@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from enc0re import activity
 from enc0re.ingest import new_token
 from enc0re.models import ReleaseSource, Sighting
-from enc0re.web.deps import Admin, Db, Manager
+from enc0re.web.deps import Admin, CurrentSession, Db, Manager, lock_live_session, require_admin
 
 router = APIRouter(tags=["sources"])
 
@@ -92,7 +92,11 @@ def list_sources(db: Db, _manager: Manager) -> list[SourceOut]:
 
 
 @router.post("/sources", response_model=SourceCreated, status_code=201)
-def create_source(body: SourceCreate, db: Db, manager: Admin) -> SourceCreated:
+def create_source(
+    body: SourceCreate, db: Db, manager: Admin, request: Request, session: CurrentSession
+) -> SourceCreated:
+    lock_live_session(request, db, manager, session)
+    require_admin(manager)
     token, token_hash = new_token()
     source = ReleaseSource(
         name=body.name,
@@ -114,7 +118,16 @@ def create_source(body: SourceCreate, db: Db, manager: Admin) -> SourceCreated:
 
 
 @router.patch("/sources/{source_id}", response_model=SourceOut)
-def update_source(source_id: int, body: SourcePatch, db: Db, manager: Admin) -> SourceOut:
+def update_source(
+    source_id: int,
+    body: SourcePatch,
+    db: Db,
+    manager: Admin,
+    request: Request,
+    session: CurrentSession,
+) -> SourceOut:
+    lock_live_session(request, db, manager, session)
+    require_admin(manager)
     source = _get(db, source_id)
     was = source.mode
     before = {f: getattr(source, f) for f in ("label", "mode", "enabled")}
@@ -150,7 +163,11 @@ def update_source(source_id: int, body: SourcePatch, db: Db, manager: Admin) -> 
 
 
 @router.post("/sources/{source_id}/rotate-token", response_model=SourceCreated)
-def rotate_token(source_id: int, db: Db, manager: Admin) -> SourceCreated:
+def rotate_token(
+    source_id: int, db: Db, manager: Admin, request: Request, session: CurrentSession
+) -> SourceCreated:
+    lock_live_session(request, db, manager, session)
+    require_admin(manager)
     source = _get(db, source_id)
     token, source.token_hash = new_token()
     activity.record(db, manager, "source.token_rotated", ("source", source.id, source.name))

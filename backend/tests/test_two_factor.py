@@ -10,6 +10,7 @@ from enc0re import cli
 from enc0re.auth import totp
 from enc0re.models import ActivityEntry, LoginChallenge, RecoveryCode, User, UserSession
 from enc0re.settings import set_setting
+from enc0re.web.security import FailureLimiter
 from tests.conftest import PASSWORD, login, make_user
 
 ANON = {"X-CSRF-Token": "anonymous"}
@@ -102,6 +103,8 @@ def test_enrolment(client, db, clock):
     other = TestClient(client.app)
     login(other, "ann")
     assert sessions(db, user.id) == 2
+    original_cookie = client.cookies["enc0re_session"]
+    token = client.post("/api/account/tokens", json={"name": "Before enrollment"}).json()["token"]
 
     assert client.get("/api/account/two-factor").json()["enabled"] is False
     r = client.post("/api/account/two-factor", json={"password": "wrong password"})
@@ -124,7 +127,11 @@ def test_enrolment(client, db, clock):
     out = r.json()
     assert len(out["recovery_codes"]) == 10 and len(set(out["recovery_codes"])) == 10
     assert out["status"]["enabled"] and out["status"]["recovery_codes_left"] == 10
-    # Other sessions end; this one stays.
+    # The browser gets a new cookie while older credentials are retired.
+    assert client.cookies["enc0re_session"] != original_cookie
+    with TestClient(client.app, cookies={"enc0re_session": original_cookie}) as old:
+        assert old.get("/api/session").json()["user"] is None
+    assert client.get("/api/v1/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
     assert sessions(db, user.id) == 1
     assert client.get("/api/session").json()["two_factor_enabled"] is True
     assert other.get("/api/session").json()["user"] is None
@@ -209,6 +216,7 @@ def test_reset_link_asks_for_the_code(client, db, clock):
     path = client.post(f"/api/members/{ann.id}/password-reset", json={}).json()["path"]
     client.cookies.clear()
     client.headers.pop("X-CSRF-Token")
+    previous_challenge = password_step(client, "ann")
     r = client.post(
         f"/api{path.replace('/reset/', '/password-reset/')}",
         json={"password": "a brand new password"},
@@ -217,7 +225,9 @@ def test_reset_link_asks_for_the_code(client, db, clock):
     assert r.status_code == 200, r.text
     assert r.json()["two_factor"] is True
     assert client.get("/api/session").json()["user"] is None
-    r = code_step(client, r.json()["challenge"], totp.code_at(secret, STEP + 1))
+    code = totp.code_at(secret, STEP + 1)
+    assert code_step(client, previous_challenge, code).status_code == 410
+    r = code_step(client, r.json()["challenge"], code)
     assert r.status_code == 200, r.text
 
 
@@ -257,6 +267,28 @@ def test_turn_off_and_new_codes(client, db, clock):
     assert login(client, "ann")["two_factor_enabled"] is False
 
 
+def test_factor_attempt_limit_applies_across_account_settings(client, db, clock):
+    make_user(db, "ann")
+    login(client, "ann")
+    secret, _ = enable(client, clock)
+    client.app.state.login_limiter = FailureLimiter(1, 900)
+
+    rejected = client.post(
+        "/api/account/two-factor/recovery-codes",
+        json={"password": PASSWORD, "code": "not-a-code"},
+    )
+    assert rejected.status_code == 403
+
+    locked = client.request(
+        "DELETE",
+        "/api/account/two-factor",
+        json={"password": PASSWORD, "code": totp.code_at(secret, STEP + 1)},
+    )
+    assert locked.status_code == 429
+    assert int(locked.headers["Retry-After"]) > 0
+    assert client.get("/api/account/two-factor").json()["enabled"] is True
+
+
 # ---------------------------------------------------------------- manager reset
 
 
@@ -273,7 +305,10 @@ def test_admin_reset(client, db, clock):
     login(client, "boss")
     members = {m["username"]: m for m in client.get("/api/members").json()}
     assert members["ann"]["two_factor_enabled"] is True
+    link = client.post(f"/api/members/{ann.id}/password-reset", json={}).json()["path"]
     assert client.post(f"/api/members/{ann.id}/two-factor/reset").status_code == 204
+    link_token = link.rsplit("/", 1)[1]
+    assert client.get(f"/api/links/{link_token}").status_code == 410
     assert client.post(f"/api/members/{ann.id}/two-factor/reset").status_code == 409
     db.expire_all()
     assert db.get(User, ann.id).totp_secret is None

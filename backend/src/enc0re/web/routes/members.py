@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -22,13 +22,23 @@ from enc0re.avatars import (
     MAX_AVATAR_BYTES,
     AvatarRejected,
     avatar_url,
-    remove_avatar,
+    reclaim_avatar,
+    replace_avatar,
     store_avatar,
 )
 from enc0re.labels import assignments
 from enc0re.models import AccessLink, ApiToken, Claim, User
 from enc0re.models.users import EMAIL_PATTERN, USERNAME_PATTERN, InviteRole, Role
-from enc0re.web.deps import Admin, CurrentUser, Db, Manager, lock_staff_access, require_admin
+from enc0re.web.deps import (
+    Admin,
+    CurrentSession,
+    CurrentUser,
+    Db,
+    Manager,
+    lock_live_session,
+    require_admin,
+    require_manager,
+)
 
 router = APIRouter(tags=["members"])
 
@@ -134,8 +144,16 @@ def list_members(db: Db, manager: Manager) -> list[MemberOut]:
 
 
 @router.patch("/members/{user_id}", response_model=MemberOut, response_model_exclude_unset=True)
-def update_member(user_id: int, body: MemberPatch, db: Db, manager: Manager) -> MemberOut:
-    lock_staff_access(db, manager)
+def update_member(
+    user_id: int,
+    body: MemberPatch,
+    db: Db,
+    manager: Manager,
+    request: Request,
+    session: CurrentSession,
+) -> MemberOut:
+    lock_live_session(request, db, manager, session)
+    require_manager(manager)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
@@ -188,16 +206,20 @@ def update_member(user_id: int, body: MemberPatch, db: Db, manager: Manager) -> 
 @router.delete(
     "/members/{user_id}/avatar", response_model=MemberOut, response_model_exclude_unset=True
 )
-def delete_member_avatar(user_id: int, db: Db, manager: Manager) -> MemberOut:
-    lock_staff_access(db, manager)
+def delete_member_avatar(
+    user_id: int, db: Db, manager: Manager, request: Request, session: CurrentSession
+) -> MemberOut:
+    lock_live_session(request, db, manager, session)
+    require_manager(manager)
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
     if user.is_staff:
         require_admin(manager)
-    remove_avatar(db, user)
+    previous = replace_avatar(user, None)
     activity.record(db, manager, "member.avatar_removed", activity.member_target(user))
     db.commit()
+    reclaim_avatar(db, previous)
     return next(m for m in list_members(db, manager) if m.id == user.id)
 
 
@@ -232,21 +254,32 @@ def member_avatars(db: Db, _user: CurrentUser) -> dict[str, str]:
 
 
 @router.put("/account/avatar", response_model=AvatarOut)
-async def upload_avatar(request: Request, db: Db, user: CurrentUser) -> AvatarOut:
+def upload_avatar(
+    request: Request,
+    db: Db,
+    user: CurrentUser,
+    session: CurrentSession,
+    data: bytes = Depends(_avatar_body),
+) -> AvatarOut:
     """Body: the image bytes. The type is detected from the bytes, not the headers."""
-    data = await _avatar_body(request)
+    lock_live_session(request, db, user, session)
     try:
-        store_avatar(db, user, data)
+        previous = store_avatar(user, data)
     except AvatarRejected as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
     db.commit()
+    reclaim_avatar(db, previous)
     return AvatarOut(avatar_url=avatar_url(user))
 
 
 @router.delete("/account/avatar", response_model=AvatarOut)
-def delete_avatar(db: Db, user: CurrentUser) -> AvatarOut:
-    remove_avatar(db, user)
+def delete_avatar(
+    request: Request, db: Db, user: CurrentUser, session: CurrentSession
+) -> AvatarOut:
+    lock_live_session(request, db, user, session)
+    previous = replace_avatar(user, None)
     db.commit()
+    reclaim_avatar(db, previous)
     return AvatarOut(avatar_url=None)
 
 
@@ -255,8 +288,10 @@ def delete_avatar(db: Db, user: CurrentUser) -> AvatarOut:
     response_model=IssuedLinkOut,
     status_code=status.HTTP_201_CREATED,
 )
-def create_password_reset(user_id: int, body: ResetIn, db: Db, manager: Admin) -> IssuedLinkOut:
-    lock_staff_access(db, manager)
+def create_password_reset(
+    user_id: int, body: ResetIn, db: Db, manager: Admin, request: Request, session: CurrentSession
+) -> IssuedLinkOut:
+    lock_live_session(request, db, manager, session)
     require_admin(manager)
     user = db.get(User, user_id)
     if user is None:
@@ -307,8 +342,11 @@ def list_invites(db: Db, manager: Manager) -> list[InviteOut]:
 
 
 @router.post("/invites", response_model=IssuedLinkOut, status_code=status.HTTP_201_CREATED)
-def create_invite(body: InviteIn, db: Db, manager: Manager) -> IssuedLinkOut:
-    lock_staff_access(db, manager)
+def create_invite(
+    body: InviteIn, db: Db, manager: Manager, request: Request, session: CurrentSession
+) -> IssuedLinkOut:
+    lock_live_session(request, db, manager, session)
+    require_manager(manager)
     if body.role == "manager":
         require_admin(manager)
     note = body.note.strip() if body.note else None
@@ -329,8 +367,11 @@ def create_invite(body: InviteIn, db: Db, manager: Manager) -> IssuedLinkOut:
 
 
 @router.post("/invites/{invite_id}/revoke", status_code=status.HTTP_204_NO_CONTENT)
-def revoke_invite(invite_id: int, db: Db, manager: Manager) -> None:
-    lock_staff_access(db, manager)
+def revoke_invite(
+    invite_id: int, db: Db, manager: Manager, request: Request, session: CurrentSession
+) -> None:
+    lock_live_session(request, db, manager, session)
+    require_manager(manager)
     link = db.get(AccessLink, invite_id)
     if link is None or link.kind != "invite":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Invite not found.")

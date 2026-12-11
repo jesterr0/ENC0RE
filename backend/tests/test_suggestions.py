@@ -6,6 +6,7 @@ from enc0re.catalog.sync import refresh_catalog
 from enc0re.models import CatalogTitle, Claim, Release, SuggestionRemovalRequest, TitleBlock
 from enc0re.models.catalog import CatalogMovieAvailability
 from enc0re.variants import current_profile
+from enc0re.web.routes import suggestions
 from tests.conftest import login, make_user
 from tests.test_completion import source as release_source
 from tests.test_request_views import req
@@ -156,3 +157,19 @@ def test_sync_and_queue_group_only_ready_seasons(client, db, source):
         for table in optional:
             source.execute(f"ALTER TABLE {table}_hidden RENAME TO {table}")
         source.commit()
+
+
+def test_hidden_suggestion_quota_is_atomic_and_allows_replays(client, db, monkeypatch):
+    monkeypatch.setattr(suggestions, "MAX_HIDDEN_PER_MEMBER", 1)
+    make_user(db, "member")
+    login(client, "member")
+    first = {"media_type": "movie", "tmdb_id": 1}
+    second = {"media_type": "movie", "tmdb_id": 2}
+    url = "/api/suggestions/hide"
+    assert client.post(url, json=[first, second]).status_code == 409
+    assert client.get("/api/suggestions/hidden").json() == []
+    assert client.post(url, json=first).status_code == 204
+    assert client.post(url, json=first).status_code == 204
+    assert client.post(url, json=second).status_code == 409
+    assert client.post("/api/suggestions/unhide", json=first).status_code == 204
+    assert client.post(url, json=second).status_code == 204

@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from enc0re.config import get_config
 from enc0re.models import User, UserSession
 
 TOUCH_INTERVAL = timedelta(minutes=5)
@@ -50,10 +51,21 @@ def find_session(db: Session, token: str | None) -> UserSession | None:
         db.flush()
         return None
     if now - session.last_seen_at > TOUCH_INTERVAL:
-        lifetime = session.expires_at - session.created_at
+        # Renewal must preserve the idle window and cap inflated legacy sessions.
+        lifetime = min(
+            session.expires_at - session.last_seen_at,
+            timedelta(days=get_config().session_days),
+        )
         session.last_seen_at = now
         session.expires_at = now + lifetime
     return session
+
+
+def rotate_session_token(session: UserSession) -> str:
+    """Replace a session cookie without changing its CSRF token or expiry."""
+    token = secrets.token_urlsafe(32)
+    session.token_hash = _hash(token)
+    return token
 
 
 def end_session(db: Session, session: UserSession) -> None:

@@ -150,18 +150,21 @@ def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[st
     """Fit evidence onto the profile.
 
     Returns (outcome, variant keys, missing attribute) where outcome is "ok"
-    (exactly one key), "ambiguous", "none", or "missing".
+    (exactly one key), "ambiguous" (up to 64 examples), "none", or "missing".
     """
-    choices = []
+    choices = {}
     for attr in profile.definition.attributes:
         values = evidence.attributes.get(attr.key)
         if not values:
             if attr.default is None:
                 return "missing", [], attr.label
             values = [attr.default]
-        choices.append([(attr.key, v) for v in values])
-    keys = {variant_key(dict(combo)) for combo in itertools.product(*choices)}
-    fits = sorted(keys & profile.keys)
+        choices[attr.key] = set(values)
+    fits = sorted(
+        variant.key
+        for variant in profile.variants
+        if all(value in choices[key] for key, value in variant.assignment.items())
+    )
     if not fits:
         return "none", [], None
     # Qualifiers: no value means none; a value the profile lacks fits nothing.
@@ -173,13 +176,14 @@ def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[st
         known = {v.key for v in q.values}
         if any(v not in known for v in values):
             return "none", [], None
-        extra.append([(q.key, v) for v in values])
+        extra.append([(q.key, v) for v in sorted(set(values))])
     if extra:
-        fits = sorted(
+        combinations = (
             variant_key({**parse_key(base), **dict(combo)})
             for base in fits
             for combo in itertools.product(*extra)
         )
+        fits = sorted(itertools.islice(combinations, 64))
     return ("ok" if len(fits) == 1 else "ambiguous"), fits, None
 
 

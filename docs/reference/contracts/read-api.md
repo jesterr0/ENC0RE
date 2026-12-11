@@ -8,6 +8,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 
 - A member creates a **personal API token** on **Account → API tokens**: a name (up to 64 characters), shown once. Up to 5 per member. The page shows when each was created and last used (updated at most once a minute), and revokes them.
 - Admins see each member's tokens (names and dates, never the token) under **Members** and can revoke them. Deactivating a member revokes all of their tokens; reactivating them does not bring the tokens back.
+- Password recovery and changes to two-factor enrollment revoke existing personal tokens. Create replacements from **Account → API tokens**.
 - A token looks like `pt_` followed by 43 characters. The core stores only its SHA-256.
 - Send it as `Authorization: Bearer pt_…`. It is accepted under `/api/v1/` and nowhere else: not by the browser API under `/api/`, not as a release source token. The read API in turn never accepts the browser's session cookie. There is no cookie, so there is no CSRF header.
 - Wrong tokens count toward the same per-address limit as failed logins (10 in 15 minutes). Past it, every request with a bearer token from that address gets `429` until the oldest failure leaves the window. A valid token does not reset the count.
@@ -22,6 +23,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 | --- | --- | --- |
 | 401 | `token_required` | No `Authorization: Bearer …` header (a session cookie alone counts as none). `WWW-Authenticate: Bearer`. |
 | 401 | `invalid_token` | An unknown or revoked token, or its member is deactivated. |
+| 403 | `two_factor_setup_required` | The member must enroll in two-factor login before using their token. |
 | 429 | `rate_limited` | Too many wrong tokens or failed logins from this address. `Retry-After` gives the seconds to wait. |
 | 404 | `not_found` | The title is not in the catalog and has no claims. |
 | 404 | `module_disabled` | `/tools` while the group's Tools module is off. |
@@ -30,7 +32,7 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 
 ### `GET /api/v1/me`
 
-The token's member. `200` means an active member; `401` means not (or no longer).
+The token's member. `200` means an active member with access. Check the authentication errors above for `401` and `403`.
 
 ```json
 {

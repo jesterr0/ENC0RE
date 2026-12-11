@@ -1,8 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from enc0re.auth.sessions import create_session, find_session
 from tests.conftest import PASSWORD, login, make_user
 
 ANON = {"X-CSRF-Token": "anonymous"}
@@ -147,3 +149,15 @@ def test_session_cookie_flags(client, db):
     cookie = r.headers["set-cookie"].lower()
     assert "httponly" in cookie
     assert "samesite=lax" in cookie
+
+
+def test_session_renewal_preserves_the_idle_window(db):
+    user = make_user(db, "member")
+    token, session = create_session(db, user, 2)
+    session.created_at = datetime.now(UTC) - timedelta(days=3)
+    session.last_seen_at = datetime.now(UTC) - timedelta(days=1)
+    session.expires_at = session.last_seen_at + timedelta(days=2)
+    db.commit()
+
+    assert find_session(db, token) is session
+    assert session.expires_at - session.last_seen_at == timedelta(days=2)

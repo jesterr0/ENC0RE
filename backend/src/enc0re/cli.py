@@ -186,7 +186,7 @@ def cmd_reset_password(args) -> int:
     from sqlalchemy import func, select
 
     from enc0re import activity
-    from enc0re.auth.access import end_member_logins, lock_member_access
+    from enc0re.auth.access import lock_member_access, revoke_member_credentials
     from enc0re.auth.passwords import hash_password, password_problem
     from enc0re.db import session_scope
     from enc0re.models import User
@@ -206,7 +206,7 @@ def cmd_reset_password(args) -> int:
             print(f"no active account {args.username!r}", file=sys.stderr)
             return 1
         user.password_hash = password_hash
-        end_member_logins(db, user)
+        revoke_member_credentials(db, user)
         activity.record(db, None, "member.password_reset", activity.member_target(user))
     print(f"password reset for {args.username!r}")
     return 0
@@ -216,8 +216,7 @@ def cmd_reset_two_factor(args) -> int:
     """Recover an account when no Admin is available to reset it."""
     from sqlalchemy import func, select
 
-    from enc0re.auth.access import lock_member_access
-    from enc0re.auth.sessions import end_all_sessions
+    from enc0re.auth.access import lock_member_access, revoke_member_credentials
     from enc0re.auth.totp import turn_off
     from enc0re.db import session_scope
     from enc0re.models import User
@@ -232,7 +231,7 @@ def cmd_reset_two_factor(args) -> int:
             print(f"two-factor login is already off for {user.username!r}")
             return 0
         turn_off(db, user)
-        end_all_sessions(db, user.id)
+        revoke_member_credentials(db, user)
     print(f"two-factor login turned off for {args.username!r}; they are signed out everywhere")
     return 0
 

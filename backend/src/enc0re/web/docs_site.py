@@ -28,7 +28,8 @@ def docs_root() -> Path | None:
     if not cfg.docs_path:
         return None
     root = Path(cfg.docs_dir).resolve()
-    return root if (root / "index.html").is_file() else None
+    index = (root / "index.html").resolve()
+    return root if index.is_relative_to(root) and index.is_file() else None
 
 
 def docs_url() -> str | None:
@@ -79,7 +80,7 @@ def mount_docs(app: FastAPI) -> None:
                 # Pages link relative to their own folder, so it must end in "/".
                 if path and not path.endswith("/"):
                     return RedirectResponse(f"{prefix}/{path}/", status_code=308)
-                candidate = candidate / "index.html"
-            if candidate.is_file():
+                candidate = (candidate / "index.html").resolve()
+            if candidate.is_relative_to(root) and candidate.is_file():
                 return FileResponse(candidate, headers={"Cache-Control": cache})
         return PlainTextResponse("Not Found", status_code=404)

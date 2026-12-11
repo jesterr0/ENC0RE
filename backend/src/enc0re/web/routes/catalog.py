@@ -262,7 +262,7 @@ def _status(db: Db) -> CatalogStatusOut:
         last_started_at=s.last_started_at,
         last_success_at=s.last_success_at,
         last_error_at=s.last_error_at,
-        last_error=s.last_error,
+        last_error="Catalog refresh failed. See the worker logs." if s.last_error else None,
         title_count=s.title_count,
         season_count=s.season_count,
         duration_seconds=s.duration_seconds,

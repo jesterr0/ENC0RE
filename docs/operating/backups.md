@@ -42,11 +42,27 @@ The same steps restore into a new installation (another machine, or after `docke
    docker compose run --rm --no-deps -T --entrypoint sh web -c 'find /data/media -mindepth 1 -delete && tar -C /data/media -xf -' < "$B/media.tar"
    ```
 
-4. Start: `docker compose up -d`.
-5. Copy the catalog: **Settings → Releases → Catalog → Copy now**, or `docker compose exec worker enc0re catalog-refresh`. Until it finishes, Browse and title pages are empty; claims, history and settings are already back.
+4. Invalidate restored credentials before starting the app. A backup can contain sessions, API tokens, source tokens, and links that were revoked after it was taken. This stops existing sessions and requires issuing new tokens and links. The cleanup also disables all release sources and clears pending two-factor enrollment.
 
-Members stay logged in: their sessions are part of the backup.
+   ```sh
+   docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U enc0re -d enc0re <<'SQL'
+   BEGIN;
+   DELETE FROM user_session;
+   DELETE FROM login_challenge;
+   DELETE FROM api_token;
+   UPDATE access_link SET revoked_at = now()
+   WHERE used_at IS NULL AND revoked_at IS NULL;
+   UPDATE app_user SET totp_pending_secret = NULL WHERE totp_pending_secret IS NOT NULL;
+   UPDATE release_source
+   SET enabled = false, token_hash = encode(sha256(gen_random_uuid()::text::bytea), 'hex');
+   COMMIT;
+   SQL
+   ```
+
+5. Reconcile membership and administrator access against your current records before allowing traffic. A restore can also bring back a deactivated account, an old password, or a previously removed second factor. For affected accounts, keep access restricted until you have reapplied the post-backup recovery or role changes.
+6. Start the app with `docker compose up -d`. Rotate each source token in **Releases → Sources**, update its adapter, and enable the source when ready.
+7. Copy the catalog in **Settings → Releases → Catalog → Copy now**, or run `docker compose exec worker enc0re catalog-refresh`. Browse and title pages populate when the catalog copy finishes.
 
 ### Without Docker
 
-Use the same commands without the `docker compose exec` prefixes: `pg_dump --dbname=…` and `pg_restore --dbname=…` with `ENC0RE_DATABASE_URL` minus its `+psycopg`, and `tar -C "$ENC0RE_MEDIA_DIR"`. `pg_dump` must be the same major version as the database server or newer.
+Use the same commands without the `docker compose exec` prefixes: `pg_dump --dbname=…` and `pg_restore --dbname=…` with `ENC0RE_DATABASE_URL` minus its `+psycopg`, and `tar -C "$ENC0RE_MEDIA_DIR"`. Run the credential cleanup with `psql --dbname=…` while the app is stopped. `pg_dump` must be the same major version as the database server or newer.

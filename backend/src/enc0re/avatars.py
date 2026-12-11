@@ -10,12 +10,16 @@ branding images get.
 from __future__ import annotations
 
 import hashlib
+import logging
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from enc0re.auth.access import lock_member_access
 from enc0re.branding import ImageRejected, media_dir, sniff
 from enc0re.models import User
+
+log = logging.getLogger(__name__)
 
 MAX_AVATAR_BYTES = 2 * 1024 * 1024
 KINDS = {"png", "jpg", "webp", "gif"}
@@ -29,7 +33,7 @@ def avatar_url(user: User) -> str | None:
     return f"/media/{user.avatar}" if user.avatar else None
 
 
-def store_avatar(db: Session, user: User, data: bytes) -> str:
+def store_avatar(user: User, data: bytes) -> str | None:
     if not data:
         raise AvatarRejected("The upload is empty.")
     if len(data) > MAX_AVATAR_BYTES:
@@ -46,19 +50,24 @@ def store_avatar(db: Session, user: User, data: bytes) -> str:
         tmp = target.with_suffix(target.suffix + ".tmp")
         tmp.write_bytes(data)
         tmp.replace(target)
-    _replace(db, user, name)
-    return name
+    return replace_avatar(user, name)
 
 
-def remove_avatar(db: Session, user: User) -> None:
-    _replace(db, user, None)
-
-
-def _replace(db: Session, user: User, name: str | None) -> None:
+def replace_avatar(user: User, name: str | None) -> str | None:
+    """Change the reference under the member lock and return the old file to check."""
     previous = user.avatar
     user.avatar = name
-    db.flush()
-    if previous and previous != name:
-        in_use = db.scalar(select(func.count()).select_from(User).where(User.avatar == previous))
-        if not in_use:
-            (media_dir() / previous).unlink(missing_ok=True)
+    return previous if previous != name else None
+
+
+def reclaim_avatar(db: Session, name: str | None) -> None:
+    """Check the committed references under the same lock used by uploads."""
+    if name is None:
+        return
+    lock_member_access(db)
+    in_use = db.scalar(select(User.id).where(User.avatar == name).limit(1))
+    if in_use is None:
+        try:
+            (media_dir() / name).unlink(missing_ok=True)
+        except OSError:
+            log.exception("Could not reclaim unused avatar %s", name)

@@ -28,7 +28,10 @@ def app_client(monkeypatch, path: str) -> TestClient:
 
 
 def test_guide_is_served_at_its_path(monkeypatch, guide):
+    (guide / "using" / "external").mkdir()
+    (guide / "using" / "external" / "index.html").symlink_to(guide.parent / "secret.txt")
     with app_client(monkeypatch, "/docs") as c:
+        assert c.get("/docs/using/external/").status_code == 404
         r = c.get("/docs", follow_redirects=False)
         assert r.status_code == 308 and r.headers["location"] == "/docs/"
         assert c.get("/docs/").text == "<p>home</p>"

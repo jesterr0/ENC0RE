@@ -285,12 +285,22 @@ UPSERT = text(
         url = excluded.url,
         evidence = excluded.evidence,
         external_ids = excluded.external_ids,
-        updated_at = now(),
+        updated_at = clock_timestamp(),
         -- A completion is never undone; anything else is matched again.
         match_status = CASE WHEN s.match_reason = 'completed'
             THEN s.match_status ELSE 'pending' END,
         match_reason = CASE WHEN s.match_reason = 'completed'
             THEN s.match_reason ELSE NULL END,
+        confirmed_at = CASE WHEN s.match_reason = 'completed' OR
+            (s.raw_name, s.published_at, s.url, s.evidence, s.external_ids)
+            IS NOT DISTINCT FROM (excluded.raw_name, excluded.published_at, excluded.url,
+                excluded.evidence, excluded.external_ids)
+            THEN s.confirmed_at END,
+        confirmed_by = CASE WHEN s.match_reason = 'completed' OR
+            (s.raw_name, s.published_at, s.url, s.evidence, s.external_ids)
+            IS NOT DISTINCT FROM (excluded.raw_name, excluded.published_at, excluded.url,
+                excluded.evidence, excluded.external_ids)
+            THEN s.confirmed_by END,
         attempts = 0,
         next_attempt_at = NULL,
         last_error = NULL,
