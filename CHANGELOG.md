@@ -22,6 +22,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Personal stylesheets require the owner's session. Avatar replacement reclaims unreferenced files after the database commit. After sign-in, redirects stay on the site, and the reference adapter rejects redirects from its configured ingest endpoint.
 - Compose publishes the web port on loopback by default. Existing deployments using a host reverse proxy should set `ENC0RE_PORT=127.0.0.1:8080` in their `.env`.
 - Static guides serve files only from the configured guide directory. The docs verification job runs with read-only permissions. Bundled catalog initialization safely quotes the reader password and database identifiers.
+- Routing error page.
 
 ### Changed
 
@@ -34,6 +35,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - TMDB logo very large on some page loads for a second.
 - **Mobile layout and claims.** Page spacing is more consistent on narrow screens. The claim dialog fits within the viewport and scrolls to keep every field and action reachable.
 - Title search, Title details, and Contribution was not at the same width as the rest of the pages.
+- Edge case where you could load a stale frontend window.
 
 ## [0.2.3] - 2026-12-10
 

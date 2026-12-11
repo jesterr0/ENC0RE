@@ -19,6 +19,10 @@ export default defineConfig({
 			adapter: adapter({ fallback: 'index.html' })
 		})
 	],
+	optimizeDeps: {
+		// Title details can first load these through a client-side navigation.
+		include: ['@lucide/svelte/icons/copy', '@lucide/svelte/icons/external-link']
+	},
 	server: {
 		// `pnpm dev` talks to a backend started with `uv run enc0re web --port 8080`.
 		// /media is what the backend serves from its media directory: the logo, favicon,
