@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { timestampDate } from '#lib/format.ts';
 	// One member's contribution: totals and status, entries with the date each
 	// falls off, pending claims. Managers also get adjust / set value / recompute.
 	import { api, type ContributionEntry, type ContributionMember } from './api.ts';
@@ -31,7 +32,7 @@
 	let valuePoints = $state<number | null>(null);
 	let valueReason = $state('');
 
-	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '—');
+	const date = (v: string | null) => (v ? timestampDate(v) : '—');
 	const pts = (v: number | null) => (v === null ? 'needs value' : v.toLocaleString());
 	const scope = (c: ContributionEntry['claim']) =>
 		!c ? '' : c.media_type === 'movie' ? 'Movie' : c.season_number === 0 ? 'Specials' : `Season ${c.season_number}`;

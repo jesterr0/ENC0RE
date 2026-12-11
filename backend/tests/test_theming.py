@@ -189,6 +189,8 @@ def test_member_appearance(client, db, manager):
         "color_scheme": None,
         "css_url": None,
         "seasonal_effects": True,
+        "time_zone": None,
+        "date_format": None,
     }
 
     r = client.patch(
@@ -322,3 +324,29 @@ def test_member_turns_seasonal_effects_off(client, db):
     r = client.patch("/api/account/appearance", json={"seasonal_effects": False})
     assert r.status_code == 200 and r.json()["seasonal_effects"] is False
     assert client.get("/api/session").json()["appearance"]["seasonal_effects"] is False
+
+
+def test_member_time_zone(client, manager):
+    path = "/api/account/appearance"
+    assert client.get(path).json()["time_zone"] is None
+    saved = client.patch(path, json={"time_zone": "America/New_York"})
+    assert saved.status_code == 200
+    assert saved.json()["time_zone"] == "America/New_York"
+    assert client.patch(path, json={"color_scheme": "light"}).status_code == 200
+    assert client.patch(path, json={"time_zone": "+05:00"}).status_code == 422
+    assert client.get("/api/session").json()["appearance"]["time_zone"] == "America/New_York"
+    assert client.patch(path, json={"time_zone": None}).json()["time_zone"] is None
+    assert client.get("/api/session").json()["appearance"]["time_zone"] is None
+
+
+def test_member_date_format(client, manager):
+    path = "/api/account/appearance"
+    assert client.get(path).json()["date_format"] is None
+    saved = client.patch(path, json={"date_format": "ymd", "time_zone": "America/New_York"})
+    assert saved.status_code == 200
+    assert saved.json()["date_format"] == "ymd"
+    assert client.patch(path, json={"date_format": "invalid"}).status_code == 422
+    assert client.get("/api/session").json()["appearance"]["date_format"] == "ymd"
+    cleared = client.patch(path, json={"date_format": None}).json()
+    assert cleared["date_format"] is None
+    assert cleared["time_zone"] == "America/New_York"

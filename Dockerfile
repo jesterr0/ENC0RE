@@ -21,7 +21,7 @@ RUN zensical build --clean
 FROM python:3.13.18-slim-trixie AS runtime
 RUN apt-get update \
     && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends ca-certificates libpq5 \
+    && apt-get install -y --no-install-recommends ca-certificates libpq5 tzdata \
     && rm -rf /var/lib/apt/lists/* \
         /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.13 \
         /usr/local/lib/python3.13/ensurepip \

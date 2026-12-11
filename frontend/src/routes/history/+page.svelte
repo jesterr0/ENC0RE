@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { timestampDate } from '#lib/format.ts';
 	import CompletionNote from '#lib/CompletionNote.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -53,7 +54,7 @@
 		goto(`?${next}`);
 	}
 
-	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '');
+	const date = (v: string | null) => (v ? timestampDate(v) : '');
 </script>
 
 <main>

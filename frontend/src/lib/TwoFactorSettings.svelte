@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { timestampDate } from '#lib/format.ts';
 	// Account → Two-factor login (docs/scope/two-factor.md): set it up with an
 	// authenticator app, see and renew recovery codes, turn it off. Also the whole
 	// page while the group requires it and it's off (the root layout).
@@ -113,7 +114,7 @@
 	}
 
 	function when(value: string) {
-		return new Date(value).toLocaleDateString();
+		return timestampDate(value);
 	}
 </script>
 

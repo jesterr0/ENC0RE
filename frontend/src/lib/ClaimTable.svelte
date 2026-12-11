@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { timestampDate } from '#lib/format.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// The claim form: one table row per claim, one column per attribute of the
 	// group's variant profile (resolution, dynamic range, ...) and per optional
@@ -403,7 +404,7 @@
 									<p><strong>A release of this already exists:</strong></p>
 									<ul>
 										{#each row.elig.releases as r (r.id)}
-											<li>{r.title} <span class="muted">· seen {new Date(r.first_seen_at).toLocaleDateString()}</span></li>
+											<li>{r.title} <span class="muted">· seen {timestampDate(r.first_seen_at)}</span></li>
 										{/each}
 									</ul>
 									{#if row.elig.needs_confirmation}

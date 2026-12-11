@@ -25,7 +25,7 @@ from enc0re.config import get_config
 from enc0re.models import User, UserSession
 from enc0re.models.users import EMAIL_PATTERN, USERNAME_PATTERN, InviteRole, Role
 from enc0re.settings import get_setting, nav_hidden, set_setting
-from enc0re.theming import appearance
+from enc0re.theming import DateFormat, appearance
 from enc0re.tools import acknowledgments as tools_acknowledgments
 from enc0re.tools import enabled as tools_enabled
 from enc0re.tools import outdated_counts
@@ -47,6 +47,8 @@ class Appearance(BaseModel):
     color_scheme: str | None
     css_url: str | None
     seasonal_effects: bool = True
+    time_zone: str | None = None
+    date_format: DateFormat | None = None
 
 
 class MeOut(BaseModel):

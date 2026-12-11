@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { timestampDate } from '#lib/format.ts';
 	import { isStaff } from '#lib/permissions.ts';
 	import { api, type ClaimInfo } from '#lib/api.ts';
 	import { session } from '#lib/session.svelte.ts';
@@ -77,7 +78,7 @@
 	}
 
 	function date(value: string | null) {
-		return value ? new Date(value).toLocaleDateString() : '';
+		return value ? timestampDate(value) : '';
 	}
 </script>
 

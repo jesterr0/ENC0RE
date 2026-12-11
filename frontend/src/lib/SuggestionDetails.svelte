@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { calendarDate } from '#lib/format.ts';
 	import type { BrowseItem } from './api.ts';
 	import { suggestionLabel } from './work.ts';
 
@@ -12,7 +13,7 @@
 		<span class="subtle"> · {item.request.source}</span>
 	{:else if item.reason === 'recent' && item.available_on}
 		<time class="subtle" datetime={item.available_on}>
-			· {new Date(item.available_on + 'T00:00:00').toLocaleDateString(undefined, {
+			· {calendarDate(item.available_on, {
 				month: 'short', day: 'numeric'
 			})}
 		</time>

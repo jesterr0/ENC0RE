@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { timestampDate } from '#lib/format.ts';
 	import { isStaff } from '#lib/permissions.ts';
 	// The member's own contribution; managers also get every member's standing.
 	import { page } from '$app/state';
@@ -66,7 +67,7 @@
 		goto(`?${next}`, { reset: false });
 	}
 
-	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '—');
+	const date = (v: string | null) => (v ? timestampDate(v) : '—');
 </script>
 
 <main class="stack">

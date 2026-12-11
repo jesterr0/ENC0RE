@@ -8,6 +8,10 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Added
+
+- **Date and time preferences.** In **Account → Date and time**, members can search for a time zone, choose a date format, and preview both before saving. Preferences follow the member across devices. By default, timestamps follow the device’s time zone and dates use the browser’s regional format. Date-only values, such as release dates, keep their original calendar day.
+
 ### Security
 - Completion delivery and consumer status expose safe error summaries. Detailed extension errors stay in worker logs.
 - Session renewal keeps a fixed idle window. Staff membership and access-link changes recheck the current session. Account recovery revokes personal tokens, and two-factor enrollment rotates the retained session cookie.

@@ -1,15 +1,17 @@
 <script lang="ts">
+	import { dateTime } from '#lib/format.ts';
 	// A member's own appearance: theme, colour scheme, and personal CSS. All of it
 	// is stored on the account, so it follows them to other devices. Also their
 	// personal API tokens for the read API (/api/v1).
 	import { onMount } from 'svelte';
-	import { api, type ApiToken, type AppearanceSettings, type CreatedApiToken } from '#lib/api.ts';
+	import { api, type ApiToken, type AppearanceSettings, type CreatedApiToken, type DateFormat } from '#lib/api.ts';
 	import AccountCredentials from '#lib/AccountCredentials.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { BUILTIN_THEME, previewLayer } from '#lib/sheets.ts';
 	import LabelChip from '#lib/LabelChip.svelte';
 	import { labelsFor } from '#lib/labels.svelte.ts';
 	import ImageUploadPreview from '#lib/components/ImageUploadPreview.svelte';
+	import Combobox from '#lib/components/Combobox.svelte';
 	import Select from '#lib/components/Select.svelte';
 	import { loadSession, session, setAppearance, setAvatar } from '#lib/session.svelte.ts';
 	import TwoFactorSettings from '#lib/TwoFactorSettings.svelte';
@@ -18,6 +20,24 @@
 
 	let settings = $state<AppearanceSettings | null>(null);
 	let css = $state('');
+	let timeZone = $state('');
+	let dateFormat = $state<DateFormat | ''>('');
+	let savingDateTime = $state(false);
+	const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+	const supportedZones = Intl.supportedValuesOf?.('timeZone') ?? [];
+	const timeZoneChoices = $derived(
+		[...new Set(['UTC', deviceTimeZone, ...supportedZones, settings?.time_zone].filter(
+			(zone): zone is string => !!zone
+		))].sort()
+	);
+	const deviceTimeZoneLabel = `Use device settings (${deviceTimeZone})`;
+	const dateFormatChoices: { value: DateFormat | ''; label: string }[] = [
+		{ value: '', label: 'Browser default' },
+		{ value: 'ymd', label: 'YYYY-MM-DD' },
+		{ value: 'dmy', label: 'DD/MM/YYYY' },
+		{ value: 'mdy', label: 'MM/DD/YYYY' }
+	];
+	const previewTimestamp = new Date().toISOString();
 	let cssShown = $state(false);
 	let cssProblem = $state<string | null>(null);
 	let tokens = $state<ApiToken[] | null>(null);
@@ -44,13 +64,15 @@
 			.then((a) => {
 				settings = a;
 				css = a.custom_css;
+				timeZone = a.time_zone ?? '';
+				dateFormat = a.date_format ?? '';
 			})
 			.catch((e) => feedback.show('error', (e as Error).message, 'top'));
 		loadTokens();
 		return () => previewLayer('user', null);
 	});
 
-	async function save(patch: Parameters<typeof api.updateAppearance>[0], message: string) {
+	async function save(patch: Parameters<typeof api.updateAppearance>[0], message: string, at?: string) {
 		let a: AppearanceSettings | null = null;
 		await feedback.run(async () => {
 			a = await api.updateAppearance(patch);
@@ -59,10 +81,33 @@
 				theme_id: a.theme_id,
 				color_scheme: a.color_scheme,
 				css_url: a.css_url,
-				seasonal_effects: a.seasonal_effects
+				seasonal_effects: a.seasonal_effects,
+				time_zone: a.time_zone,
+				date_format: a.date_format
 			});
-		}, message);
+		}, message, at);
 		return a as AppearanceSettings | null;
+	}
+
+	const timeZoneChanged = $derived(timeZone !== (settings?.time_zone ?? ''));
+	const dateFormatChanged = $derived(dateFormat !== (settings?.date_format ?? ''));
+
+	async function saveDateTime(event: SubmitEvent) {
+		event.preventDefault();
+		if (savingDateTime || !(timeZoneChanged || dateFormatChanged)) return;
+		const patch: Parameters<typeof api.updateAppearance>[0] = {};
+		if (timeZoneChanged) patch.time_zone = timeZone || null;
+		if (dateFormatChanged) patch.date_format = dateFormat || null;
+		savingDateTime = true;
+		try {
+			const saved = await save(patch, 'Date and time preferences saved.', 'date-time');
+			if (saved) {
+				timeZone = saved.time_zone ?? '';
+				dateFormat = saved.date_format ?? '';
+			}
+		} finally {
+			savingDateTime = false;
+		}
 	}
 
 	function setTheme(value: string) {
@@ -148,7 +193,7 @@
 	}
 
 	function when(value: string | null) {
-		return value ? new Date(value).toLocaleString() : 'Never';
+		return value ? dateTime(value) : 'Never';
 	}
 
 	function discardCss() {
@@ -191,6 +236,31 @@
 				{/if}
 				<FeedbackLine {feedback} at="avatar" />
 			</div>
+		</section>
+
+		<section class="card stack" aria-labelledby="date-time-heading" data-feedback="date-time">
+			<h2 id="date-time-heading">Date and time</h2>
+			<form class="stack" onsubmit={saveDateTime}>
+				<div class="row">
+					<div class="field">
+						<label for="time-zone">Time zone</label>
+						<Combobox id="time-zone" aria-label="Time zone" value={timeZone} disabled={savingDateTime}
+							onchange={(value) => (timeZone = value)} placeholder={deviceTimeZoneLabel} noneLabel={deviceTimeZoneLabel}
+							options={timeZoneChoices.map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') }))} />
+					</div>
+					<div class="field">
+						<label for="date-format">Date format</label>
+						<Select id="date-format" bind:value={dateFormat} disabled={savingDateTime} options={dateFormatChoices} />
+					</div>
+				</div>
+				<small class="muted" aria-live="polite">Preview: {dateTime(previewTimestamp, timeZone || null, dateFormat || null)}</small>
+				<div>
+					<button type="submit" class="secondary" disabled={savingDateTime || !(timeZoneChanged || dateFormatChanged)}>
+						Save date and time
+					</button>
+				</div>
+				<FeedbackLine {feedback} at="date-time" />
+			</form>
 		</section>
 
 		<section class="card stack" aria-labelledby="appearance-heading" data-feedback="appearance">

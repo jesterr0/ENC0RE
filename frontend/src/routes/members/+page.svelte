@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { timestampDate } from '#lib/format.ts';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import Hint from '#lib/components/Hint.svelte';
 	import {
@@ -215,7 +216,7 @@
 	}
 
 	function when(value: string | null) {
-		return value ? new Date(value).toLocaleDateString() : '—';
+		return value ? timestampDate(value) : '—';
 	}
 </script>
 

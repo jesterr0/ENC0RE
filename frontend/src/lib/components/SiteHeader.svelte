@@ -204,7 +204,9 @@
 				theme_id: saved.theme_id,
 				color_scheme: saved.color_scheme,
 				css_url: saved.css_url,
-				seasonal_effects: saved.seasonal_effects
+				seasonal_effects: saved.seasonal_effects,
+				time_zone: saved.time_zone,
+				date_format: saved.date_format
 			});
 		} catch {
 			// Not saved to the account; this browser still shows the switch.

@@ -5,7 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, type Stats, type StatsMember, type StatsMonth } from '#lib/api.ts';
-	import { ago, dateTime } from '#lib/format.ts';
+	import { ago, calendarDate, dateTime } from '#lib/format.ts';
 	import MemberName from '#lib/MemberName.svelte';
 	import Select from '#lib/components/Select.svelte';
 	import { untrack } from 'svelte';
@@ -78,11 +78,9 @@
 	const plural = (v: number, word: string) => `${nf.format(v)} ${word}${v === 1 ? '' : 's'}`;
 
 	function monthName(month: string, style: 'short' | 'long' = 'short'): string {
-		const [y, m] = month.split('-').map(Number);
-		return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(undefined, {
+		return calendarDate(month + '-01', {
 			month: style,
-			year: style === 'long' ? 'numeric' : undefined,
-			timeZone: 'UTC'
+			year: style === 'long' ? 'numeric' : undefined
 		});
 	}
 

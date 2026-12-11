@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dateTime } from '#lib/format.ts';
 	// Shows a freshly issued one-time link. The server keeps only a hash, so this
 	// is the only time the full link can be seen.
 	import type { IssuedLink } from './api.ts';
@@ -33,7 +34,7 @@
 <div class="issued card" role="status">
 	<p><strong>{label}</strong></p>
 	<p class="muted">
-		Send this link privately. It works once and expires {new Date(link.expires_at).toLocaleString()}.
+		Send this link privately. It works once and expires {dateTime(link.expires_at)}.
 		It is not shown again.
 	</p>
 	<div class="row">

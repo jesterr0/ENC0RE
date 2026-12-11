@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { timestampDate } from '#lib/format.ts';
 	// Settings → Blocked titles (docs/scope/blocked-titles.md): every block on new
 	// claims, newest first, with edit and unblock. Blocking starts on a title page.
 	import { api, type BlockRow } from './api.ts';
@@ -107,7 +108,7 @@
 								<td>{scope(r)}</td>
 								<td class="reason">{r.reason}</td>
 								<td>
-									{new Date(r.blocked_at).toLocaleDateString()}{#if r.blocked_by}<span class="muted"
+									{timestampDate(r.blocked_at)}{#if r.blocked_by}<span class="muted"
 											>{' '}by {r.blocked_by}</span
 										>{/if}
 								</td>

@@ -26,6 +26,7 @@ from enc0re.models import Theme, User
 from enc0re.settings import get_setting, set_setting
 
 Seasonal = Literal["off", "snow", "auto"]
+DateFormat = Literal["ymd", "dmy", "mdy"]
 
 DEFAULT_THEME_NAME = "Default"
 STYLESHEET = re.compile(r"^(site|theme|user)-(default|\d{1,18})-([0-9a-f]{16})\.css$")
@@ -114,6 +115,8 @@ def appearance(db: Session, user: User) -> dict:
         "color_scheme": user.color_scheme,
         "css_url": _url("user", user.id, user_text(db, user)),
         "seasonal_effects": user.seasonal_effects,
+        "time_zone": user.time_zone,
+        "date_format": user.date_format,
     }
 
 

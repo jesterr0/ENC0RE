@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dateTime } from '#lib/format.ts';
 	import { onMount } from 'svelte';
 	import { api, ApiError, type RemovalDecision, type SuggestionRemoval } from './api.ts';
 	import { Feedback } from './feedback.svelte.ts';
@@ -76,9 +77,9 @@
 				<li>
 					<div class="stack removal-details">
 						<strong><a href={`/title/movie/${row.tmdb_id}`}>{row.title}</a></strong>
-						<p class="muted">Requested by {row.requested_by ?? 'a deleted member'} · <time datetime={row.created_at}>{new Date(row.created_at).toLocaleString()}</time></p>
+						<p class="muted">Requested by {row.requested_by ?? 'a deleted member'} · <time datetime={row.created_at}>{dateTime(row.created_at)}</time></p>
 						<p class="reason">{row.reason}</p>
-						{#if row.reviewed_at}<p class="muted">Approved <time datetime={row.reviewed_at}>{new Date(row.reviewed_at).toLocaleString()}</time></p>{/if}
+						{#if row.reviewed_at}<p class="muted">Approved <time datetime={row.reviewed_at}>{dateTime(row.reviewed_at)}</time></p>{/if}
 					</div>
 					<div class="actions">
 						{#if view === 'pending'}

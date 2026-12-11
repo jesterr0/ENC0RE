@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dateTime } from '#lib/format.ts';
 	import { page } from '$app/state';
 	import { api, type InboxNotice } from '#lib/api.ts';
 	import Pager from '#lib/Pager.svelte';
@@ -75,7 +76,7 @@
 									<h3>{item.title}</h3>
 									<p>{item.message}</p>
 									{#if CLAIM_LINKS.has(item.kind)}<p><a href="/claims">Go to My claims</a></p>{/if}
-									<p class="muted"><time datetime={item.created_at}>{new Date(item.created_at).toLocaleString()}</time>{#if !item.read_at} · Unread{/if}</p>
+									<p class="muted"><time datetime={item.created_at}>{dateTime(item.created_at)}</time>{#if !item.read_at} · Unread{/if}</p>
 								</div>
 								{#if !item.read_at}
 									<button type="button" class="secondary" disabled={reading !== null} onclick={() => markRead(item.id)}>Mark as read</button>

@@ -1,6 +1,7 @@
 """Themes, site CSS and assets (managers); appearance (each member); the CSS files."""
 
 from typing import Literal
+from zoneinfo import available_timezones
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
@@ -17,6 +18,7 @@ from enc0re.theming import (
     DEFAULT_THEME_NAME,
     MAX_ASSET_BYTES,
     AssetRejected,
+    DateFormat,
     Seasonal,
     appearance,
     asset_list,
@@ -266,6 +268,8 @@ class AppearanceOut(BaseModel):
     css_url: str | None
     personal_css: bool
     seasonal_effects: bool
+    time_zone: str | None
+    date_format: DateFormat | None
 
 
 class AppearancePatch(BaseModel):
@@ -274,6 +278,8 @@ class AppearancePatch(BaseModel):
     color_scheme: Literal["dark", "light"] | None = None
     custom_css: str | None = None
     seasonal_effects: bool | None = None
+    time_zone: str | None = Field(default=None, max_length=64)
+    date_format: DateFormat | None = None
 
 
 def _appearance(db: Db, user) -> AppearanceOut:
@@ -290,6 +296,12 @@ def get_appearance(db: Db, user: CurrentUser) -> AppearanceOut:
 @router.patch("/account/appearance", response_model=AppearanceOut)
 def update_appearance(body: AppearancePatch, db: Db, user: CurrentUser) -> AppearanceOut:
     fields = body.model_fields_set
+    if "time_zone" in fields:
+        if body.time_zone is not None and body.time_zone not in available_timezones():
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown time zone.")
+        user.time_zone = body.time_zone
+    if "date_format" in fields:
+        user.date_format = body.date_format
     if "theme_id" in fields:
         if body.theme_id not in (None, BUILTIN_THEME):
             _get_theme(db, body.theme_id)

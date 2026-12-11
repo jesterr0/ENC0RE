@@ -34,7 +34,9 @@ export interface SuggestionRemoval {
 	reviewed_at: string | null;
 }
 
-/** The member's own appearance choices; null fields mean the site default. */
+export type DateFormat = 'ymd' | 'dmy' | 'mdy';
+
+/** The member's display preferences. */
 export interface Appearance {
 	/** null: the site default; 0: the built-in theme; otherwise a theme id. */
 	theme_id: number | null;
@@ -43,6 +45,10 @@ export interface Appearance {
 	css_url: string | null;
 	/** false: this member turned the site's seasonal effects off. */
 	seasonal_effects: boolean;
+	/** null follows the device time zone. */
+	time_zone: string | null;
+	/** null follows the browser’s regional date format. */
+	date_format: DateFormat | null;
 }
 
 /** Site-wide seasonal effects: "auto" snows from December 1 to January 1. */
@@ -1759,7 +1765,7 @@ export const api = {
 	uploadAsset,
 	deleteAsset: (file: string) => request<void>('DELETE', `/theming/assets/${encodeURIComponent(file)}`),
 	appearance: () => request<AppearanceSettings>('GET', '/account/appearance'),
-	updateAppearance: (patch: Partial<Pick<AppearanceSettings, 'theme_id' | 'color_scheme' | 'custom_css' | 'seasonal_effects'>>) =>
+	updateAppearance: (patch: Partial<Pick<AppearanceSettings, 'theme_id' | 'color_scheme' | 'custom_css' | 'seasonal_effects' | 'time_zone' | 'date_format'>>) =>
 		request<AppearanceSettings>('PATCH', '/account/appearance', patch),
 	myClaims: () => request<ClaimInfo[]>('GET', '/me/claims'),
 	activeClaims: () => request<ClaimInfo[]>('GET', '/claims/active'),

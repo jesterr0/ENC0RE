@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { calendarDate, timestampDate } from '#lib/format.ts';
 	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// One title: its details, what is claimed and released (every season), a
@@ -168,12 +169,11 @@
 	/** 135 → "2h 15m". */
 	const duration = (minutes: number) =>
 		minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ''}`;
-	const date = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '');
+	const date = (v: string | null) => (v ? timestampDate(v) : '');
 	/** A calendar date ("2011-09-20") in the reader's format, without a time-zone shift. */
 	function day(v: string | null) {
 		if (!v) return null;
-		const [y, m, d] = v.split('-').map(Number);
-		return new Date(y, m - 1, d).toLocaleDateString(undefined, { dateStyle: 'medium' });
+		return calendarDate(v, { dateStyle: 'medium' });
 	}
 	/** "en" → "English", "US" → "United States"; the code itself if the browser doesn't know it. */
 	function displayName(code: string, type: 'language' | 'region') {

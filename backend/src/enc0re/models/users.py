@@ -44,6 +44,8 @@ class User(Base):
     builtin_theme: Mapped[bool] = mapped_column(default=False, server_default="false")
     color_scheme: Mapped[str | None] = mapped_column(String(8))
     # False: this member never sees the site's seasonal effects (branding.seasonal).
+    time_zone: Mapped[str | None] = mapped_column(String(64))
+    date_format: Mapped[str | None] = mapped_column(String(3))
     seasonal_effects: Mapped[bool] = mapped_column(default=True, server_default="true")
     # Avatar file in the media dir (enc0re.avatars), or None.
     avatar: Mapped[str | None] = mapped_column(String(64))

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dateTime } from '#lib/format.ts';
 	import { isStaff } from '#lib/permissions.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -112,7 +113,7 @@
 	}
 
 	function formatTime(value: string | null) {
-		return value ? new Date(value).toLocaleString() : 'never';
+		return value ? dateTime(value) : 'never';
 	}
 </script>
 

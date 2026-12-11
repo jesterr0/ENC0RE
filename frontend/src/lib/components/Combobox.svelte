@@ -9,7 +9,9 @@
 	import type { ComboOption } from './combobox.ts';
 
 	let {
+		id: inputId,
 		value = '',
+		disabled = false,
 		options,
 		onchange,
 		oncreate,
@@ -17,7 +19,9 @@
 		noneLabel = 'None',
 		'aria-label': ariaLabel
 	}: {
+		id?: string;
 		value?: string;
+		disabled?: boolean;
 		options: ComboOption[];
 		onchange?: (value: string) => void;
 		/** Make an option from typed text; return its value, or throw with a message. */
@@ -27,9 +31,10 @@
 		'aria-label'?: string;
 	} = $props();
 
-	const id = $props.id();
-	const listId = `${id}-list`;
-	const optionId = (i: number) => `${id}-opt-${i}`;
+	const generatedId = $props.id();
+	const id = $derived(inputId ?? generatedId);
+	const listId = `${generatedId}-list`;
+	const optionId = (i: number) => `${generatedId}-opt-${i}`;
 
 	/** How text is compared: case, accents, apostrophes and punctuation ignored. */
 	const fold = (s: string) =>
@@ -200,6 +205,7 @@
 	<input
 		bind:this={input}
 		{id}
+		{disabled}
 		type="text"
 		role="combobox"
 		autocomplete="off"
