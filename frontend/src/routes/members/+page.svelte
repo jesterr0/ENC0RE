@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import Hint from '#lib/components/Hint.svelte';
 	import {
 		api,
@@ -41,6 +42,8 @@
 	let invites = $state<Invite[]>([]);
 	let error = $state<string | null>(null);
 	let issued = $state<{ link: IssuedLink; label: string } | null>(null);
+	const passwordResets = new SvelteMap<number, IssuedLink>();
+	const resettingPasswords = new SvelteSet<number>();
 	let showClosedInvites = $state(false);
 	// A member's personal API tokens (names and dates only), in a dialog.
 	let tokensOf = $state<Member | null>(null);
@@ -134,11 +137,17 @@
 		});
 	}
 
-	function resetPassword(member: Member) {
-		act(async () => {
+	async function resetPassword(member: Member) {
+		resettingPasswords.add(member.id);
+		error = null;
+		try {
 			const link = await api.issuePasswordReset(member.id);
-			issued = { link, label: `Password reset link for ${member.username}` };
-		});
+			passwordResets.set(member.id, link);
+		} catch (e) {
+			error = (e as Error).message;
+		} finally {
+			resettingPasswords.delete(member.id);
+		}
 	}
 
 	// Two-factor reset asks once more inline (ThemeSettings' delete does the same).
@@ -218,7 +227,9 @@
 	{:else}
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
 		{#if issued}
-			<IssuedLinkNotice link={issued.link} label={issued.label} ondismiss={() => (issued = null)} />
+			{#key issued.link.path}
+				<IssuedLinkNotice link={issued.link} label={issued.label} ondismiss={() => (issued = null)} />
+			{/key}
 		{/if}
 
 		<section aria-labelledby="invite-heading" class="card">
@@ -297,6 +308,7 @@
 					</thead>
 					<tbody>
 						{#each members as m (m.id)}
+							{@const resetLink = passwordResets.get(m.id)}
 							<tr class:inactive={!m.is_active}>
 								<th scope="row">
 									<span class="who">
@@ -364,7 +376,8 @@
 										<button class="secondary small" disabled={savingMember} onclick={() => editMember(m)}>Edit account</button>
 									{/if}
 									{#if admin && m.is_active}
-										<button class="secondary small" onclick={() => resetPassword(m)}>Reset password</button>
+										<button class="secondary small" disabled={resettingPasswords.has(m.id)}
+											onclick={() => resetPassword(m)}>Reset password</button>
 									{/if}
 									{#if admin || m.role === 'member'}
 										<button class="secondary small" onclick={() => setActive(m, !m.is_active)}>
@@ -387,6 +400,16 @@
 									{/if}
 								</div></td>
 							</tr>
+							{#if admin && m.is_active && resetLink}
+								<tr>
+									<td colspan="9">
+										{#key resetLink.path}
+											<IssuedLinkNotice link={resetLink} label={`Password reset link for ${m.username}`}
+												ondismiss={() => passwordResets.delete(m.id)} />
+										{/key}
+									</td>
+								</tr>
+							{/if}
 						{/each}
 					</tbody>
 				</table>

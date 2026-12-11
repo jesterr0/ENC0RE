@@ -7,11 +7,26 @@
 		$props();
 
 	const url = $derived(new URL(link.path, window.location.origin).href);
-	let copied = $state(false);
+	let copyStatus = $state<'Copy' | 'Copied' | 'Copy failed'>('Copy');
+	let copying = $state(false);
+
+	$effect(() => {
+		if (copyStatus === 'Copy') return;
+		const timer = setTimeout(() => (copyStatus = 'Copy'), 2000);
+		return () => clearTimeout(timer);
+	});
 
 	async function copy() {
-		await navigator.clipboard.writeText(url);
-		copied = true;
+		copyStatus = 'Copy';
+		copying = true;
+		try {
+			await navigator.clipboard.writeText(url);
+			copyStatus = 'Copied';
+		} catch {
+			copyStatus = 'Copy failed';
+		} finally {
+			copying = false;
+		}
 	}
 </script>
 
@@ -23,7 +38,7 @@
 	</p>
 	<div class="row">
 		<input readonly value={url} aria-label={label} onfocus={(e) => e.currentTarget.select()} />
-		<button type="button" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+		<button type="button" disabled={copying} onclick={copy}>{copyStatus}</button>
 		<button type="button" class="secondary" onclick={ondismiss}>Done</button>
 	</div>
 </div>
@@ -44,7 +59,7 @@
 		}
 		.row input {
 			flex: 1;
-			min-width: 16rem;
+			min-width: min(16rem, 100%);
 			font-family: ui-monospace, monospace;
 		}
 	}
