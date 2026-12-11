@@ -150,7 +150,7 @@
 	<!-- TMDB's official logo (themoviedb.org/about/logos-attribution), kept smaller
 	     than the site's own logo, unmodified. -->
 	<a class="tmdb" href="https://www.themoviedb.org/" rel="noopener noreferrer" target="_blank">
-		<img src={tmdbLogo} alt="TMDB" width="92" height="12" />
+		<img src={tmdbLogo} alt="TMDB" width="92" height="12" style="width: 92px; height: auto" />
 	</a>
 	<p>
 		<strong>Credits</strong> · Movie and TV metadata and images come from TMDB. This product uses the TMDB API but is not endorsed
@@ -197,6 +197,7 @@
 			font-size: var(--text-sm);
 		}
 		.site-footer {
+			margin-block-start: auto;
 			display: flex;
 			align-items: center;
 			flex-wrap: wrap;
