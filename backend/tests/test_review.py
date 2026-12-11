@@ -163,7 +163,7 @@ def test_failing_consumer_is_retried_and_then_failed(client, db, setup):
         d = db.scalar(select(OutboxDelivery))
         assert (d.status, d.attempts) == ("pending", 1)
         assert d.next_attempt_at > datetime.now(UTC)
-        assert "tracker down" in d.last_error
+        assert d.last_error == events.DELIVERY_ERROR
 
         db.execute(
             text("UPDATE outbox_delivery SET attempts = :n, next_attempt_at = now()"),
@@ -176,12 +176,17 @@ def test_failing_consumer_is_retried_and_then_failed(client, db, setup):
         assert d.status == "failed"
         assert len(set(calls)) == 1  # the same stable event id every time
 
+        # Old databases can still have raw error text. It stays out of API responses.
+        d.last_error = "legacy private diagnostic"
+        db.get(Consumer, "flaky").last_error = "legacy private diagnostic"
+        db.commit()
         failed = client.get("/api/deliveries").json()
+        assert failed[0]["last_error"] == events.DELIVERY_ERROR
         assert [(f["consumer"], f["status"], f["title"]) for f in failed] == [
             ("flaky", "failed", "Show")
         ]
         (c,) = [c for c in client.get("/api/consumers").json() if c["name"] == "flaky"]
-        assert c["failed"] == 1 and "tracker down" in c["last_error"]
+        assert c["failed"] == 1 and c["last_error"] == events.CONSUMER_ERROR
 
         # The tracker is back; the manager retries.
         events.register_consumer("flaky", lambda payload: None)
@@ -216,7 +221,7 @@ def test_listed_consumer_that_is_not_installed(client, db, setup, monkeypatch):
         run_once()
         (c,) = client.get("/api/consumers").json()
         assert c["name"] == "missing-one" and c["enabled"] is True
-        assert "not installed" in c["last_error"]
+        assert c["last_error"] == events.CONSUMER_ERROR
     finally:
         monkeypatch.delenv("ENC0RE_EXTENSIONS")
         get_config.cache_clear()

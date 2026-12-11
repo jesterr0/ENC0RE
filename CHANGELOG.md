@@ -9,6 +9,9 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ## [Unreleased]
 
 ### Security
+- Completion delivery and consumer status expose safe error summaries. Detailed extension errors stay in worker logs.
+- Session renewal keeps a fixed idle window. Staff membership and access-link changes recheck the current session. Account recovery revokes personal tokens, and two-factor enrollment rotates the retained session cookie.
+- Backup restore instructions invalidate restored credentials and require checking changes to member access before reopening the site.
 - Password resets invalidate pending two-factor challenges. Personal API tokens respect required two-factor enrollment, and credential changes recheck the initiating browser session before writing. Two-factor settings limit failed code attempts per account.
 - Adapter writes recheck source authorization under a transaction lock. Automatic matching respects source disablement and trust changes, and material edits to unfinished sightings clear prior manager approval. Review actions reject withdrawn sightings and sightings that changed after they were opened, and automatic completion rechecks the claim’s work under lock. Claim history preserves the URL and publication time recorded at completion.
 - HTTP request bodies, variant matching, and each member’s hidden suggestions are bounded. Catalog status keeps database diagnostics out of member-facing responses.

@@ -172,6 +172,9 @@ def test_password_reset_flow(client, db):
     member = make_user(db, "forgetful")
     with fresh_client() as old_device:
         login(old_device, "forgetful")
+        api_token = old_device.post("/api/account/tokens", json={"name": "Before reset"}).json()[
+            "token"
+        ]
 
         first = client.post(f"/api/members/{member.id}/password-reset", json={}).json()
         second = client.post(f"/api/members/{member.id}/password-reset", json={"hours": 2}).json()
@@ -197,6 +200,12 @@ def test_password_reset_flow(client, db):
 
         # Every other session was ended.
         assert old_device.get("/api/session").json()["user"] is None
+        assert (
+            old_device.get(
+                "/api/v1/me", headers={"Authorization": f"Bearer {api_token}"}
+            ).status_code
+            == 401
+        )
 
     with fresh_client() as c:
         bad = c.post(

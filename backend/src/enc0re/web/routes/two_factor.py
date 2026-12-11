@@ -5,16 +5,25 @@ requires two-factor of a member who hasn't set it up (web/deps.py)."""
 
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
 from enc0re import activity
 from enc0re.auth import totp
+from enc0re.auth.access import revoke_member_credentials
 from enc0re.auth.passwords import verify_password
-from enc0re.auth.sessions import end_all_sessions, end_other_sessions
+from enc0re.auth.sessions import rotate_session_token
 from enc0re.models import User
 from enc0re.settings import get_setting
-from enc0re.web.deps import Admin, CurrentSession, CurrentUser, Db, lock_live_session, require_admin
+from enc0re.web.deps import (
+    Admin,
+    CurrentSession,
+    CurrentUser,
+    Db,
+    lock_live_session,
+    require_admin,
+    set_session_cookie,
+)
 from enc0re.web.security import FailureLimiter
 
 router = APIRouter(tags=["two-factor"])
@@ -127,7 +136,12 @@ def start_two_factor(
 
 @router.post("/account/two-factor/confirm", response_model=RecoveryCodesOut)
 def confirm_two_factor(
-    body: ConfirmIn, db: Db, user: CurrentUser, session: CurrentSession, request: Request
+    body: ConfirmIn,
+    db: Db,
+    user: CurrentUser,
+    session: CurrentSession,
+    request: Request,
+    response: Response,
 ) -> RecoveryCodesOut:
     """Step 2: a code from the pending key turns two-factor on. Other sessions end."""
     lock_live_session(request, db, user, session)
@@ -145,8 +159,10 @@ def confirm_two_factor(
         )
     limiter.clear(key)
     codes = totp.turn_on(db, user, step)
-    end_other_sessions(db, user.id, session.id)
+    revoke_member_credentials(db, user, keep_session_id=session.id)
+    token = rotate_session_token(session)
     db.commit()
+    set_session_cookie(response, token)
     return RecoveryCodesOut(recovery_codes=codes, status=_status(db, user))
 
 
@@ -179,6 +195,7 @@ def turn_off_two_factor(
     _check_password(request, user, body.password)
     _check_factor(request, db, user, body.code, recovery=True)
     totp.turn_off(db, user)
+    revoke_member_credentials(db, user, keep_session_id=session.id)
     db.commit()
     return _status(db, user)
 
@@ -198,6 +215,6 @@ def reset_member_two_factor(
     if not user.two_factor_enabled:
         raise HTTPException(status.HTTP_409_CONFLICT, "Two-factor login is off for this member.")
     totp.turn_off(db, user)
-    end_all_sessions(db, user.id)
+    revoke_member_credentials(db, user)
     activity.record(db, manager, "member.two_factor_reset", activity.member_target(user))
     db.commit()

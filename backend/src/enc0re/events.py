@@ -121,13 +121,18 @@ def _fan_out(db: Session, names: list[str]) -> None:
         )
 
 
+DELIVERY_ERROR = "Completion delivery failed. See the worker logs."
+CONSUMER_ERROR = "Completion consumer reported a problem. See the worker logs."
+
+
 def _note_problems(db: Session, problems: dict[str, str]) -> None:
     for name, problem in problems.items():
+        log.warning("consumer %s is unavailable: %s", name, problem)
         db.execute(insert(Consumer).values(name=name).on_conflict_do_nothing())
         db.execute(
             update(Consumer)
             .where(Consumer.name == name)
-            .values(last_error=problem, last_error_at=func.now())
+            .values(last_error=CONSUMER_ERROR, last_error_at=func.now())
         )
 
 
@@ -188,8 +193,8 @@ def _deliver_one(delivery_id: int, consumers: dict[str, Deliver]) -> bool | None
         except Exception as exc:
             error = f"{type(exc).__name__}: {exc}"[:2000]
             log.warning("delivery %s to %s failed: %s", delivery_id, delivery.consumer, error)
-            delivery.last_error = error
-            consumer.last_error, consumer.last_error_at = error, func.now()
+            delivery.last_error = DELIVERY_ERROR
+            consumer.last_error, consumer.last_error_at = CONSUMER_ERROR, func.now()
             if delivery.attempts >= MAX_ATTEMPTS:
                 delivery.status = "failed"
             else:

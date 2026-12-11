@@ -103,6 +103,8 @@ def test_enrolment(client, db, clock):
     other = TestClient(client.app)
     login(other, "ann")
     assert sessions(db, user.id) == 2
+    original_cookie = client.cookies["enc0re_session"]
+    token = client.post("/api/account/tokens", json={"name": "Before enrollment"}).json()["token"]
 
     assert client.get("/api/account/two-factor").json()["enabled"] is False
     r = client.post("/api/account/two-factor", json={"password": "wrong password"})
@@ -125,7 +127,11 @@ def test_enrolment(client, db, clock):
     out = r.json()
     assert len(out["recovery_codes"]) == 10 and len(set(out["recovery_codes"])) == 10
     assert out["status"]["enabled"] and out["status"]["recovery_codes_left"] == 10
-    # Other sessions end; this one stays.
+    # The browser gets a new cookie while older credentials are retired.
+    assert client.cookies["enc0re_session"] != original_cookie
+    with TestClient(client.app, cookies={"enc0re_session": original_cookie}) as old:
+        assert old.get("/api/session").json()["user"] is None
+    assert client.get("/api/v1/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
     assert sessions(db, user.id) == 1
     assert client.get("/api/session").json()["two_factor_enabled"] is True
     assert other.get("/api/session").json()["user"] is None
@@ -299,7 +305,10 @@ def test_admin_reset(client, db, clock):
     login(client, "boss")
     members = {m["username"]: m for m in client.get("/api/members").json()}
     assert members["ann"]["two_factor_enabled"] is True
+    link = client.post(f"/api/members/{ann.id}/password-reset", json={}).json()["path"]
     assert client.post(f"/api/members/{ann.id}/two-factor/reset").status_code == 204
+    link_token = link.rsplit("/", 1)[1]
+    assert client.get(f"/api/links/{link_token}").status_code == 410
     assert client.post(f"/api/members/{ann.id}/two-factor/reset").status_code == 409
     db.expire_all()
     assert db.get(User, ann.id).totp_secret is None
