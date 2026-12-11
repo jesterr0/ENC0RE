@@ -40,15 +40,17 @@ from enc0re_testkit.contract import (
     MAX_BODY_BYTES,
     MAX_ITEMS_PAGE,
     SUPPORTED_CONTRACTS,
+    MAX_LOG_BYTES,
     ContractError,
     check_batch,
+    check_log_batch,
     check_request_batch,
     check_withdrawal,
 )
 
 PREFIX = "/api/ingest/v1"
 POST_PATHS = tuple(
-    PREFIX + p for p in ("/sightings", "/withdrawals", "/requests", "/request-withdrawals")
+    PREFIX + p for p in ("/sightings", "/withdrawals", "/requests", "/request-withdrawals", "/logs")
 )
 FaultMode = Literal["before_store", "lost_response"]
 
@@ -84,6 +86,8 @@ class FakeCore:
     # The tracker's requests by source_item_id, and those withdrawn.
     tracker_requests: dict[str, dict] = field(default_factory=dict)
     withdrawn_requests: set[str] = field(default_factory=set)
+    # Entries the extension reported to POST /logs, in order.
+    logs: list[dict] = field(default_factory=list)
     # The HTTP log: every call the adapter made.
     requests: list[Request] = field(default_factory=list)
 
@@ -347,6 +351,10 @@ class _Handler(BaseHTTPRequestHandler):
         with fake._lock:
             if not self._authorized():
                 return self._error(ContractError(401, "bad_token", "Missing or unknown token."))
+            if self.path == PREFIX + "/logs" and length > MAX_LOG_BYTES:
+                return self._error(
+                    ContractError(413, "batch_too_large", "The body must be at most 256 KB.")
+                )
             if length > MAX_BODY_BYTES:
                 return self._error(
                     ContractError(413, "batch_too_large", "The body must be at most 2048 KB.")
@@ -370,6 +378,10 @@ class _Handler(BaseHTTPRequestHandler):
                     answer = fake.withdraw(body)
                 elif self.path == PREFIX + "/requests":
                     answer = fake.submit_requests(body)
+                elif self.path == PREFIX + "/logs":
+                    entries = check_log_batch(body)
+                    fake.logs.extend(entries)
+                    answer = {"stored": len(entries), "dropped": 0}
                 elif self.path == PREFIX + "/request-withdrawals":
                     answer = fake.withdraw(body, requests=True)
                 else:

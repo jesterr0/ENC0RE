@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from enc0re import extensions, ingest
+from enc0re import extensions, ingest, logs
 from enc0re.event_types import EVENT_TYPES
 from enc0re.version import CONTRACTS
 
@@ -308,6 +308,9 @@ def test_limits_and_versions_agree():
     assert list(kit.SUPPORTED_CONTRACTS) == CONTRACTS["release_source"]
     assert kit.MAX_BATCH == ingest.MAX_BATCH
     assert kit.MAX_BODY_BYTES == ingest.MAX_BODY_BYTES
+    assert kit.MAX_LOG_ENTRIES == logs.MAX_INGEST_ENTRIES
+    assert kit.MAX_LOG_BYTES == logs.MAX_INGEST_BYTES
+    assert tuple(logs.INGEST_LEVELS) == kit.LOG_LEVELS
     assert kit.SLUG.pattern == ingest.SLUG.pattern
     assert list(kit_reg.REGISTRATION_CONTRACTS) == CONTRACTS[extensions.REGISTRATION_CONTRACT]
     assert set(kit_reg.CAPABILITY_CONTRACTS) == set(extensions.CAPABILITIES)

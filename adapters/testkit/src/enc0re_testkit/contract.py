@@ -386,3 +386,34 @@ def check_request_batch(
     if errors:
         raise ContractError(422, "invalid_batch", "The batch is not valid.", errors=errors)
     return out
+
+
+MAX_LOG_ENTRIES = 100
+MAX_LOG_BYTES = 256 * 1024
+LOG_LEVELS = ("warning", "error", "critical")
+
+
+def check_log_batch(payload: Any) -> list[dict]:
+    """The entries of a log report (release-source contract, "Log reports"), or ContractError."""
+
+    def refuse(message: str) -> ContractError:
+        return ContractError(422, "invalid_logs", message, errors=[])
+
+    entries = payload.get("entries") if isinstance(payload, dict) else None
+    if not isinstance(entries, list) or not 1 <= len(entries) <= MAX_LOG_ENTRIES:
+        raise refuse(f"The body needs 'entries': 1 to {MAX_LOG_ENTRIES} entries.")
+    for index, item in enumerate(entries):
+        where = f"entries[{index}]"
+        if not isinstance(item, dict):
+            raise refuse(f"{where} must be an object.")
+        if not isinstance(item.get("level"), str) or item["level"].lower() not in LOG_LEVELS:
+            raise refuse(f"{where}.level must be one of {', '.join(LOG_LEVELS)}.")
+        if not isinstance(item.get("at"), str) or not RFC3339.match(item["at"]):
+            raise refuse(f"{where}.at must be an RFC 3339 time with an offset.")
+        if not _text(item.get("logger"), 1, 128):
+            raise refuse(f"{where}.logger must be a string of 1 to 128 characters.")
+        if not isinstance(item.get("message"), str) or not item["message"]:
+            raise refuse(f"{where}.message must be a non-empty string.")
+        if item.get("traceback") is not None and not isinstance(item["traceback"], str):
+            raise refuse(f"{where}.traceback must be a string.")
+    return entries

@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from enc0re import ops
+from enc0re import logs, ops
 from enc0re.ingest import (
     MAX_BODY_BYTES,
     MAX_ITEMS_PAGE,
@@ -84,13 +84,13 @@ def who_am_i(source: Source) -> SourceInfo:
     )
 
 
-async def json_body(request: Request) -> object:
+async def json_body(request: Request, limit: int = MAX_BODY_BYTES) -> object:
     chunks, size = [], 0
     async for chunk in request.stream():
         size += len(chunk)
-        if size > MAX_BODY_BYTES:
+        if size > limit:
             raise IngestError(
-                413, "batch_too_large", f"The body must be at most {MAX_BODY_BYTES // 1024} KB."
+                413, "batch_too_large", f"The body must be at most {limit // 1024} KB."
             )
         chunks.append(chunk)
     try:
@@ -173,3 +173,23 @@ def post_status(db: Db, source: Source, payload: object = Depends(json_body)) ->
         raise IngestError(422, "invalid_status", str(exc), errors=[]) from None
     db.commit()
     return StatusAck(key=row.key, state=row.state)
+
+
+class LogsAck(BaseModel):
+    stored: int
+    dropped: int
+
+
+async def logs_body(request: Request) -> object:
+    return await json_body(request, logs.MAX_INGEST_BYTES)
+
+
+@router.post("/logs", response_model=LogsAck)
+def post_logs(db: Db, source: Source, payload: object = Depends(logs_body)) -> LogsAck:
+    """An extension sends its warnings and errors for Settings → Logs (log reports)."""
+    try:
+        stored, dropped = logs.record_ingested(db, lock_source_for_write(db, source), payload)
+    except logs.LogsError as exc:
+        raise IngestError(422, "invalid_logs", str(exc), errors=[]) from None
+    db.commit()
+    return LogsAck(stored=stored, dropped=dropped)

@@ -191,3 +191,28 @@ def test_request_refusals(core):
     body = {"contract": "1.0", "source_item_ids": [f"r{i}" for i in range(10)]}
     status, answer = call(core, "POST", "/request-withdrawals", body)
     assert status == 409 and answer["detail"]["code"] == "mass_withdrawal"
+
+
+def test_fake_core_accepts_log_reports():
+    import json
+    import urllib.error
+    import urllib.request
+
+    def post(core, body):
+        req = urllib.request.Request(
+            core.url + "/api/ingest/v1/logs",
+            json.dumps(body).encode(),
+            {"Authorization": f"Bearer {core.token}", "Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.load(r)
+        except urllib.error.HTTPError as e:
+            return e.code, json.load(e)
+
+    entry = {"at": "2026-12-11T10:00:00Z", "level": "error", "logger": "x", "message": "boom"}
+    with FakeCore() as core:
+        assert post(core, {"entries": [entry]}) == (200, {"stored": 1, "dropped": 0})
+        assert core.logs == [entry]
+        status, answer = post(core, {"entries": [{**entry, "level": "info"}]})
+        assert status == 422 and answer["detail"]["code"] == "invalid_logs"

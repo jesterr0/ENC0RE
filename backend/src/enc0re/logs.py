@@ -99,7 +99,7 @@ class Entry:
     @property
     def key(self) -> tuple[str, str, int, str]:
         """What makes two entries "the same": numbers (ids, counts) are ignored."""
-        return (self.component, self.logger, self.level, re.sub(r"\d+", "", self.message))
+        return (self.component, self.logger, self.level, _normal(self.message))
 
 
 def make_entry(
@@ -124,23 +124,57 @@ def make_entry(
     )
 
 
-class Collapser:
-    """Folds an identical entry seen again within a minute into its first row."""
+def _normal(message: str) -> str:
+    return re.sub(r"\d+", "", message)
 
-    def __init__(self) -> None:
+
+class Collapser:
+    """Folds an identical entry seen again within a minute into its first row.
+
+    With `from_db`, the earlier row is looked up in the table (for a short-lived
+    collapser, as in a request); otherwise this object remembers the rows it wrote.
+    """
+
+    def __init__(self, from_db: bool = False) -> None:
         self._recent: dict[tuple, tuple[int, datetime]] = {}
+        self._from_db = from_db
+
+    def _find(self, db: Session, entry: Entry) -> tuple[int, datetime] | None:
+        known = self._recent.get(entry.key)
+        if known is not None or not self._from_db:
+            return known
+        cutoff = entry.at - timedelta(seconds=COLLAPSE_SECONDS)
+        rows = db.execute(
+            select(LogEntry.id, LogEntry.last_at, LogEntry.message)
+            .where(
+                LogEntry.component == entry.component,
+                LogEntry.logger == entry.logger,
+                LogEntry.level == entry.level,
+                LogEntry.last_at >= cutoff,
+            )
+            .order_by(LogEntry.id.desc())
+            .limit(50)
+        )
+        for row in rows:
+            if _normal(row.message) == entry.key[3]:
+                return row.id, row.last_at
+        return None
 
     def write(self, db: Session, entries: Iterable[Entry]) -> None:
         for entry in entries:
-            known = self._recent.get(entry.key)
-            if known and (entry.at - known[1]).total_seconds() <= COLLAPSE_SECONDS:
-                db.execute(
+            known = self._find(db, entry)
+            if known and abs((entry.at - known[1]).total_seconds()) <= COLLAPSE_SECONDS:
+                updated = db.execute(
                     update(LogEntry)
                     .where(LogEntry.id == known[0])
-                    .values(repeat_count=LogEntry.repeat_count + 1, last_at=entry.at)
-                )
-                self._recent[entry.key] = (known[0], entry.at)
-                continue
+                    .values(
+                        repeat_count=LogEntry.repeat_count + 1,
+                        last_at=func.greatest(LogEntry.last_at, entry.at),
+                    )
+                ).rowcount
+                if updated:
+                    self._recent[entry.key] = (known[0], max(entry.at, known[1]))
+                    continue
             row = LogEntry(
                 at=entry.at,
                 last_at=entry.at,
@@ -299,3 +333,97 @@ def prune(db: Session, now: datetime | None = None) -> int:
         if cutoff is not None:
             removed += db.execute(delete(LogEntry).where(LogEntry.id <= cutoff)).rowcount
     return removed
+
+
+# --- Entries reported by extensions (docs/reference/contracts/release-source.md, "Log reports") ---
+
+MAX_INGEST_ENTRIES = 100
+MAX_INGEST_BYTES = 256 * 1024
+INGEST_PER_HOUR = 600
+INGEST_LEVELS = {"warning": logging.WARNING, "error": logging.ERROR, "critical": logging.CRITICAL}
+_RFC3339 = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$")
+
+
+class LogsError(ValueError):
+    """A log report the contract refuses."""
+
+
+def _parse(body: object) -> list[Entry | tuple]:
+    if not isinstance(body, dict) or not isinstance(body.get("entries"), list):
+        raise LogsError("The body must be a JSON object with an 'entries' list.")
+    raw = body["entries"]
+    if not 1 <= len(raw) <= MAX_INGEST_ENTRIES:
+        raise LogsError(f"'entries' must hold 1 to {MAX_INGEST_ENTRIES} entries.")
+    out = []
+    for index, item in enumerate(raw):
+        where = f"entries[{index}]"
+        if not isinstance(item, dict):
+            raise LogsError(f"{where} must be an object.")
+        level = item.get("level")
+        if not isinstance(level, str) or level.lower() not in INGEST_LEVELS:
+            raise LogsError(f"{where}.level must be one of {', '.join(INGEST_LEVELS)}.")
+        at = item.get("at")
+        if not isinstance(at, str) or not _RFC3339.match(at):
+            raise LogsError(f"{where}.at must be an RFC 3339 time with an offset.")
+        when = datetime.fromisoformat(at.replace("Z", "+00:00"))
+        logger_name, message, trace = item.get("logger"), item.get("message"), item.get("traceback")
+        if not isinstance(logger_name, str) or not 1 <= len(logger_name) <= 128:
+            raise LogsError(f"{where}.logger must be a string of 1 to 128 characters.")
+        if not isinstance(message, str) or not message:
+            raise LogsError(f"{where}.message must be a non-empty string.")
+        if trace is not None and not isinstance(trace, str):
+            raise LogsError(f"{where}.traceback must be a string.")
+        out.append((when, INGEST_LEVELS[level.lower()], logger_name, message, trace))
+    return out
+
+
+def record_ingested(
+    db: Session, source, body: object, now: datetime | None = None
+) -> tuple[int, int]:
+    """Store an extension's entries; returns (stored, dropped by the hourly limit).
+
+    The caller holds the source's write lock, so the count below is not racy.
+    """
+    parsed = _parse(body)
+    now = now or datetime.now(UTC)
+    used = (
+        db.scalar(
+            select(func.coalesce(func.sum(LogEntry.repeat_count), 0)).where(
+                LogEntry.source_id == source.id,
+                LogEntry.last_at >= now - timedelta(hours=1),
+                LogEntry.logger != DROP_LOGGER,
+            )
+        )
+        or 0
+    )
+    room = max(0, INGEST_PER_HOUR - int(used))
+    kept, dropped = parsed[:room], len(parsed) - min(room, len(parsed))
+    entries = [
+        make_entry(
+            # A source's clock is not trusted: nothing from the future.
+            at=min(when, now),
+            level=level,
+            component=source.name,
+            logger=name,
+            message=message,
+            traceback=trace,
+            source_id=source.id,
+        )
+        for when, level, name, message, trace in kept
+    ]
+    if dropped:
+        entries.append(
+            make_entry(
+                at=now,
+                level=logging.WARNING,
+                component=source.name,
+                logger=DROP_LOGGER,
+                message=f"{dropped} log entries dropped: more than {INGEST_PER_HOUR} per hour",
+                source_id=source.id,
+            )
+        )
+    Collapser(from_db=True).write(db, entries)
+    return len(kept), dropped
+
+
+DROP_LOGGER = "enc0re.ingest"

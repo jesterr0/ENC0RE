@@ -5,6 +5,7 @@
 ## What is recorded
 
 - **Web** and **worker** entries at **warning** level and above, including the traceback of an unhandled error in the web server and of a failed worker task.
+- **Extensions** that report their own warnings and errors ([log reports](../../reference/contracts/release-source.md#log-reports)), listed under the source's name. Each source can store 600 entries an hour.
 - Nothing else is kept: ordinary progress messages stay in the container's output, which is unchanged. Set [`ENC0RE_LOG_DB_LEVEL`](../../operating/configuration.md) to `INFO` or `ERROR` to change the lowest level stored.
 - The same message repeating within a minute is stored once, with a count (**×12**) and its last time, so one broken thing can't flood the list. Numbers in a message are ignored when comparing.
 

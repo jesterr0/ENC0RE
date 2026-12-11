@@ -111,6 +111,15 @@ def _clean(_databases) -> None:
         conn.execute(f"TRUNCATE {SOURCE_TABLES} CASCADE")
 
 
+@pytest.fixture(autouse=True)
+def no_stored_logs() -> Iterator[None]:
+    """Commands such as `enc0re web` store logs; a test of one must not leave that on."""
+    yield
+    from enc0re import logs
+
+    logs.uninstall()
+
+
 @pytest.fixture
 def db() -> Iterator[Session]:
     from enc0re.db import get_sessionmaker

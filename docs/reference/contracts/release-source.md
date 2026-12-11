@@ -263,3 +263,23 @@ Any extension that authenticates with a source token can report one thing about 
 - `state` is `ok`, `degraded` or `down`. `detail` is optional text (kept to 500 characters); never put secrets in it.
 - `ttl_seconds` (30 to 86,400, default 300) is how long the report counts. After that it shows as **down** and stale, so a dead extension does not look healthy. Report at least twice per TTL.
 - Answers `200` with `{"key", "state"}`, or `422` (`invalid_status`) for a bad body and `401` for a bad token. A disabled source's reports are still stored.
+
+## Log reports
+
+An extension can send its own warnings and errors, so admins read them under **Settings → Logs** beside Encore's own, instead of in a container nobody opens. Like status reports, this is additive and needs no contract version beyond the source's own.
+
+`POST /api/ingest/v1/logs`, `Authorization: Bearer <token>`:
+
+```json
+{ "entries": [
+  { "at": "2026-12-11T10:15:00Z", "level": "error", "logger": "hallowed.lst", "message": "poll failed: HTTP 503", "traceback": "Traceback (most recent call last): ..." }
+] }
+```
+
+- `entries`: 1 to 100 per request; the body is at most 256 KB (`413` `batch_too_large` beyond that).
+- `at` is an RFC 3339 time with an offset (a time in the future is stored as now). `level` is `warning`, `error` or `critical`; lower levels are refused, not dropped silently. `logger` (1 to 128 characters) and `message` are required; `traceback` is optional.
+- Messages are cut to 4,000 characters and tracebacks to 16,000. Tokens, authorization headers, passwords and webhook URLs are removed, but never put secrets in a log line.
+- The component shown in the viewer is the source's `name`. Identical messages within a minute (digits ignored) are stored once with a count.
+- Each source may store **600 entries per hour**. Beyond that, entries are dropped and one warning ("N log entries dropped") appears in their place; the answer says how many.
+- Answers `200` with `{"stored", "dropped"}`, or `422` (`invalid_logs`) for a bad body and `401` for a bad token. Send a batch at most every few seconds, never block your own work on it, and drop the batch if the request fails: the extension's own output stays the complete record.
+

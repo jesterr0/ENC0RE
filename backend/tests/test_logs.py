@@ -1,3 +1,4 @@
+# ruff: noqa: F811
 """Warnings and errors are stored for admins: capture, redaction, collapsing, retention, viewer."""
 
 import logging
@@ -226,3 +227,99 @@ def test_retention_settings_are_admin_edits_with_an_activity_entry(client, db):
     bad = client.put("/api/settings/logs/config", json={"retention_days": 0, "max_rows": 2000})
     assert bad.status_code == 422
     assert db.scalar(select(func.count()).select_from(LogEntry)) == 0
+
+
+# --- Ingest from extensions ---
+
+from tests.test_completion import source as make_source  # noqa: E402
+
+
+@pytest.fixture
+def source(db):
+    return make_source(db)
+
+
+AUTH = {"Authorization": "Bearer tracker"}
+
+
+def report(at=None, **fields):
+    return {
+        "at": at if isinstance(at, str) else (at or datetime.now(UTC)).isoformat(),
+        "level": "error",
+        "logger": "hallowed_enc0re",
+        "message": "poll failed",
+        **fields,
+    }
+
+
+def post(client, *entries, headers=AUTH):
+    return client.post("/api/ingest/v1/logs", headers=headers, json={"entries": list(entries)})
+
+
+def test_ingest_stores_entries_under_the_source_name(client, db, source):
+    r = post(client, report(traceback="Trace"), report(level="WARNING", message="slow"))
+    assert r.status_code == 200 and r.json() == {"stored": 2, "dropped": 0}
+    first, second = rows(db)
+    assert (first.component, first.source_id, first.level) == (source.name, source.id, 40)
+    assert first.traceback == "Trace" and second.level == 30
+
+
+def test_ingest_redacts_collapses_and_ignores_future_times(client, db, source):
+    token = "cs_" + "a1B2c3D4e5F6g7H8i9J0kLmN"
+    future = NOW + timedelta(days=1)
+    post(
+        client,
+        report(message=f"bad {token} 1", at=future),
+        report(message=f"bad {token} 2", at=datetime.now(UTC)),
+    )
+    (only,) = rows(db)
+    assert token not in only.message and only.repeat_count == 2
+    assert only.at <= datetime.now(UTC)
+
+
+def test_ingest_collapse_survives_deleted_rows(client, db, source):
+    post(client, report())
+    db.execute(LogEntry.__table__.delete())
+    db.commit()
+    post(client, report())
+    assert len(rows(db)) == 1
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        [],
+        {},
+        {"entries": []},
+        {"entries": [report()] * 101},
+        {"entries": ["x"]},
+        {"entries": [report(level="info")]},
+        {"entries": [report(level=3)]},
+        {"entries": [report(at="yesterday")]},
+        {"entries": [report(at="2026-01-01T00:00:00")]},
+        {"entries": [report(logger="")]},
+        {"entries": [report(message="")]},
+        {"entries": [report(traceback=5)]},
+    ],
+)
+def test_ingest_rejects_bad_bodies(client, db, source, bad):
+    r = client.post("/api/ingest/v1/logs", headers=AUTH, json=bad)
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "invalid_logs"
+    assert rows(db) == []
+
+
+def test_ingest_needs_a_token_and_a_small_body(client, db, source):
+    assert client.post("/api/ingest/v1/logs", json={"entries": [report()]}).status_code == 401
+    assert post(client, report(), headers={"Authorization": "Bearer nope"}).status_code == 401
+    huge = report(message="x" * (logs.MAX_INGEST_BYTES + 1))
+    assert post(client, huge).status_code == 413
+
+
+def test_ingest_rate_limit_drops_excess_and_says_so(client, db, source, monkeypatch):
+    monkeypatch.setattr(logs, "INGEST_PER_HOUR", 5)
+    distinct = [report(message=f"m{'x' * n}") for n in range(8)]
+    r = post(client, *distinct)
+    assert r.json() == {"stored": 5, "dropped": 3}
+    assert post(client, *distinct[:2]).json() == {"stored": 0, "dropped": 2}
+    notice = [r for r in rows(db) if r.logger == logs.DROP_LOGGER]
+    assert len(notice) == 1 and notice[0].repeat_count == 2 and "dropped" in notice[0].message
