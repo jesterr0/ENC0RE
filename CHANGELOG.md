@@ -23,6 +23,10 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 - In /members the password reset links are now generated in-line.
 
+### Fixed
+
+- Remove green border from request panel on home page.
+
 ## [0.2.3] - 2026-12-10
 
 ### Added

@@ -62,7 +62,6 @@
 		.request-strip {
 			display: grid;
 			gap: 0.4rem;
-			border-inline-start: 4px solid var(--accent);
 		}
 		.head {
 			display: flex;
