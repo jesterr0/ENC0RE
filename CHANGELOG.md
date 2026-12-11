@@ -33,7 +33,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Remove green border from request panel on home page.
 - TMDB logo very large on some page loads for a second.
 - **Mobile layout and claims.** Page spacing is more consistent on narrow screens. The claim dialog fits within the viewport and scrolls to keep every field and action reachable.
-- Title search was not at the same width as the rest of the pages.
+- Title search, Title details, and Contribution was not at the same width as the rest of the pages.
 
 ## [0.2.3] - 2026-12-10
 

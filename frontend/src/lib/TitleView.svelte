@@ -531,9 +531,6 @@
 			font-size: var(--text-sm);
 		}
 		main {
-			max-width: 60rem;
-			margin: 0 auto;
-			padding: 1rem 1.5rem 3rem;
 			display: grid;
 			gap: 1rem;
 		}

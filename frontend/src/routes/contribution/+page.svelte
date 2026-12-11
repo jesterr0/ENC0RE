@@ -157,7 +157,6 @@
 <style>
 	@layer components {
 		main {
-			--page-width: 60rem;
 			gap: 1.5rem;
 		}
 		h2 {
