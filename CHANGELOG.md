@@ -26,6 +26,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ### Fixed
 
 - Remove green border from request panel on home page.
+- TMDB logo very large on some page loads for a second.
 
 ## [0.2.3] - 2026-12-10
 
