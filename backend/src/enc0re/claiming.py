@@ -412,6 +412,7 @@ def edit_claim(
                 claim.season_number = work.season_number
                 claim.variant_key = work.variant_key
                 claim.profile_version = profile.version
+                claim.clear_completion_request()
                 db.flush()
         except IntegrityError as exc:
             if not _is_active_work_violation(exc):
@@ -505,6 +506,7 @@ def cancel_claim(db: Session, claim_id: int, actor: User, reason: str | None) ->
             422, "reason_required", "Give a reason when cancelling someone else's claim."
         )
     _require_active(claim)
+    claim.clear_completion_request()
     claim.state = "canceled"
     claim.closed_at = func.now()
     claim.closed_by_id = actor.id
@@ -648,6 +650,9 @@ def expire_due_claims(db: Session) -> list[int]:
             .where(Claim.state == "active", Claim.expires_at <= func.now())
             .values(
                 state="expired",
+                completion_requested_at=None,
+                completion_request_reason=None,
+                completion_request_url=None,
                 closed_at=func.now(),
                 closed_by_id=None,
                 close_reason="Not renewed before its expiry date.",

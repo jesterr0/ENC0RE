@@ -23,6 +23,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - Compose publishes the web port on loopback by default. Existing deployments using a host reverse proxy should set `ENC0RE_PORT=127.0.0.1:8080` in their `.env`.
 - Static guides serve files only from the configured guide directory. The docs verification job runs with read-only permissions. Bundled catalog initialization safely quotes the reader password and database identifiers.
 - Routing error page.
+- Controls for members to requets claim completion by admins (or managers if enabled).
 
 ### Changed
 

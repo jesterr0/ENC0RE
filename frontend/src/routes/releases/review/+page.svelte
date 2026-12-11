@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { isStaff } from '#lib/permissions.ts';
+	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// Operator review: sightings the matcher could not settle on its own.
 	import {
 		api,
+		type ClaimCompletionRequest,
 		type ReleaseSource,
 		type Sighting,
 		type SightingPage,
@@ -37,6 +38,15 @@
 	let query = $state('');
 	let pageNumber = $state(1);
 	let result = $state<SightingPage | null>(null);
+	let managerCanComplete = $state(false);
+	const canComplete = $derived(isAdmin(session.info?.user?.role) || managerCanComplete);
+	let completionRequests = $state<ClaimCompletionRequest[] | null>(null);
+	let requestError = $state<string | null>(null);
+	let requestNotice = $state<string | null>(null);
+	let decisionOpen = $state(false);
+	let decision = $state<{ item: ClaimCompletionRequest; kind: 'approve' | 'decline' } | null>(null);
+	let decisionError = $state<string | null>(null);
+	let decisionBusy = $state(false);
 	let sources = $state<ReleaseSource[]>([]);
 	let error = $state<string | null>(null);
 	let notice = $state<string | null>(null);
@@ -70,6 +80,49 @@
 		api.sources().then((s) => (sources = s)).catch(() => {});
 	});
 
+	$effect(() => {
+		api.group().then((g) => (managerCanComplete = g.manual_completion_role === 'manager')).catch(() => {});
+	});
+
+	async function reloadCompletionRequests() {
+		requestError = null;
+		try {
+			completionRequests = await api.completionRequests();
+		} catch (e) {
+			requestError = (e as Error).message;
+		}
+	}
+
+	$effect(() => {
+		if (canComplete) reloadCompletionRequests();
+	});
+
+	function openDecision(item: ClaimCompletionRequest, kind: 'approve' | 'decline') {
+		decision = { item, kind };
+		decisionError = null;
+		decisionOpen = true;
+	}
+
+	async function submitDecision(event: SubmitEvent) {
+		event.preventDefault();
+		if (!decision || decisionBusy) return;
+		const { item, kind } = decision;
+		const form = new FormData(event.currentTarget as HTMLFormElement);
+		decisionBusy = true;
+		decisionError = requestNotice = null;
+		try {
+			await api.reviewCompletionRequest(item, kind, String(form.get('reason') ?? '').trim());
+			requestNotice = kind === 'approve' ? `Claim on ${item.title} completed.` : 'Completion request declined.';
+			decisionOpen = false;
+			await Promise.all([reloadCompletionRequests(), reload()]);
+		} catch (e) {
+			decisionError = (e as Error).message;
+			await reloadCompletionRequests();
+		} finally {
+			decisionBusy = false;
+		}
+	}
+
 	function filter(event: SubmitEvent) {
 		event.preventDefault();
 		pageNumber = 1;
@@ -87,7 +140,7 @@
 		try {
 			await fn();
 			notice = message;
-			await reload();
+			await Promise.all([reload(), canComplete ? reloadCompletionRequests() : null]);
 		} catch (e) {
 			error = (e as Error).message;
 		}
@@ -159,6 +212,37 @@
 	{#if !isStaff(session.info?.user?.role)}
 		<p class="error">Staff only.</p>
 	{:else}
+		{#if canComplete}
+			<section class="stack" aria-labelledby="completion-requests-heading">
+				<h2 id="completion-requests-heading">Claim completion requests</h2>
+				{#if requestError}<p class="error" role="alert">{requestError}</p>{/if}
+				{#if requestNotice}<p class="ok" role="status">{requestNotice}</p>{/if}
+				{#if completionRequests?.length}
+					{#if completionRequests.length === 50}<p class="muted">Showing the oldest 50 pending requests.</p>{/if}
+					<ul class="list">
+						{#each completionRequests as item (item.claim_id)}
+							<li class="card stack">
+								<p>
+									<strong>{item.title}</strong>
+									· {item.season_number === null ? 'Movie' : `Season ${item.season_number}`}
+									· {item.variant_label} · <MemberName name={item.member} />
+								</p>
+								<p class="request-reason">{item.reason}</p>
+								{#if item.release_url}
+									<p><a href={item.release_url} target="_blank" rel="noreferrer">Open release link</a></p>
+								{/if}
+								<div class="actions">
+									<button type="button" onclick={() => openDecision(item, 'approve')}>Approve…</button>
+									<button type="button" class="secondary" onclick={() => openDecision(item, 'decline')}>Decline…</button>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				{:else if !requestError}
+					<p class="muted">{completionRequests ? 'No pending completion requests.' : 'Loading requests…'}</p>
+				{/if}
+			</section>
+		{/if}
 		<form class="filters" onsubmit={filter} role="search" aria-label="Filter sightings">
 			<div class="field">
 				<label for="status">Show</label>
@@ -242,7 +326,7 @@
 								<button onclick={() => confirm(s)}>
 									{s.claim?.state === 'active' ? 'Confirm and complete claim' : 'Confirm release'}
 								</button>
-							{:else if s.claim?.state === 'active' && s.reason !== 'completed'}
+							{:else if canComplete && s.claim?.state === 'active' && s.reason !== 'completed'}
 								<button onclick={() => openAction('complete', s)}>Complete claim…</button>
 							{/if}
 							{#if s.reason !== 'completed' && s.status !== 'pending' && !s.withdrawn_at}
@@ -301,8 +385,34 @@
 	{/if}
 </Modal>
 
+<Modal bind:open={decisionOpen} dismissable={false} onclosed={() => (decision = null)}
+	title={decision?.kind === 'approve' ? 'Approve completion?' : 'Decline completion request?'}>
+	{#if decision}
+		<form class="stack" onsubmit={submitDecision}>
+			<p><strong>{decision.item.title}</strong> · {decision.item.variant_label} · <MemberName name={decision.item.member} /></p>
+			{#if decision.kind === 'approve'}
+				<p>Approving marks this claim complete and records the member’s reason in claim history.</p>
+			{:else}
+				<div class="field">
+					<label for="decline-reason">Reason (sent to the member)</label>
+					<textarea id="decline-reason" name="reason" maxlength="500" rows="3" required></textarea>
+				</div>
+			{/if}
+			{#if decisionError}<p class="error" role="alert">{decisionError}</p>{/if}
+			<div class="actions">
+				<button type="button" class="secondary" data-autofocus disabled={decisionBusy} onclick={() => (decisionOpen = false)}>Cancel</button>
+				<button type="submit" disabled={decisionBusy}>{decision.kind === 'approve' ? 'Approve and complete' : 'Decline request'}</button>
+			</div>
+		</form>
+	{/if}
+</Modal>
+
 <style>
 	@layer components {
+		.request-reason {
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
 		main {
 			display: grid;
 			gap: 1rem;

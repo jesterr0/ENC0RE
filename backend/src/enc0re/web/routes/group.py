@@ -54,6 +54,7 @@ class ProfileOut(BaseModel):
     qualifier_presets: list[QualifierDef] = QUALIFIER_PRESETS
 
 
+ManualCompletionRole = Literal["manager", "admin"]
 ReleaseRule = Literal["warn", "block"]
 TwoFactorLevel = Literal["off", "managers", "everyone"]
 # Header links a manager can hide from members (enc0re.settings.NAV_ITEMS).
@@ -81,6 +82,7 @@ class GroupOut(BaseModel):
     reminder_days: int
     group_tags: list[str]
     tolerance_hours: float
+    manual_completion_role: ManualCompletionRole
     catalog_refresh_hours: int
     # Who must use two-factor login (docs/scope/two-factor.md).
     require_two_factor: TwoFactorLevel
@@ -104,6 +106,7 @@ class GroupPatch(BaseModel):
         default=None, max_length=32
     )
     tolerance_hours: float | None = Field(default=None, ge=0, le=168)
+    manual_completion_role: ManualCompletionRole | None = None
     catalog_refresh_hours: int | None = Field(default=None, ge=1, le=168)
     require_two_factor: TwoFactorLevel | None = None
     nav_hidden: list[NavItem] | None = None
@@ -153,6 +156,7 @@ def _group_out(db: Db) -> GroupOut:
         reminder_days=get_setting(db, "claims.reminder_days"),
         group_tags=get_setting(db, "matching.group_tags"),
         tolerance_hours=get_setting(db, "matching.tolerance_hours"),
+        manual_completion_role=get_setting(db, "claims.manual_completion_role"),
         catalog_refresh_hours=get_setting(db, "catalog.refresh_interval_hours"),
         require_two_factor=totp.required_level(db),
         nav_hidden=nav_hidden(db),
@@ -219,6 +223,7 @@ GROUP_SETTING_KEYS = (
     "claims.existing_release_rule",
     "claims.lifetime_days",
     "claims.reminder_days",
+    "claims.manual_completion_role",
     "matching.group_tags",
     "matching.tolerance_hours",
     "catalog.refresh_interval_hours",
@@ -245,6 +250,8 @@ def _apply_group(body: GroupPatch, db: Db, manager: Admin) -> None:
         set_setting(db, "claims.lifetime_days", body.lifetime_days, actor_id=manager.id)
     if body.reminder_days is not None:
         set_setting(db, "claims.reminder_days", body.reminder_days, actor_id=manager.id)
+    if body.manual_completion_role is not None:
+        set_setting(db, "claims.manual_completion_role", body.manual_completion_role, manager.id)
     if body.group_tags is not None:
         tags = sorted({t.strip() for t in body.group_tags if t.strip()}, key=str.lower)
         if tags != get_setting(db, "matching.group_tags"):

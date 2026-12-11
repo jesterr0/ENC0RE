@@ -8,8 +8,13 @@
 	import { isStaff } from '#lib/permissions.ts';
 	import { session } from '#lib/session.svelte.ts';
 
-	// Notices about a claim that is still active link to where it can be renewed.
-	const CLAIM_LINKS = new Set(['claims.expiring', 'claims.extended', 'claims.edited']);
+	// Notices about active claims link back to My claims.
+	const CLAIM_LINKS = new Set([
+		'claims.expiring',
+		'claims.extended',
+		'claims.edited',
+		'claims.completion_declined'
+	]);
 
 	const PAGE_SIZE = 25;
 	const pageNumber = $derived(

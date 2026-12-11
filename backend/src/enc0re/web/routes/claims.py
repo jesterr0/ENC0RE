@@ -5,7 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, HttpUrl
 from sqlalchemy import func, select, tuple_
 
 from enc0re import activity
@@ -16,6 +16,8 @@ from enc0re.claiming import (
     MAX_SEASON,
     ClaimError,
     Work,
+    _locked_claim,
+    _require_active,
     cancel_claim,
     check_work,
     create_claim,
@@ -169,6 +171,7 @@ class ClaimOut(BaseModel):
     closed_at: datetime | None
     close_reason: str | None
     completion: CompletionOut | None = None
+    completion_request_pending: bool = False
     # The owner's private notes: only in answers to the owner.
     notes: str | None = None
     # The title's TMDB poster (a season shows its series'), when the catalog has one.
@@ -205,6 +208,12 @@ def claims_out(db: Db, claims: list[Claim], viewer: User | None = None) -> list[
             closed_at=c.closed_at,
             close_reason=c.close_reason,
             completion=completions.get(c.id),
+            completion_request_pending=(
+                viewer is not None
+                and viewer.id == c.member_id
+                and c.state == "active"
+                and c.completion_requested_at is not None
+            ),
             notes=c.notes if viewer is not None and viewer.id == c.member_id else None,
             poster_path=posters.get((c.media_type, c.tmdb_id)),
         )
@@ -388,6 +397,28 @@ def cancel(claim_id: int, body: CancelIn, db: Db, user: CurrentUser) -> ClaimOut
         )
     db.commit()
     return claim_out(db, canceled, user)
+
+
+class CompletionRequestIn(BaseModel):
+    reason: str = Field(min_length=1, max_length=500)
+    release_url: HttpUrl | None = None
+
+
+@router.post("/claims/{claim_id}/completion-request", status_code=status.HTTP_204_NO_CONTENT)
+def request_completion(claim_id: int, body: CompletionRequestIn, db: Db, user: CurrentUser) -> None:
+    claim = _locked_claim(db, claim_id)
+    if claim.member_id != user.id:
+        raise ClaimError(403, "forbidden", "Only the claim's owner can request completion.")
+    _require_active(claim)
+    if claim.completion_requested_at is not None:
+        raise ClaimError(409, "completion_pending", "A completion request is already pending.")
+    reason = body.reason.strip()
+    if not reason:
+        raise ClaimError(422, "reason_required", "Give a reason for requesting completion.")
+    claim.completion_requested_at = datetime.now(UTC)
+    claim.completion_request_reason = reason
+    claim.completion_request_url = str(body.release_url) if body.release_url else None
+    db.commit()
 
 
 @router.post("/claims/{claim_id}/renew", response_model=ClaimOut)

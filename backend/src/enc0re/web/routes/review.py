@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import aliased
 
 from enc0re import activity
-from enc0re.claiming import ClaimError
+from enc0re.claiming import ClaimError, _locked_claim, _require_active, describe_claim, notify_owner
 from enc0re.events import CONSUMER_ERROR, DELIVERY_ERROR, enabled_names, retry_delivery
 from enc0re.matching.apply import process_sighting
 from enc0re.matching.complete import complete_claim
@@ -27,7 +27,9 @@ from enc0re.models import (
     Sighting,
     User,
 )
-from enc0re.web.deps import Db, Manager
+from enc0re.settings import get_setting
+from enc0re.variants import current_profile
+from enc0re.web.deps import Db, Manager, require_admin
 
 router = APIRouter(tags=["review"])
 
@@ -287,8 +289,14 @@ class CompleteIn(BaseModel):
     sighting_updated_at: AwareDatetime | None = None
 
 
+def _require_completion_permission(db: Db, manager: Manager) -> None:
+    if get_setting(db, "claims.manual_completion_role") == "admin":
+        require_admin(manager)
+
+
 @router.post("/claims/{claim_id}/complete")
 def complete_manually(claim_id: int, body: CompleteIn, db: Db, manager: Manager) -> dict:
+    _require_completion_permission(db, manager)
     reason = body.reason.strip()
     if not reason:
         raise ClaimError(422, "reason_required", "Give a reason for completing the claim.")
@@ -298,6 +306,20 @@ def complete_manually(claim_id: int, body: CompleteIn, db: Db, manager: Manager)
         _not_withdrawn(sighting)
         _require_sighting_revision(sighting, body.sighting_updated_at)
         release = db.get(Release, sighting.release_id) if sighting.release_id else None
+    claim = _complete_manually(db, manager, claim_id, reason, sighting=sighting, release=release)
+    db.commit()
+    return {"id": claim.id, "state": claim.state}
+
+
+def _complete_manually(
+    db: Db,
+    manager: User,
+    claim_id: int,
+    reason: str,
+    *,
+    sighting: Sighting | None = None,
+    release: Release | None = None,
+) -> Claim:
     claim = complete_claim(
         db,
         claim_id,
@@ -326,8 +348,88 @@ def complete_manually(claim_id: int, body: CompleteIn, db: Db, manager: Manager)
         sighting.match_detail = f"Completed by {manager.username}: {reason}"
         sighting.claim_id = claim.id
         sighting.matched_at = func.now()
+    return claim
+
+
+class CompletionRequestOut(BaseModel):
+    claim_id: int
+    title: str
+    season_number: int | None
+    variant_label: str
+    member: str
+    requested_at: datetime
+    reason: str
+    release_url: str | None
+
+
+@router.get("/completion-requests", response_model=list[CompletionRequestOut])
+def completion_requests(db: Db, manager: Manager) -> list[CompletionRequestOut]:
+    _require_completion_permission(db, manager)
+    profile = current_profile(db)
+    rows = db.execute(
+        select(Claim, User.username)
+        .join(User, User.id == Claim.member_id)
+        .where(Claim.state == "active", Claim.completion_requested_at.is_not(None))
+        .order_by(Claim.completion_requested_at, Claim.id)
+        .limit(50)
+    )
+    return [
+        CompletionRequestOut(
+            claim_id=claim.id,
+            title=claim.title_snapshot,
+            season_number=claim.season_number,
+            variant_label=profile.label_or_key(claim.variant_key),
+            member=member,
+            requested_at=claim.completion_requested_at,
+            reason=claim.completion_request_reason,
+            release_url=claim.completion_request_url,
+        )
+        for claim, member in rows
+    ]
+
+
+class CompletionDecisionIn(BaseModel):
+    requested_at: AwareDatetime
+    decision: Literal["approve", "decline"]
+    reason: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/claims/{claim_id}/completion-decision", status_code=status.HTTP_204_NO_CONTENT)
+def review_completion_request(
+    claim_id: int, body: CompletionDecisionIn, db: Db, manager: Manager
+) -> None:
+    _require_completion_permission(db, manager)
+    claim = _locked_claim(db, claim_id)
+    _require_active(claim)
+    request_reason = claim.completion_request_reason
+    if claim.completion_requested_at != body.requested_at or request_reason is None:
+        raise ClaimError(
+            409, "completion_request_changed", "This request has changed. Reload the queue."
+        )
+    if body.decision == "approve":
+        _complete_manually(db, manager, claim_id, request_reason)
+    else:
+        reason = (body.reason or "").strip()
+        if not reason:
+            raise ClaimError(422, "reason_required", "Give a reason for declining the request.")
+        activity.record(
+            db,
+            manager,
+            "claim.completion_declined",
+            activity.claim_target(claim),
+            reason=reason,
+            **activity.claim_details(db, claim),
+        )
+        notify_owner(
+            db,
+            claim,
+            manager,
+            kind="completion_declined",
+            title="Completion request declined",
+            message=f"Your request to complete {describe_claim(db, claim)} was declined. Reason: {reason}",
+        )
+        claim.clear_completion_request()
     db.commit()
-    return {"id": claim.id, "state": claim.state}
 
 
 # ---------------------------------------------------------------- deliveries

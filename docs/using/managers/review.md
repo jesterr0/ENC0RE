@@ -23,6 +23,12 @@ What lands in review, and why:
 
 The reason codes are what the queue and the API show; the full pipeline is [explained in concepts](../concepts.md#sightings-releases-and-matching) and the [release source contract](../../reference/contracts/release-source.md).
 
+## Claim completion requests
+
+Members can request completion for their own active claims. Under **Claim completion requests**, review the member’s reason and optional release link. **Approve** completes the claim and records you as the actor. **Decline** sends your reason to the member’s Inbox and leaves the claim active.
+
+Managers and administrators can decide requests by default. Administrators can restrict manual completion and request review to administrators in **Settings → Releases**.
+
 ## Unmatched requests
 
 **Releases → Unmatched requests** (`/releases/requests`) holds tracker requests ([Requests module](../modules/requests.md)) the matcher couldn't place: no usable ID, an unknown season, a scope the group doesn't claim, a variant the profile doesn't have. Managers **set the title/season** or **dismiss** each one. A dismissed request comes back if the tracker changes it.

@@ -10,7 +10,7 @@
 	import MemberName from '#lib/MemberName.svelte';
 	import ClaimPoster from '#lib/ClaimPoster.svelte';
 
-	type Action = { kind: 'release' | 'extend'; claim: ClaimInfo };
+	type Action = { kind: 'release' | 'extend' | 'request'; claim: ClaimInfo };
 
 	const isManager = $derived(isStaff(session.info?.user?.role));
 	let view = $state<'mine' | 'all'>('mine');
@@ -19,6 +19,7 @@
 	let notice = $state<string | null>(null);
 	let action = $state<Action | null>(null);
 	let actionError = $state<string | null>(null);
+	let actionBusy = $state(false);
 	let dialogOpen = $state(false);
 	let claimDialog: ClaimDialog;
 	let deleteDialog: ClaimDeleteDialog;
@@ -60,16 +61,26 @@
 
 	async function submitAction(event: SubmitEvent) {
 		event.preventDefault();
-		if (!action) return;
+		if (!action || actionBusy) return;
+		actionBusy = true;
+		actionError = null;
 		const form = new FormData(event.currentTarget as HTMLFormElement);
 		const reason = String(form.get('reason') ?? '');
 		try {
 			if (action.kind === 'release') await api.cancelClaim(action.claim.id, reason);
-			else await api.extendClaim(action.claim.id, Number(form.get('days')), reason);
+			else if (action.kind === 'extend') {
+				await api.extendClaim(action.claim.id, Number(form.get('days')), reason);
+			} else {
+				const url = String(form.get('release_url') ?? '').trim();
+				await api.requestClaimCompletion(action.claim.id, reason.trim(), url || null);
+				notice = `Completion requested for ${action.claim.title}.`;
+			}
 			dialogOpen = false;
 			await reload();
 		} catch (e) {
 			actionError = (e as Error).message;
+		} finally {
+			actionBusy = false;
 		}
 	}
 
@@ -127,6 +138,13 @@
 						</div>
 					</div>
 					<div class="actions">
+						{#if view === 'mine'}
+							{#if c.completion_request_pending}
+								<span class="muted">Completion pending review</span>
+							{:else}
+								<button type="button" class="secondary" onclick={() => ask('request', c)}>Request completion…</button>
+							{/if}
+						{/if}
 						{#if view === 'mine' && c.expires_at}
 							<button type="button" onclick={() => renew(c)}>Renew</button>
 						{/if}
@@ -147,7 +165,7 @@
 <ClaimDeleteDialog bind:this={deleteDialog} ondeleted={reload} />
 
 <Modal bind:open={dialogOpen} dismissable={false} onclosed={() => (action = null)}
-	title={action?.kind === 'extend' ? 'Extend this claim?' : 'Release this claim?'}>
+	title={action?.kind === 'request' ? 'Request claim completion' : action?.kind === 'extend' ? 'Extend this claim?' : 'Release this claim?'}>
 	{#if action}
 		<p>
 			<strong>{action.claim.title}</strong> · {scope(action.claim)} · {action.claim.variant_label}
@@ -165,7 +183,17 @@
 						value="7" required />
 				</div>
 			{/if}
-			{#if action.kind === 'extend' || !ownClaim}
+			{#if action.kind === 'request'}
+				<p class="muted">Your claim stays active during review. If approved, the reason appears in claim history.</p>
+				<div class="field">
+					<label for="completion-reason">Reason for completion</label>
+					<textarea id="completion-reason" name="reason" rows="3" maxlength="500" required></textarea>
+				</div>
+				<div class="field">
+					<label for="completion-url">Release link (optional)</label>
+					<input id="completion-url" name="release_url" type="url" maxlength="2083" />
+				</div>
+			{:else if action.kind === 'extend' || !ownClaim}
 				<div class="field">
 					<label for="action-reason">Reason (recorded in the claim's history)</label>
 					<input id="action-reason" name="reason" maxlength="500" required autocomplete="off" />
@@ -174,8 +202,12 @@
 			{#if actionError}<p class="error" role="alert">{actionError}</p>{/if}
 			<div class="row-end">
 				<!-- Initial focus on the safe action of a destructive confirm. -->
-				<button type="button" class="secondary" data-autofocus onclick={() => (dialogOpen = false)}>Keep</button>
-				<button type="submit">{action.kind === 'extend' ? 'Extend' : 'Release'}</button>
+				<button type="button" class="secondary" data-autofocus disabled={actionBusy} onclick={() => (dialogOpen = false)}>
+					{action.kind === 'request' ? 'Cancel' : 'Keep'}
+				</button>
+				<button type="submit" disabled={actionBusy}>
+					{action.kind === 'request' ? 'Send request' : action.kind === 'extend' ? 'Extend' : 'Release'}
+				</button>
 			</div>
 		</form>
 	{/if}
@@ -214,6 +246,10 @@
 			display: flex;
 			gap: 0.5rem;
 			justify-content: end;
+		}
+		.actions {
+			flex-wrap: wrap;
+			align-items: center;
 		}
 		.notes {
 			margin: 0.25rem 0 0;

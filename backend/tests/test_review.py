@@ -16,6 +16,7 @@ from enc0re.models import (
     Claim,
     ClaimEvent,
     Consumer,
+    InboxNotice,
     OutboxDelivery,
     OutboxEvent,
     Sighting,
@@ -324,6 +325,125 @@ def test_manual_completion_without_a_sighting(client, db, setup):
     body = client.get(f"/api/claims/{setup['claim']}").json()
     assert body["completion"]["mode"] == "manual" and body["completion"]["release_name"] is None
     assert body["close_reason"] == "Posted by hand"
+
+
+@pytest.mark.parametrize("admin_only", [False, True])
+def test_manual_completion_permission(client, db, setup, admin_only):
+    make_user(db, "staff", role="manager")
+    assert client.get("/api/group").json()["manual_completion_role"] == "manager"
+    if admin_only:
+        response = client.patch("/api/group", json={"manual_completion_role": "admin"})
+        assert response.status_code == 200
+        assert response.json()["manual_completion_role"] == "admin"
+
+    client.cookies.clear()
+    login(client, "staff")
+    assert client.patch("/api/group", json={"manual_completion_role": "manager"}).status_code == 403
+    path = f"/api/claims/{setup['claim']}/complete"
+    response = client.post(path, json={"reason": "Checked the upload log"})
+    if admin_only:
+        assert response.status_code == 403
+        assert claim_state(db, setup["claim"]) == "active"
+        client.cookies.clear()
+        login(client, "boss")
+        response = client.post(path, json={"reason": "Checked the upload log"})
+    assert response.status_code == 200, response.text
+    assert claim_state(db, setup["claim"]) == "completed"
+
+
+def test_member_requests_completion_and_manager_approves(client, db, setup):
+    make_user(db, "staff", role="manager")
+    cid = setup["claim"]
+    path = f"/api/claims/{cid}/completion-request"
+    decision = f"/api/claims/{cid}/completion-decision"
+    assert client.post(path, json={"reason": "Another member's claim"}).status_code == 403
+
+    client.cookies.clear()
+    login(client, "ann")
+    body = {"reason": "Uploaded the season pack", "release_url": "https://tracker.example/42"}
+    assert client.post(path, json={**body, "release_url": "javascript:alert(1)"}).status_code == 422
+    assert client.post(path, json={**body, "reason": "  "}).status_code == 422
+    assert client.post(path, json=body).status_code == 204
+    assert client.post(path, json=body).status_code == 409
+    assert client.get("/api/me/claims").json()[0]["completion_request_pending"] is True
+    assert claim_state(db, cid) == "active"
+    assert count(db, OutboxEvent) == 0
+    assert client.get("/api/completion-requests").status_code == 403
+
+    client.cookies.clear()
+    login(client, "staff")
+    (item,) = client.get("/api/completion-requests").json()
+    assert item["claim_id"] == cid and item["member"] == "ann"
+    assert item["reason"] == body["reason"] and item["release_url"] == body["release_url"]
+    approval = {"decision": "approve", "requested_at": item["requested_at"]}
+
+    client.cookies.clear()
+    login(client, "ann")
+    assert client.post(decision, json=approval).status_code == 403
+    client.cookies.clear()
+    login(client, "staff")
+    assert client.post(decision, json=approval).status_code == 204
+    assert client.post(decision, json=approval).status_code == 409
+    assert client.get("/api/completion-requests").json() == []
+    assert claim_state(db, cid) == "completed"
+    claim = db.get(Claim, cid)
+    assert claim.completion_mode == "manual" and claim.close_reason == body["reason"]
+    assert claim.completion_requested_at is None
+    assert count(db, OutboxEvent) == 1
+
+
+def test_admin_only_can_decline_and_stale_decisions_are_rejected(client, db, setup):
+    make_user(db, "staff", role="manager")
+    assert client.patch("/api/group", json={"manual_completion_role": "admin"}).status_code == 200
+    cid = setup["claim"]
+    path = f"/api/claims/{cid}/completion-request"
+    decision = f"/api/claims/{cid}/completion-decision"
+    client.cookies.clear()
+    login(client, "ann")
+    assert client.post(path, json={"reason": "Uploaded"}).status_code == 204
+
+    client.cookies.clear()
+    login(client, "boss")
+    (item,) = client.get("/api/completion-requests").json()
+    rejection = {
+        "decision": "decline",
+        "requested_at": item["requested_at"],
+        "reason": "Please provide the release link.",
+    }
+    client.cookies.clear()
+    login(client, "staff")
+    assert client.get("/api/completion-requests").status_code == 403
+    assert client.post(decision, json=rejection).status_code == 403
+    assert client.post(decision, json={**rejection, "decision": "approve"}).status_code == 403
+
+    client.cookies.clear()
+    login(client, "boss")
+    assert client.post(decision, json={**rejection, "reason": " "}).status_code == 422
+    assert client.post(decision, json=rejection).status_code == 204
+    assert claim_state(db, cid) == "active"
+    notice = db.scalar(select(InboxNotice).where(InboxNotice.kind == "claims.completion_declined"))
+    assert rejection["reason"] in notice.message
+    assert count(db, OutboxEvent) == 0
+
+    client.cookies.clear()
+    login(client, "ann")
+    assert client.get("/api/me/claims").json()[0]["completion_request_pending"] is False
+    assert (
+        client.post(
+            path, json={"reason": "Uploaded", "release_url": "https://tracker.example/42"}
+        ).status_code
+        == 204
+    )
+    client.cookies.clear()
+    login(client, "boss")
+    assert client.post(decision, json={**rejection, "decision": "approve"}).status_code == 409
+    (new_item,) = client.get("/api/completion-requests").json()
+    assert (
+        client.post(
+            decision, json={"decision": "approve", "requested_at": new_item["requested_at"]}
+        ).status_code
+        == 204
+    )
 
 
 def test_changing_group_tags_rematches(client, db, setup):

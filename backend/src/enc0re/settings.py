@@ -16,6 +16,7 @@ DEFAULTS: dict[str, Any] = {
     "group.name": "",
     # Claimable scopes. Variants live in versioned profiles (enc0re.variants).
     "claims.scopes": ["movie", "season"],
+    "claims.manual_completion_role": "manager",
     # Active claims per member; None means no limit (the default, owner 2026-12-02).
     "claims.active_limit": None,
     # When a release of the variant already exists: "warn" (confirm to claim) or "block".

@@ -3,7 +3,7 @@
 	// TMDB-Service's catalog.
 	import { tick } from 'svelte';
 	import Hint from '#lib/components/Hint.svelte';
-	import { api, type CatalogStatus, type Group } from '#lib/api.ts';
+	import { api, type CatalogStatus, type Group, type ManualCompletionRole } from '#lib/api.ts';
 	import { Feedback } from '#lib/feedback.svelte.ts';
 	import FeedbackLine from '#lib/FeedbackLine.svelte';
 	import { ago, dateTime } from '#lib/format.ts';
@@ -15,6 +15,7 @@
 
 	// Matching
 	let groupTags = $state('');
+	let manualCompletionRole = $state<ManualCompletionRole>('manager');
 	let tolerance = $state<number | null | undefined>(0);
 
 	// Catalog copy from TMDB-Service
@@ -24,6 +25,7 @@
 
 	function load(g: Group) {
 		group = g;
+		manualCompletionRole = g.manual_completion_role;
 		groupTags = g.group_tags.join(', ');
 		tolerance = g.tolerance_hours;
 		refreshHours = g.catalog_refresh_hours;
@@ -62,6 +64,14 @@
 				),
 			'Matching settings saved. Sightings in review are matched again.'
 		);
+	}
+
+	function saveManualCompletion(event: SubmitEvent) {
+		event.preventDefault();
+		run(async () => {
+			group = await api.updateGroup({ manual_completion_role: manualCompletionRole });
+			manualCompletionRole = group.manual_completion_role;
+		}, 'Manual completion permission saved.');
 	}
 
 	function saveCatalog(event: SubmitEvent) {
@@ -108,6 +118,22 @@
 			</div>
 			<div><button type="submit">Save</button></div>
 			<FeedbackLine {feedback} at="matching" />
+		</form>
+
+		<form class="card stack" onsubmit={saveManualCompletion} aria-labelledby="manual-completion-heading" data-feedback="manual-completion">
+			<h2 id="manual-completion-heading">Manual claim completion</h2>
+			<div class="field">
+				<label for="manual-completion-role">Who can manually complete claims?</label>
+				<select id="manual-completion-role" bind:value={manualCompletionRole} aria-describedby="manual-completion-hint">
+					<option value="manager">Managers and administrators</option>
+					<option value="admin">Administrators only</option>
+				</select>
+				<small id="manual-completion-hint" class="muted">
+					This applies to manual completions and member completion requests in Releases → Review.
+				</small>
+			</div>
+			<div><button type="submit">Save</button></div>
+			<FeedbackLine {feedback} at="manual-completion" />
 		</form>
 
 		<form class="card stack" onsubmit={saveCatalog} aria-labelledby="catalog-heading" data-feedback="catalog">

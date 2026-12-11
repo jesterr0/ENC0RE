@@ -749,6 +749,8 @@ export interface ProfileVariant {
 
 export type Scope = 'movie' | 'season';
 
+export type ManualCompletionRole = 'manager' | 'admin';
+
 export interface Group {
 	name: string;
 	scopes: Scope[];
@@ -758,6 +760,7 @@ export interface Group {
 	reminder_days: number;
 	group_tags: string[];
 	tolerance_hours: number;
+	manual_completion_role: ManualCompletionRole;
 	catalog_refresh_hours: number;
 	require_two_factor: TwoFactorLevel;
 	nav_hidden: NavItem[];
@@ -1071,6 +1074,17 @@ export interface Eligibility {
 	requested_on: { source: string; url: string | null; reward_amount: number | null; reward_unit: string | null }[];
 }
 
+export interface ClaimCompletionRequest {
+	claim_id: number;
+	title: string;
+	season_number: number | null;
+	variant_label: string;
+	member: string;
+	requested_at: string;
+	reason: string;
+	release_url: string | null;
+}
+
 export interface ClaimInfo extends WorkRef {
 	id: number;
 	member: string;
@@ -1084,6 +1098,7 @@ export interface ClaimInfo extends WorkRef {
 	closed_at: string | null;
 	close_reason: string | null;
 	completion: Completion | null;
+	completion_request_pending: boolean;
 	/** The owner's private notes; null for everyone else. */
 	notes: string | null;
 	/** The title's TMDB poster (a season's is its series'), when the catalog has one. */
@@ -1657,6 +1672,7 @@ export const api = {
 		reminder_days?: number;
 		group_tags?: string[];
 		tolerance_hours?: number;
+		manual_completion_role?: ManualCompletionRole;
 		catalog_refresh_hours?: number;
 		require_two_factor?: TwoFactorLevel;
 		nav_hidden?: NavItem[];
@@ -1767,6 +1783,8 @@ export const api = {
 	appearance: () => request<AppearanceSettings>('GET', '/account/appearance'),
 	updateAppearance: (patch: Partial<Pick<AppearanceSettings, 'theme_id' | 'color_scheme' | 'custom_css' | 'seasonal_effects' | 'time_zone' | 'date_format'>>) =>
 		request<AppearanceSettings>('PATCH', '/account/appearance', patch),
+	requestClaimCompletion: (id: number, reason: string, release_url: string | null) =>
+		request<void>('POST', `/claims/${id}/completion-request`, { reason, release_url }),
 	myClaims: () => request<ClaimInfo[]>('GET', '/me/claims'),
 	activeClaims: () => request<ClaimInfo[]>('GET', '/claims/active'),
 	renewClaim: (id: number) => request<ClaimInfo>('POST', `/claims/${id}/renew`),
@@ -1802,6 +1820,13 @@ export const api = {
 	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),
 	confirmSighting: (id: number, updated_at: string) =>
 		request<Sighting>('POST', `/sightings/${id}/confirm`, { updated_at }),
+	completionRequests: () => request<ClaimCompletionRequest[]>('GET', '/completion-requests'),
+	reviewCompletionRequest: (item: ClaimCompletionRequest, decision: 'approve' | 'decline', reason: string) =>
+		request<void>('POST', `/claims/${item.claim_id}/completion-decision`, {
+			requested_at: item.requested_at,
+			decision,
+			reason: reason || null
+		}),
 	completeClaim: (id: number, reason: string, sighting: Sighting | null) =>
 		request<{ id: number; state: string }>('POST', `/claims/${id}/complete`, {
 			reason,

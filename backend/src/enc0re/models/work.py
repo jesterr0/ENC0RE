@@ -66,8 +66,16 @@ class Claim(Base):
     completed_sighting_id: Mapped[int | None] = mapped_column(
         ForeignKey("sighting.id", ondelete="SET NULL", use_alter=True)
     )
+    completion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    completion_request_reason: Mapped[str | None] = mapped_column(Text)
+    completion_request_url: Mapped[str | None] = mapped_column(Text)
     # The owner's private notes; nobody else reads them, managers included.
     notes: Mapped[str | None] = mapped_column(Text)
+
+    def clear_completion_request(self) -> None:
+        self.completion_requested_at = None
+        self.completion_request_reason = None
+        self.completion_request_url = None
 
     __table_args__ = (
         CheckConstraint("state IN ('active', 'completed', 'canceled', 'expired')", name="state"),

@@ -83,6 +83,7 @@ def complete_claim(
         != (release.media_type, release.tmdb_id, release.season_number, release.variant_key)
     ):
         return None
+    claim.clear_completion_request()
     claim.state = "completed"
     claim.closed_at = func.now()
     claim.closed_by_id = actor.id if actor else None

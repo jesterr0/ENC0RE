@@ -9,9 +9,12 @@ Everything about the claims you hold: **My claims** (`/claims`), your notices, a
 | Action | What it does |
 | --- | --- |
 | **Renew** | Extends the expiry, so the claim stays yours. |
+| **Request completion** | Sends a reason and optional release link to staff for review. |
 | **Edit** | Changes the season, variant or your private notes. |
 | **Release** | Cancels the claim with a reason. It stays in your history, and the unit becomes claimable by others. |
 | **Delete** | Removes the claim record. (Completed claims can't be deleted by their owner — an Admin can.) |
+
+Your claim stays active while staff review your request. If approved, the reason appears in claim history. If declined, the reason arrives in your Inbox and you can submit a new request.
 
 Claims that expire soon are highlighted, and a banner warns you when any are close.
 
