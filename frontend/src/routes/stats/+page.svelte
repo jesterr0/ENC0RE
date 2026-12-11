@@ -114,11 +114,12 @@
 		const plotW = Math.max(1, chartWidth - PAD.left - PAD.right);
 		const plotH = HEIGHT - PAD.top - PAD.bottom;
 		const band = months.length ? plotW / months.length : plotW;
-		const bar = Math.max(2, Math.min(BAR_MAX, (band * 0.7 - GAP) / 2));
+		const gap = Math.min(GAP, band * 0.15);
+		const bar = Math.min(BAR_MAX, (band * 0.7 - gap) / 2);
 		const y = (v: number) => PAD.top + plotH - (v / top) * plotH;
-		// Label every month when they fit, else every nth (always January).
-		const every = Math.max(1, Math.ceil(40 / band));
-		return { months, yTicks, plotW, plotH, band, bar, y, every };
+		// Reserve room for month and year labels without collisions on narrow plots.
+		const every = Math.max(1, Math.ceil(54 / band));
+		return { months, yTicks, plotW, plotH, band, bar, gap, y, every };
 	});
 
 	/** A column from the baseline with a 4px rounded top; flat when tiny. */
@@ -137,6 +138,19 @@
 	// ---------------------------------------------------------------- members
 
 	type SortKey = 'member' | 'completions' | 'movies' | 'seasons' | 'episodes' | 'last' | 'points' | 'points_all_time';
+	const sortOptions: { value: SortKey; label: string }[] = [
+		{ value: 'completions', label: 'Completions' },
+		{ value: 'member', label: 'Member' },
+		{ value: 'movies', label: 'Movies' },
+		{ value: 'seasons', label: 'Seasons' },
+		{ value: 'episodes', label: 'Episodes' },
+		{ value: 'last', label: 'Last completion' },
+		{ value: 'points', label: 'Points in range' },
+		{ value: 'points_all_time', label: 'Points all time' }
+	];
+	const memberSortOptions = $derived(result?.points
+		? sortOptions
+		: sortOptions.filter(({ value }) => value !== 'points' && value !== 'points_all_time'));
 	let sortKey = $state<SortKey>('completions');
 	let sortDesc = $state(true);
 
@@ -182,11 +196,16 @@
 </script>
 
 {#snippet sortHeader(key: SortKey, label: string, numeric = true)}
-	<th scope="col" aria-sort={ariaSort(key)} class:num={numeric}>
+	<th role="columnheader" scope="col" aria-sort={ariaSort(key)} class:num={numeric}>
 		<button type="button" class="sort" onclick={() => sortBy(key)}
 			>{label}{#if sortKey === key}<span aria-hidden="true">{sortDesc ? ' ↓' : ' ↑'}</span>{/if}</button
 		>
+		<span class="mobile-sort-label">{label}</span>
 	</th>
+{/snippet}
+
+{#snippet metric(label: string, value: string)}
+	<td role="cell" class="num"><span class="metric-label" aria-hidden="true">{label}</span>{value}</td>
 {/snippet}
 
 <main>
@@ -194,7 +213,7 @@
 		<h1>Stats</h1>
 		<div class="field range">
 			<label for="range">Range</label>
-			<Select id="range" value={range} onchange={pick} {options} />
+			<Select class="w-full" id="range" value={range} onchange={pick} {options} />
 		</div>
 	</div>
 
@@ -212,13 +231,13 @@
 				<div class="tile">
 					<dt>Completions</dt>
 					<dd>{n(t.movies + t.seasons)}</dd>
-					<p class="muted small">{plural(t.movies, 'movie')}, {plural(t.seasons, 'season')}</p>
+					<dd class="muted small">{plural(t.movies, 'movie')}, {plural(t.seasons, 'season')}</dd>
 				</div>
 				<div class="tile"><dt>Episodes</dt><dd>{n(t.episodes)}</dd></div>
 				<div class="tile">
 					<dt>Members who completed</dt>
 					<dd>{n(t.members_completed)}</dd>
-					<p class="muted small">of {n(t.active_members)} active now</p>
+					<dd class="muted small">of {n(t.active_members)} active now</dd>
 				</div>
 				<div class="tile"><dt>Active claims now</dt><dd>{n(t.active_claims)}</dd></div>
 			</dl>
@@ -239,13 +258,13 @@
 					{/each}
 					{#each chart.months as m, i (m.month)}
 						{@const x0 = PAD.left + i * chart.band}
-						{@const left = x0 + (chart.band - (chart.bar * 2 + GAP)) / 2}
+						{@const left = x0 + (chart.band - (chart.bar * 2 + chart.gap)) / 2}
 						{#if hover === i}<rect class="band" x={x0} y={PAD.top} width={chart.band} height={chart.plotH} />{/if}
 						<path class="bar releases" d={column(left, m.releases)} />
-						<path class="bar completions" d={column(left + chart.bar + GAP, completions(m))} />
-						{#if i % chart.every === 0 || m.month.endsWith('-01')}
+						<path class="bar completions" d={column(left + chart.bar + chart.gap, completions(m))} />
+						{#if i % chart.every === 0}
 							<text class="axis" x={x0 + chart.band / 2} y={HEIGHT - PAD.bottom + 16} text-anchor="middle"
-								>{m.month.endsWith('-01') || i === 0 ? `${monthName(m.month)} ’${m.month.slice(2, 4)}` : monthName(m.month)}</text
+								>{chart.months.length > 12 || m.month.endsWith('-01') || i === 0 ? `${monthName(m.month)} ’${m.month.slice(2, 4)}` : monthName(m.month)}</text
 							>
 						{/if}
 						<!-- A mouse or pen hovers. A finger taps: pointerleave fires the moment it lifts, which
@@ -262,7 +281,7 @@
 				{#if hover !== null && chart.months[hover]}
 					{@const m = chart.months[hover]}
 					{@const cx = PAD.left + (hover + 0.5) * chart.band}
-					<div class="tooltip" role="status" style:left="{cx}px" class:flip={cx > chartWidth * 0.7}>
+					<div class="tooltip" role="status" style:--tooltip-x="{cx}px" class:flip={cx > chartWidth * 0.7}>
 						<strong>{monthName(m.month, 'long')}</strong>
 						<span><span class="swatch releases" aria-hidden="true"></span>Releases {n(m.releases)}</span>
 						<span><span class="swatch completions" aria-hidden="true"></span>Completions {n(completions(m))}</span>
@@ -271,29 +290,34 @@
 				{/if}
 			</div>
 			<details>
-				<summary>Table</summary>
+				<summary>Monthly figures</summary>
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 				<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="months-heading">
-					<table>
-						<thead>
-							<tr>
-								<th scope="col">Month</th>
-								<th scope="col" class="num">Releases</th>
-								<th scope="col" class="num">Completions</th>
-								<th scope="col" class="num">Movies</th>
-								<th scope="col" class="num">Seasons</th>
-								<th scope="col" class="num">Episodes</th>
+					<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+					<table role="table">
+						<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+						<thead role="rowgroup">
+							<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+							<tr role="row">
+								<th role="columnheader" scope="col">Month</th>
+								<th role="columnheader" scope="col" class="num">Releases</th>
+								<th role="columnheader" scope="col" class="num">Completions</th>
+								<th role="columnheader" scope="col" class="num">Movies</th>
+								<th role="columnheader" scope="col" class="num">Seasons</th>
+								<th role="columnheader" scope="col" class="num">Episodes</th>
 							</tr>
 						</thead>
-						<tbody>
+						<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+						<tbody role="rowgroup">
 							{#each result.months as m (m.month)}
-								<tr>
-									<th scope="row">{monthName(m.month, 'long')}</th>
-									<td class="num">{n(m.releases)}</td>
-									<td class="num">{n(completions(m))}</td>
-									<td class="num">{n(m.movies)}</td>
-									<td class="num">{n(m.seasons)}</td>
-									<td class="num">{n(m.episodes)}</td>
+								<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+								<tr role="row">
+									<th role="rowheader" scope="row">{monthName(m.month, 'long')}</th>
+									{@render metric('Releases', n(m.releases))}
+									{@render metric('Completions', n(completions(m)))}
+									{@render metric('Movies', n(m.movies))}
+									{@render metric('Seasons', n(m.seasons))}
+									{@render metric('Episodes', n(m.episodes))}
 								</tr>
 							{/each}
 						</tbody>
@@ -304,11 +328,23 @@
 
 		<section aria-labelledby="members-heading">
 			<h2 id="members-heading">Per member</h2>
+			<div class="member-sort">
+				<label for="member-sort">Sort by</label>
+				<div class="sort-controls">
+					<Select class="w-full" id="member-sort" value={sortKey} onchange={sortBy} options={memberSortOptions} />
+					<button type="button" class="secondary" onclick={() => (sortDesc = !sortDesc)}>
+						{sortDesc ? 'Descending' : 'Ascending'}
+					</button>
+				</div>
+			</div>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="members-heading">
-				<table>
-					<thead>
-						<tr>
+				<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+				<table role="table">
+					<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+					<thead role="rowgroup">
+						<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+						<tr role="row">
 							{@render sortHeader('member', 'Member', false)}
 							{@render sortHeader('completions', 'Completions')}
 							{@render sortHeader('movies', 'Movies')}
@@ -321,22 +357,25 @@
 							{/if}
 						</tr>
 					</thead>
-					<tbody>
+					<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+					<tbody role="rowgroup">
 						{#each members as m (m.id)}
-							<tr class:inactive={!m.active}>
-								<th scope="row"><MemberName name={m.username} />{#if !m.active}{' '}<span class="muted small">(inactive)</span>{/if}</th>
-								<td class="num">{n(m.movies + m.seasons)}</td>
-								<td class="num">{n(m.movies)}</td>
-								<td class="num">{n(m.seasons)}</td>
-								<td class="num">{n(m.episodes)}</td>
-								<td>{#if m.last_completed_at}<Hint text={dateTime(m.last_completed_at)}><time datetime={m.last_completed_at}>{ago(m.last_completed_at)}</time></Hint>{:else}<span class="muted">never</span>{/if}</td>
+							<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+							<tr role="row" class:inactive={!m.active}>
+								<th role="rowheader" scope="row"><MemberName name={m.username} />{#if !m.active}{' '}<span class="muted small">(inactive)</span>{/if}</th>
+								{@render metric('Completions', n(m.movies + m.seasons))}
+								{@render metric('Movies', n(m.movies))}
+								{@render metric('Seasons', n(m.seasons))}
+								{@render metric('Episodes', n(m.episodes))}
+								<td role="cell" class="last"><span class="metric-label" aria-hidden="true">Last completion</span>{#if m.last_completed_at}<Hint text={dateTime(m.last_completed_at)}><time datetime={m.last_completed_at}>{ago(m.last_completed_at)}</time></Hint>{:else}<span class="muted">never</span>{/if}</td>
 								{#if result.points}
-									<td class="num">{points(m.points)}</td>
-									<td class="num">{points(m.points_all_time)}</td>
+									{@render metric('Points in range', points(m.points))}
+									{@render metric('Points all time', points(m.points_all_time))}
 								{/if}
 							</tr>
 						{:else}
-							<tr><td colspan="8" class="muted">No members.</td></tr>
+							<!-- svelte-ignore a11y_no_redundant_roles (Mobile changes the table display.) -->
+							<tr role="row"><td role="cell" colspan={result.points ? 8 : 6} class="muted">No members.</td></tr>
 						{/each}
 					</tbody>
 				</table>
@@ -351,6 +390,7 @@
 	@layer components {
 		main {
 			display: grid;
+			grid-template-columns: minmax(0, 1fr);
 			gap: 1.25rem;
 			/* Categorical slots 1 and 2 of the validated chart palette, light and dark steps. */
 			--series-releases: light-dark(#257de0, #338ced);
@@ -395,18 +435,19 @@
 			font-size: var(--text-sm);
 			color: var(--muted);
 		}
-		.tile dd {
+		.tile dd:not(.small) {
 			margin: 0.15rem 0 0;
 			font-size: 1.75rem;
 			font-weight: 600;
 			font-variant-numeric: tabular-nums;
 		}
-		.tile p {
+		.tile dd.small {
 			margin: 0;
 		}
 		.chart-card {
 			padding: 1rem;
 			display: grid;
+			grid-template-columns: minmax(0, 1fr);
 			gap: 0.5rem;
 		}
 		.chart-card h2 {
@@ -454,6 +495,7 @@
 		}
 		.chart svg {
 			display: block;
+			inline-size: 100%;
 			overflow: visible;
 		}
 		.grid {
@@ -479,6 +521,7 @@
 		.tooltip {
 			position: absolute;
 			top: 0;
+			left: var(--tooltip-x);
 			transform: translateX(12px);
 			display: grid;
 			gap: 0.15rem;
@@ -527,6 +570,58 @@
 			outline: 2px solid var(--accent);
 			outline-offset: 2px;
 			border-radius: 2px;
+		}
+		.metric-label,
+		.mobile-sort-label,
+		.member-sort {
+			display: none;
+		}
+		@media (width < 48rem) {
+			main { gap: var(--space-3); }
+			.heading { gap: var(--space-2); }
+			.range { flex: 1 1 10rem; min-inline-size: 0; max-inline-size: 14rem; }
+			.range :global(.app-select),
+			.sort-controls :global(.app-select),
+			.sort-controls button { min-block-size: 2.75rem; }
+			.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+			.tile, .chart-card { padding: var(--space-3); }
+			.tile dd:not(.small) { font-size: var(--text-xl); }
+			.tooltip, .tooltip.flip {
+				left: 0;
+				right: 0;
+				transform: none;
+				white-space: normal;
+			}
+			details summary { padding-block: 0.75rem; }
+			.member-sort { display: grid; gap: var(--space-1); margin-block-end: var(--space-3); }
+			.member-sort label { font-size: var(--text-sm); }
+			.sort-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+			.table-wrapper table,
+			.table-wrapper tbody { display: block; }
+			.table-wrapper thead {
+				position: absolute;
+				inline-size: 1px;
+				block-size: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+			}
+			.sort { display: none; }
+			.mobile-sort-label { display: inline; }
+			.table-wrapper tbody tr {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: var(--space-2) var(--space-3);
+				padding: var(--space-3);
+			}
+			.table-wrapper tbody tr + tr { border-block-start: 1px solid var(--border); }
+			.table-wrapper tbody :is(th, td) { padding: 0; border: 0; }
+			.table-wrapper tbody td.num { text-align: start; }
+			.table-wrapper tbody :is(th, .last, [colspan]) {
+				grid-column: 1 / -1;
+				overflow-wrap: anywhere;
+			}
+			.table-wrapper tbody th { font-weight: 600; }
+			.metric-label { display: block; font-size: var(--text-sm); color: var(--muted); }
 		}
 		tr.inactive {
 			color: var(--muted);

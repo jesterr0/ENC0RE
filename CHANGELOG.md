@@ -26,11 +26,13 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ### Changed
 
 - In /members the password reset links are now generated in-line.
+- **Mobile navigation and stats.** Settings and Releases use a section dropdown on phones. Stats keeps totals, monthly figures, and sortable member figures readable without horizontal scrolling.
 
 ### Fixed
 
 - Remove green border from request panel on home page.
 - TMDB logo very large on some page loads for a second.
+- **Mobile layout and claims.** Page spacing is more consistent on narrow screens. The claim dialog fits within the viewport and scrolls to keep every field and action reachable.
 
 ## [0.2.3] - 2026-12-10
 

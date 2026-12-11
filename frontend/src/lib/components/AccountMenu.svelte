@@ -24,12 +24,12 @@
 
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger
-		class="site-account inline-flex items-center gap-2 rounded-lg border border-transparent py-1 ps-1 pe-2 text-(--muted) outline-none hover:border-(--border) hover:text-(--text) focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:border-(--border) data-[state=open]:text-(--text)"
+		class="site-account inline-flex items-center gap-2 rounded-lg border border-transparent py-1 ps-1 pe-2 max-[30rem]:size-9 max-[30rem]:justify-center max-[30rem]:p-0 text-(--muted) outline-none hover:border-(--border) hover:text-(--text) focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:border-(--border) data-[state=open]:text-(--text)"
 		aria-label={`Account menu for ${username}`}
 	>
 		<Avatar url={avatarUrl} name={username} size={26} />
-		<span class={['max-w-40 truncate', current && 'text-(--text)']}>{username}</span>
-		<ChevronDown class="size-4 opacity-70" aria-hidden="true" />
+		<span class={['max-w-40 truncate max-[30rem]:hidden', current && 'text-(--text)']}>{username}</span>
+		<ChevronDown class="size-4 opacity-70 max-[30rem]:hidden" aria-hidden="true" />
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="end" class="site-account-menu min-w-48 *:whitespace-nowrap">
 		<DropdownMenu.Label class="text-(--muted)">Signed in as {username}</DropdownMenu.Label>

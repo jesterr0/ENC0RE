@@ -199,11 +199,20 @@
 		section { display: grid; gap: 0.75rem; min-width: 0; }
 		.page-heading, .refresh { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
 		.page-heading { justify-content: space-between; }
+		.page-heading h2, section h3, .cards :is(h4, p), .refresh p { margin: 0; }
 		.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 0.75rem; }
 		.cards .card { align-content: start; gap: 0.35rem; }
 		.summary { font-size: 1.15em; font-weight: 700; }
 		.table-wrap { overflow-x: auto; }
 		td, th { text-align: left; vertical-align: top; }
+		@media (width < 48rem) {
+			.page-heading { display: grid; gap: var(--space-1); }
+			.refresh {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+			}
+			.refresh button { min-block-size: 2.75rem; }
+		}
 		.job-results { padding: 0; margin: 0; list-style: none; }
 	}
 </style>

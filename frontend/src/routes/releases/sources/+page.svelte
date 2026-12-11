@@ -228,7 +228,7 @@
 		}
 		.row input[readonly] {
 			flex: 1;
-			min-width: 18rem;
+			min-width: min(100%, 18rem);
 			font-family: ui-monospace, monospace;
 		}
 		.add-source {

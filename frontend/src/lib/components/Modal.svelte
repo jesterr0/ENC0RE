@@ -41,11 +41,11 @@
 <Dialog.Root bind:open onOpenChangeComplete={(isOpen) => !isOpen && onclosed?.()}>
 	<Dialog.Content
 		bind:ref={content}
-		class={cn('app-dialog gap-3 p-5 text-base sm:max-w-lg', className)}
+		class={cn('app-dialog grid-cols-1 content-start gap-3 max-h-[calc(100dvh_-_1.5rem)] overflow-y-auto overscroll-contain p-4 text-base sm:max-w-lg sm:p-5', className)}
 		interactOutsideBehavior={dismissable ? 'close' : 'ignore'}
 		onOpenAutoFocus={focusStart}
 	>
-		<Dialog.Title level={1} class="app-dialog-title pe-8 text-xl leading-tight font-semibold">{title}</Dialog.Title>
+		<Dialog.Title level={1} class="app-dialog-title pe-8 wrap-anywhere text-xl leading-tight font-semibold">{title}</Dialog.Title>
 		{@render children()}
 	</Dialog.Content>
 </Dialog.Root>

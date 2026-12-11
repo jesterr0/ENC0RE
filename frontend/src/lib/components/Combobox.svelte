@@ -56,7 +56,7 @@
 	let active = $state(-1);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
-	let box = $state({ left: 0, top: 0, width: 0 });
+	let box = $state({ left: 0, edge: 0, width: 0, height: 0, above: false });
 
 	const selected = $derived(options.find((o) => o.value === value));
 	const shown = $derived(editing ? text : (selected?.label ?? ''));
@@ -75,7 +75,22 @@
 
 	function place() {
 		const r = input.getBoundingClientRect();
-		box = { left: r.left, top: r.bottom + 4, width: Math.max(r.width, 200) };
+		const viewport = window.visualViewport;
+		const viewportTop = viewport?.offsetTop ?? 0;
+		const viewportLeft = viewport?.offsetLeft ?? 0;
+		const viewportWidth = viewport?.width ?? document.documentElement.clientWidth;
+		const viewportHeight = viewport?.height ?? document.documentElement.clientHeight;
+		const below = viewportTop + viewportHeight - r.bottom - 8;
+		const above = r.top - viewportTop - 8;
+		const openAbove = below < 144 && above > below;
+		const width = Math.min(Math.max(r.width, 200), viewportWidth - 16);
+		box = {
+			left: Math.max(viewportLeft + 8, Math.min(r.left, viewportLeft + viewportWidth - width - 8)),
+			edge: openAbove ? r.top - 4 : r.bottom + 4,
+			width,
+			height: Math.max(0, openAbove ? above : below),
+			above: openAbove
+		};
 	}
 
 	function show() {
@@ -190,9 +205,14 @@
 		const move = () => place();
 		window.addEventListener('resize', move);
 		window.addEventListener('scroll', move, true);
+		const viewport = window.visualViewport;
+		viewport?.addEventListener('resize', move);
+		viewport?.addEventListener('scroll', move);
 		return () => {
 			window.removeEventListener('resize', move);
 			window.removeEventListener('scroll', move, true);
+			viewport?.removeEventListener('resize', move);
+			viewport?.removeEventListener('scroll', move);
 		};
 	});
 
@@ -235,7 +255,9 @@
 		aria-label={ariaLabel}
 		popover="manual"
 		style:left="{box.left}px"
-		style:top="{box.top}px"
+		class:above={box.above}
+		style:top="{box.edge}px"
+		style:--available-height="{box.height}px"
 		style:width="{box.width}px"
 	>
 		{#each rows as row, i (row.kind === 'option' ? `o:${row.option.value}` : row.kind)}
@@ -288,7 +310,7 @@
 			position: fixed;
 			inset: auto;
 			margin: 0;
-			max-block-size: min(18rem, 50vh);
+			max-block-size: min(18rem, 50dvh, var(--available-height));
 			overflow-y: auto;
 			padding: 0.25rem;
 			list-style: none;
@@ -296,6 +318,12 @@
 			border-radius: var(--radius-md, 0.5rem);
 			background: var(--surface);
 			box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+		}
+		.app-combobox-list.above {
+			transform: translateY(-100%);
+		}
+		@media (width < 48rem) {
+			input { font-size: var(--text-base); }
 		}
 		[role='option'] {
 			padding: 0.3rem 0.45rem;

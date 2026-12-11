@@ -474,6 +474,7 @@
 			gap: var(--space-3);
 		}
 		.table-wrap {
+			container-type: inline-size;
 			border: 1px solid var(--border);
 			border-radius: var(--radius, 0.5rem);
 			background: var(--surface);
@@ -582,7 +583,7 @@
 		}
 
 		/* Narrow screens: each row becomes a card with labelled fields. */
-		@media (max-width: 40rem) {
+		@container (width < 40rem) {
 			.claim-table thead {
 				position: absolute;
 				width: 1px;
@@ -598,7 +599,7 @@
 				width: auto;
 			}
 			.claim-table td {
-				padding: var(--space-2) var(--space-3) 0;
+				min-inline-size: 0;
 			}
 			.claim-table td[data-label]::before {
 				content: attr(data-label);
@@ -608,8 +609,35 @@
 				font-weight: 600;
 				color: var(--muted);
 			}
+			.claim-table .remove-col:has(button:disabled) {
+				display: none;
+			}
 			.claim-table .remove-col {
+				width: auto;
 				text-align: end;
+			}
+			.claim-table :global(.app-select),
+			.claim-table :global(.app-combobox input),
+			.claim-table .icon-button {
+				min-block-size: 2.75rem;
+			}
+			.claim-table .icon-button {
+				min-inline-size: 2.75rem;
+			}
+		}
+		@media (width < 48rem) {
+			.add-row,
+			.actions button {
+				min-block-size: 2.75rem;
+			}
+		}
+		@container (28rem <= width < 40rem) {
+			.claim-row > tr:first-child {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+			.claim-table .remove-col {
+				grid-column: 1 / -1;
 			}
 		}
 	}

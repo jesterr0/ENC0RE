@@ -162,7 +162,7 @@
 			<div class="season-row">
 				<div class="field">
 					<label for="claim-season">Season</label>
-					<Select id="claim-season" value={picked} onchange={pickSeason} options={[
+					<Select class="w-full" id="claim-season" value={picked} onchange={pickSeason} options={[
 						...seasons.map((s) => ({
 							value: String(s.n),
 							label: s.detail ? `${s.label} · ${s.detail}` : s.label
@@ -228,6 +228,17 @@
 		}
 		.season-row input {
 			width: 8rem;
+		}
+		@media (width < 40rem) {
+			.season-row {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr);
+			}
+			.season-row input { inline-size: 100%; }
+			.season-row input,
+			.season-row :global(.app-select) {
+				min-block-size: 2.75rem;
+			}
 		}
 		.hint {
 			margin: 0;

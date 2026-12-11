@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import type { Snippet } from 'svelte';
-	import SettingsNav from '#lib/SettingsNav.svelte';
+	import SectionNav from '#lib/SectionNav.svelte';
 	import { session } from '#lib/session.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -27,7 +27,7 @@
 	{#if !isStaff(session.info?.user?.role)}
 		<p class="error">Staff only.</p>
 	{:else}
-		<SettingsNav {links} />
+		<SectionNav label="Settings" {links} />
 		{#if allowed}
 			{@render children()}
 		{:else}
@@ -40,10 +40,12 @@
 	@layer components {
 		main {
 			display: grid;
+			grid-template-columns: minmax(0, 1fr);
 			gap: 1rem;
 		}
 		h1 {
 			margin-block: 0.75rem 0;
+			@media (width < 48rem) { margin-block-start: 0; }
 		}
 	}
 </style>

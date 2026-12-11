@@ -207,6 +207,9 @@
 			font-size: var(--text-xs);
 			color: var(--subtle);
 		}
+		@media (width < 48rem) {
+			.site-footer { padding: var(--space-3); }
+		}
 		.site-footer p {
 			margin: 0;
 			max-inline-size: 60ch;
