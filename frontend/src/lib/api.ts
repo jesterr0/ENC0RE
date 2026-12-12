@@ -696,9 +696,12 @@ export type LabelFields = Pick<
 >;
 
 /** A personal API token for the read API (/api/v1). The token itself is shown once. */
+export type ApiTokenScope = 'read' | 'write';
+
 export interface ApiToken {
 	id: number;
 	name: string;
+	scope: ApiTokenScope;
 	created_at: string;
 	last_used_at: string | null;
 }
@@ -1718,7 +1721,8 @@ export const api = {
 		request<IssuedLink>('POST', '/invites', { role, days, note: note || null }),
 	revokeInvite: (id: number) => request<void>('POST', `/invites/${id}/revoke`),
 	apiTokens: () => request<ApiToken[]>('GET', '/account/tokens'),
-	createApiToken: (name: string) => request<CreatedApiToken>('POST', '/account/tokens', { name }),
+	createApiToken: (name: string, scope: ApiTokenScope = 'read') =>
+		request<CreatedApiToken>('POST', '/account/tokens', { name, scope }),
 	revokeApiToken: (id: number) => request<void>('DELETE', `/account/tokens/${id}`),
 	memberApiTokens: (userId: number) => request<ApiToken[]>('GET', `/members/${userId}/tokens`),
 	revokeMemberApiToken: (userId: number, id: number) =>

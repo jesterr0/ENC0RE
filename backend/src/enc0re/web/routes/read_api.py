@@ -1,8 +1,9 @@
 """Read API v1 (docs/reference/contracts/read-api.md): members' own tools, with a personal API token.
 
 Only `Authorization: Bearer pt_…` is accepted here, never the session cookie,
-and these tokens are accepted nowhere else. Every route is read-only, so there
-is no CSRF check. Response models are the contract: they are declared here,
+and these tokens are accepted nowhere else. The routes in this file are
+read-only; those that change things are in read_api_write.py and need a
+write-scope token. There is no cookie, so there is no CSRF check. Response models are the contract: they are declared here,
 separately from the browser API's, so the browser API can change freely.
 """
 
@@ -20,7 +21,7 @@ from enc0re.auth.totp import setup_required
 from enc0re.contribution import enabled as contribution_enabled
 from enc0re.contribution import summaries
 from enc0re.labels import member_labels
-from enc0re.models import Claim, User
+from enc0re.models import ApiToken, Claim, User
 from enc0re.models.users import InviteRole, Role
 from enc0re.releases import ReleaseFilter, list_releases
 from enc0re.settings import get_setting
@@ -32,7 +33,7 @@ from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.0"
+VERSION = "1.1"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -43,8 +44,8 @@ def _error(code: int, error: str, message: str, headers: dict | None = None) -> 
     return HTTPException(code, {"code": error, "message": message}, headers=headers)
 
 
-def token_user(request: Request, db: Db) -> User:
-    """The member whose personal API token the request carries."""
+def token_row(request: Request, db: Db) -> ApiToken:
+    """The personal API token the request carries."""
     scheme, _, value = request.headers.get("authorization", "").partition(" ")
     value = value.strip()
     if scheme.lower() != "bearer" or not value:
@@ -82,10 +83,30 @@ def token_user(request: Request, db: Db) -> User:
             "two_factor_setup_required",
             "The group requires two-factor login: set it up on your Account page.",
         )
+    return row
+
+
+TokenRow = Annotated[ApiToken, Depends(token_row)]
+
+
+def token_user(row: TokenRow) -> User:
+    """The member whose personal API token the request carries."""
+    return row.user
+
+
+def write_user(row: TokenRow) -> User:
+    """Like token_user, for routes that change something: needs a write-scope token."""
+    if row.scope != "write":
+        raise _error(
+            status.HTTP_403_FORBIDDEN,
+            "write_scope_required",
+            "This token is read-only: create a token with write access on your Account page.",
+        )
     return row.user
 
 
 TokenUser = Annotated[User, Depends(token_user)]
+WriteUser = Annotated[User, Depends(write_user)]
 
 router = APIRouter(prefix="/api/v1", tags=["read api v1"])
 

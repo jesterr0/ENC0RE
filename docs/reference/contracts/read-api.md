@@ -1,12 +1,12 @@
-# Read API 1.0
+# Read API 1.1
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
-The read API is for members' own tools: an uploader plugin, a script, a bot. The most common use is `GET /api/v1/me`, which answers "is the person running this tool an active member of this group?". It is read-only: a token can't create or change claims, settings or members.
+The read API is for members' own tools: an uploader plugin, a script, a bot. The most common use is `GET /api/v1/me`, which answers "is the person running this tool an active member of this group?". A token is read-only unless it was created with write access (1.1): then it can also change the member's own checklists and claims, never settings or other members. Both are described under [Writing](#writing-11).
 
 ## Tokens
 
-- A member creates a **personal API token** on **Account → API tokens**: a name (up to 64 characters), shown once. Up to 5 per member. The page shows when each was created and last used (updated at most once a minute), and revokes them.
+- A member creates a **personal API token** on **Account → API tokens**: a name (up to 64 characters) and an access level, **read-only** or **read and write**. The token is shown once. Tokens created before 1.1 are read-only. Up to 5 per member. The page shows when each was created and last used (updated at most once a minute), and revokes them.
 - Admins see each member's tokens (names and dates, never the token) under **Members** and can revoke them. Deactivating a member revokes all of their tokens; reactivating them does not bring the tokens back.
 - Password recovery and changes to two-factor enrollment revoke existing personal tokens. Create replacements from **Account → API tokens**.
 - A token looks like `pt_` followed by 43 characters. The core stores only its SHA-256.
@@ -24,9 +24,12 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 | 401 | `token_required` | No `Authorization: Bearer …` header (a session cookie alone counts as none). `WWW-Authenticate: Bearer`. |
 | 401 | `invalid_token` | An unknown or revoked token, or its member is deactivated. |
 | 403 | `two_factor_setup_required` | The member must enroll in two-factor login before using their token. |
+| 403 | `write_scope_required` | A read-only token called a route that changes something. |
+| 403 | `forbidden` | The member may view the checklist but not change it. |
 | 429 | `rate_limited` | Too many wrong tokens or failed logins from this address. `Retry-After` gives the seconds to wait. |
 | 404 | `not_found` | The title is not in the catalog and has no claims. |
 | 404 | `module_disabled` | `/tools` while the group's Tools module is off. |
+| 404 | `not_found` | Also: a checklist or claim the member can't see or doesn't own. |
 
 ## Endpoints
 
@@ -250,8 +253,37 @@ Tracker requests that release sources sent, open ones first (highest reward, the
 - `variant_key` is `null` when the request names no variant: it asks for the title or season as a whole.
 - `claimed_by` is a member with an active claim on the request's title, season and variant (any variant, for a whole-title request). Requests a manager dismissed or a source withdrew are not listed.
 
+## Writing (1.1)
+
+These routes need a token with write access (`403 write_scope_required` otherwise); the `GET` ones work with any token. They run the same rules as the app: checklist permissions, limits, claim eligibility. A token acts as its member and only on their own claims: another member's claim is `404 not_found`, even for a manager. Checklist errors use the codes in the table above; claim errors keep the app's codes (for example `already_claimed`, `limit_reached`, `no_lifetime`, `not_active`).
+
+### Checklists
+
+| Route | Does |
+| --- | --- |
+| `GET /api/v1/lists` | The lists the member can open (own, shared, group), most recently changed first: `id`, `name`, `description`, `visibility` (`private`/`group`), `owner`, `updated_at`, `item_count`, `done_count`, `can_edit`, `can_manage`. |
+| `GET /api/v1/lists/{id}` | The same, plus `items`: `{id, title, note, done}` in order. |
+| `GET /api/v1/lists/{id}/export` | The list as a Markdown task list (`text/plain`). |
+| `POST /api/v1/lists` | `{name, description?, visibility?}` creates a private list (`201`, the list). |
+| `PATCH /api/v1/lists/{id}` | `{name?, description?}`; fields left out keep their value. Returns the list. |
+| `POST /api/v1/lists/{id}/items` | `{items: [{title, note?, done?}]}` adds items (`201`, the new items). A list holds up to 1000 items; titles up to 300 characters, notes 1000. |
+| `PATCH /api/v1/lists/{id}/items/{item}` | `{title?, note?, done?}`. Returns the item. |
+| `DELETE /api/v1/lists/{id}/items/{item}` | `204`. |
+
+Deleting a list, its visibility and sharing are not in the API.
+
+### Claims
+
+| Route | Does |
+| --- | --- |
+| `GET /api/v1/claims/check` | Query: `media_type`, `tmdb_id`, `variant_key`, `season_number?`, repeated `qualifier=key=value`. Says whether the member could claim it now: `blocked` (a code or `null`), `blocked_message`, `needs_confirmation`, `owner`, `active_claims`, `claim_limit`, `season_listed`, … |
+| `POST /api/v1/claims` | `{media_type, tmdb_id, season_number?, variant_key, qualifiers?, confirm?, confirm_unlisted?, notes?}`. `201` with the claim, in the shape of `GET /api/v1/claims`. |
+| `POST /api/v1/claims/{id}/renew` | Restarts the claim's lifetime. Returns the claim. |
+| `POST /api/v1/claims/{id}/cancel` | `{reason?}`. Returns the claim. |
+
 ## Versions
 
 | Version | Core | Change |
 | --- | --- | --- |
 | 1.0 | 0.1.0 | First version. |
+| 1.1 | unreleased | Tokens have a scope. Write-scope tokens can change checklists and the member's own claims; `GET /lists` and `GET /claims/check` read them. |

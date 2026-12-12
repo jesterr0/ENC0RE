@@ -22,8 +22,15 @@ If you lose your authenticator, an Admin can reset it from **Manage → Members*
 Personal API tokens let your own tools — uploader plugins, scripts, bots — read Enc0re as you, over the stable [read API](../../reference/contracts/read-api.md).
 
 - Create up to five tokens on **Account → API tokens**. Each is shown **once** (`pt_` followed by 43 characters); the core stores only a hash.
-- Send one as `Authorization: Bearer pt_…` to the `/api/v1/` endpoints. Tokens are read-only, and only accepted there — never for the browser session, and never the same as a release source's token.
+- Send one as `Authorization: Bearer pt_…` to the `/api/v1/` endpoints. A token is read-only unless you create it with **Read and write** access (see below), and is only accepted there — never for the browser session, and never the same as a release source's token.
 - Wrong tokens share a per-address rate limit (10 tries per 15 minutes → `429`).
+
+What a **read and write** token can also change (it acts as you, for your own things only):
+
+- Checklists: create a list, rename it, add items, edit or check off items, delete items. Deleting a list and sharing it stay in the browser.
+- Claims: `POST /api/v1/claims` to claim, and `/claims/{id}/renew` and `/claims/{id}/cancel` on your own claims. A manager's token still touches only that manager's own claims.
+
+Give a token write access only to a tool that needs it. If a token leaks, revoke it here.
 
 What you can read:
 
@@ -34,6 +41,8 @@ What you can read:
 | `GET /api/v1/titles/{media_type}/{tmdb_id}` | What the title page shows: seasons, variants, per-work state, releases, blocks. |
 | `GET /api/v1/releases` | The group's releases with the sources they were seen on; filter by title, variant, seen-on sources. |
 | `GET /api/v1/tools` | The group's tools and whether you acknowledged the latest release (404 when the Tools module is off). |
+| `GET /api/v1/lists`, `GET /api/v1/lists/{id}`, `…/export` | The checklists you can open, with items; a list as Markdown. |
+| `GET /api/v1/claims/check` | Whether you could claim a work right now, and why not. |
 | `GET /api/v1/requests` | Tracker requests from sources, open first, with rewards and who claimed them. |
 
 Errors are `{"detail": {"code", "message"}}` with stable codes (`token_required`, `invalid_token`, `rate_limited`, `not_found`, `module_disabled`). The full field-by-field reference is the [read API contract](../../reference/contracts/read-api.md).

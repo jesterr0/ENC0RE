@@ -4,7 +4,7 @@
 	// is stored on the account, so it follows them to other devices. Also their
 	// personal API tokens for the read API (/api/v1).
 	import { onMount } from 'svelte';
-	import { api, type ApiToken, type AppearanceSettings, type CreatedApiToken, type DateFormat } from '#lib/api.ts';
+	import { api, type ApiToken, type ApiTokenScope, type AppearanceSettings, type CreatedApiToken, type DateFormat } from '#lib/api.ts';
 	import AccountCredentials from '#lib/AccountCredentials.svelte';
 	import { brand } from '#lib/branding.svelte.ts';
 	import { BUILTIN_THEME, previewLayer } from '#lib/sheets.ts';
@@ -42,6 +42,7 @@
 	let cssProblem = $state<string | null>(null);
 	let tokens = $state<ApiToken[] | null>(null);
 	let tokenName = $state('');
+	let tokenScope = $state<ApiTokenScope>('read');
 	// The new token, shown once: the server keeps only its hash.
 	let created = $state<CreatedApiToken | null>(null);
 	let copied = $state(false);
@@ -171,9 +172,10 @@
 	async function createToken(event: SubmitEvent) {
 		event.preventDefault();
 		await feedback.run(async () => {
-			created = await api.createApiToken(tokenName.trim());
+			created = await api.createApiToken(tokenName.trim(), tokenScope);
 			copied = false;
 			tokenName = '';
+			tokenScope = 'read';
 		});
 		await loadTokens();
 	}
@@ -331,8 +333,9 @@
 
 		<section class="card stack" aria-labelledby="tokens-heading" data-feedback="tokens">
 			<h2 id="tokens-heading">API tokens</h2>
-			<p class="muted">For your own tools, such as an uploader plugin or a script. A token can read but never
-				change anything: it shows that you are a member and reads your claims and the titles. Tools send it as
+			<p class="muted">For your own tools, such as an uploader plugin or a script. A token reads your claims, checklists and the titles.
+				Only a token you create with write access can also change your checklists and claims; make it read-only
+				unless the tool needs to change something. Tools send it as
 				<code>Authorization: Bearer …</code> to <code>/api/v1/</code>. Up to {MAX_TOKENS}; revoke one you no longer
 				use.</p>
 			{#if created}
@@ -352,7 +355,7 @@
 					{#each tokens as token (token.id)}
 						<li>
 							<span class="name">{token.name}</span>
-							<span class="muted">created {when(token.created_at)} · last used {when(token.last_used_at)}</span>
+							<span class="muted">{token.scope === 'write' ? 'read and write' : 'read-only'} · created {when(token.created_at)} · last used {when(token.last_used_at)}</span>
 							<button type="button" class="secondary small" onclick={() => revokeToken(token)}
 								aria-label={`Revoke token ${token.name}`}>Revoke</button>
 						</li>
@@ -366,6 +369,13 @@
 					<div class="field grow">
 						<label for="token-name">Name (what it's for)</label>
 						<input id="token-name" bind:value={tokenName} maxlength="64" autocomplete="off" required />
+					</div>
+					<div class="field">
+						<label for="token-scope">Access</label>
+						<select id="token-scope" bind:value={tokenScope}>
+							<option value="read">Read-only</option>
+							<option value="write">Read and write</option>
+						</select>
 					</div>
 					<button type="submit" class="create">Create token</button>
 				</form>

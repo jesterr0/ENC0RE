@@ -6,6 +6,12 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Added
+
+- **Read API 1.1: checklists and claims for your own tools.** Personal API tokens now have an access level, chosen when you create one on **Account → API tokens**. Existing tokens stay read-only. A read-and-write token can create and edit checklists and their items, and claim, renew and cancel the member's own claims, under the same rules as the app; any token can read lists and check whether a work can be claimed. See the [read API contract](docs/reference/contracts/read-api.md).
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

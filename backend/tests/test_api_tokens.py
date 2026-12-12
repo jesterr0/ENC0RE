@@ -367,9 +367,11 @@ def test_every_endpoint_needs_a_token(anon):
         assert r.json()["detail"]["code"] == "token_required"
 
 
-def test_the_read_api_is_read_only(client, anon, db):
+def test_a_read_token_is_read_only(client, anon, db):
     make_user(db, "ann")
     login(client, "ann")
     token = new_token(client)["token"]
-    for path in ("/api/v1/me", "/api/v1/claims"):
-        assert anon.post(path, headers=bearer(token)).status_code == 405
+    assert anon.post("/api/v1/me", headers=bearer(token)).status_code == 405
+    # Writes exist from read API 1.1 and need a write-scope token (test_api_v1_write.py).
+    r = anon.post("/api/v1/claims", headers=bearer(token), json=MOVIE)
+    assert r.status_code == 403 and r.json()["detail"]["code"] == "write_scope_required"

@@ -5,6 +5,7 @@ accepted by the read API under /api/v1 (web/routes/read_api.py).
 """
 
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
@@ -26,12 +27,14 @@ router = APIRouter(tags=["api tokens"])
 class TokenOut(BaseModel):
     id: int
     name: str
+    scope: Literal["read", "write"]
     created_at: datetime
     last_used_at: datetime | None
 
 
 class TokenIn(BaseModel):
     name: str = Field(min_length=1, max_length=64)
+    scope: Literal["read", "write"] = "read"
 
 
 class TokenCreatedOut(TokenOut):
@@ -42,7 +45,11 @@ class TokenCreatedOut(TokenOut):
 
 def _out(row: ApiToken) -> TokenOut:
     return TokenOut(
-        id=row.id, name=row.name, created_at=row.created_at, last_used_at=row.last_used_at
+        id=row.id,
+        name=row.name,
+        scope=row.scope,
+        created_at=row.created_at,
+        last_used_at=row.last_used_at,
     )
 
 
@@ -60,7 +67,7 @@ def new_token(
     if not name:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Give the token a name.")
     try:
-        token, row = create_token(db, user, name)
+        token, row = create_token(db, user, name, body.scope)
     except TooManyTokens:
         raise HTTPException(
             status.HTTP_409_CONFLICT,

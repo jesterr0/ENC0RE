@@ -1,4 +1,4 @@
-"""Personal API tokens: read-only bearer tokens for the read API (/api/v1).
+"""Personal API tokens: bearer tokens for /api/v1, read-only unless made with write scope.
 
 A token is `pt_` plus 32 random bytes (base64url). It is shown once when
 created; the database stores only its SHA-256, like sessions and source
@@ -28,7 +28,7 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def create_token(db: Session, user: User, name: str) -> tuple[str, ApiToken]:
+def create_token(db: Session, user: User, name: str, scope: str = "read") -> tuple[str, ApiToken]:
     """Create a named token for `user`. Raises TooManyTokens past MAX_PER_MEMBER."""
     # Lock the member's row so two concurrent creates can't both pass the count.
     db.execute(select(User.id).where(User.id == user.id).with_for_update())
@@ -36,7 +36,7 @@ def create_token(db: Session, user: User, name: str) -> tuple[str, ApiToken]:
     if count >= MAX_PER_MEMBER:
         raise TooManyTokens
     token = PREFIX + secrets.token_urlsafe(32)
-    row = ApiToken(user_id=user.id, name=name, token_hash=_hash(token))
+    row = ApiToken(user_id=user.id, name=name, token_hash=_hash(token), scope=scope)
     db.add(row)
     db.flush()
     return token, row
