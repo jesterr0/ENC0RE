@@ -143,8 +143,6 @@
 		}
 
 		.create-form {
-			inline-size: 100%;
-			max-inline-size: 38rem;
 			box-sizing: border-box;
 		}
 
