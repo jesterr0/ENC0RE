@@ -71,7 +71,7 @@
 		<form class="card stack create-form" onsubmit={create}>
 			<h2>New checklist</h2>
 			<label>Name <input bind:value={name} required maxlength="120" /></label>
-			<label>Description <textarea bind:value={description} rows="2" maxlength="500"></textarea></label>
+			<label>Description <textarea bind:value={description} rows="2" maxlength="2000"></textarea></label>
 			<div class="field">
 				<label for="checklist-access">Access</label>
 				<select id="checklist-access" bind:value={visibility}>

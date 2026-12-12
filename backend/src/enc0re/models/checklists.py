@@ -14,7 +14,7 @@ class Checklist(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
     name: Mapped[str] = mapped_column(String(120))
-    description: Mapped[str] = mapped_column(String(500), server_default="")
+    description: Mapped[str] = mapped_column(String(2000), server_default="")
     visibility: Mapped[str] = mapped_column(String(10), server_default="private")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

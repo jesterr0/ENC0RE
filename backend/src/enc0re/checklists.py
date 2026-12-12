@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session, aliased
 
 from enc0re.models import Checklist, ChecklistItem, ChecklistMember, User
 
-MAX_ITEMS = 1000
+MAX_ITEMS = 10_000
+MAX_DESCRIPTION = 2000
 MAX_TITLE = 300
 MAX_NOTE = 1000
 

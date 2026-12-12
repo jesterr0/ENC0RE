@@ -8,8 +8,13 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Changed
+
+- **Bigger checklists.** A checklist holds up to 10,000 items (was 1,000) and its description up to 2,000 characters (was 500). Long lists scroll smoothly: only the visible items are drawn.
+
 ### Added
 
+- **Search within a checklist.** Find items by title or note; it works together with the All, To do and Done filter.
 - **Read API 1.1: checklists and claims for your own tools.** Personal API tokens now have an access level, chosen when you create one on **Account → API tokens**. Existing tokens stay read-only. A read-and-write token can create and edit checklists and their items, and claim, renew and cancel the member's own claims, under the same rules as the app; any token can read lists and check whether a work can be claimed. See the [read API contract](docs/reference/contracts/read-api.md).
 
 ## [0.3.0] - 2026-12-11

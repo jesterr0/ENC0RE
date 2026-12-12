@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import func, select
 
 from enc0re.checklists import (
+    MAX_DESCRIPTION,
     MAX_ITEMS,
     MAX_NOTE,
     MAX_TITLE,
@@ -30,7 +31,7 @@ ListName = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=120, pattern=TEXT_PATTERN),
 ]
-Description = Annotated[str, StringConstraints(max_length=500, pattern=TEXT_PATTERN)]
+Description = Annotated[str, StringConstraints(max_length=MAX_DESCRIPTION, pattern=TEXT_PATTERN)]
 ItemTitle = Annotated[
     str,
     StringConstraints(
@@ -61,7 +62,7 @@ class VisibilityIn(BaseModel):
 
 
 class BulkIn(BaseModel):
-    text: str = Field(min_length=1, max_length=100_000, pattern=TEXT_PATTERN)
+    text: str = Field(min_length=1, max_length=1_000_000, pattern=TEXT_PATTERN)
 
 
 class ItemPatch(BaseModel):

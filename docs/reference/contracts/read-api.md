@@ -266,7 +266,7 @@ These routes need a token with write access (`403 write_scope_required` otherwis
 | `GET /api/v1/lists/{id}/export` | The list as a Markdown task list (`text/plain`). |
 | `POST /api/v1/lists` | `{name, description?, visibility?}` creates a private list (`201`, the list). |
 | `PATCH /api/v1/lists/{id}` | `{name?, description?}`; fields left out keep their value. Returns the list. |
-| `POST /api/v1/lists/{id}/items` | `{items: [{title, note?, done?}]}` adds items (`201`, the new items). A list holds up to 1000 items; titles up to 300 characters, notes 1000. |
+| `POST /api/v1/lists/{id}/items` | `{items: [{title, note?, done?}]}` adds items (`201`, the new items). A list holds up to 10,000 items; titles up to 300 characters, notes 1000. |
 | `PATCH /api/v1/lists/{id}/items/{item}` | `{title?, note?, done?}`. Returns the item. |
 | `DELETE /api/v1/lists/{id}/items/{item}` | `204`. |
 
