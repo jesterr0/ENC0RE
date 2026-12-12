@@ -418,6 +418,8 @@ export interface ContributionClaim {
 	variant_label: string;
 }
 
+export type ContributionCategory = 'bonus' | 'correction' | 'carry_over' | 'other';
+
 export interface ContributionEntry {
 	id: number;
 	kind: 'claim' | 'adjustment';
@@ -429,6 +431,7 @@ export interface ContributionEntry {
 	falls_off_at: string;
 	active: boolean;
 	reason: string | null;
+	category: ContributionCategory | null;
 	actor: string | null;
 	claim: ContributionClaim | null;
 }
@@ -1613,11 +1616,18 @@ export const api = {
 		request<ContributionSummary[]>('GET', `/contribution/members${status ? `?status=${status}` : ''}`),
 	memberContribution: (id: number, all = false) =>
 		request<ContributionMember>('GET', `/contribution/members/${id}${all ? '?all=true' : ''}`),
-	adjustContribution: (id: number, points: number, reason: string, earnedOn: string | null = null) =>
+	adjustContribution: (
+		id: number,
+		points: number,
+		reason: string,
+		earnedOn: string | null = null,
+		category: ContributionCategory | null = null
+	) =>
 		request<ContributionMember>('POST', `/contribution/members/${id}/adjustments`, {
 			points,
 			reason,
-			earned_on: earnedOn
+			earned_on: earnedOn,
+			category
 		}),
 	setEntryPoints: (entryId: number, points: number, reason: string) =>
 		request<ContributionMember>('PUT', `/contribution/entries/${entryId}/points`, { points, reason }),

@@ -362,6 +362,27 @@ def test_enable_with_backfill_and_views(client, db, world):
     )
     assert bad.status_code == 422
 
+    # A bonus carries its type and may be large; an unknown type is refused.
+    r = client.post(
+        f"/api/contribution/members/{bob.id}/adjustments",
+        json={"points": 5000, "reason": "Cleared the backlog", "category": "bonus"},
+    )
+    assert r.status_code == 200
+    bonus = next(e for e in r.json()["entries"] if e["points"] == 5000)
+    assert bonus["category"] == "bonus" and bonus["reason"] == "Cleared the backlog"
+    assert bonus["claim"] is None
+    assert (
+        client.post(
+            f"/api/contribution/members/{bob.id}/adjustments",
+            json={"points": 1, "reason": "x", "category": "nope"},
+        ).status_code
+        == 422
+    )
+    # Take the bonus back out so the rest of the test is unchanged.
+    client.post(
+        f"/api/contribution/members/{bob.id}/adjustments", json={"points": -5000, "reason": "undo"}
+    )
+
     # Rule changes apply to new entries; recompute applies them on purpose.
     client.patch("/api/contribution/settings", json={"rules": rules[1:]})
     assert (

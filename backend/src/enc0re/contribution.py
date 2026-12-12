@@ -243,6 +243,7 @@ def adjust(
     reason: str,
     actor: User | None,
     earned_at: datetime | None = None,
+    category: str | None = None,
 ) -> ContributionEntry:
     """Add an adjustment, earned now or on an earlier date (`earned_at`).
 
@@ -259,6 +260,7 @@ def adjust(
         points=Decimal(str(points)),
         earned_at=earned_at or now,
         reason=reason,
+        category=category,
         actor_id=actor.id if actor else None,
     )
     db.add(entry)

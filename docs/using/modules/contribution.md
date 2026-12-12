@@ -10,7 +10,7 @@ When contribution is on and you're at risk or below the minimum, the home page s
 
 ## For staff
 
-Managers see **every member's standing** on the same page, and can **adjust points** — for the corrections and goodwill adjustments groups actually need. An adjustment can be dated in the past (**Earned on**): one older than the window counts toward all-time points only, which is how points from a previous site carry over. To bring many over at once, see `enc0re import-contribution` in the [command line reference](../../reference/cli.md#moving-from-another-site).
+Managers see **every member's standing** on the same page, and can **adjust points** — for the bonuses, corrections and goodwill adjustments groups actually need. Select a member and use **Add an adjustment**: points (positive or negative, up to ±100,000), a reason you write, and an optional type (Bonus, Correction, Carry-over, Other). An adjustment isn't tied to a claim. An adjustment can be dated in the past (**Earned on**): one older than the window counts toward all-time points only, which is how points from a previous site carry over. To bring many over at once, see `enc0re import-contribution` in the [command line reference](../../reference/cli.md#moving-from-another-site).
 
 ## Rules and settings
 

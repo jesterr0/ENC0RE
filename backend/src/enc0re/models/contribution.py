@@ -25,6 +25,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from enc0re.db import Base
 
 ENTRY_KINDS = ("claim", "adjustment")
+# What a manual adjustment is for; shown beside its reason. None: uncategorised.
+ADJUSTMENT_CATEGORIES = ("bonus", "correction", "carry_over", "other")
 STANDINGS = ("on_track", "at_risk", "below", "new")
 
 
@@ -44,6 +46,7 @@ class ContributionEntry(Base):
     earned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     # Adjustments and values set by hand carry a reason and their manager.
     reason: Mapped[str | None] = mapped_column(Text)
+    category: Mapped[str | None] = mapped_column(String(16))
     actor_id: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -54,6 +57,11 @@ class ContributionEntry(Base):
             "(kind = 'claim' AND claim_id IS NOT NULL)"
             " OR (kind = 'adjustment' AND claim_id IS NULL AND points IS NOT NULL)",
             name="kind_fields",
+        ),
+        CheckConstraint(
+            "category IS NULL OR (kind = 'adjustment'"
+            " AND category IN ('bonus', 'correction', 'carry_over', 'other'))",
+            name="category",
         ),
         Index("ix_contribution_entry_member_earned", "member_id", "earned_at"),
     )

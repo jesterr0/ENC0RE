@@ -181,6 +181,7 @@ class EntryOut(BaseModel):
     falls_off_at: datetime
     active: bool
     reason: str | None
+    category: str | None
     actor: str | None
     claim: EntryClaimOut | None
 
@@ -255,6 +256,7 @@ def _member_out(db: Db, view: MemberView, *, with_notice: bool = False) -> Membe
                 falls_off_at=e.falls_off_at,
                 active=e.active,
                 reason=e.entry.reason,
+                category=e.entry.category,
                 actor=actors.get(e.entry.actor_id),
                 claim=_claim_out(e.claim, label) if e.claim else None,
             )
@@ -309,8 +311,9 @@ Reason = Annotated[str, Field(min_length=1, max_length=500)]
 
 
 class AdjustIn(BaseModel):
-    points: float = Field(ge=-1000, le=1000)
+    points: float = Field(ge=-100_000, le=100_000)
     reason: Reason
+    category: Literal["bonus", "correction", "carry_over", "other"] | None = None
     # Backdate it: earned on this day (UTC midnight) instead of now. Older than
     # the window, it counts toward all-time points only.
     earned_on: date | None = None
@@ -327,7 +330,7 @@ def add_adjustment(member_id: int, body: AdjustIn, db: Db, manager: Manager) -> 
         raise ContributionError(422, "zero_points", "An adjustment needs points.")
     _view(db, member_id)  # an active member
     earned_at = datetime.combine(body.earned_on, time(), tzinfo=UTC) if body.earned_on else None
-    adjust(db, member_id, body.points, body.reason.strip(), manager, earned_at)
+    adjust(db, member_id, body.points, body.reason.strip(), manager, earned_at, body.category)
     member = db.get(User, member_id)
     activity.record(
         db,
@@ -336,6 +339,7 @@ def add_adjustment(member_id: int, body: AdjustIn, db: Db, manager: Manager) -> 
         activity.member_target(member),
         points=body.points,
         reason=body.reason.strip(),
+        category=body.category,
         earned_on=body.earned_on,
     )
     db.commit()

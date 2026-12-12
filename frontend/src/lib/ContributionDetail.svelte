@@ -2,7 +2,7 @@
 	import { timestampDate } from '#lib/format.ts';
 	// One member's contribution: totals and status, entries with the date each
 	// falls off, pending claims. Managers also get adjust / set value / recompute.
-	import { api, type ContributionEntry, type ContributionMember } from './api.ts';
+	import { api, type ContributionCategory, type ContributionEntry, type ContributionMember } from './api.ts';
 	import { Feedback } from './feedback.svelte.ts';
 	import FeedbackLine from './FeedbackLine.svelte';
 	import StatusBadge from './ContributionStatus.svelte';
@@ -24,6 +24,13 @@
 	let showAll = $state(false);
 	let adjustPoints = $state<number | null>(null);
 	let adjustReason = $state('');
+	let adjustCategory = $state<ContributionCategory | ''>('');
+	const categoryLabels: Record<ContributionCategory, string> = {
+		bonus: 'Bonus',
+		correction: 'Correction',
+		carry_over: 'Carry-over',
+		other: 'Other'
+	};
 	// Empty: earned now. A day older than the window counts toward all-time only.
 	let adjustEarnedOn = $state('');
 	const today = new Date().toISOString().slice(0, 10);
@@ -50,10 +57,12 @@
 				data.summary.member_id,
 				adjustPoints!,
 				adjustReason.trim(),
-				adjustEarnedOn || null
+				adjustEarnedOn || null,
+				adjustCategory || null
 			);
 			adjustPoints = null;
 			adjustReason = '';
+			adjustCategory = '';
 			adjustEarnedOn = '';
 			onchanged?.();
 		}, 'Adjustment added.');
@@ -127,7 +136,7 @@
 										<a href={`/title/${e.claim.media_type}/${e.claim.tmdb_id}`}>{e.claim.title}</a>
 										<span class="muted">· {scope(e.claim)} · {e.claim.variant_label}</span>
 									{:else}
-										Adjustment
+										{e.category ? categoryLabels[e.category] : 'Adjustment'}
 									{/if}
 									{#if e.reason}<span class="muted">· “{e.reason}”{e.actor ? ` by ${e.actor}` : ''}</span>{/if}
 								</td>
@@ -188,7 +197,16 @@
 		<form class="row" onsubmit={adjust} aria-label="Add an adjustment">
 			<div class="field">
 				<label for="adjust-points">Adjust by</label>
-				<input id="adjust-points" type="number" min="-1000" max="1000" step="0.25" required bind:value={adjustPoints} />
+				<input id="adjust-points" type="number" min="-100000" max="100000" step="0.25" required bind:value={adjustPoints} />
+			</div>
+			<div class="field">
+				<label for="adjust-category">Type <span class="muted">(optional)</span></label>
+				<select id="adjust-category" bind:value={adjustCategory}>
+					<option value="">Adjustment</option>
+					{#each Object.entries(categoryLabels) as [value, label] (value)}
+						<option {value}>{label}</option>
+					{/each}
+				</select>
 			</div>
 			<div class="field grow">
 				<label for="adjust-reason">Reason</label>
