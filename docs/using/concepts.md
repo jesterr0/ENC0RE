@@ -56,7 +56,7 @@ A **release source** is an adapter for one tracker, running as its own process a
 | **Manager** (staff) | Everything a member can, plus: the review queue, manual completions (unless restricted to administrators), extending and editing others' claims, blocks and moderation, sources (read), members and invites, the activity log, settings overview and jobs. |
 | **Admin** | Everything, plus: group settings, variant profile, release matching, appearance, module toggles, role changes and deactivations, source create/rotate/delete, jobs "Run now". The group always keeps at least one active Admin. |
 
-Staff-only pages sit under **Manage**; members who open them see "Staff only". Admins can hide optional navigation links per member.
+Staff-only pages sit under **Manage**; members who open them see "Staff only". Admins can hide optional navigation links.
 
 ## Optional modules
 

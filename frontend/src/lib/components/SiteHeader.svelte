@@ -78,8 +78,8 @@
 		const info = session.info;
 		if (!info?.user) return [];
 		const path = page.url.pathname;
-		// Links a manager hid from members (Settings → Navigation); managers see them all.
-		const hidden = new Set<HideableItem>(isStaff(info.user.role) ? [] : info.nav_hidden);
+		// Links a manager hid (Settings → Navigation), for everyone including managers.
+		const hidden = new Set<HideableItem>(info.nav_hidden);
 		const shown = (key: HideableItem) => !hidden.has(key);
 		const at = (href: string) => path === href;
 		const under = (href: string) => path === href || path.startsWith(`${href}/`);

@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Settings → Navigation: which header links members see (setting nav.hidden).
-	// Browse and My claims always show; managers see every link. Hiding a link
+	// Settings → Navigation: which header links show (setting nav.hidden).
+	// Browse and My claims always show; the rest hide for everyone, managers included. Hiding a link
 	// doesn't close its page, which still opens by URL.
 	import { api, type NavItem } from '#lib/api.ts';
 	import { brand } from '#lib/branding.svelte.ts';
@@ -83,8 +83,8 @@
 	<div>
 		<h2 id="navigation-heading">Navigation</h2>
 		<p class="muted">
-			The header links members see. Browse and My claims always show, and managers always see every link. A
-			hidden page still opens from a direct link.
+			The header links that show. Browse and My claims always show; hidden links are hidden for everyone,
+			managers included. A hidden page still opens from a direct link.
 		</p>
 	</div>
 	{#if loaded}
