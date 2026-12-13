@@ -22,6 +22,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ### Fixed
 
 - **The New checklist form is as wide as the rest of the page.** It was a narrow card pushed to the left.
+- Moderation tab text could overflow on mobile.
 
 ## [0.3.0] - 2026-12-11
 

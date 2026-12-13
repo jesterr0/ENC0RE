@@ -271,6 +271,7 @@
 			border: 1px solid var(--border);
 			border-radius: 8px;
 			padding: 0.5rem 1rem 0.75rem;
+			min-inline-size: 0;
 			display: grid;
 			gap: 0.6rem;
 		}
@@ -288,8 +289,11 @@
 		}
 		@media (max-width: 40rem) {
 			.grid {
-				grid-template-columns: 1fr 1fr;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 			}
+		}
+		.grid > :global(*) {
+			min-inline-size: 0;
 		}
 		.checks {
 			display: grid;
