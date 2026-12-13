@@ -34,6 +34,8 @@ def create_session(db: Session, user: User, days: int) -> tuple[str, UserSession
     )
     db.add(session)
     user.last_login_at = now
+    # Signed in: they have their password, so an open reset request is moot.
+    user.reset_requested_at = None
     db.flush()
     return token, session
 

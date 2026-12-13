@@ -12,13 +12,22 @@ New members join through **invite links**, not open sign-up:
 
 Password resets work the same way: a one-time link (`/reset/<token>`) that sets a new password — two-factor codes are still asked.
 
+### Password reset requests
+
+A member who forgot their password can choose **Forgot your password?** on the sign-in page. Nothing is emailed: Admins see a count on **Manage → Members** in the header and a **Password reset requests** list at the top of the page, oldest first. For each one:
+
+- **Issue reset link** creates the one-time link to send the member. Send it only through a channel you know is theirs: anyone can ask for any username.
+- **Dismiss** closes a request the member didn't make (recorded in the [activity log](dashboard.md#activity-log)).
+
+A request also closes when the member signs in, sets a new password, or is deactivated. Managers don't see requests, because only Admins can issue reset links.
+
 ## Day-to-day actions
 
 | Action | Who | What it does |
 | --- | --- | --- |
 | Change role (member ↔ manager) | manager; admin changes involving Admins are admin-only | Sets what the member can do ([roles](../concepts.md#roles)). |
 | Deactivate / reactivate | manager (admin for Admins) | Deactivation revokes sessions and API tokens immediately. The group keeps at least one active Admin. |
-| Password reset | manager | Sends the one-time reset link. |
+| Password reset | admin | Creates the one-time reset link to send the member. |
 | Two-factor reset | manager | Turns the member's two-factor login off and signs them out everywhere (lost authenticator). |
 | Remove avatar | manager | Clears their uploaded avatar. |
 | API tokens | view: staff; revoke: admin | See a member's personal tokens and revoke them. |

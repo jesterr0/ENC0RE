@@ -17,6 +17,12 @@ To set it up: **Account → Two-factor login**, scan the QR code (or enter the k
 
 If you lose your authenticator, an Admin can reset it from **Manage → Members** (which turns two-factor off and signs you out everywhere), or an operator can run `enc0re reset-two-factor NAME` ([CLI reference](../../reference/cli.md)).
 
+## Forgotten password
+
+On the sign-in page, choose **Forgot your password?** and enter your username. Nothing is emailed: the request goes to the group's Admins, who see it on **Manage → Members** and send you a one-time reset link (`/reset/<token>`) themselves, through the group's usual channels. The page answers the same whether or not the username exists, and each address can send 5 requests an hour.
+
+Asking again doesn't move you up the queue. Signing in or receiving a link closes the request. Setting a new password with the link signs you out everywhere; if you have two-factor login on, you still enter a code.
+
 ## API tokens
 
 Personal API tokens let your own tools — uploader plugins, scripts, bots — read Enc0re as you, over the stable [read API](../../reference/contracts/read-api.md).

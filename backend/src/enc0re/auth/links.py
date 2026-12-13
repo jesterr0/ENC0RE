@@ -44,8 +44,10 @@ def issue_invite(
 
 
 def issue_password_reset(db: Session, *, user: User, hours: int, created_by: User) -> IssuedLink:
-    """Issue a reset link. Older unused reset links for the same user are revoked."""
+    """Issue a reset link. Older unused reset links for the same user are revoked,
+    and the user's request for one (from the sign-in page) is answered."""
     now = datetime.now(UTC)
+    user.reset_requested_at = None
     db.execute(
         update(AccessLink)
         .where(

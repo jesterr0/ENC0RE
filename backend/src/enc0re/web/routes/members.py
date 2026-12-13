@@ -68,6 +68,8 @@ class MemberOut(BaseModel):
     # Two-factor login: on, and whether the group requires it of this member.
     two_factor_enabled: bool = False
     two_factor_required: bool = False
+    # Admins: when the member asked for a password reset from the sign-in page.
+    reset_requested_at: datetime | None = None
 
 
 class MemberPatch(BaseModel):
@@ -138,6 +140,7 @@ def list_members(db: Db, manager: Manager) -> list[MemberOut]:
             labels=[AssignmentOut(**vars(a)) for a in labels.get(u.id, [])],
             two_factor_enabled=u.two_factor_enabled,
             two_factor_required=totp.required_for(u, level),
+            **({"reset_requested_at": u.reset_requested_at} if manager.is_admin else {}),
         )
         for u, n, t in rows
     ]
@@ -306,6 +309,22 @@ def create_password_reset(
     return IssuedLinkOut(
         id=issued.link.id, path=f"/reset/{issued.token}", expires_at=issued.link.expires_at
     )
+
+
+@router.delete("/members/{user_id}/reset-request", status_code=status.HTTP_204_NO_CONTENT)
+def dismiss_reset_request(
+    user_id: int, db: Db, manager: Admin, request: Request, session: CurrentSession
+) -> None:
+    """Close a member's reset request without issuing a link (it wasn't them)."""
+    lock_live_session(request, db, manager, session)
+    require_admin(manager)
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
+    if user.reset_requested_at is not None:
+        user.reset_requested_at = None
+        activity.record(db, manager, "member.reset_request_dismissed", activity.member_target(user))
+        db.commit()
 
 
 # ---------------------------------------------------------------- invites

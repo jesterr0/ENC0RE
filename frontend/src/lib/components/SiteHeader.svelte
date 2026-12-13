@@ -98,6 +98,11 @@
 			? { n: info.forum_unread, important: 0, title: `${plural(info.forum_unread, 'topic')} with new posts`,
 				sr: `${info.forum_unread} with new posts` }
 			: undefined;
+		const resetRequests = info.reset_requests
+			? { n: info.reset_requests, important: 0,
+				title: plural(info.reset_requests, 'password reset request'),
+				sr: `${info.reset_requests} password reset ${info.reset_requests === 1 ? 'request' : 'requests'}` }
+			: undefined;
 		const outdated = info.tools_acknowledgments ? info.tools_outdated : 0;
 		const important = info.tools_acknowledgments ? info.tools_important_outdated : 0;
 		const tools = outdated
@@ -149,7 +154,7 @@
 				label: 'Manage',
 				links: [
 					link('/settings/overview', 'Overview'),
-					link('/members', 'Members'),
+					link('/members', 'Members', at('/members'), resetRequests),
 					link('/activity', 'Activity'),
 					link(isAdmin(info.user.role) ? '/settings' : '/settings/moderation', 'Settings')
 				],

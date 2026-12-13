@@ -52,6 +52,8 @@ from enc0re.web.routes import claims as claim_routes
 from enc0re.web.security import (
     LOGIN_FAILURES,
     LOGIN_WINDOW_SECONDS,
+    RESET_REQUEST_WINDOW_SECONDS,
+    RESET_REQUESTS,
     FailureLimiter,
     SecurityHeaders,
 )
@@ -67,6 +69,9 @@ def create_app() -> FastAPI:
     )
     app.add_middleware(SecurityHeaders)
     app.state.login_limiter = FailureLimiter(LOGIN_FAILURES, LOGIN_WINDOW_SECONDS)
+    app.state.reset_request_limiter = FailureLimiter(
+        RESET_REQUESTS, RESET_REQUEST_WINDOW_SECONDS, what="password reset requests"
+    )
 
     api = APIRouter(prefix="/api", dependencies=[Depends(csrf_protect)])
 

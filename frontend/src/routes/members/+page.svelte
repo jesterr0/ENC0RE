@@ -136,6 +136,12 @@
 			hideDeactivated
 	);
 	const deactivatedCount = $derived(members.filter((m) => !m.is_active).length);
+	// Admins: members who asked for a reset link at sign-in, longest waiting first.
+	const resetRequests = $derived(
+		members
+			.filter((m) => m.is_active && m.reset_requested_at)
+			.toSorted((a, b) => Date.parse(a.reset_requested_at!) - Date.parse(b.reset_requested_at!))
+	);
 
 	const visibleInvites = $derived(
 		showClosedInvites ? invites : invites.filter((i) => i.status === 'pending')
@@ -188,11 +194,26 @@
 		try {
 			const link = await api.issuePasswordReset(member.id);
 			passwordResets.set(member.id, link);
+			// Issuing answers a reset request: the nav count drops.
+			if (member.reset_requested_at) void loadSession();
 		} catch (e) {
 			error = (e as Error).message;
 		} finally {
 			resettingPasswords.delete(member.id);
 		}
+	}
+
+	function dismissResetRequest(member: Member) {
+		act(async () => {
+			await api.dismissResetRequest(member.id);
+			await loadSession();
+		});
+	}
+
+	// The request row shows the issued link until it's dismissed; then the request goes.
+	function closeRequest(member: Member) {
+		passwordResets.delete(member.id);
+		member.reset_requested_at = null;
 	}
 
 	// Two-factor reset asks once more inline (ThemeSettings' delete does the same).
@@ -275,6 +296,42 @@
 			{#key issued.link.path}
 				<IssuedLinkNotice link={issued.link} label={issued.label} ondismiss={() => (issued = null)} />
 			{/key}
+		{/if}
+
+		{#if admin && resetRequests.length}
+			<section aria-labelledby="reset-requests-heading" class="card">
+				<h2 id="reset-requests-heading">Password reset requests</h2>
+				<p class="muted requests-intro">Asked for at sign-in. Anyone can ask for any username, so send the link only
+					through a channel you know is the member's own, and dismiss requests they didn't make.</p>
+				<ul class="requests">
+					{#each resetRequests as m (m.id)}
+						{@const resetLink = passwordResets.get(m.id)}
+						<li>
+							<span class="who">
+								<Avatar url={m.avatar_url} name={m.username} size={28} />
+								<strong>{m.username}</strong>
+							</span>
+							<span class="muted">asked {when(m.reset_requested_at!)}</span>
+							{#if !resetLink}
+								<span class="actions">
+									<button class="small" disabled={resettingPasswords.has(m.id)}
+										onclick={() => resetPassword(m)}
+										aria-label={`Issue a password reset link for ${m.username}`}>Issue reset link</button>
+									<button class="secondary small" onclick={() => dismissResetRequest(m)}
+										aria-label={`Dismiss ${m.username}'s reset request`}>Dismiss</button>
+								</span>
+							{:else}
+								<div class="request-link">
+									{#key resetLink.path}
+										<IssuedLinkNotice link={resetLink} label={`Password reset link for ${m.username}`}
+											ondismiss={() => closeRequest(m)} />
+									{/key}
+								</div>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</section>
 		{/if}
 
 		<section aria-labelledby="invite-heading" class="card">
@@ -482,7 +539,7 @@
 									{/if}
 								</div></td>
 							</tr>
-							{#if admin && m.is_active && resetLink}
+							{#if admin && m.is_active && resetLink && !m.reset_requested_at}
 								<tr>
 									<td colspan="9">
 										{#key resetLink.path}
@@ -610,6 +667,29 @@
 			gap: 0.75rem;
 			align-items: center;
 			flex-wrap: wrap;
+		}
+		.requests {
+			list-style: none;
+			padding: 0;
+			margin: 0.75rem 0 0;
+			display: grid;
+			gap: 0.6rem;
+		}
+		.requests li {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem 0.9rem;
+			align-items: center;
+		}
+		.requests .actions {
+			margin-inline-start: auto;
+		}
+		.request-link {
+			flex-basis: 100%;
+		}
+		.requests-intro {
+			margin: 0;
+			font-size: var(--text-sm);
 		}
 		.tokens {
 			list-style: none;

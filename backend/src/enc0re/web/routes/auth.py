@@ -81,6 +81,8 @@ class MeOut(BaseModel):
     requests_strip: bool = False
     # Header links a manager hid from members (the header ignores it for managers).
     nav_hidden: list[str] = []
+    # Admins: members who asked for a password reset from the sign-in page.
+    reset_requests: int = 0
 
 
 class ChallengeOut(BaseModel):
@@ -101,6 +103,10 @@ class SetupIn(BaseModel):
     group_name: str = Field(min_length=1, max_length=100)
     username: str = Field(pattern=USERNAME_PATTERN)
     password: str
+
+
+class ResetRequestIn(BaseModel):
+    username: str = Field(max_length=64)
 
 
 class LoginIn(BaseModel):
@@ -153,7 +159,14 @@ def _modules(db: Db, user: User | None) -> dict:
         "requests_open": open_requests,
         "requests_strip": bool(open_requests and get_setting(db, "requests.strip")),
         "nav_hidden": nav_hidden(db) if user else [],
+        "reset_requests": _reset_requests(db) if user and user.is_admin else 0,
     }
+
+
+def _reset_requests(db: Db) -> int:
+    return db.scalar(
+        select(func.count()).where(User.reset_requested_at.is_not(None), User.is_active.is_(True))
+    )
 
 
 def _signed_in(db: Db, user: User, response: Response) -> MeOut:
@@ -247,6 +260,28 @@ def login(body: LoginIn, request: Request, db: Db, response: Response) -> MeOut 
         return ChallengeOut(challenge=challenge)
     limiter.clear(address)
     return _signed_in(db, user, response)
+
+
+@router.post("/auth/reset-request", status_code=status.HTTP_202_ACCEPTED)
+def request_password_reset(body: ResetRequestIn, request: Request, db: Db) -> None:
+    """Ask the Admins for a reset link (they send it themselves; nothing is emailed).
+
+    The answer is the same whether or not the account exists, so it can't be used
+    to find usernames. Every request counts against the address's limit."""
+    limiter = request.app.state.reset_request_limiter
+    address = _client(request)
+    if (wait := limiter.retry_after(address)) is not None:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many reset requests. Try again later.",
+            headers={"Retry-After": str(wait)},
+        )
+    limiter.fail(address)
+    user = db.scalar(select(User).where(func.lower(User.username) == body.username.strip().lower()))
+    # A repeat keeps the first time, so Admins see how long they've been waiting.
+    if user is not None and user.is_active and user.reset_requested_at is None:
+        user.reset_requested_at = func.now()
+        db.commit()
 
 
 @router.post("/auth/login/two-factor", response_model=MeOut)

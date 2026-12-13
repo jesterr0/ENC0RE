@@ -62,6 +62,7 @@ def test_fresh_install_needs_setup(client):
         "requests_open": 0,
         "requests_strip": False,
         "nav_hidden": [],
+        "reset_requests": 0,
     }
 
 

@@ -21,6 +21,9 @@ log = logging.getLogger("enc0re.auth")
 # Failed logins allowed per client address within the window.
 LOGIN_FAILURES = 10
 LOGIN_WINDOW_SECONDS = 15 * 60
+# Password reset requests (sign-in page) per client address within the window.
+RESET_REQUESTS = 5
+RESET_REQUEST_WINDOW_SECONDS = 60 * 60
 
 
 class FailureLimiter:
@@ -33,8 +36,10 @@ class FailureLimiter:
         *,
         clock: Callable[[], float] = time.monotonic,
         max_keys: int = 10_000,
+        what: str = "failed attempts",
     ) -> None:
         self.limit = limit
+        self.what = what
         self.window = window
         self._clock = clock
         self._max_keys = max_keys
@@ -59,8 +64,9 @@ class FailureLimiter:
             times.append(now)
             if len(times) == self.limit:
                 log.warning(
-                    "login: %s failed attempts from %s within %d min; refusing more for now",
+                    "login: %s %s from %s within %d min; refusing more for now",
                     self.limit,
+                    self.what,
                     key,
                     self.window // 60,
                 )

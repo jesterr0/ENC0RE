@@ -87,6 +87,8 @@ export interface SessionInfo {
 	requests_strip: boolean;
 	/** Header links a manager hid from members (the header ignores it for managers). */
 	nav_hidden: NavItem[];
+	/** Admins: members waiting for a password reset link they asked for at sign-in. */
+	reset_requests: number;
 }
 
 /** Header links a manager can hide from members (Settings → Navigation). */
@@ -650,6 +652,8 @@ export interface Member {
 	two_factor_enabled: boolean;
 	/** The group requires two-factor of this member. */
 	two_factor_required: boolean;
+	/** Admins: when the member asked for a password reset from the sign-in page. */
+	reset_requested_at?: string | null;
 }
 
 // ---------------------------------------------------------------- member labels
@@ -1724,6 +1728,10 @@ export const api = {
 		request<MemberLabel>('PATCH', `/labels/${id}`, patch),
 	deleteLabel: (id: number) => request<void>('DELETE', `/labels/${id}`),
 	orderLabels: (ids: number[]) => request<void>('PUT', '/labels/order', { ids }),
+	dismissResetRequest: (id: number) => request<void>('DELETE', `/members/${id}/reset-request`),
+	/** Signed out: ask the Admins for a reset link. Answers the same for any username. */
+	requestPasswordReset: (username: string) =>
+		request<void>('POST', '/auth/reset-request', { username }),
 	issuePasswordReset: (id: number, hours = 24) =>
 		request<IssuedLink>('POST', `/members/${id}/password-reset`, { hours }),
 	invites: () => request<Invite[]>('GET', '/invites'),
