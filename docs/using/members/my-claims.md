@@ -16,6 +16,8 @@ Everything about the claims you hold: **My claims** (`/claims`), your notices, a
 
 Your claim stays active while staff review your request. If approved, the reason appears in claim history. If declined, the reason arrives in your Inbox and you can submit a new request.
 
+Above the list, search by title (managers can also search by member on the Everyone tab), filter to movies or seasons, and order by soonest expiry, newest, oldest or title.
+
 Claims that expire soon are highlighted, and a banner warns you when any are close.
 
 Managers get an extra **Everyone** tab on this page: they can **Extend** any member's claim (extra days plus a reason) and edit, release or delete others' claims — but not their private notes.
@@ -26,7 +28,7 @@ The group sets a claim lifetime and a reminder window (in [group settings](../ma
 
 ## History
 
-`/history` is the full record: every claim you ever made, in its state — **active**, **completed**, **canceled** or **expired** — with the events that moved it (created, matched, completed by release or by hand, extended, released…). Managers can flip on **Everyone** to see the whole group's history, or filter to one member.
+`/history` is the full record: every claim you ever made, in its state — **active**, **completed**, **canceled** or **expired** — with the events that moved it (created, matched, completed by release or by hand, extended, released…). Managers can flip on **Everyone** to see the whole group's history, or filter to one member. You can also search by title, filter to movies or seasons, and order by newest, oldest, recently closed or title.
 
 Completed claims are the group's proof of work: with the [contribution module](../modules/contribution.md) on, they feed each member's standing; the [stats](#stats) page counts them per month.
 

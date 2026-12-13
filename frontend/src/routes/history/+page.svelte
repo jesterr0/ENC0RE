@@ -15,6 +15,9 @@
 	const everyone = $derived(params.get('everyone') === 'true');
 	const member = $derived(params.get('member') ?? '');
 	const stateFilter = $derived(params.get('state') ?? '');
+	const query = $derived(params.get('q') ?? '');
+	const mediaType = $derived(params.get('media_type') ?? '');
+	const sort = $derived(params.get('sort') ?? 'newest');
 	const pageNumber = $derived(Math.max(1, Number(params.get('page')) || 1));
 
 	let result = $state<HistoryPage | null>(null);
@@ -26,6 +29,9 @@
 		if (member) q.set('member', member);
 		else if (everyone) q.set('everyone', 'true');
 		if (stateFilter) q.set('state', stateFilter);
+		if (query) q.set('q', query);
+		if (mediaType) q.set('media_type', mediaType);
+		if (sort !== 'newest') q.set('sort', sort);
 		let cancelled = false;
 		api
 			.history(q)
@@ -68,6 +74,10 @@
 			]} />
 		</div>
 		<div class="field">
+			<label for="q">Title</label>
+			<input id="q" name="q" type="search" value={query} autocomplete="off" placeholder="Search" maxlength="100" />
+		</div>
+		<div class="field">
 			<label for="member">Member</label>
 			<input id="member" name="member" value={member} autocomplete="off" placeholder="Any"
 				autocapitalize="none" spellcheck="false" />
@@ -77,6 +87,23 @@
 			<Select id="state" name="state" value={stateFilter} options={[
 				{ value: '', label: 'Any' },
 				...STATES.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))
+			]} />
+		</div>
+		<div class="field">
+			<label for="media_type">Type</label>
+			<Select id="media_type" name="media_type" value={mediaType} options={[
+				{ value: '', label: 'Any' },
+				{ value: 'movie', label: 'Movies' },
+				{ value: 'tv', label: 'Seasons' }
+			]} />
+		</div>
+		<div class="field">
+			<label for="sort">Order by</label>
+			<Select id="sort" name="sort" value={sort} options={[
+				{ value: 'newest', label: 'Newest claimed' },
+				{ value: 'oldest', label: 'Oldest claimed' },
+				{ value: 'closed', label: 'Recently closed' },
+				{ value: 'title', label: 'Title A–Z' }
 			]} />
 		</div>
 		<button type="submit">Apply</button>

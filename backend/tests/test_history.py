@@ -244,3 +244,26 @@ def test_title_history_survives_catalog_removal(client, db, catalog):
     assert gone["poster_path"] is None
 
     assert client.get("/api/titles/movie/999/history").status_code == 404
+
+
+def test_history_search_type_and_sort(client, db, catalog):
+    make_user(db, "ann")
+    login(client, "ann")
+    ids = {}
+    for tmdb_id in (1, 2):
+        ids[tmdb_id] = client.post(
+            "/api/claims", json={"media_type": "movie", "tmdb_id": tmdb_id, "variant_key": V1080}
+        ).json()["id"]
+    items = client.get("/api/claims/history").json()["items"]
+    first_title = next(c["title"] for c in items if c["id"] == ids[1])
+
+    def got(**params):
+        return [c["id"] for c in client.get("/api/claims/history", params=params).json()["items"]]
+
+    assert got(sort="oldest") == [ids[1], ids[2]]
+    assert got(q=first_title.upper()) == [ids[1]]
+    assert got(q="%") == []  # wildcards are literal
+    assert got(media_type="tv") == []
+    assert got(media_type="movie", sort="title") == sorted(
+        ids.values(), key=lambda i: next(c["title"].lower() for c in items if c["id"] == i)
+    )

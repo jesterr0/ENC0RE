@@ -6,6 +6,7 @@
 	import ClaimDeleteDialog from '#lib/ClaimDeleteDialog.svelte';
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import Modal from '#lib/components/Modal.svelte';
+	import Select from '#lib/components/Select.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import MemberName from '#lib/MemberName.svelte';
 	import ClaimPoster from '#lib/ClaimPoster.svelte';
@@ -23,6 +24,30 @@
 	let dialogOpen = $state(false);
 	let claimDialog: ClaimDialog;
 	let deleteDialog: ClaimDeleteDialog;
+
+	let search = $state('');
+	let typeFilter = $state<'' | 'movie' | 'tv'>('');
+	let sort = $state<'expiry' | 'newest' | 'oldest' | 'title'>('expiry');
+
+	// The page loads every active claim, so filtering and ordering happen here.
+	const shown = $derived.by(() => {
+		const needle = search.trim().toLowerCase();
+		const rows = (claims ?? []).filter(
+			(c) =>
+				(!typeFilter || c.media_type === typeFilter) &&
+				(!needle || c.title.toLowerCase().includes(needle) || c.member.toLowerCase().includes(needle))
+		);
+		const time = (v: string | null) => (v ? Date.parse(v) : Infinity);
+		const by = {
+			expiry: (a: ClaimInfo, b: ClaimInfo) => time(a.expires_at) - time(b.expires_at),
+			newest: (a: ClaimInfo, b: ClaimInfo) => time(b.created_at) - time(a.created_at),
+			oldest: (a: ClaimInfo, b: ClaimInfo) => time(a.created_at) - time(b.created_at),
+			title: (a: ClaimInfo, b: ClaimInfo) =>
+				a.title.localeCompare(b.title) || (a.season_number ?? -1) - (b.season_number ?? -1)
+		}[sort];
+		return rows.toSorted(by);
+	});
+	const filtering = $derived(search.trim() !== '' || typeFilter !== '');
 
 	const expiring = $derived((claims ?? []).filter((c) => c.expiring_soon));
 	const ownClaim = $derived(action?.claim.member === session.info?.user?.username);
@@ -120,8 +145,26 @@
 			No active claims.{#if view === 'mine'}{' '}<a href="/browse">Find something to claim.</a>{/if}
 		</p>
 	{:else}
+		<div class="filters">
+			<input type="search" bind:value={search} aria-label="Search claims" maxlength="100"
+				placeholder={view === 'all' ? 'Search title or member' : 'Search title'} autocomplete="off" />
+			<Select id="claim-type" aria-label="Type" bind:value={typeFilter} options={[
+				{ value: '', label: 'All types' },
+				{ value: 'movie', label: 'Movies' },
+				{ value: 'tv', label: 'Seasons' }
+			]} />
+			<Select id="claim-sort" aria-label="Order by" bind:value={sort} options={[
+				{ value: 'expiry', label: 'Soonest expiry' },
+				{ value: 'newest', label: 'Newest claimed' },
+				{ value: 'oldest', label: 'Oldest claimed' },
+				{ value: 'title', label: 'Title A–Z' }
+			]} />
+		</div>
+		{#if filtering}
+			<p class="muted small">{shown.length} of {claims.length} shown</p>
+		{/if}
 		<ul class="list">
-			{#each claims as c (c.id)}
+			{#each shown as c (c.id)}
 				<li class="card" class:soon={c.expiring_soon}>
 					<div class="claim">
 						<ClaimPoster path={c.poster_path} />
@@ -217,6 +260,15 @@
 	@layer components {
 		.tabs {
 			margin-bottom: 1rem;
+		}
+		.filters {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.6rem;
+			margin-bottom: 0.75rem;
+		}
+		.filters input {
+			flex: 1 1 14rem;
 		}
 		.list {
 			list-style: none;

@@ -490,6 +490,7 @@ class HistoryPageOut(BaseModel):
 
 
 State = Literal["active", "completed", "canceled", "expired"]
+HistorySort = Literal["newest", "oldest", "title", "closed"]
 
 
 @router.get("/claims/history", response_model=HistoryPageOut)
@@ -499,10 +500,14 @@ def history(
     everyone: bool = False,
     member: str | None = Query(default=None, max_length=64),
     state: State | None = None,
+    media_type: MediaType | None = None,
+    q: str | None = Query(default=None, max_length=100),
+    sort: HistorySort = "newest",
     page: int = Query(default=1, ge=1, le=100_000),
     page_size: int = Query(default=50, ge=1, le=100),
 ) -> HistoryPageOut:
-    """Claims in every state, newest first. Members see their own unless `everyone`."""
+    """Claims in every state, newest first unless `sort` says otherwise. `q` matches the
+    title. Members see their own unless `everyone`."""
     conds = []
     if member:
         conds.append(func.lower(User.username) == member.lower())
@@ -510,13 +515,24 @@ def history(
         conds.append(Claim.member_id == user.id)
     if state:
         conds.append(Claim.state == state)
+    if media_type:
+        conds.append(Claim.media_type == media_type)
+    if q and q.strip():
+        escaped = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        conds.append(Claim.title_snapshot.ilike(f"%{escaped}%", escape="\\"))
     base = select(Claim).join(User, User.id == Claim.member_id).where(*conds)
     total = db.scalar(select(func.count()).select_from(base.subquery()))
-    rows = db.scalars(
-        base.order_by(Claim.created_at.desc(), Claim.id.desc())
-        .limit(page_size)
-        .offset((page - 1) * page_size)
-    ).all()
+    order = {
+        "newest": (Claim.created_at.desc(), Claim.id.desc()),
+        "oldest": (Claim.created_at.asc(), Claim.id.asc()),
+        "title": (
+            func.lower(Claim.title_snapshot),
+            Claim.season_number.asc().nulls_first(),
+            Claim.id,
+        ),
+        "closed": (Claim.closed_at.desc().nulls_first(), Claim.id.desc()),
+    }[sort]
+    rows = db.scalars(base.order_by(*order).limit(page_size).offset((page - 1) * page_size)).all()
     return HistoryPageOut(
         total=total, page=page, page_size=page_size, items=claims_out(db, list(rows), user)
     )
