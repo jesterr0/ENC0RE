@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import timedelta
 
 from sqlalchemy import text
 
@@ -15,7 +15,9 @@ from tests.test_request_views import req
 def test_ranked_movies_require_readiness_and_a_catalog_gap(client, db):
     member = make_user(db, "member")
     login(client, "member")
-    today = date.today()
+    # The database's date: the readiness check compares with CURRENT_DATE, which
+    # differs from the local date for part of the day outside UTC.
+    today = db.scalar(text("SELECT CURRENT_DATE"))
     variant = sorted(current_profile(db).keys)[0]
     for i in range(1, 12):
         db.add(
