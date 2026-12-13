@@ -96,20 +96,28 @@
 	let search = $state('');
 	let roleFilter = $state<'' | Role>('');
 	let hideDeactivated = $state(false);
+	let labelFilter = $state('');
+	let twoFactorFilter = $state<'' | 'missing'>('');
+	let staleFilter = $state('');
 	let sort = $state<'name' | 'signin' | 'claims' | 'newest'>('name');
 
 	// The page loads every member, so searching, filtering and ordering happen here.
 	const shownMembers = $derived.by(() => {
 		const needle = search.trim().toLowerCase();
+		const time = (v: string | null) => (v ? Date.parse(v) : 0);
+		const signedInWithin = (m: Member, days: number) =>
+			time(m.last_login_at) > Date.now() - days * 86_400_000;
 		const rows = members.filter(
 			(m) =>
 				(!hideDeactivated || m.is_active) &&
 				(!roleFilter || m.role === roleFilter) &&
+				(!labelFilter || m.labels.some((a) => String(a.label_id) === labelFilter)) &&
+				(!twoFactorFilter || (m.two_factor_required && !m.two_factor_enabled)) &&
+				(!staleFilter || !signedInWithin(m, Number(staleFilter))) &&
 				(!needle ||
 					m.username.toLowerCase().includes(needle) ||
 					(m.email ?? '').toLowerCase().includes(needle))
 		);
-		const time = (v: string | null) => (v ? Date.parse(v) : 0);
 		const by = {
 			name: (a: Member, b: Member) => a.username.localeCompare(b.username),
 			signin: (a: Member, b: Member) => time(b.last_login_at) - time(a.last_login_at),
@@ -119,7 +127,14 @@
 		}[sort];
 		return rows.toSorted(by);
 	});
-	const filtering = $derived(search.trim() !== '' || roleFilter !== '' || hideDeactivated);
+	const filtering = $derived(
+		search.trim() !== '' ||
+			roleFilter !== '' ||
+			labelFilter !== '' ||
+			twoFactorFilter !== '' ||
+			staleFilter !== '' ||
+			hideDeactivated
+	);
 	const deactivatedCount = $derived(members.filter((m) => !m.is_active).length);
 
 	const visibleInvites = $derived(
@@ -325,6 +340,22 @@
 				<Select id="member-role-filter" aria-label="Role" bind:value={roleFilter} options={[
 					{ value: '', label: 'All roles' },
 					...ROLES
+				]} />
+				{#if labels.length}
+					<Select id="member-label-filter" aria-label="Label" bind:value={labelFilter} options={[
+						{ value: '', label: 'Any label' },
+						...labels.map((l) => ({ value: String(l.id), label: l.name }))
+					]} />
+				{/if}
+				<Select id="member-signin-filter" aria-label="Last sign-in" bind:value={staleFilter} options={[
+					{ value: '', label: 'Any sign-in' },
+					{ value: '30', label: 'Not in 30 days' },
+					{ value: '90', label: 'Not in 90 days' },
+					{ value: '180', label: 'Not in 180 days' }
+				]} />
+				<Select id="member-2fa-filter" aria-label="Two-factor" bind:value={twoFactorFilter} options={[
+					{ value: '', label: 'Any two-factor' },
+					{ value: 'missing', label: 'Required but off' }
 				]} />
 				<Select id="member-sort" aria-label="Order by" bind:value={sort} options={[
 					{ value: 'name', label: 'Username A–Z' },

@@ -26,7 +26,7 @@ Password resets work the same way: a one-time link (`/reset/<token>`) that sets 
 
 ## Finding members
 
-Above the member list, search by username (admins also match on email), filter by role, tick **Hide deactivated** to drop deactivated accounts, and order by username, recent sign-in, most active claims or newest members. Members are never deleted: their claims are the group's history and feed contribution standing, so deactivating is the way to retire an account.
+Above the member list, search by username (admins also match on email), filter by role, filter by label, by members who haven't signed in for 30, 90 or 180 days (never signed in counts), or by members whose two-factor login is required but off, tick **Hide deactivated** to drop deactivated accounts, and order by username, recent sign-in, most active claims or newest members. Members are never deleted: their claims are the group's history and feed contribution standing, so deactivating is the way to retire an account.
 
 ## Member labels
 

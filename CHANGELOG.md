@@ -14,7 +14,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ### Added
 
-- **Search and filter members.** **Manage → Members** has a search box (username, and email for admins), a role filter, a **Hide deactivated** option, and an order: username, recent sign-in, most active claims or newest members.
+- **Search and filter members.** **Manage → Members** has a search box (username, and email for admins), filters for role, label, no recent sign-in (30, 90 or 180 days) and two-factor required but off, a **Hide deactivated** option, and an order: username, recent sign-in, most active claims or newest members.
 - **Filter and sort claims.** **My claims** and **Everyone** have a search box (title, and member on Everyone), a Movies/Seasons filter, and an order: soonest expiry, newest, oldest or title. **History** gains the same search and type filter, and orders by newest, oldest, recently closed or title; the API takes `q`, `media_type` and `sort` on `GET /api/claims/history`.
 - **Contribution adjustment types.** A manager's adjustment can be marked Bonus, Correction, Carry-over or Other, and the member's entry list shows that instead of "Adjustment". Adjustments in the app can now be up to ±100,000 points (was ±1,000), the same as the import.
 - **Search within a checklist.** Find items by title or note; it works together with the All, To do and Done filter.
