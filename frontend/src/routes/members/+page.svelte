@@ -93,6 +93,35 @@
 		}
 	}
 
+	let search = $state('');
+	let roleFilter = $state<'' | Role>('');
+	let hideDeactivated = $state(false);
+	let sort = $state<'name' | 'signin' | 'claims' | 'newest'>('name');
+
+	// The page loads every member, so searching, filtering and ordering happen here.
+	const shownMembers = $derived.by(() => {
+		const needle = search.trim().toLowerCase();
+		const rows = members.filter(
+			(m) =>
+				(!hideDeactivated || m.is_active) &&
+				(!roleFilter || m.role === roleFilter) &&
+				(!needle ||
+					m.username.toLowerCase().includes(needle) ||
+					(m.email ?? '').toLowerCase().includes(needle))
+		);
+		const time = (v: string | null) => (v ? Date.parse(v) : 0);
+		const by = {
+			name: (a: Member, b: Member) => a.username.localeCompare(b.username),
+			signin: (a: Member, b: Member) => time(b.last_login_at) - time(a.last_login_at),
+			claims: (a: Member, b: Member) =>
+				b.active_claims - a.active_claims || a.username.localeCompare(b.username),
+			newest: (a: Member, b: Member) => time(b.created_at) - time(a.created_at)
+		}[sort];
+		return rows.toSorted(by);
+	});
+	const filtering = $derived(search.trim() !== '' || roleFilter !== '' || hideDeactivated);
+	const deactivatedCount = $derived(members.filter((m) => !m.is_active).length);
+
 	const visibleInvites = $derived(
 		showClosedInvites ? invites : invites.filter((i) => i.status === 'pending')
 	);
@@ -290,6 +319,27 @@
 
 		<section aria-labelledby="members-heading">
 			<h2 id="members-heading">Members</h2>
+			<div class="filters">
+				<input type="search" bind:value={search} aria-label="Search members" maxlength="100"
+					placeholder={admin ? 'Search username or email' : 'Search username'} autocomplete="off" />
+				<Select id="member-role-filter" aria-label="Role" bind:value={roleFilter} options={[
+					{ value: '', label: 'All roles' },
+					...ROLES
+				]} />
+				<Select id="member-sort" aria-label="Order by" bind:value={sort} options={[
+					{ value: 'name', label: 'Username A–Z' },
+					{ value: 'signin', label: 'Recent sign-in' },
+					{ value: 'claims', label: 'Most active claims' },
+					{ value: 'newest', label: 'Newest members' }
+				]} />
+				<label class="inline">
+					<input type="checkbox" bind:checked={hideDeactivated} />
+					Hide deactivated{deactivatedCount ? ` (${deactivatedCount})` : ''}
+				</label>
+			</div>
+			{#if filtering}
+				<p class="muted small" aria-live="polite">{shownMembers.length} of {members.length} shown</p>
+			{/if}
 			<!-- Focusable so keyboard users can scroll a wide table (responsive-table guide). -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="members-heading">
@@ -308,7 +358,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each members as m (m.id)}
+						{#each shownMembers as m (m.id)}
 							{@const resetLink = passwordResets.get(m.id)}
 							<tr class:inactive={!m.is_active}>
 								<th scope="row">
@@ -414,6 +464,9 @@
 						{/each}
 					</tbody>
 				</table>
+				{#if filtering && shownMembers.length === 0}
+					<p class="muted">No members match.</p>
+				{/if}
 			</div>
 		</section>
 	{/if}
@@ -489,6 +542,16 @@
 		.grow {
 			flex: 1;
 			min-width: 14rem;
+		}
+		.filters {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.6rem;
+			align-items: center;
+			margin-bottom: 0.75rem;
+		}
+		.filters input[type='search'] {
+			flex: 1 1 14rem;
 		}
 		.invites-head {
 			display: flex;

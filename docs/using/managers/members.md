@@ -24,6 +24,10 @@ Password resets work the same way: a one-time link (`/reset/<token>`) that sets 
 | API tokens | view: staff; revoke: admin | See a member's personal tokens and revoke them. |
 | Activity links | staff | Jump to everything the member did in the [activity log](dashboard.md#activity-log). |
 
+## Finding members
+
+Above the member list, search by username (admins also match on email), filter by role, tick **Hide deactivated** to drop deactivated accounts, and order by username, recent sign-in, most active claims or newest members. Members are never deleted: their claims are the group's history and feed contribution standing, so deactivating is the way to retire an account.
+
 ## Member labels
 
 **Settings → Moderation → Member labels** defines manager-created labels shown next to usernames everywhere — "encoder", "tester", anything the group uses. Assignments live on the member; the label list is ordered, and a label can make its members [forum moderators](../modules/forum.md). Labels also feed the [contribution module](../modules/contribution.md): a member's minimum is the lowest among their labels, and an "exempt" label means always on track ([decision 0004](../../reference/decisions/0004-contribution.md)).
