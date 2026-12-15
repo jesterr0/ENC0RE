@@ -1,0 +1,76 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit-backend:
+    # Known-vulnerable Python packages in the locked tree. Not blocking yet:
+    # a new advisory shouldn't turn an unrelated PR red.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: |
+          uv export --project backend --frozen --no-emit-project --no-hashes > requirements.txt
+          uvx pip-audit -r requirements.txt --no-deps --disable-pip
+
+  audit-frontend:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+      - run: pnpm audit --prod
+        working-directory: frontend
+
+  dependency-review:
+    # Blocks a PR that adds a package with a known high-severity advisory.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  image-scan:
+    # Scans the built image's OS packages and libraries. Weekly and on main,
+    # not per PR, since it builds the whole image.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t enc0re:scan .
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: enc0re:scan
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: sarif
+          output: trivy.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-image
