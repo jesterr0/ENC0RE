@@ -26,7 +26,7 @@ jobs:
     env:
       ENC0RE_TEST_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       # pg_dump and pg_restore matching the service's major, for tests/test_backup.py.
       - name: PostgreSQL 18 client
@@ -47,7 +47,7 @@ jobs:
     # against the core's in backend/tests/test_testkit.py.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       - run: >-
           uv run --no-project --python 3.13
@@ -73,7 +73,7 @@ jobs:
       # The previous release tag: each release must upgrade from the one before.
       UPGRADE_FROM: "0.1.0"
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v7
@@ -88,12 +88,12 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # Reads the version from packageManager; `uses` steps ignore working-directory.
-      - uses: pnpm/action-setup@v5
+      - uses: pnpm/action-setup@v6
         with:
           package_json_file: frontend/package.json
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: pnpm
@@ -115,16 +115,16 @@ jobs:
       # Only version tags trigger this workflow, so any tag is a release.
       RELEASE: ${{ startsWith(github.ref, 'refs/tags/') }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Tag matches backend/pyproject.toml
         if: env.RELEASE == 'true'
         run: |
           version=$(grep -m1 '^version = ' backend/pyproject.toml | cut -d'"' -f2)
           # The tag is the version, with or without a leading "v".
           test "$version" = "${GITHUB_REF_NAME#v}" || { echo "tag $GITHUB_REF_NAME, pyproject $version"; exit 1; }
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
           # X.Y.Z, X.Y and latest on a release tag; nothing is pushed otherwise.
@@ -133,12 +133,12 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
           flavor: latest=auto
       - if: env.RELEASE == 'true'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           pull: true
