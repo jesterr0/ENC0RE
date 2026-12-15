@@ -10,7 +10,7 @@ COPY frontend/ ./
 RUN pnpm run build
 
 # --- user guide (served at ENC0RE_DOCS_PATH when set) -------------------------
-FROM python:3.13.18-slim-trixie AS docs
+FROM python:3.15.3-slim-trixie AS docs
 RUN pip install --no-cache-dir zensical==0.1.6
 WORKDIR /src
 COPY zensical.toml ./
@@ -18,7 +18,7 @@ COPY docs/ ./docs/
 RUN zensical build --clean
 
 # --- backend ----------------------------------------------------------------
-FROM python:3.13.18-slim-trixie AS runtime
+FROM python:3.15.3-slim-trixie AS runtime
 RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates libpq5 tzdata \
