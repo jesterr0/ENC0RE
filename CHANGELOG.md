@@ -6,6 +6,12 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Changed
+
+- Handled TCP keepalives from TMDB-Service (in the event it goes down or gets an update during the TMDB task).
+
 ## [0.3.1] - 2026-12-12
 
 ### Changed

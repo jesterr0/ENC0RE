@@ -34,6 +34,16 @@ MIN_KEEP_RATIO = 0.5
 # unreachable host blocks the worker loop (matching, expiry, events) for as
 # long as the OS keeps trying to connect.
 CATALOG_CONNECT_TIMEOUT = 10
+# TCP keepalives so a TMDB-Service that dies mid-copy (no FIN, e.g. a killed
+# host) is noticed in about a minute instead of hanging the worker until the OS
+# gives up. Idle 30s + 3 probes x 10s. No statement timeout: a full copy of a
+# large catalog can legitimately run for a long time.
+CATALOG_KEEPALIVES = {
+    "keepalives": 1,
+    "keepalives_idle": 30,
+    "keepalives_interval": 10,
+    "keepalives_count": 3,
+}
 
 
 @dataclass(frozen=True)
@@ -268,7 +278,9 @@ def _refresh(dst: psycopg.Connection, catalog_url: str) -> dict:
     started = time.perf_counter()
     _drop_new_tables(dst)
 
-    with psycopg.connect(catalog_url, connect_timeout=CATALOG_CONNECT_TIMEOUT) as src:
+    with psycopg.connect(
+        catalog_url, connect_timeout=CATALOG_CONNECT_TIMEOUT, **CATALOG_KEEPALIVES
+    ) as src:
         # A consistent snapshot across all source tables, read-only.
         src.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
         for t in PROJECTION_TABLES:
