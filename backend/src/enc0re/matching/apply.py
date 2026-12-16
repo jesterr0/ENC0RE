@@ -97,6 +97,7 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
             evidence=sighting.evidence,
             external_ids=sighting.external_ids,
             mode=mode,
+            resolved=sighting.resolved_evidence,
         ),
     )
 

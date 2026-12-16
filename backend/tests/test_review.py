@@ -272,6 +272,71 @@ def test_review_list_dismiss_and_rematch(client, db, setup):
     assert client.get("/api/sightings").json()["items"][0]["reason"] == "tolerance_window"
 
 
+def test_resolve_an_ambiguous_variant(client, db, setup):
+    from enc0re.variants import AttributeDef, ProfileDef, ValueDef, apply_profile
+
+    profile = ProfileDef(
+        attributes=[
+            AttributeDef(
+                key="res", label="Resolution", values=[ValueDef(key="2160p", label="2160p")]
+            ),
+            AttributeDef(
+                key="dr",
+                label="Dynamic range",
+                default="sdr",
+                values=[
+                    ValueDef(key="sdr", label="SDR"),
+                    ValueDef(key="hdr10", label="HDR10"),
+                    ValueDef(key="dv", label="Dolby Vision"),
+                ],
+            ),
+        ],
+        variants=[{"res": "2160p", "dr": "hdr10"}, {"res": "2160p", "dr": "dv"}],
+    )
+    apply_profile(db, profile, None)
+    db.execute(
+        update(Claim).where(Claim.id == setup["claim"]).values(variant_key="dr=hdr10|res=2160p")
+    )
+    db.commit()
+    hdr = item(1, name="Show.S01.2160p.WEB-DL.HDR-GRP", evidence={"dynamic_range": ["dv", "hdr10"]})
+    ingest(client, setup["token"], hdr)
+    run_once()
+    (s,) = client.get("/api/sightings").json()["items"]
+    assert s["reason"] == "ambiguous_variant" and s["resolved"] is None
+    url = f"/api/sightings/{s['id']}/resolve"
+
+    def post(attributes, updated_at=s["updated_at"]):
+        return client.post(url, json={"updated_at": updated_at, "attributes": attributes})
+
+    assert post({"nope": "x"}).json()["detail"]["code"] == "unknown_attribute"
+    assert post({"dr": "hlg"}).json()["detail"]["code"] == "unknown_value"
+    assert post({"dr": None}).json()["detail"]["code"] == "value_required"
+    assert post({"dr": "hdr10"}, T0.isoformat()).status_code == 409
+
+    r = post({"dr": "hdr10"})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert (out["status"], out["reason"]) == ("matched", "completed")
+    assert out["resolved"] == {"dr": "hdr10"} and out["confirmed_by"] == "boss"
+    assert claim_state(db, setup["claim"]) == "completed"
+    assert post({"dr": "dv"}, out["updated_at"]).json()["detail"]["code"] == "completed"
+
+
+def test_source_change_clears_a_resolution(client, db, setup):
+    ingest(client, setup["token"], item(1, hours=2))  # tolerance window: review
+    run_once()
+    (s,) = client.get("/api/sightings").json()["items"]
+    r = client.post(
+        f"/api/sightings/{s['id']}/resolve",
+        json={"updated_at": s["updated_at"], "attributes": {"res": "2160p"}},
+    )
+    assert r.json()["resolved"] == {"res": "2160p"}
+    ingest(client, setup["token"], item(1, hours=2, url="https://example.test/1"))
+    sighting = db.get(Sighting, s["id"])
+    db.refresh(sighting)
+    assert sighting.resolved_evidence is None and sighting.confirmed_at is None
+
+
 def test_manual_completion_from_a_review_item(client, db, setup, consumer):
     ingest(client, setup["token"], item(1, hours=2))
     run_once()
@@ -492,6 +557,7 @@ def test_catalog_refresh_interval(client, setup, db):
         ("get", "/api/sightings"),
         ("post", "/api/sightings/1/dismiss"),
         ("post", "/api/sightings/1/rematch"),
+        ("post", "/api/sightings/1/resolve"),
         ("post", "/api/claims/1/complete"),
         ("get", "/api/consumers"),
         ("get", "/api/deliveries"),

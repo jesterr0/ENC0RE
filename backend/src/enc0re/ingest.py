@@ -301,6 +301,11 @@ UPSERT = text(
             IS NOT DISTINCT FROM (excluded.raw_name, excluded.published_at, excluded.url,
                 excluded.evidence, excluded.external_ids)
             THEN s.confirmed_by END,
+        resolved_evidence = CASE WHEN s.match_reason = 'completed' OR
+            (s.raw_name, s.published_at, s.url, s.evidence, s.external_ids)
+            IS NOT DISTINCT FROM (excluded.raw_name, excluded.published_at, excluded.url,
+                excluded.evidence, excluded.external_ids)
+            THEN s.resolved_evidence END,
         attempts = 0,
         next_attempt_at = NULL,
         last_error = NULL,

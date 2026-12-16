@@ -1345,6 +1345,9 @@ export interface Sighting {
 	/** The manager who confirmed a sighting from a review-mode source. */
 	confirmed_by: string | null;
 	confirmed_at: string | null;
+	/** A manager's resolution: attribute or qualifier key -> value key (null: no
+	 * value of that qualifier). Wins over the name and the adapter's evidence. */
+	resolved: Record<string, string | null> | null;
 	claim: {
 		id: number;
 		title: string;
@@ -1914,6 +1917,9 @@ export const api = {
 	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),
 	confirmSighting: (id: number, updated_at: string) =>
 		request<Sighting>('POST', `/sightings/${id}/confirm`, { updated_at }),
+	/** Say what the release is (its variant and qualifiers), then match it again. */
+	resolveSighting: (id: number, updated_at: string, attributes: Record<string, string | null>) =>
+		request<Sighting>('POST', `/sightings/${id}/resolve`, { updated_at, attributes }),
 	completionRequests: () => request<ClaimCompletionRequest[]>('GET', '/completion-requests'),
 	reviewCompletionRequest: (item: ClaimCompletionRequest, decision: 'approve' | 'decline', reason: string) =>
 		request<void>('POST', `/claims/${item.claim_id}/completion-decision`, {

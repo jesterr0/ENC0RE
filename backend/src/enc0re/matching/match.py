@@ -26,6 +26,7 @@ as the release only (`observed_only`).
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
 import re
 from collections.abc import Sequence
@@ -103,6 +104,9 @@ class Facts:
     # The source's mode (enc0re.models.SOURCE_MODES); a sighting a manager
     # confirmed is matched as `trusted`.
     mode: Mode = "review"
+    # A manager's resolution in review (Sighting.resolved_evidence): wins over
+    # the parser and the adapter.
+    resolved: dict[str, str | None] | None = None
 
 
 @dataclass
@@ -292,9 +296,23 @@ def read_name(
     return evidence_for(raw_name, adapter, d.qualifiers, titles, d.attributes)
 
 
+def resolve(evidence: Evidence, resolved: dict[str, str | None] | None) -> Evidence:
+    """Evidence with a manager's resolution applied: each key set to its value,
+    or removed (None: no value of that qualifier)."""
+    if not resolved:
+        return evidence
+    attributes = {k: list(v) for k, v in evidence.attributes.items()}
+    for key, value in resolved.items():
+        if value is None:
+            attributes.pop(key, None)
+        else:
+            attributes[key] = [value]
+    return dataclasses.replace(evidence, attributes=attributes)
+
+
 def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     profile = profile or current_profile(db)
-    evidence = read_name(profile, facts.raw_name, facts.evidence)
+    evidence = resolve(read_name(profile, facts.raw_name, facts.evidence), facts.resolved)
 
     def out(status: Status, reason: str, **kw) -> Decision:
         return Decision(status=status, reason=reason, evidence=evidence, **kw)
@@ -316,7 +334,9 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     # Read the name again without its title, now that the catalog knows it:
     # words in a title ("Uncut", "Season") are not tags.
     if titles := _titles(db, media_type, tmdb_id):
-        evidence = read_name(profile, facts.raw_name, facts.evidence, titles)
+        evidence = resolve(
+            read_name(profile, facts.raw_name, facts.evidence, titles), facts.resolved
+        )
 
     # 3. scope
     if media_type == "movie":

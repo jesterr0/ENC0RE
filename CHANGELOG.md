@@ -11,6 +11,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ### Added
 
 - **Layered attribute values.** In Settings → Variants, a value can carry others of its attribute (Dolby Vision carries HDR10). A release whose evidence could be either (the name says HDR, the files say DV) matches the carried value instead of going to review. The dynamic range preset has HDR10+ and Dolby Vision carrying HDR10; existing profiles set it once under **Layers**.
+- **Resolve in review.** A sighting with an ambiguous or missing variant (or one that fits nothing) has a **Resolve…** action: pick the variant and any cut or extra, and it is matched again at once as if trusted, completing an active claim on that variant. The pick is kept through re-matches and profile changes until the source changes the item (`POST /api/sightings/{id}/resolve`).
 
 ### Changed
 

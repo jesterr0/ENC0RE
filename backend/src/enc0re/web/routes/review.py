@@ -69,6 +69,9 @@ class SightingOut(BaseModel):
     # The manager who confirmed a sighting from a review-mode source.
     confirmed_by: str | None
     confirmed_at: datetime | None
+    # A manager's resolution (attribute or qualifier key -> value, None for no
+    # qualifier value); matching applies it over the name and the adapter.
+    resolved: dict[str, str | None] | None = None
     attempts: int
     last_error: str | None
     # Its source withdrew the item (docs/scope/withdrawn-sightings.md).
@@ -133,6 +136,7 @@ def _sightings_out(db: Db, rows) -> list[SightingOut]:
                 claim=claims.get(s.claim_id),
                 confirmed_by=confirmers.get(s.confirmed_by),
                 confirmed_at=s.confirmed_at,
+                resolved=s.resolved_evidence,
                 attempts=s.attempts,
                 last_error=s.last_error,
                 withdrawn_at=s.withdrawn_at,
@@ -278,6 +282,59 @@ def confirm(
     db.flush()
     process_sighting(db, s.id)
     activity.record(db, manager, "sighting.confirmed", ("sighting", s.id, s.raw_name))
+    db.commit()
+    return _sighting(db, sighting_id)
+
+
+class ResolveIn(BaseModel):
+    updated_at: AwareDatetime
+    # Profile attribute key -> value key; qualifier key -> value key or None (none).
+    attributes: dict[str, str | None] = Field(min_length=1, max_length=16)
+
+
+def _check_resolution(db: Db, attributes: dict[str, str | None]) -> None:
+    definition = current_profile(db).definition
+    attrs = {a.key: a for a in definition.attributes}
+    quals = {q.key: q for q in definition.qualifiers}
+    for key, value in attributes.items():
+        owner = attrs.get(key) or quals.get(key)
+        if owner is None:
+            raise ClaimError(422, "unknown_attribute", f"The profile has no {key!r}.")
+        if value is None:
+            if key in attrs:
+                raise ClaimError(422, "value_required", f"Pick a value for {owner.label}.")
+            continue
+        if value not in {v.key for v in owner.values}:
+            raise ClaimError(422, "unknown_value", f"{owner.label} has no value {value!r}.")
+
+
+@router.post("/sightings/{sighting_id}/resolve", response_model=SightingOut)
+def resolve(sighting_id: int, body: ResolveIn, db: Db, manager: Manager) -> SightingOut:
+    """Say what the release is, where matching couldn't tell (an ambiguous or
+    missing variant), then match it again at once.
+
+    The values are stored on the sighting and win over the name and the
+    adapter's evidence in every later match (a profile change, `enc0re
+    reparse`), until the source changes the item. Resolving also confirms the
+    sighting: it is matched as if its source were trusted.
+    """
+    s = _locked_sighting(db, sighting_id)
+    if s.match_reason == "completed":
+        raise ClaimError(409, "completed", "This sighting completed a claim.")
+    _not_withdrawn(s)
+    _require_sighting_revision(s, body.updated_at)
+    _check_resolution(db, body.attributes)
+    s.resolved_evidence = body.attributes
+    if s.confirmed_at is None:
+        s.confirmed_at = func.now()
+    s.confirmed_by = manager.id
+    s.match_status = "pending"
+    s.match_reason = s.match_detail = s.last_error = None
+    s.attempts = 0
+    s.next_attempt_at = None
+    db.flush()
+    process_sighting(db, s.id)
+    activity.record(db, manager, "sighting.resolved", ("sighting", s.id, s.raw_name))
     db.commit()
     return _sighting(db, sighting_id)
 
