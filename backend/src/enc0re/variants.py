@@ -318,6 +318,16 @@ class Variant:
 
 
 @dataclass(frozen=True)
+class KeyPart:
+    """One attribute or qualifier a variant key names, with the labels people see."""
+
+    key: str
+    label: str
+    value: str
+    value_label: str
+
+
+@dataclass(frozen=True)
 class Profile:
     version: int
     # With the custom values merged in (see `custom`).
@@ -389,6 +399,39 @@ class Profile:
             if attr not in known or value not in {v.key for v in known[attr].values}:
                 return None
         return variant_key(base), qualifiers
+
+    def describe(self, key: str) -> tuple[list[KeyPart], list[KeyPart]]:
+        """(attributes, qualifiers) a key names, each in the profile's order.
+
+        A key that no longer fits the profile (a claim waiting in re-key review)
+        is read as far as it parses: what the profile doesn't know is listed
+        last among the attributes, with its raw key and value as labels. A key
+        that doesn't parse gives two empty lists."""
+        try:
+            assignment = parse_key(key)
+        except ValueError:
+            return [], []
+
+        def part(attr_key: str, label: str, values: Sequence[ValueDef]) -> KeyPart:
+            value = assignment[attr_key]
+            value_label = next((v.label for v in values if v.key == value), value)
+            return KeyPart(attr_key, label, value, value_label)
+
+        attributes = [
+            part(a.key, a.label, a.values)
+            for a in self.definition.attributes
+            if a.key in assignment
+        ]
+        qualifiers = [
+            part(q.key, q.label, q.values)
+            for q in self.definition.qualifiers
+            if q.key in assignment
+        ]
+        known = {p.key for p in attributes} | {p.key for p in qualifiers}
+        attributes += [
+            KeyPart(k, k, assignment[k], assignment[k]) for k in assignment if k not in known
+        ]
+        return attributes, qualifiers
 
     def claimable(self, key: str) -> bool:
         return self.split(key) is not None

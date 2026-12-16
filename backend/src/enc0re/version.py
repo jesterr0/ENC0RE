@@ -17,7 +17,7 @@ CONTRACTS: dict[str, list[str]] = {
     "release_source": list(SUPPORTED_CONTRACTS),
     "completion_consumer": ["1.0", "1.1", "1.2"],
     # /api/v1, personal API tokens (docs/reference/contracts/read-api.md)
-    "read_api": ["1.0", "1.1"],
+    "read_api": ["1.0", "1.1", "1.2"],
 }
 
 # Contract name -> {version: note}: still supported, to be dropped in a later

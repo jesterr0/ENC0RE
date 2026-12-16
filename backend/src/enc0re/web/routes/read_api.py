@@ -33,7 +33,7 @@ from enc0re.variants import current_profile
 from enc0re.web.deps import Db
 from enc0re.web.routes.claims import claims_out, title_history
 
-VERSION = "1.1"
+VERSION = "1.2"
 MAX_PAGE_SIZE = 100
 
 MediaType = Literal["movie", "tv"]
@@ -183,6 +183,15 @@ class CompletionOut(BaseModel):
     url: str | None
 
 
+class VariantPartOut(BaseModel):
+    """One attribute or qualifier of a claim's variant (read API 1.2)."""
+
+    key: str
+    label: str
+    value: str
+    value_label: str
+
+
 class ClaimOut(BaseModel):
     id: int
     media_type: MediaType
@@ -198,6 +207,9 @@ class ClaimOut(BaseModel):
     closed_at: datetime | None
     close_reason: str | None
     completion: CompletionOut | None
+    # Only with `include=attributes` (read API 1.2); left out of the answer otherwise.
+    attributes: list[VariantPartOut] | None = None
+    qualifiers: list[VariantPartOut] | None = None
 
 
 class ClaimPageOut(BaseModel):
@@ -207,11 +219,12 @@ class ClaimPageOut(BaseModel):
     items: list[ClaimOut]
 
 
-@router.get("/claims", response_model=ClaimPageOut)
+@router.get("/claims", response_model=ClaimPageOut, response_model_exclude_unset=True)
 def my_claims(
     db: Db,
     user: TokenUser,
     state: State | None = None,
+    include: Annotated[list[Literal["attributes"]], Query()] = [],  # noqa: B006
     page: int = Query(default=1, ge=1, le=100_000),
     page_size: int = Query(default=50, ge=1, le=MAX_PAGE_SIZE),
 ) -> ClaimPageOut:
@@ -228,6 +241,12 @@ def my_claims(
         .offset((page - 1) * page_size)
     ).all()
     items = [ClaimOut.model_validate(c.model_dump()) for c in claims_out(db, list(rows))]
+    if "attributes" in include:
+        profile = current_profile(db)
+        for item in items:
+            attributes, qualifiers = profile.describe(item.variant_key)
+            item.attributes = [VariantPartOut(**asdict(p)) for p in attributes]
+            item.qualifiers = [VariantPartOut(**asdict(p)) for p in qualifiers]
     return ClaimPageOut(total=total, page=page, page_size=page_size, items=items)
 
 

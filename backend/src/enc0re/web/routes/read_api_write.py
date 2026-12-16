@@ -335,13 +335,15 @@ def check_claim(
     return EligibilityOut.model_validate(found.model_dump())
 
 
-@router.post("/claims", response_model=ClaimOut, status_code=201)
+@router.post("/claims", response_model=ClaimOut, status_code=201, response_model_exclude_unset=True)
 def create_claim(body: ClaimIn, db: Db, user: WriteUser) -> ClaimOut:
     created = browser_claims.claim(browser_claims.ClaimIn(**body.model_dump()), db, user)
     return ClaimOut.model_validate(created.model_dump())
 
 
-@router.post("/claims/{claim_id}/cancel", response_model=ClaimOut)
+@router.post(
+    "/claims/{claim_id}/cancel", response_model=ClaimOut, response_model_exclude_unset=True
+)
 def cancel(
     claim_id: Annotated[int, Path(ge=1, le=2**63 - 1)], body: CancelIn, db: Db, user: WriteUser
 ) -> ClaimOut:
@@ -351,7 +353,7 @@ def cancel(
     return _claim_out(db, canceled, user)
 
 
-@router.post("/claims/{claim_id}/renew", response_model=ClaimOut)
+@router.post("/claims/{claim_id}/renew", response_model=ClaimOut, response_model_exclude_unset=True)
 def renew(claim_id: Annotated[int, Path(ge=1, le=2**63 - 1)], db: Db, user: WriteUser) -> ClaimOut:
     _own_claim(db, user, claim_id)
     renewed = renew_claim(db, claim_id, user)

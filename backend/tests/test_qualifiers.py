@@ -730,3 +730,33 @@ def test_a_manager_adding_the_same_cut_takes_over(db, world):
     p = current_profile(db)
     assert p.custom == frozenset()
     assert [v.key for v in p.qualifiers["cut"].values].count("redux") == 1
+
+
+def test_read_api_claims_split_attributes_on_request(client, db, world):
+    add_claim(db, world["ann"], "extra=imax|res=2160p")
+    add_claim(db, world["ann"], "res=1080p")
+    add_claim(db, world["ann"], "old=thing|res=1080p")  # no longer in the profile
+    login(client, "ann")
+    token = client.post("/api/account/tokens", json={"name": "t"}).json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    plain = client.get("/api/v1/claims", headers=headers).json()["items"]
+    assert all("attributes" not in c and "qualifiers" not in c for c in plain)
+
+    items = client.get("/api/v1/claims?include=attributes", headers=headers).json()["items"]
+    by_key = {c["variant_key"]: c for c in items}
+    imax = by_key["extra=imax|res=2160p"]
+    assert imax["variant_label"] == "2160p · IMAX"
+    assert imax["attributes"] == [
+        {"key": "res", "label": "Resolution", "value": "2160p", "value_label": "2160p"}
+    ]
+    assert imax["qualifiers"] == [
+        {"key": "extra", "label": "Extra", "value": "imax", "value_label": "IMAX"}
+    ]
+    assert by_key["res=1080p"]["qualifiers"] == []
+    odd = by_key["old=thing|res=1080p"]
+    assert [p["key"] for p in odd["attributes"]] == ["res", "old"]
+    assert odd["attributes"][1]["value_label"] == "thing"
+
+    bad = client.get("/api/v1/claims?include=nope", headers=headers)
+    assert bad.status_code == 422

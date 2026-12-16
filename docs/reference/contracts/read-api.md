@@ -1,4 +1,4 @@
-# Read API 1.1
+# Read API 1.2
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -63,6 +63,7 @@ The token owner's claims, newest first.
 | `state` | all | `active`, `completed`, `canceled` or `expired` |
 | `page` | 1 | 1 or more |
 | `page_size` | 50 | 1 to 100 |
+| `include` | none | `attributes` adds each claim's `attributes` and `qualifiers` (1.2) |
 
 ```json
 {
@@ -98,8 +99,22 @@ The token owner's claims, newest first.
 
 - `season_number` is `null` for a movie. It is the release's own numbering (decision 0002), which may be a season TMDB doesn't list.
 - `title` is the name recorded when the claim was made.
+- `variant_key` is `key=value` pairs joined by `|`, sorted by key, every key and value a lower-case slug (`cut=directors|dr=hdr10|res=2160p`). The keys and values are the group's own variant profile, so they differ between groups. `variant_label` is for people and may change; read `attributes` and `qualifiers` rather than parsing it.
 - `expires_at` is `null` for a claim that never expires. On a closed claim it is the expiry it had when it closed.
 - `completion` is `null` unless the claim is `completed`. `mode` is `automatic` (a release source saw the release) or `manual` (a manager completed it); a manual completion may have no release.
+
+#### `include=attributes` (1.2)
+
+With `?include=attributes` each claim also carries `attributes` (the base variant: resolution, dynamic range, …) and `qualifiers` (the optional ones: cut, extra), each a list in the group's profile order:
+
+```json
+"variant_key": "extra=imax|res=2160p",
+"variant_label": "2160p · IMAX",
+"attributes": [{ "key": "res", "label": "Resolution", "value": "2160p", "value_label": "2160p" }],
+"qualifiers": [{ "key": "extra", "label": "Extra", "value": "imax", "value_label": "IMAX" }]
+```
+
+`key` and `value` are the stable parts of `variant_key`; `label` and `value_label` are for people and may change. A claim whose key the profile no longer fits (it waits in review to be re-keyed) lists what the profile doesn't know under `attributes`, last, with the raw key and value as labels. Without `include` neither field is present. Other values of `include` are a `422`.
 
 ### `GET /api/v1/titles/{media_type}/{tmdb_id}`
 
@@ -286,4 +301,5 @@ Deleting a list, its visibility and sharing are not in the API.
 | Version | Core | Change |
 | --- | --- | --- |
 | 1.0 | 0.1.0 | First version. |
+| 1.2 | unreleased | `include=attributes` on `GET /claims` adds each claim's `attributes` and `qualifiers`. |
 | 1.1 | unreleased | Tokens have a scope. Write-scope tokens can change checklists and the member's own claims; `GET /lists` and `GET /claims/check` read them. |
