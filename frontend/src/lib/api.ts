@@ -748,6 +748,9 @@ export interface ValueDef {
 	label: string;
 	/** Release-name spellings the parser matches, besides the label. */
 	aliases: string[];
+	/** Attribute values only: other values of the attribute this one also is
+	 * (Dolby Vision carries HDR10). Evidence naming both reads as the carried one. */
+	carries?: string[];
 }
 
 export interface AttributeDef {
@@ -1313,6 +1316,14 @@ export interface ReleasePage {
 
 export type SightingStatus = 'pending' | 'matched' | 'unresolved' | 'ignored' | 'dismissed';
 
+/** What a manager said a release is (POST /sightings/{id}/resolve). */
+export interface SightingResolution {
+	/** Attribute or qualifier key -> value key; null: no value of that qualifier. */
+	attributes?: Record<string, string | null>;
+	title?: { media_type: 'movie' | 'tv'; tmdb_id: number };
+	season?: number;
+}
+
 export interface Sighting {
 	id: number;
 	source: string;
@@ -1342,6 +1353,10 @@ export interface Sighting {
 	/** The manager who confirmed a sighting from a review-mode source. */
 	confirmed_by: string | null;
 	confirmed_at: string | null;
+	/** A manager's resolution, applied over the name, the adapter's evidence and
+	 * the external IDs. */
+	resolved: SightingResolution | null;
+	resolved_by: string | null;
 	claim: {
 		id: number;
 		title: string;
@@ -1911,6 +1926,15 @@ export const api = {
 	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),
 	confirmSighting: (id: number, updated_at: string) =>
 		request<Sighting>('POST', `/sightings/${id}/confirm`, { updated_at }),
+	/** Say what the release is (variant, title, season), then match it again. */
+	resolveSighting: (id: number, updated_at: string, resolution: SightingResolution) =>
+		request<Sighting>('POST', `/sightings/${id}/resolve`, { updated_at, ...resolution }),
+	/** Forget a resolution and its confirmation, then match the sighting again. */
+	clearResolution: (id: number, updated_at: string) =>
+		request<Sighting>(
+			'DELETE',
+			`/sightings/${id}/resolve?updated_at=${encodeURIComponent(updated_at)}`
+		),
 	completionRequests: () => request<ClaimCompletionRequest[]>('GET', '/completion-requests'),
 	reviewCompletionRequest: (item: ClaimCompletionRequest, decision: 'approve' | 'decline', reason: string) =>
 		request<void>('POST', `/claims/${item.claim_id}/completion-decision`, {

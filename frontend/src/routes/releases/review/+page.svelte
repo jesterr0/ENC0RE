@@ -5,6 +5,9 @@
 	import {
 		api,
 		type ClaimCompletionRequest,
+		type Qualifier,
+		type SightingResolution,
+		type Variant,
 		type ReleaseSource,
 		type Sighting,
 		type SightingPage,
@@ -56,6 +59,138 @@
 	let action = $state<{ kind: 'complete' | 'dismiss'; sighting: Sighting } | null>(null);
 	let reason = $state('');
 	let busy = $state(false);
+
+	// The resolve dialog: say what a release is (variant, title, season).
+	const VARIANT_REASONS = new Set(['ambiguous_variant', 'missing_evidence', 'variant_not_claimable', 'stale_resolution']);
+	const TITLE_REASONS = new Set(['no_external_ids', 'unknown_title', 'conflicting_ids']);
+	const SCOPE_REASONS = new Set(['unknown_scope', 'scope_conflict']);
+	// Observe-only sources never complete claims, so their sightings aren't resolved.
+	const resolvable = (s: Sighting) =>
+		(s.status === 'unresolved' || s.status === 'ignored') &&
+		s.source_mode !== 'observe' &&
+		!!s.reason &&
+		[VARIANT_REASONS, TITLE_REASONS, SCOPE_REASONS].some((set) => set.has(s.reason!));
+	let resolveOpen = $state(false);
+	let resolving = $state<Sighting | null>(null);
+	let variants = $state<Variant[]>([]);
+	let qualifierDefs = $state<Qualifier[]>([]);
+	let pickedVariant = $state('');
+	let pickedQualifiers = $state<Record<string, string>>({});
+	let titleType = $state<'movie' | 'tv'>('movie');
+	// Number inputs: bind:value gives a number, or null when emptied.
+	let titleId = $state<number | null>(null);
+	let season = $state<number | null>(null);
+	let resolveError = $state<string | null>(null);
+
+	const needsVariant = $derived(!!resolving?.reason && VARIANT_REASONS.has(resolving.reason));
+	const needsTitle = $derived(!!resolving?.reason && TITLE_REASONS.has(resolving.reason));
+	const needsSeason = $derived(!!resolving?.reason && SCOPE_REASONS.has(resolving.reason));
+
+	const assignment = (key: string) =>
+		Object.fromEntries(key.split('|').map((pair) => pair.split('=') as [string, string]));
+
+	/** Whether a variant agrees with what matching read from the release. */
+	function fits(s: Sighting, v: Variant) {
+		const read = s.parsed?.attributes ?? {};
+		return Object.entries(assignment(v.key)).every(([k, value]) => !read[k] || read[k].includes(value));
+	}
+
+	const variantChoices = $derived.by(() => {
+		const s = resolving;
+		if (!s) return [];
+		return [...variants]
+			.map((v) => ({ ...v, fits: fits(s, v) }))
+			.sort((a, b) => Number(b.fits) - Number(a.fits));
+	});
+
+	async function openResolve(s: Sighting) {
+		resolving = s;
+		resolveError = null;
+		const read = s.parsed?.attributes ?? {};
+		try {
+			[variants, qualifierDefs] = await Promise.all([api.variants(), api.qualifiers()]);
+		} catch (e) {
+			error = (e as Error).message;
+			return;
+		}
+		const fitting = variants.filter((v) => fits(s, v));
+		pickedVariant = VARIANT_REASONS.has(s.reason ?? '') && fitting.length === 1 ? fitting[0].key : '';
+		pickedQualifiers = Object.fromEntries(
+			qualifierDefs.map((q) => {
+				// Only a value the list has: an unknown one (sent by an adapter) can't be picked.
+				const values = (read[q.key] ?? []).filter((v) => q.values.some((x) => x.key === v));
+				return [q.key, values.length === 1 ? values[0] : ''];
+			})
+		);
+		const known = s.resolved?.title ?? (s.external_ids.tmdb && { media_type: s.external_ids.tmdb.media_type, tmdb_id: s.external_ids.tmdb.id });
+		titleType = known ? known.media_type : 'movie';
+		titleId = known ? known.tmdb_id : null;
+		season = s.resolved?.season ?? s.parsed?.season ?? null;
+		resolveOpen = true;
+	}
+
+	/** What the dialog says, leaving out what matches how the sighting already reads. */
+	function resolution(s: Sighting): SightingResolution {
+		const out: SightingResolution = {};
+		if (pickedVariant) {
+			const attributes: Record<string, string | null> = { ...assignment(pickedVariant) };
+			for (const q of qualifierDefs) attributes[q.key] = pickedQualifiers[q.key] || null;
+			out.attributes = attributes;
+		}
+		const ids = s.external_ids.tmdb;
+		// A movie title also settles the scope (a movie whose name says a season).
+		const movieScope = needsSeason && titleType === 'movie';
+		const changed = !ids || ids.media_type !== titleType || ids.id !== titleId;
+		if (titleId != null && (needsTitle || movieScope || changed))
+			out.title = { media_type: titleType, tmdb_id: titleId };
+		if (titleType === 'tv' && season != null && (needsSeason || season !== s.parsed?.season))
+			out.season = season;
+		return out;
+	}
+
+	const canResolve = $derived.by(() => {
+		if (!resolving) return false;
+		if (needsVariant && !pickedVariant) return false;
+		if (needsTitle && titleId == null) return false;
+		return Object.keys(resolution(resolving)).length > 0;
+	});
+
+	async function submitResolve(event: SubmitEvent) {
+		event.preventDefault();
+		const s = resolving;
+		if (!s || !canResolve || busy) return;
+		busy = true;
+		resolveError = null;
+		try {
+			const done = await api.resolveSighting(s.id, s.updated_at, resolution(s));
+			notice =
+				done.reason === 'completed'
+					? 'Resolved. The claim is complete.'
+					: done.status === 'matched'
+						? 'Resolved. The release is recorded.'
+						: `Resolved, but: ${done.message ?? done.reason}${done.detail ? ` ${done.detail}` : ''}`;
+			resolveOpen = false;
+			await Promise.all([reload(), canComplete ? reloadCompletionRequests() : null]);
+		} catch (e) {
+			resolveError = (e as Error).message;
+		} finally {
+			busy = false;
+		}
+	}
+
+	function clearResolution(s: Sighting) {
+		act(() => api.clearResolution(s.id, s.updated_at), 'Resolution cleared. The sighting was matched again as its source sent it.');
+	}
+
+	function resolvedText(s: Sighting) {
+		const r = s.resolved;
+		if (!r) return null;
+		const parts: string[] = [];
+		if (r.title) parts.push(`TMDb ${r.title.media_type}/${r.title.tmdb_id}`);
+		if (r.season !== undefined) parts.push(`season ${r.season}`);
+		for (const [k, v] of Object.entries(r.attributes ?? {})) parts.push(`${k}: ${v ?? 'none'}`);
+		return parts.join(' · ');
+	}
 
 	const totalPages = $derived(result ? Math.max(1, Math.ceil(result.total / PAGE_SIZE)) : 1);
 
@@ -313,6 +448,13 @@
 								<dt>Read as</dt>
 								<dd>{scopeText(s)}</dd>
 							{/if}
+							{#if resolvedText(s)}
+								<dt>Resolved as</dt>
+								<dd>
+									{resolvedText(s)}
+									{#if s.resolved_by}<span class="muted">· by <MemberName name={s.resolved_by} /></span>{/if}
+								</dd>
+							{/if}
 							{#if s.claim}
 								<dt>Claim</dt>
 								<dd>
@@ -328,6 +470,12 @@
 								</button>
 							{:else if canComplete && s.claim?.state === 'active' && s.reason !== 'completed'}
 								<button onclick={() => openAction('complete', s)}>Complete claim…</button>
+							{/if}
+							{#if resolvable(s) && !s.withdrawn_at}
+								<button onclick={() => openResolve(s)}>Resolve…</button>
+							{/if}
+							{#if s.resolved && s.reason !== 'completed' && !s.withdrawn_at}
+								<button class="secondary" onclick={() => clearResolution(s)}>Clear resolution</button>
 							{/if}
 							{#if s.reason !== 'completed' && s.status !== 'pending' && !s.withdrawn_at}
 								<button class="secondary" onclick={() => rematch(s)}>Match again</button>
@@ -380,6 +528,76 @@
 				<button type="submit" disabled={busy || (action.kind === 'complete' && !reason.trim())}>
 					{action.kind === 'complete' ? 'Complete claim' : 'Dismiss'}
 				</button>
+			</div>
+		</form>
+	{/if}
+</Modal>
+
+<Modal bind:open={resolveOpen} onclosed={() => (resolving = null)} title="Resolve this release">
+	{#if resolving}
+		<form class="stack" onsubmit={submitResolve}>
+			<p><code class="name">{resolving.raw_name}</code></p>
+			<p class="muted">
+				Say what the release is. It is matched again at once as if its source were trusted, and
+				completes an active claim that fits. Your answer stays with the sighting until the source changes
+				the item.
+			</p>
+			<fieldset class="choices">
+				<legend>Title</legend>
+				<div class="row">
+					<div class="field">
+						<label for="resolve-type">Type</label>
+						<Select id="resolve-type" value={titleType} onchange={(v) => (titleType = v as 'movie' | 'tv')}
+							options={[
+								{ value: 'movie', label: 'Movie' },
+								{ value: 'tv', label: 'TV series' }
+							]} />
+					</div>
+					<div class="field">
+						<label for="resolve-tmdb">TMDb ID</label>
+						<input id="resolve-tmdb" type="number" inputmode="numeric" min="1" bind:value={titleId}
+							required={needsTitle} />
+					</div>
+					{#if titleType === 'tv'}
+						<div class="field">
+							<label for="resolve-season">Season</label>
+							<input id="resolve-season" type="number" inputmode="numeric" min="0" bind:value={season}
+								required={needsSeason} />
+						</div>
+					{/if}
+				</div>
+			</fieldset>
+			<fieldset class="choices variants">
+				<legend>Variant</legend>
+				{#if !needsVariant}
+					<label class="choice">
+						<input type="radio" name="variant" value="" bind:group={pickedVariant} />
+						As the name reads
+					</label>
+				{/if}
+				{#each variantChoices as v (v.key)}
+					<label class="choice">
+						<input type="radio" name="variant" value={v.key} bind:group={pickedVariant} />
+						{v.label}
+						{#if v.fits}<span class="muted small">· fits the name</span>{/if}
+					</label>
+				{/each}
+			</fieldset>
+			{#if pickedVariant}
+				{#each qualifierDefs as q (q.key)}
+					<div class="field">
+						<label for={`resolve-${q.key}`}>{q.label}</label>
+						<Select id={`resolve-${q.key}`} bind:value={pickedQualifiers[q.key]} options={[
+							{ value: '', label: 'None' },
+							...q.values.map((v) => ({ value: v.key, label: v.label }))
+						]} />
+					</div>
+				{/each}
+			{/if}
+			{#if resolveError}<p class="error" role="alert">{resolveError}</p>{/if}
+			<div class="actions">
+				<button type="button" class="secondary" onclick={() => (resolveOpen = false)}>Cancel</button>
+				<button type="submit" disabled={busy || !canResolve}>Resolve</button>
 			</div>
 		</form>
 	{/if}
@@ -496,6 +714,27 @@
 			color: var(--accent);
 			text-decoration: underline;
 			cursor: pointer;
+		}
+		.choices {
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 0.5rem 0.9rem;
+			display: grid;
+			gap: 0.35rem;
+		}
+		.variants {
+			max-height: 18rem;
+			overflow-y: auto;
+		}
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.6rem;
+		}
+		.choice {
+			display: flex;
+			gap: 0.5rem;
+			align-items: center;
 		}
 		.pager {
 			display: flex;

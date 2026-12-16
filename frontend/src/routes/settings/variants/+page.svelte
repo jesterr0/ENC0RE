@@ -74,7 +74,11 @@
 	const definition = $derived<ProfileDef>({
 		attributes: attributes.map((a) => ({
 			...a,
-			values: cleanAliases(a.values),
+			// Drop carried keys whose value was renamed or removed.
+			values: cleanAliases(a.values).map((v) => ({
+				...v,
+				carries: (v.carries ?? []).filter((c) => c !== v.key && a.values.some((o) => o.key === c))
+			})),
 			default: a.default || null
 		})),
 		variants: combinations.filter((c) => enabled.has(variantKey(c))),
@@ -196,6 +200,15 @@
 		edited();
 	}
 
+	function toggleCarry(value: ValueDef, key: string, on: boolean) {
+		const now = (value.carries ?? []).filter((c) => c !== key);
+		value.carries = on ? [...now, key] : now;
+		edited();
+	}
+
+	const carryCount = (attr: AttributeDef) =>
+		attr.values.reduce((n, v) => n + (v.carries?.length ?? 0), 0);
+
 	async function tryName(event: SubmitEvent) {
 		event.preventDefault();
 		trialError = null;
@@ -306,6 +319,30 @@
 						{/each}
 					</ul>
 					<button type="button" class="secondary small" onclick={() => addValue(attr)}>Add value</button>
+					{#if attr.values.filter((v) => v.key).length > 1}
+						<details open={carryCount(attr) > 0}>
+							<summary>Layers{carryCount(attr) ? ` (${carryCount(attr)})` : ''}</summary>
+							<p class="muted">
+								Tick what a value also is: Dolby Vision carries HDR10, its base layer. When a release
+								could be either (the name says HDR, the files say DV), it matches the value both
+								share instead of going to review.
+							</p>
+							<ul class="values">
+								{#each attr.values.filter((v) => v.key) as value, i (i)}
+									<li class="row carries">
+										<span class="carrier">{value.label || value.key} carries</span>
+										{#each attr.values.filter((o) => o.key && o.key !== value.key) as other, j (j)}
+											<label class="inline">
+												<input type="checkbox" checked={value.carries?.includes(other.key) ?? false}
+													onchange={(e) => toggleCarry(value, other.key, e.currentTarget.checked)} />
+												{other.label || other.key}
+											</label>
+										{/each}
+									</li>
+								{/each}
+							</ul>
+						</details>
+					{/if}
 				</fieldset>
 			{/each}
 			<div class="row">
@@ -529,6 +566,13 @@
 			display: flex;
 			gap: 0.4rem;
 			align-items: center;
+		}
+		.carries {
+			align-items: center;
+			gap: 0.4rem 1rem;
+		}
+		.carrier {
+			min-width: 12rem;
 		}
 		.mono {
 			font-family: ui-monospace, monospace;

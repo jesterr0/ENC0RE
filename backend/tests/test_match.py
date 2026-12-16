@@ -9,7 +9,7 @@ import pytest
 from enc0re.matching.match import REASONS, Facts, decide, name_key
 from enc0re.models import CatalogSeason, CatalogTitle, Claim, Release, ReleaseSource, Sighting
 from enc0re.settings import set_setting
-from enc0re.variants import AttributeDef, ProfileDef, ValueDef, apply_profile
+from enc0re.variants import AttributeDef, ProfileDef, QualifierDef, ValueDef, apply_profile
 from tests.conftest import make_user
 
 T0 = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
@@ -318,3 +318,216 @@ def test_catalog_title_is_not_read_for_tags(db, world, title, name, variant):
     d = decide(db, facts(name, {"tmdb": {"media_type": "movie", "id": 77}}))
     assert d.reason == "no_active_claim", d.message
     assert d.unit.variant_key == variant
+
+
+DR = AttributeDef(
+    key="dr",
+    label="Dynamic range",
+    default="sdr",
+    values=[
+        ValueDef(key="sdr", label="SDR"),
+        ValueDef(key="hdr10", label="HDR10"),
+        ValueDef(key="hdr10plus", label="HDR10+", carries=["hdr10"]),
+        ValueDef(key="dv", label="Dolby Vision", carries=["hdr10"]),
+        ValueDef(key="dv-hdr10plus", label="Dolby Vision / HDR10+", carries=["dv", "hdr10plus"]),
+        ValueDef(key="hlg", label="HLG"),
+    ],
+)
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ({"dv", "hdr10"}, {"hdr10"}),
+        ({"dv-hdr10plus", "hdr10"}, {"hdr10"}),  # carried through dv
+        ({"dv-hdr10plus", "dv"}, {"dv"}),
+        ({"dv-hdr10plus", "dv", "hdr10"}, {"hdr10"}),
+        ({"dv"}, {"dv"}),
+        # neither carries the other: still ambiguous
+        ({"dv", "hdr10plus"}, {"dv", "hdr10plus"}),
+        ({"dv", "hlg"}, {"dv", "hlg"}),
+        ({"sdr", "hdr10"}, {"sdr", "hdr10"}),
+    ],
+)
+def test_carried_value_resolves_a_list(values, expected):
+    from enc0re.matching.match import _base_value
+
+    assert _base_value(DR, values) == expected
+
+
+def test_dv_file_on_an_hdr_name_matches_hdr10(db, world):
+    profile = ProfileDef(
+        attributes=[
+            AttributeDef(
+                key="res", label="Resolution", values=[ValueDef(key="2160p", label="2160p")]
+            ),
+            DR,
+        ],
+        variants=[{"res": "2160p", "dr": "hdr10"}, {"res": "2160p", "dr": "dv"}],
+    )
+    apply_profile(db, profile, None)
+    db.commit()
+    d = decide(
+        db,
+        facts(
+            "Movie.1999.2160p.BluRay.HDR.x265-GRP",
+            MOVIE,
+            evidence={"dynamic_range": ["dv", "hdr10"]},
+        ),
+    )
+    assert d.unit.variant_key == "dr=hdr10|res=2160p"
+
+
+DV_HDR_NAME = "Movie.1999.2160p.BluRay.HDR.x265-GRP"
+
+
+def _layered_profile(db):
+    profile = ProfileDef(
+        attributes=[
+            AttributeDef(
+                key="res", label="Resolution", values=[ValueDef(key="2160p", label="2160p")]
+            ),
+            DR,
+        ],
+        variants=[{"res": "2160p", "dr": "hdr10"}, {"res": "2160p", "dr": "dv"}],
+    )
+    apply_profile(db, profile, None)
+
+
+def test_a_layered_release_completes_the_claim_that_waits_for_it(db, world):
+    _layered_profile(db)
+    db.query(Claim).filter(Claim.id == world["movie"]).update({"variant_key": "dr=dv|res=2160p"})
+    db.commit()
+    d = decide(db, facts(DV_HDR_NAME, MOVIE, evidence={"dynamic_range": ["dv", "hdr10"]}))
+    assert (d.reason, d.unit.variant_key) == ("completed", "dr=dv|res=2160p")
+
+
+def test_a_layered_release_keeps_the_variant_it_was_recorded_with(db, world):
+    _layered_profile(db)
+    db.add(
+        Release(
+            media_type="movie",
+            tmdb_id=603,
+            season_number=None,
+            variant_key="dr=dv|res=2160p",
+            title_snapshot="Movie",
+            name=DV_HDR_NAME,
+            name_key=name_key(DV_HDR_NAME),
+            group_tag="GRP",
+            published_at=T0,
+        )
+    )
+    db.commit()
+    d = decide(db, facts(DV_HDR_NAME, MOVIE, evidence={"dynamic_range": ["dv", "hdr10"]}))
+    assert d.unit.variant_key == "dr=dv|res=2160p" and not d.move_release
+
+
+def test_resolved_title_and_season_win_over_ids_and_name(db, world):
+    d = decide(
+        db,
+        Facts(
+            raw_name="Show.2160p.WEB-DL-GRP",
+            published_at=T0 + timedelta(hours=24),
+            external_ids={},
+            mode="trusted",
+            resolved={"title": {"media_type": "tv", "tmdb_id": 1399}, "season": 1},
+        ),
+    )
+    assert (d.reason, d.unit.season_number) == ("completed", 1)
+    d = decide(
+        db,
+        Facts(
+            raw_name="Movie.S01.1080p.BluRay-GRP",
+            published_at=T0 + timedelta(hours=24),
+            external_ids=SHOW,
+            mode="trusted",
+            resolved={"title": {"media_type": "movie", "tmdb_id": 603}},
+        ),
+    )
+    assert (d.reason, d.unit.media_type) == ("completed", "movie")
+
+
+def test_carries_must_name_other_values_without_cycles():
+    with pytest.raises(ValueError, match="only carry other values"):
+        AttributeDef(key="dr", label="DR", values=[ValueDef(key="dv", label="DV", carries=["x"])])
+    with pytest.raises(ValueError, match="carries itself"):
+        AttributeDef(
+            key="dr",
+            label="DR",
+            values=[
+                ValueDef(key="a", label="A", carries=["b"]),
+                ValueDef(key="b", label="B", carries=["a"]),
+            ],
+        )
+    with pytest.raises(ValueError, match="qualifier"):
+        QualifierDef(
+            key="cut",
+            label="Cut",
+            values=[ValueDef(key="a", label="A", carries=["b"]), ValueDef(key="b", label="B")],
+        )
+
+
+def _hdr_release_held(db, *, completed: bool = False) -> None:
+    """DV_HDR_NAME recorded as HDR10 by a matched sighting (and a completed claim)."""
+    _layered_profile(db)
+    release = Release(
+        media_type="movie",
+        tmdb_id=603,
+        variant_key="dr=hdr10|res=2160p",
+        title_snapshot="Movie",
+        name=DV_HDR_NAME,
+        name_key=name_key(DV_HDR_NAME),
+        group_tag="GRP",
+        published_at=T0,
+    )
+    src = ReleaseSource(name="s", label="S", token_hash="h")
+    db.add_all([release, src])
+    db.flush()
+    db.add(
+        Sighting(
+            source_id=src.id,
+            source_item_id="1",
+            raw_name=DV_HDR_NAME,
+            published_at=T0,
+            match_status="matched",
+            release_id=release.id,
+        )
+    )
+    if completed:
+        db.query(Claim).filter(Claim.id == world_movie(db)).update(
+            {"state": "completed", "completed_release_id": release.id}
+        )
+    db.commit()
+
+
+def world_movie(db) -> int:
+    return db.query(Claim.id).filter(Claim.media_type == "movie").scalar()
+
+
+def test_a_more_specific_reading_moves_a_layered_release_up(db, world):
+    _hdr_release_held(db)
+    d = decide(db, facts(DV_HDR_NAME, MOVIE, evidence={"dynamic_range": "dv"}))
+    assert (d.unit.variant_key, d.move_release) == ("dr=dv|res=2160p", True)
+    assert d.reason != "release_conflict"
+
+
+def test_a_more_specific_reading_joins_a_release_that_completed_a_claim(db, world):
+    _hdr_release_held(db, completed=True)
+    d = decide(db, facts(DV_HDR_NAME, MOVIE, evidence={"dynamic_range": "dv"}))
+    assert (d.unit.variant_key, d.move_release) == ("dr=hdr10|res=2160p", False)
+    assert d.reason != "release_conflict"
+
+
+def test_a_resolution_the_profile_lost_goes_back_to_review(db, world):
+    d = decide(
+        db,
+        Facts(
+            raw_name=PACK,
+            published_at=T0 + timedelta(hours=24),
+            external_ids=SHOW,
+            mode="trusted",
+            resolved={"attributes": {"res": "720p"}},
+        ),
+    )
+    assert (d.status, d.reason) == ("unresolved", "stale_resolution")
+    assert "720p" in d.message

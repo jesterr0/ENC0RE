@@ -67,6 +67,11 @@ class ValueDef(BaseModel):
     label: str = Field(min_length=1, max_length=40)
     # Release-name spellings the default parser matches, besides the label.
     aliases: list[str] = Field(default_factory=list, max_length=MAX_ALIASES)
+    # Attribute values only: other values of the same attribute this one also
+    # is ("Dolby Vision" carries "HDR10", its base layer). When evidence names
+    # several values and one is carried by all the others, matching reads that
+    # one (`enc0re.matching.match.project_evidence`).
+    carries: list[str] = Field(default_factory=list, max_length=31)
 
     @model_validator(mode="after")
     def _check(self) -> ValueDef:
@@ -78,6 +83,7 @@ class ValueDef(BaseModel):
             if alias not in cleaned:
                 cleaned.append(alias)
         self.aliases = cleaned
+        self.carries = list(dict.fromkeys(self.carries))
         return self
 
     def spellings(self) -> set[str]:
@@ -99,6 +105,27 @@ def _check_values(kind: str, key: str, values: list[ValueDef]) -> None:
                 raise ValueError(f"{spelling!r} names both {owner[spelling]!r} and {value.key!r}")
 
 
+def carried(values: Sequence[ValueDef]) -> dict[str, set[str]]:
+    """Every value key -> the keys it carries, directly or through another value."""
+    direct = {v.key: set(v.carries) for v in values}
+    out: dict[str, set[str]] = {}
+
+    def walk(key: str, path: tuple[str, ...]) -> set[str]:
+        if key in out:
+            return out[key]
+        if key in path:
+            raise ValueError(f"{key!r} carries itself through {' -> '.join(path)}")
+        found = set()
+        for c in direct.get(key, ()):
+            found |= {c, *walk(c, (*path, key))}
+        out[key] = found
+        return found
+
+    for key in direct:
+        walk(key, ())
+    return out
+
+
 class AttributeDef(BaseModel):
     key: str = Field(pattern=SLUG)
     label: str = Field(min_length=1, max_length=40)
@@ -110,6 +137,14 @@ class AttributeDef(BaseModel):
     @model_validator(mode="after")
     def _check(self) -> AttributeDef:
         _check_values("attribute", self.key, self.values)
+        keys = {v.key for v in self.values}
+        for value in self.values:
+            for c in value.carries:
+                if c == value.key or c not in keys:
+                    raise ValueError(
+                        f"{value.key!r} can only carry other values of {self.key!r}, not {c!r}"
+                    )
+        carried(self.values)  # no cycles
         if self.default is not None and self.default not in {v.key for v in self.values}:
             raise ValueError(f"default of {self.key!r} must be one of its values")
         return self
@@ -123,6 +158,8 @@ class QualifierDef(BaseModel):
     @model_validator(mode="after")
     def _check(self) -> QualifierDef:
         _check_values("qualifier", self.key, self.values)
+        if any(v.carries for v in self.values):
+            raise ValueError(f"values of qualifier {self.key!r} can't carry other values")
         return self
 
 
@@ -250,8 +287,8 @@ ATTRIBUTE_PRESETS = [
         values=[
             ValueDef(key="sdr", label="SDR"),
             ValueDef(key="hdr", label="HDR10"),
-            ValueDef(key="hdr10plus", label="HDR10+"),
-            ValueDef(key="dv", label="Dolby Vision"),
+            ValueDef(key="hdr10plus", label="HDR10+", carries=["hdr"]),
+            ValueDef(key="dv", label="Dolby Vision", carries=["hdr"]),
             ValueDef(key="hlg", label="HLG"),
         ],
         default="sdr",

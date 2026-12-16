@@ -100,6 +100,12 @@ class Sighting(Base):
     # if the source were trusted (records the release, may complete a claim).
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     confirmed_by: Mapped[int | None] = mapped_column(ForeignKey("app_user.id", ondelete="SET NULL"))
+    # A manager resolved it in review (enc0re.web.routes.review.resolve):
+    # {"attributes", "title", "season"} applied over the parser's and the
+    # adapter's evidence and the external IDs, plus "by" (user id) and
+    # "confirms" (the resolution brought `confirmed_*`). Cleared with
+    # `confirmed_*` when the source changes the item.
+    resolved_evidence: Mapped[Any | None] = mapped_column(JSONB)
     # Worker retries after an unexpected error.
     attempts: Mapped[int] = mapped_column(Integer, server_default="0")
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -88,6 +88,8 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
         return None
     source = db.get(ReleaseSource, sighting.source_id)
     confirmer = db.get(User, sighting.confirmed_by) if sighting.confirmed_by else None
+    resolved_by = (sighting.resolved_evidence or {}).get("by")
+    resolver = db.get(User, resolved_by) if resolved_by else None
     mode = _mode(source, sighting)
     decision = decide(
         db,
@@ -97,6 +99,7 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
             evidence=sighting.evidence,
             external_ids=sighting.external_ids,
             mode=mode,
+            resolved=sighting.resolved_evidence,
         ),
     )
 
@@ -120,7 +123,13 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
             decision.claim_id,
             mode="automatic",
             reason=f"Matched {sighting.raw_name} from {source.label}"
-            + (f", confirmed by {confirmer.username}." if confirmer else "."),
+            + (
+                f", resolved by {resolver.username}."
+                if resolver
+                else f", confirmed by {confirmer.username}."
+                if confirmer
+                else "."
+            ),
             release=db.get(Release, release_id),
             sighting=sighting,
         )

@@ -26,6 +26,7 @@ as the release only (`observed_only`).
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
 import re
 from collections.abc import Sequence
@@ -39,7 +40,14 @@ from sqlalchemy.orm import Session
 from enc0re.matching.parser import Evidence, evidence_for
 from enc0re.models import CatalogTitle, Claim, Release, ReleaseSource, Sighting
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
-from enc0re.variants import Profile, current_profile, parse_key, variant_key
+from enc0re.variants import (
+    AttributeDef,
+    Profile,
+    carried,
+    current_profile,
+    parse_key,
+    variant_key,
+)
 
 Status = Literal["matched", "unresolved", "ignored"]
 Mode = Literal["trusted", "review", "observe"]
@@ -63,6 +71,7 @@ REASONS: dict[str, str] = {
     "multi_season": "The release covers several seasons.",
     "missing_evidence": "The release doesn't say which variant it is.",
     "ambiguous_variant": "Several claimable variants fit this release.",
+    "stale_resolution": "A manager resolved this release to a value the variant profile no longer has.",
     "release_conflict": "A release with this name was already matched to other work.",
     "tolerance_window": "Published too close to the claim's creation to be sure.",
     "untrusted_source": "Seen on a source in review mode. Confirm it to record the release.",
@@ -96,6 +105,11 @@ class Facts:
     # The source's mode (enc0re.models.SOURCE_MODES); a sighting a manager
     # confirmed is matched as `trusted`.
     mode: Mode = "review"
+    # A manager's resolution in review (Sighting.resolved_evidence): wins over
+    # the parser, the adapter and the external IDs. Keys, each optional:
+    # "attributes" (attribute or qualifier key -> value key, None: no value of
+    # that qualifier), "title" ({"media_type", "tmdb_id"}), "season" (int).
+    resolved: dict[str, Any] | None = None
 
 
 @dataclass
@@ -146,7 +160,20 @@ def tolerance(db: Session) -> timedelta:
     return timedelta(hours=float(get_setting(db, "matching.tolerance_hours")))
 
 
-def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[str], str | None]:
+def _base_value(attr: AttributeDef, values: set[str]) -> set[str]:
+    """Several values, one carried by all the others ("dv or hdr10", and a DV
+    file has an HDR10 base layer): that one, the value true of the release
+    whichever it is. Otherwise the values unchanged (ambiguous)."""
+    if len(values) < 2:
+        return values
+    carried_by = carried(attr.values)
+    base = [b for b in values if all(b in carried_by.get(c, ()) for c in values if c != b)]
+    return {base[0]} if base else values
+
+
+def project_evidence(
+    profile: Profile, evidence: Evidence, *, layered: bool = True
+) -> tuple[str, list[str], str | None]:
     """Fit evidence onto the profile.
 
     Returns (outcome, variant keys, missing attribute) where outcome is "ok"
@@ -159,7 +186,7 @@ def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[st
             if attr.default is None:
                 return "missing", [], attr.label
             values = [attr.default]
-        choices[attr.key] = set(values)
+        choices[attr.key] = _base_value(attr, set(values)) if layered else set(values)
     fits = sorted(
         variant.key
         for variant in profile.variants
@@ -274,9 +301,86 @@ def read_name(
     return evidence_for(raw_name, adapter, d.qualifiers, titles, d.attributes)
 
 
+def resolve(evidence: Evidence, resolved: dict[str, Any] | None) -> Evidence:
+    """Evidence with a manager's resolution applied (`Facts.resolved`)."""
+    if not resolved:
+        return evidence
+    attributes = {k: list(v) for k, v in evidence.attributes.items()}
+    for key, value in (resolved.get("attributes") or {}).items():
+        if value is None:
+            attributes.pop(key, None)
+        else:
+            attributes[key] = [value]
+    out = dataclasses.replace(evidence, attributes=attributes)
+    title = resolved.get("title")
+    if title and title["media_type"] == "movie":
+        out.scope, out.season, out.episode = "movie", None, None
+    elif resolved.get("season") is not None:
+        out.scope, out.season, out.episode = "season", resolved["season"], None
+    return out
+
+
+def _prefer(db: Session, unit: Unit, keys: list[str], existing: tuple | None) -> str:
+    """The variant for a release the profile's layers read as `unit` but whose
+    evidence also fits `keys` (a DV file named "HDR"). The release is all of
+    them, so: the variant a release of this name already has, else the one
+    an active claim waits for (exactly one), else the carried value."""
+    same_work = (unit.media_type, unit.tmdb_id, unit.season_number)
+    if existing and existing[1:4] == same_work and existing[4] in keys:
+        return existing[4]
+    claimed = db.scalars(
+        select(Claim.variant_key).where(
+            Claim.state == "active",
+            Claim.media_type == unit.media_type,
+            Claim.tmdb_id == unit.tmdb_id,
+            Claim.season_number.is_(None)
+            if unit.season_number is None
+            else Claim.season_number == unit.season_number,
+            Claim.variant_key.in_(keys),
+        )
+    ).all()
+    return claimed[0] if len(claimed) == 1 else unit.variant_key
+
+
+def stale_resolution(profile: Profile, resolved: dict[str, Any] | None) -> str | None:
+    """The first resolved value the profile no longer has, as "Label: value"."""
+    d = profile.definition
+    owners = {o.key: o for o in [*d.attributes, *d.qualifiers]}
+    for key, value in ((resolved or {}).get("attributes") or {}).items():
+        owner = owners.get(key)
+        if owner is None:
+            return f"{key}: {value}"
+        if value is not None and value not in {v.key for v in owner.values}:
+            return f"{owner.label}: {value}"
+    return None
+
+
+def _layer_order(profile: Profile, a: str, b: str) -> int:
+    """1 when variant `a` carries `b` (a DV file is also HDR10), -1 when `b`
+    carries `a`, 0 when they differ otherwise or are the same."""
+    pa, pb = parse_key(a), parse_key(b)
+    if a == b or pa.keys() != pb.keys():
+        return 0
+    attrs = {attr.key: attr for attr in profile.definition.attributes}
+    order = set()
+    for key in pa:
+        if pa[key] == pb[key]:
+            continue
+        if key not in attrs:
+            return 0  # qualifiers are never layered
+        layers = carried(attrs[key].values)
+        if pb[key] in layers.get(pa[key], ()):
+            order.add(1)
+        elif pa[key] in layers.get(pb[key], ()):
+            order.add(-1)
+        else:
+            return 0
+    return order.pop() if len(order) == 1 else 0
+
+
 def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     profile = profile or current_profile(db)
-    evidence = read_name(profile, facts.raw_name, facts.evidence)
+    evidence = resolve(read_name(profile, facts.raw_name, facts.evidence), facts.resolved)
 
     def out(status: Status, reason: str, **kw) -> Decision:
         return Decision(status=status, reason=reason, evidence=evidence, **kw)
@@ -291,14 +395,20 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
         return out("ignored", "not_our_group", detail=f"Group: {evidence.group}.")
 
     # 2. media identity
-    problem, media_type, tmdb_id = _identity(db, facts.external_ids)
-    if problem:
-        return out("unresolved", problem)
+    title = (facts.resolved or {}).get("title")
+    if title:
+        media_type, tmdb_id = title["media_type"], int(title["tmdb_id"])
+    else:
+        problem, media_type, tmdb_id = _identity(db, facts.external_ids)
+        if problem:
+            return out("unresolved", problem)
 
     # Read the name again without its title, now that the catalog knows it:
     # words in a title ("Uncut", "Season") are not tags.
     if titles := _titles(db, media_type, tmdb_id):
-        evidence = read_name(profile, facts.raw_name, facts.evidence, titles)
+        evidence = resolve(
+            read_name(profile, facts.raw_name, facts.evidence, titles), facts.resolved
+        )
 
     # 3. scope
     if media_type == "movie":
@@ -325,6 +435,8 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
         return out("ignored", "scope_disabled")
 
     # 4. variant
+    if stale := stale_resolution(profile, facts.resolved):
+        return out("unresolved", "stale_resolution", detail=f"No longer in the profile: {stale}.")
     outcome, keys, missing = project_evidence(profile, evidence)
     if outcome == "missing":
         return out("unresolved", "missing_evidence", detail=f"Missing: {missing}.")
@@ -349,8 +461,27 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
             Release.variant_key,
         ).where(Release.name_key == key)
     ).first()
+    # Layers settled the variant; the evidence fits the carrying values too.
+    wider, wider_keys, _ = project_evidence(profile, evidence, layered=False)
+    if wider == "ambiguous" and unit.variant_key in wider_keys:
+        unit = dataclasses.replace(
+            unit, variant_key=_prefer(db, unit, wider_keys, tuple(existing) if existing else None)
+        )
     move = False
-    if existing and Unit(*existing[1:]) != unit:
+    if existing and tuple(existing[1:4]) == (unit.media_type, unit.tmdb_id, unit.season_number):
+        # The same file read at another layer: one sighting said "DV HDR10"
+        # (recorded as HDR10), another says DV. A more specific reading moves
+        # the release up unless a claim was completed with it; a less specific
+        # one joins it.
+        order = _layer_order(profile, unit.variant_key, existing[4])
+        completed = order == 1 and db.scalar(
+            select(exists().where(Claim.completed_release_id == existing[0]))
+        )
+        if order == -1 or completed:
+            unit = dataclasses.replace(unit, variant_key=existing[4])
+        elif order == 1:
+            move = True
+    if existing and Unit(*existing[1:]) != unit and not move:
         if _release_settled(db, existing[0], facts.mode):
             return out("unresolved", "release_conflict", unit=unit, name_key=key)
         move = True

@@ -8,6 +8,11 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Added
+
+- **Layered attribute values.** In Settings → Variants, a value can carry others of its attribute (Dolby Vision carries HDR10). A release whose evidence could be either (the name says HDR, the files say DV) no longer goes to review: it matches the variant a release of that name was already recorded with, else the one exactly one active claim waits for, else the carried value. The dynamic range preset has HDR10+ and Dolby Vision carrying HDR10; existing profiles set it once under **Layers**.
+- **Resolve in review.** Sightings matching couldn't place have a **Resolve…** action: pick the variant (with any cut or extra), the title, or the season. The sighting is confirmed and matched again at once, completing an active claim that fits, and the answer is kept through re-matches and profile changes until the source changes the item. **Clear resolution** undoes it. Claim history says "resolved by" the manager (`POST` and `DELETE /api/sightings/{id}/resolve`).
+
 ### Changed
 
 - Handled TCP keepalives from TMDB-Service (in the event it goes down or gets an update during the TMDB task).
