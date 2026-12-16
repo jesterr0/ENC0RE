@@ -229,13 +229,9 @@ def sample_event(
             "summary": {
                 "new": 120,
                 "in_review": 135,
-                "reasons": {"no_group": 120}
-                if manual
-                else {"no_group": 110, "unknown_title": 10},
+                "reasons": {"no_group": 120} if manual else {"no_group": 110, "unknown_title": 10},
                 "sources": {"tracker": 120} if manual else {"tracker": 100, "irc": 20},
-                "examples": [
-                    {"id": 19, "name": "Show.S01.2160p.WEB-DL.DV", "reason": "no_group"}
-                ],
+                "examples": [{"id": 19, "name": "Show.S01.2160p.WEB-DL.DV", "reason": "no_group"}],
             },
         }
     if event_type == "ops.points_report":
