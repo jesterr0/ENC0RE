@@ -121,7 +121,7 @@
 		return first === last ? first : `${first}–${last}`;
 	}
 	function usePart(group: EpisodeGroup, part: GroupPart) {
-		if (part.part_order === null) return;
+		if (part.part_order === null || !Number.isInteger(part.part_order)) return;
 		openClaim(
 			part.part_order,
 			`TMDB “${group.name ?? 'episode group'}”: ${part.name ?? ''} ${episodeRange(part)}`.trim()
@@ -370,7 +370,7 @@
 								<li>
 									<span>{p.name ?? `Part ${p.part_order ?? i + 1}`}</span>
 									<span class="muted">· {episodeRange(p)}{#if p.episode_count} · {p.episode_count} ep{/if}{#if p.air_date} · {p.air_date.slice(0, 4)}{/if}</span>
-									{#if claimable && data.in_catalog && variants.length && !wholeBlock && p.part_order !== null}
+									{#if claimable && data.in_catalog && variants.length && !wholeBlock && p.part_order !== null && Number.isInteger(p.part_order)}
 										<button type="button" class="small secondary" onclick={() => usePart(g, p)}
 											aria-label={`Claim ${g.name ?? 'group'}, ${p.name ?? 'part'} as season ${p.part_order}`}
 											>Claim as Season {p.part_order}…</button>

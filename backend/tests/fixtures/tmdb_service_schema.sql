@@ -104,7 +104,7 @@ CREATE TABLE series_episode_groups (
 CREATE TABLE series_episode_group_parts (
     id varchar(64) PRIMARY KEY,
     name varchar,
-    part_order integer,
+    part_order numeric,
     locked boolean,
     episode_count integer,
     first_season_number integer,

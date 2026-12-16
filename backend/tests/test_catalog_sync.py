@@ -93,7 +93,8 @@ def seed_frieren_groups(conn: psycopg.Connection) -> None:
         " air_date, group_id) VALUES"
         " ('p1', 'Season 1', 1, 28, 1, 1, 1, 28, '2023-09-29 00:00', 'g6'),"
         " ('p2', 'Season 2', 2, 10, 1, 29, 1, 38, '2026-01-16 00:00', 'g6'),"
-        " ('a1', 'Arc 1', 1, 6, 1, 1, 1, 6, NULL, 'g5')"
+        " ('a1', 'Arc 1', 1, 6, 1, 1, 1, 6, NULL, 'g5'),"
+        " ('a2', 'Arc 1.5', 1.5, 1, 1, 7, 1, 7, NULL, 'g5')"
     )
     conn.commit()
 
@@ -134,6 +135,7 @@ def test_refresh_copies_episode_group_parts(source, db):
     ).all()
     assert [tuple(r) for r in rows] == [
         ("a1", 1, "Story Arcs", 5, 1, "Arc 1", 1, 6, None),
+        ("a2", 1, "Story Arcs", 5, 1.5, "Arc 1.5", 7, 7, None),
         ("p1", 1, "Seasons", 6, 1, "Season 1", 1, 28, "2023-09-29"),
         ("p2", 1, "Seasons", 6, 2, "Season 2", 29, 38, "2026-01-16"),
     ]
