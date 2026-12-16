@@ -16,6 +16,8 @@ REQUEST_OPENED = "request.opened"
 OPS_ERROR = "ops.error"
 OPS_CLAIM_REVIEW = "ops.claim_review"
 OPS_POINTS_REPORT = "ops.points_report"
+# completion_consumer 1.2: many sightings went to review at once.
+OPS_REVIEW_SUMMARY = "ops.review_summary"
 
 # Event type -> (payload version, consumer contract version that introduced it).
 EVENT_TYPES: dict[str, tuple[int, str]] = {
@@ -30,6 +32,7 @@ EVENT_TYPES: dict[str, tuple[int, str]] = {
     OPS_ERROR: (1, "1.1"),
     OPS_CLAIM_REVIEW: (1, "1.1"),
     OPS_POINTS_REPORT: (1, "1.1"),
+    OPS_REVIEW_SUMMARY: (1, "1.2"),
 }
 
 # What a consumer receives when its registration names no `events`.

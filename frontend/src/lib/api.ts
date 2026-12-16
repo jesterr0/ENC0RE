@@ -815,6 +815,8 @@ export interface Group {
 	lifetime_days: number | null;
 	reminder_days: number;
 	group_tags: string[];
+	/** A release name with no group tag: send it to review, or ignore it. */
+	untagged: 'review' | 'ignore';
 	tolerance_hours: number;
 	manual_completion_role: ManualCompletionRole;
 	catalog_refresh_hours: number;
@@ -1377,6 +1379,19 @@ export interface SightingPage {
 	page: number;
 	page_size: number;
 	unresolved: number;
+	/** Reasons under the status, source and text filters, most common first. */
+	reasons: { code: string; label: string; count: number }[];
+}
+
+/** One action on every sighting the review filters select. */
+export interface SightingBulk {
+	action: 'dismiss' | 'rematch' | 'resolve';
+	status: string;
+	source_id: number | null;
+	q: string | null;
+	reason: string | null;
+	note?: string | null;
+	attributes?: Record<string, string | null>;
 }
 
 export interface ConsumerInfo {
@@ -1772,6 +1787,7 @@ export const api = {
 		lifetime_days?: number | null;
 		reminder_days?: number;
 		group_tags?: string[];
+		untagged?: 'review' | 'ignore';
 		tolerance_hours?: number;
 		manual_completion_role?: ManualCompletionRole;
 		catalog_refresh_hours?: number;
@@ -1924,6 +1940,12 @@ export const api = {
 	dismissSighting: (id: number, reason: string) =>
 		request<Sighting>('POST', `/sightings/${id}/dismiss`, { reason: reason || null }),
 	rematchSighting: (id: number) => request<Sighting>('POST', `/sightings/${id}/rematch`),
+	/** Count what a bulk action would touch (changes nothing). */
+	previewSightingBulk: (body: SightingBulk) =>
+		request<{ count: number }>('POST', '/sightings/bulk', { ...body, dry_run: true }),
+	/** Run it; refused (409) if the count is no longer `expected`. */
+	sightingBulk: (body: SightingBulk, expected: number) =>
+		request<{ count: number }>('POST', '/sightings/bulk', { ...body, expected }),
 	confirmSighting: (id: number, updated_at: string) =>
 		request<Sighting>('POST', `/sightings/${id}/confirm`, { updated_at }),
 	/** Say what the release is (variant, title, season), then match it again. */

@@ -11,7 +11,6 @@ from __future__ import annotations
 from sqlalchemy import func, select, text, update
 from sqlalchemy.orm import Session
 
-from enc0re import ops
 from enc0re.matching.complete import complete_claim
 from enc0re.matching.match import Decision, Facts, Unit, decide
 from enc0re.models import Release, ReleaseSource, Sighting, User
@@ -146,6 +145,5 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
     sighting.matched_at = func.now()
     sighting.last_error = None
     db.flush()
-    if decision.status == "unresolved":
-        ops.report_review(db, sighting, source, decision)
+    # Staff hear about it from ops.send_review_alerts once matching has caught up.
     return decision

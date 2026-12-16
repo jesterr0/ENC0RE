@@ -222,6 +222,22 @@ def sample_event(
                 "expires_at": None,
             }
         return out
+    if event_type == "ops.review_summary":
+        # manual=True: every new item has the same reason, from one source.
+        return {
+            **base,
+            "summary": {
+                "new": 120,
+                "in_review": 135,
+                "reasons": {"no_group": 120}
+                if manual
+                else {"no_group": 110, "unknown_title": 10},
+                "sources": {"tracker": 120} if manual else {"tracker": 100, "irc": 20},
+                "examples": [
+                    {"id": 19, "name": "Show.S01.2160p.WEB-DL.DV", "reason": "no_group"}
+                ],
+            },
+        }
     if event_type == "ops.points_report":
         # manual=True: no members to report.
         return {
@@ -428,6 +444,7 @@ class ConsumerChecks:
                 "ops.error",
                 "ops.claim_review",
                 "ops.points_report",
+                "ops.review_summary",
             ):
                 deliver(sample_event(event_type=event_type, manual=True))
 

@@ -1,4 +1,4 @@
-# Completion consumer contract 1.1
+# Completion consumer contract 1.2
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the [adapter test kit](../../extensions/testing.md).
 
@@ -8,6 +8,7 @@ A completion consumer (an "event consumer") is trusted server software installed
 | --- | --- |
 | 1.0 | First version. |
 | 1.1 | Operator events for staff: `ops.error`, `ops.claim_review`, `ops.points_report`. A consumer that names one registers `"contract": "1.1"`. |
+| 1.2 | `ops.review_summary`: one event when many sightings go to review at once. `ops.claim_review` is sent once per sighting and reason, not on every re-match. A consumer that names `ops.review_summary` registers `"contract": "1.2"`. |
 
 ## Registration
 
@@ -354,6 +355,8 @@ A worker task started failing. Sent once when a task goes from succeeding to fai
 
 A release sighting could not be matched on its own and waits in the review queue (a conflicting title, several seasons, a release inside the tolerance window, a closed claim). A review-mode source sends every sighting to review by design (`untrusted_source`); those are not reported.
 
+The worker sends review alerts once release matching has caught up, at most once per sighting and reason: a re-match that leaves a sighting in review for the same reason (a settings or profile change, `enc0re reparse`) sends nothing. When more than 5 sightings are new to review at once, they go out as one [`ops.review_summary`](#event-opsreview_summary-version-1) instead, and no `ops.claim_review` is sent for them. A consumer that names only `ops.claim_review` hears nothing about such a burst; the sightings are still in the review queue.
+
 ```json
 {
   "event_id": "1d2e3f4a-5b6c-4d7e-9f80-0a1b2c3d4e5f",
@@ -368,6 +371,32 @@ A release sighting could not be matched on its own and waits in the review queue
 
 - `review.reason` is the matcher's reason code (as on the Review page); `detail` is a sentence or `null`.
 - `claim` is present only when the matcher found the claim the sighting is about. It has the shape of the `claim` section of every claim event.
+
+### Event: `ops.review_summary`, version 1
+
+Added in 1.2. More than 5 sightings went to review at once: a profile or settings change matched the queue again, a source caught up on a backlog. One event for the lot, in place of an `ops.claim_review` for each.
+
+```json
+{
+  "event_id": "3f4a5b6c-7d8e-4f90-b1a2-2c3d4e5f6071",
+  "type": "ops.review_summary",
+  "version": 1,
+  "occurred_at": "2026-12-16T19:35:24+00:00",
+  "summary": {
+    "new": 2485,
+    "in_review": 2555,
+    "reasons": { "no_group": 2480, "unknown_title": 5 },
+    "sources": { "beyondhd": 2485 },
+    "examples": [
+      { "id": 19, "name": "Show.S01.2160p.WEB-DL.DV", "reason": "no_group" }
+    ]
+  }
+}
+```
+
+- `new` is how many sightings this event is about; `in_review` is the whole queue now.
+- `reasons` (matcher reason codes, as on the Review page) and `sources` (source names) count the new ones, largest first.
+- `examples` are up to 5 of them, oldest first. Link staff to the Review page, where they can filter by reason and act on all of them at once.
 
 ### Event: `ops.points_report`, version 1
 

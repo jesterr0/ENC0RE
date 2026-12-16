@@ -32,7 +32,7 @@ Changing the profile re-matches live requests and waiting sightings; claims whos
 
 ## Release matching
 
-**Settings → Releases** (`/settings/releases`, admin): the group's **tags** — the release-group tags the matcher accepts — plus parsing options, and the TMDB-Service **catalog copy** the worker keeps in sync. Until tags are set, every sighting goes to review (`group_tags_unset`), so nothing completes by accident.
+**Settings → Releases** (`/settings/releases`, admin): the group's **tags** — the release-group tags the matcher accepts — plus parsing options, and the TMDB-Service **catalog copy** the worker keeps in sync. Until tags are set, every sighting goes to review (`group_tags_unset`), so nothing completes by accident. **Names without a group tag** decides what a name with no tag at all does: **Send to review** (the default: it may be the group's, mistyped) or **Ignore** (the group always tags its releases, so an untagged name is someone else's). Changing it matches what waits in review, and what was ignored, again.
 
 ## Jobs
 

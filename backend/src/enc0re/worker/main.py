@@ -16,7 +16,7 @@ from enc0re.claiming import expire_due_claims, remind_expiring_claims
 from enc0re.config import get_config
 from enc0re.db import session_scope
 from enc0re.events import deliver_due, ensure_consumers
-from enc0re.matching.queue import process_pending
+from enc0re.matching.queue import caught_up, process_pending
 from enc0re.models import CatalogSyncState
 from enc0re.worker.status import (
     TaskResult,
@@ -65,6 +65,12 @@ def match_sightings() -> str | None:
         log.info(
             "matched %d sightings (%d failed): %s", stats.processed, stats.failed, stats.reasons
         )
+    # Alert staff once the queue is drained, so a burst (a profile change
+    # re-matching thousands) is one summary, not one per batch.
+    if caught_up():
+        alerted = ops.send_review_alerts()
+        if alerted:
+            log.info("review alerts: %d sightings", alerted)
     return f"Failed to match {stats.failed} sightings." if stats.failed else None
 
 
