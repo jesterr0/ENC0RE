@@ -9,7 +9,7 @@ import pytest
 from enc0re.matching.match import REASONS, Facts, decide, name_key
 from enc0re.models import CatalogSeason, CatalogTitle, Claim, Release, ReleaseSource, Sighting
 from enc0re.settings import set_setting
-from enc0re.variants import AttributeDef, ProfileDef, ValueDef, apply_profile
+from enc0re.variants import AttributeDef, ProfileDef, QualifierDef, ValueDef, apply_profile
 from tests.conftest import make_user
 
 T0 = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
@@ -318,3 +318,81 @@ def test_catalog_title_is_not_read_for_tags(db, world, title, name, variant):
     d = decide(db, facts(name, {"tmdb": {"media_type": "movie", "id": 77}}))
     assert d.reason == "no_active_claim", d.message
     assert d.unit.variant_key == variant
+
+
+DR = AttributeDef(
+    key="dr",
+    label="Dynamic range",
+    default="sdr",
+    values=[
+        ValueDef(key="sdr", label="SDR"),
+        ValueDef(key="hdr10", label="HDR10"),
+        ValueDef(key="hdr10plus", label="HDR10+", carries=["hdr10"]),
+        ValueDef(key="dv", label="Dolby Vision", carries=["hdr10"]),
+        ValueDef(key="dv-hdr10plus", label="Dolby Vision / HDR10+", carries=["dv", "hdr10plus"]),
+        ValueDef(key="hlg", label="HLG"),
+    ],
+)
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ({"dv", "hdr10"}, {"hdr10"}),
+        ({"dv-hdr10plus", "hdr10"}, {"hdr10"}),  # carried through dv
+        ({"dv-hdr10plus", "dv"}, {"dv"}),
+        ({"dv-hdr10plus", "dv", "hdr10"}, {"hdr10"}),
+        ({"dv"}, {"dv"}),
+        # neither carries the other: still ambiguous
+        ({"dv", "hdr10plus"}, {"dv", "hdr10plus"}),
+        ({"dv", "hlg"}, {"dv", "hlg"}),
+        ({"sdr", "hdr10"}, {"sdr", "hdr10"}),
+    ],
+)
+def test_carried_value_resolves_a_list(values, expected):
+    from enc0re.matching.match import _base_value
+
+    assert _base_value(DR, values) == expected
+
+
+def test_dv_file_on_an_hdr_name_matches_hdr10(db, world):
+    profile = ProfileDef(
+        attributes=[
+            AttributeDef(
+                key="res", label="Resolution", values=[ValueDef(key="2160p", label="2160p")]
+            ),
+            DR,
+        ],
+        variants=[{"res": "2160p", "dr": "hdr10"}, {"res": "2160p", "dr": "dv"}],
+    )
+    apply_profile(db, profile, None)
+    db.commit()
+    d = decide(
+        db,
+        facts(
+            "Movie.1999.2160p.BluRay.HDR.x265-GRP",
+            MOVIE,
+            evidence={"dynamic_range": ["dv", "hdr10"]},
+        ),
+    )
+    assert d.unit.variant_key == "dr=hdr10|res=2160p"
+
+
+def test_carries_must_name_other_values_without_cycles():
+    with pytest.raises(ValueError, match="only carry other values"):
+        AttributeDef(key="dr", label="DR", values=[ValueDef(key="dv", label="DV", carries=["x"])])
+    with pytest.raises(ValueError, match="carries itself"):
+        AttributeDef(
+            key="dr",
+            label="DR",
+            values=[
+                ValueDef(key="a", label="A", carries=["b"]),
+                ValueDef(key="b", label="B", carries=["a"]),
+            ],
+        )
+    with pytest.raises(ValueError, match="qualifier"):
+        QualifierDef(
+            key="cut",
+            label="Cut",
+            values=[ValueDef(key="a", label="A", carries=["b"]), ValueDef(key="b", label="B")],
+        )

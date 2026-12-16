@@ -8,6 +8,10 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Added
+
+- **Layered attribute values.** In Settings → Variants, a value can carry others of its attribute (Dolby Vision carries HDR10). A release whose evidence could be either (the name says HDR, the files say DV) matches the carried value instead of going to review. The dynamic range preset has HDR10+ and Dolby Vision carrying HDR10; existing profiles set it once under **Layers**.
+
 ### Changed
 
 - Handled TCP keepalives from TMDB-Service (in the event it goes down or gets an update during the TMDB task).

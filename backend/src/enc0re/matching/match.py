@@ -39,7 +39,14 @@ from sqlalchemy.orm import Session
 from enc0re.matching.parser import Evidence, evidence_for
 from enc0re.models import CatalogTitle, Claim, Release, ReleaseSource, Sighting
 from enc0re.settings import MEDIA_TYPE_SCOPE, enabled_scopes, get_setting
-from enc0re.variants import Profile, current_profile, parse_key, variant_key
+from enc0re.variants import (
+    AttributeDef,
+    Profile,
+    carried,
+    current_profile,
+    parse_key,
+    variant_key,
+)
 
 Status = Literal["matched", "unresolved", "ignored"]
 Mode = Literal["trusted", "review", "observe"]
@@ -146,6 +153,17 @@ def tolerance(db: Session) -> timedelta:
     return timedelta(hours=float(get_setting(db, "matching.tolerance_hours")))
 
 
+def _base_value(attr: AttributeDef, values: set[str]) -> set[str]:
+    """Several values, one carried by all the others ("dv or hdr10", and a DV
+    file has an HDR10 base layer): that one, the value true of the release
+    whichever it is. Otherwise the values unchanged (ambiguous)."""
+    if len(values) < 2:
+        return values
+    carried_by = carried(attr.values)
+    base = [b for b in values if all(b in carried_by.get(c, ()) for c in values if c != b)]
+    return {base[0]} if base else values
+
+
 def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[str], str | None]:
     """Fit evidence onto the profile.
 
@@ -159,7 +177,7 @@ def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[st
             if attr.default is None:
                 return "missing", [], attr.label
             values = [attr.default]
-        choices[attr.key] = set(values)
+        choices[attr.key] = _base_value(attr, set(values))
     fits = sorted(
         variant.key
         for variant in profile.variants

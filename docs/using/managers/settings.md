@@ -26,6 +26,8 @@ A new lifetime applies to claims made or renewed after you save it:
 - the **"Try a release name" tester** — run a real release name through the parser and see the variant it produces, before rolling the profile out;
 - a list of **claims needing review** after a profile change — re-match or dismiss them from the [review queue](review.md).
 
+**Layers.** An attribute value can *carry* others of the same attribute: Dolby Vision carries HDR10 (its base layer), and Dolby Vision / HDR10+ carries both. When a release's evidence names several values and one of them is carried by all the others (the name says HDR, the files say DV), the release matches that one instead of going to review. Set them under **Layers** in each attribute; the dynamic range preset comes with HDR10+ and Dolby Vision carrying HDR10. A claim on the higher value still needs evidence that names it.
+
 Changing the profile re-matches live requests and waiting sightings; claims whose variant no longer fits surface for review. The qualifier model is [decision 0003](../../reference/decisions/0003-variant-qualifiers.md), custom cut values [decision 0006](../../reference/decisions/0006-custom-qualifier-values.md).
 
 ## Release matching

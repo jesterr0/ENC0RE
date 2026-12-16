@@ -748,6 +748,9 @@ export interface ValueDef {
 	label: string;
 	/** Release-name spellings the parser matches, besides the label. */
 	aliases: string[];
+	/** Attribute values only: other values of the attribute this one also is
+	 * (Dolby Vision carries HDR10). Evidence naming both reads as the carried one. */
+	carries?: string[];
 }
 
 export interface AttributeDef {
