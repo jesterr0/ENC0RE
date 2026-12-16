@@ -90,6 +90,11 @@ def _due_ids(limit: int, after: int, blocked_sources: set[int]) -> list[tuple[in
         ]
 
 
+def caught_up() -> bool:
+    """No sighting is due for matching (one waiting for a retry isn't due)."""
+    return not _due_ids(1, 0, set())
+
+
 def _record_failure(sighting_id: int, error: str) -> None:
     with session_scope() as db:
         s = db.get(Sighting, sighting_id)

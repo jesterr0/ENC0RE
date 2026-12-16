@@ -390,6 +390,8 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     if not tags:
         return out("unresolved", "group_tags_unset")
     if not evidence.group:
+        if get_setting(db, "matching.untagged") == "ignore":
+            return out("ignored", "no_group")
         return out("unresolved", "no_group")
     if evidence.group.lower() not in tags:
         return out("ignored", "not_our_group", detail=f"Group: {evidence.group}.")

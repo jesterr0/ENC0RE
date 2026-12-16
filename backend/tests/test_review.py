@@ -601,6 +601,110 @@ def test_changing_group_tags_rematches(client, db, setup):
     assert claim_state(db, setup["claim"]) == "completed"
 
 
+def test_untagged_names_can_be_ignored(client, db, setup):
+    ingest(client, setup["token"], item(1, name="Show.S01.2160p.WEB-DL"))
+    run_once()
+    assert client.get("/api/sightings").json()["items"][0]["reason"] == "no_group"
+    assert client.get("/api/group").json()["untagged"] == "review"
+    assert client.patch("/api/group", json={"untagged": "drop"}).status_code == 422
+    assert client.patch("/api/group", json={"untagged": "ignore"}).json()["untagged"] == "ignore"
+    run_once()  # changing it matches what waits in review again
+    page = client.get("/api/sightings", params={"status": "ignored"}).json()
+    assert [i["reason"] for i in page["items"]] == ["no_group"]
+    assert client.get("/api/sightings").json()["unresolved"] == 0
+
+
+def bulk(client, **body):
+    preview = client.post("/api/sightings/bulk", json={**body, "dry_run": True})
+    assert preview.status_code == 200, preview.text
+    n = preview.json()["count"]
+    r = client.post("/api/sightings/bulk", json={**body, "expected": n})
+    assert r.status_code == 200, r.text
+    return r.json()["count"]
+
+
+def test_bulk_dismiss_by_reason_and_text(client, db, setup):
+    ingest(
+        client,
+        setup["token"],
+        item(1, name="Other.Show.1997.NTSC.DVD5"),
+        item(2, name="Other.Show.2160p.UHD.BluRay"),
+        item(3, hours=2),  # tolerance window: another reason
+    )
+    run_once()
+    page = client.get("/api/sightings").json()
+    assert [(r["code"], r["count"]) for r in page["reasons"]] == [
+        ("no_group", 2),
+        ("tolerance_window", 1),
+    ]
+    assert page["reasons"][0]["label"] == "The release name has no group tag."
+    narrowed = client.get("/api/sightings", params={"reason": "no_group"}).json()
+    assert narrowed["total"] == 2 and narrowed["reasons"] == page["reasons"]
+
+    # The count from the preview must still hold.
+    body = {"action": "dismiss", "reason": "no_group", "q": "dvd5", "note": "not ours"}
+    r = client.post("/api/sightings/bulk", json={**body, "expected": 5})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "selection_changed"
+    assert client.post("/api/sightings/bulk", json=body).status_code == 409
+    assert bulk(client, **body) == 1
+    dismissed = client.get("/api/sightings", params={"status": "dismissed"}).json()["items"]
+    assert [d["raw_name"] for d in dismissed] == ["Other.Show.1997.NTSC.DVD5"]
+    assert dismissed[0]["detail"] == "Dismissed by boss: not ours"
+    assert bulk(client, action="dismiss", reason="no_group") == 1
+    assert [r["code"] for r in client.get("/api/sightings").json()["reasons"]] == [
+        "tolerance_window"
+    ]
+
+    entries = client.get("/api/activity").json()
+    entries = entries["items"] if isinstance(entries, dict) else entries
+    assert any(e["action"] == "sighting.bulk_dismissed" for e in entries)
+
+
+def test_bulk_rematch_and_completed_sightings_are_left_alone(client, db, setup):
+    ingest(client, setup["token"], item(1), item(2, hours=2))
+    run_once()
+    assert claim_state(db, setup["claim"]) == "completed"
+    # Item 1 completed the claim; it is never reopened.
+    assert bulk(client, action="rematch", status="all") == 1
+    run_once()
+    statuses = {
+        i["source_item_id"]: (i["status"], i["reason"])
+        for i in client.get("/api/sightings", params={"status": "all"}).json()["items"]
+    }
+    assert statuses["1"] == ("matched", "completed")
+
+
+def test_bulk_resolve_attributes(client, db, setup):
+    from enc0re.variants import AttributeDef, ProfileDef, ValueDef, apply_profile
+
+    profile = ProfileDef(
+        attributes=[
+            AttributeDef(
+                key="res",
+                label="Resolution",
+                values=[ValueDef(key="2160p", label="2160p"), ValueDef(key="1080p", label="1080p")],
+            )
+        ],
+        variants=[{"res": "2160p"}, {"res": "1080p"}],
+    )
+    apply_profile(db, profile, None)
+    db.commit()
+    names = ["Show.S01.WEB-DL-GRP", "Show.S01.BluRay-GRP"]  # no resolution in the name
+    ingest(client, setup["token"], *(item(i, name=n) for i, n in enumerate(names)))
+    run_once()
+    (reason,) = [r["code"] for r in client.get("/api/sightings").json()["reasons"]]
+    body = {"action": "resolve", "reason": reason}
+    assert client.post("/api/sightings/bulk", json={**body, "dry_run": True}).status_code == 422
+    bad = {**body, "attributes": {"res": "720p"}, "dry_run": True}
+    assert client.post("/api/sightings/bulk", json=bad).json()["detail"]["code"] == "unknown_value"
+    assert bulk(client, **body, attributes={"res": "2160p"}) == 2
+    run_once()
+    items = client.get("/api/sightings", params={"status": "all"}).json()["items"]
+    assert {i["resolved"]["attributes"]["res"] for i in items} == {"2160p"}
+    assert {i["confirmed_by"] for i in items} == {"boss"}
+    assert claim_state(db, setup["claim"]) == "completed"
+
+
 def test_tolerance_setting(client, setup):
     r = client.patch("/api/group", json={"tolerance_hours": 1.5})
     assert r.json()["tolerance_hours"] == 1.5
@@ -636,6 +740,7 @@ def test_catalog_refresh_interval(client, setup, db):
         ("post", "/api/sightings/1/dismiss"),
         ("post", "/api/sightings/1/rematch"),
         ("post", "/api/sightings/1/resolve"),
+        ("post", "/api/sightings/bulk"),
         ("post", "/api/claims/1/complete"),
         ("get", "/api/consumers"),
         ("get", "/api/deliveries"),

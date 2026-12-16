@@ -8,7 +8,9 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 
 from enc0re import events, ops
+from enc0re.db import session_scope
 from enc0re.matching.apply import process_sighting
+from enc0re.matching.queue import requeue
 from enc0re.models import ExtensionStatus, OutboxEvent
 from enc0re.settings import set_setting
 from enc0re.worker.status import TaskResult
@@ -65,10 +67,79 @@ def test_unresolved_sighting_asks_for_review(db, claim_id):
         sid = sighting(db, src, hours=3)  # inside the tolerance window
         process_sighting(db, sid)
         db.commit()
+        # Sent once matching has caught up, not from the match itself.
+        assert ops_events(db, "ops.claim_review") == []
+        assert ops.send_review_alerts() == 1
         (event,) = ops_events(db, "ops.claim_review")
         assert event.payload["sighting"]["id"] == sid
         assert event.payload["sighting"]["source"] == src.name
-        assert event.payload["review"]["reason"]
+        assert event.payload["review"]["reason"] == "tolerance_window"
+        assert event.payload["claim"]["id"] == claim_id
+    finally:
+        unsubscribe()
+
+
+def test_review_alert_once_per_reason(db, claim_id):
+    subscribe("ops.claim_review")
+    try:
+        sid = sighting(db, source(db), hours=3)
+        process_sighting(db, sid)
+        db.commit()
+        ops.send_review_alerts()
+        # A profile save or a reparse matches it again: same reason, no news.
+        with session_scope() as s:
+            requeue(s, statuses=("unresolved",))
+        process_sighting(db, sid)
+        db.commit()
+        assert ops.send_review_alerts() == 0
+        assert len(ops_events(db, "ops.claim_review")) == 1
+        # A different reason is news again.
+        set_setting(db, "matching.group_tags", [])
+        db.commit()
+        with session_scope() as s:
+            requeue(s, statuses=("unresolved",))
+        process_sighting(db, sid)
+        db.commit()
+        assert ops.send_review_alerts() == 1
+        reasons = [e.payload["review"]["reason"] for e in ops_events(db, "ops.claim_review")]
+        assert reasons == ["tolerance_window", "group_tags_unset"]
+    finally:
+        unsubscribe()
+
+
+def test_a_burst_of_reviews_is_one_summary(db, claim_id):
+    subscribe("ops.claim_review", "ops.review_summary")
+    try:
+        src = source(db)
+        n = ops.REVIEW_ALERT_LIMIT + 2
+        ids = [sighting(db, src, item=str(i), hours=3) for i in range(n)]
+        for sid in ids:
+            process_sighting(db, sid)
+        db.commit()
+        assert ops.send_review_alerts() == n
+        assert ops_events(db, "ops.claim_review") == []
+        (event,) = ops_events(db, "ops.review_summary")
+        summary = event.payload["summary"]
+        assert summary["new"] == n and summary["in_review"] == n
+        assert summary["reasons"] == {"tolerance_window": n}
+        assert summary["sources"] == {src.name: n}
+        assert [e["id"] for e in summary["examples"]] == ids[: ops.REVIEW_ALERT_LIMIT]
+        assert ops.send_review_alerts() == 0
+    finally:
+        unsubscribe()
+
+
+def test_a_burst_without_a_summary_subscriber_is_quiet(db, claim_id):
+    subscribe("ops.claim_review")
+    try:
+        src = source(db)
+        for i in range(ops.REVIEW_ALERT_LIMIT + 1):
+            process_sighting(db, sighting(db, src, item=str(i), hours=3))
+        db.commit()
+        ops.send_review_alerts()
+        assert ops_events(db, "ops.claim_review") == []
+        # Marked as reported: subscribing later doesn't replay the queue.
+        assert ops.send_review_alerts() == 0
     finally:
         unsubscribe()
 
@@ -79,6 +150,7 @@ def test_review_mode_source_is_not_news(db, claim_id):
         sid = sighting(db, source(db, mode="review"))
         process_sighting(db, sid)
         db.commit()
+        assert ops.send_review_alerts() == 0
         assert ops_events(db, "ops.claim_review") == []
     finally:
         unsubscribe()

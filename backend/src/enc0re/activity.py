@@ -116,6 +116,9 @@ ACTIONS: dict[str, Action] = {
         "releases", "cleared the resolution of sighting {target}"
     ),
     "sighting.rematched": Action("releases", "matched sighting {target} again"),
+    "sighting.bulk_dismissed": Action("releases", "dismissed {target}"),
+    "sighting.bulk_rematched": Action("releases", "matched {target} again"),
+    "sighting.bulk_resolved": Action("releases", "resolved {target}"),
     "request.title_set": Action("releases", "set the title of request {target}"),
     "request.dismissed": Action("releases", "dismissed request {target}"),
     "delivery.retried": Action("releases", "retried delivery {target}"),

@@ -31,6 +31,9 @@ DEFAULTS: dict[str, Any] = {
     # Release group tags whose releases complete claims (case-insensitive).
     # Empty: every sighting goes to review.
     "matching.group_tags": [],
+    # A release name with no group tag: "review" (it may be the group's, mistyped)
+    # or "ignore" (the group always tags its releases).
+    "matching.untagged": "review",
     # Hours around a claim's creation in which a sighting goes to review
     # instead of completing it (clock and timezone error). 0 by default: sources
     # send timestamps with an offset (docs/reference/contracts/release-source.md), so a

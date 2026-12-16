@@ -106,6 +106,9 @@ class Sighting(Base):
     # "confirms" (the resolution brought `confirmed_*`). Cleared with
     # `confirmed_*` when the source changes the item.
     resolved_evidence: Mapped[Any | None] = mapped_column(JSONB)
+    # The review reason staff were last alerted about (enc0re.ops.send_review_alerts),
+    # so a re-match that leaves the sighting in review for the same reason is quiet.
+    review_alerted_reason: Mapped[str | None] = mapped_column(String(64))
     # Worker retries after an unexpected error.
     attempts: Mapped[int] = mapped_column(Integer, server_default="0")
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

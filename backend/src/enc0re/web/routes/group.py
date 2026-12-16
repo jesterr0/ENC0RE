@@ -56,6 +56,7 @@ class ProfileOut(BaseModel):
 
 ManualCompletionRole = Literal["manager", "admin"]
 ReleaseRule = Literal["warn", "block"]
+UntaggedRule = Literal["review", "ignore"]
 TwoFactorLevel = Literal["off", "managers", "everyone"]
 # Header links a manager can hide from members (enc0re.settings.NAV_ITEMS).
 NavItem = Literal[
@@ -81,6 +82,7 @@ class GroupOut(BaseModel):
     lifetime_days: int | None
     reminder_days: int
     group_tags: list[str]
+    untagged: UntaggedRule
     tolerance_hours: float
     manual_completion_role: ManualCompletionRole
     catalog_refresh_hours: int
@@ -105,6 +107,8 @@ class GroupPatch(BaseModel):
     group_tags: list[Annotated[str, Field(min_length=1, max_length=64)]] | None = Field(
         default=None, max_length=32
     )
+    # What a release name with no group tag does. Changing it rematches like the tags.
+    untagged: UntaggedRule | None = None
     tolerance_hours: float | None = Field(default=None, ge=0, le=168)
     manual_completion_role: ManualCompletionRole | None = None
     catalog_refresh_hours: int | None = Field(default=None, ge=1, le=168)
@@ -155,6 +159,7 @@ def _group_out(db: Db) -> GroupOut:
         lifetime_days=get_setting(db, "claims.lifetime_days"),
         reminder_days=get_setting(db, "claims.reminder_days"),
         group_tags=get_setting(db, "matching.group_tags"),
+        untagged=get_setting(db, "matching.untagged"),
         tolerance_hours=get_setting(db, "matching.tolerance_hours"),
         manual_completion_role=get_setting(db, "claims.manual_completion_role"),
         catalog_refresh_hours=get_setting(db, "catalog.refresh_interval_hours"),
@@ -225,6 +230,7 @@ GROUP_SETTING_KEYS = (
     "claims.reminder_days",
     "claims.manual_completion_role",
     "matching.group_tags",
+    "matching.untagged",
     "matching.tolerance_hours",
     "catalog.refresh_interval_hours",
     "auth.require_two_factor",
@@ -257,6 +263,9 @@ def _apply_group(body: GroupPatch, db: Db, manager: Admin) -> None:
         if tags != get_setting(db, "matching.group_tags"):
             set_setting(db, "matching.group_tags", tags, actor_id=manager.id)
             requeue(db, statuses=("unresolved", "ignored"))
+    if body.untagged is not None and body.untagged != get_setting(db, "matching.untagged"):
+        set_setting(db, "matching.untagged", body.untagged, actor_id=manager.id)
+        requeue(db, statuses=("unresolved", "ignored"))
     if body.tolerance_hours is not None and body.tolerance_hours != get_setting(
         db, "matching.tolerance_hours"
     ):

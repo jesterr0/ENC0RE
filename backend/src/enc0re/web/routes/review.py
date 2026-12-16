@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import AwareDatetime, BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import Boolean, cast, func, or_, select, update
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import aliased
 
 from enc0re import activity
@@ -81,6 +82,12 @@ class SightingOut(BaseModel):
     withdrawn_at: datetime | None = None
 
 
+class ReasonCount(BaseModel):
+    code: str
+    label: str
+    count: int
+
+
 class SightingPage(BaseModel):
     items: list[SightingOut]
     total: int
@@ -88,6 +95,9 @@ class SightingPage(BaseModel):
     page_size: int
     # Unresolved count over all sources, for the navigation badge.
     unresolved: int
+    # Reasons under the status, source and text filters (not the reason
+    # filter), most common first: the reason picker and bulk actions.
+    reasons: list[ReasonCount] = []
 
 
 def _sightings_out(db: Db, rows) -> list[SightingOut]:
@@ -167,16 +177,7 @@ def _sighting_query():
     )
 
 
-@router.get("/sightings", response_model=SightingPage)
-def list_sightings(
-    db: Db,
-    _manager: Manager,
-    status_: SightingStatus | Literal["all"] = Query(default="unresolved", alias="status"),
-    source_id: int | None = None,
-    q: str | None = Query(default=None, max_length=100),
-    page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=50, ge=1, le=100),
-) -> SightingPage:
+def _filters(status_: str, source_id: int | None, q: str | None, reason: str | None = None) -> list:
     where = []
     if status_ != "all":
         where.append(Sighting.match_status == status_)
@@ -185,6 +186,23 @@ def list_sightings(
     if q:
         escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         where.append(Sighting.raw_name.ilike(f"%{escaped}%", escape="\\"))
+    if reason:
+        where.append(Sighting.match_reason == reason)
+    return where
+
+
+@router.get("/sightings", response_model=SightingPage)
+def list_sightings(
+    db: Db,
+    _manager: Manager,
+    status_: SightingStatus | Literal["all"] = Query(default="unresolved", alias="status"),
+    source_id: int | None = None,
+    q: str | None = Query(default=None, max_length=100),
+    reason: str | None = Query(default=None, max_length=64),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=100),
+) -> SightingPage:
+    where = _filters(status_, source_id, q, reason)
     total = db.scalar(select(func.count()).select_from(Sighting).where(*where))
     rows = db.execute(
         _sighting_query()
@@ -196,12 +214,23 @@ def list_sightings(
     unresolved = db.scalar(
         select(func.count()).select_from(Sighting).where(Sighting.match_status == "unresolved")
     )
+    reasons = [
+        ReasonCount(code=code, label=REASONS.get(code, code), count=n)
+        for code, n in db.execute(
+            select(Sighting.match_reason, func.count())
+            .where(*_filters(status_, source_id, q))
+            .group_by(Sighting.match_reason)
+            .order_by(func.count().desc(), Sighting.match_reason)
+        )
+        if code
+    ]
     return SightingPage(
         items=_sightings_out(db, rows),
         total=total,
         page=page,
         page_size=page_size,
         unresolved=unresolved,
+        reasons=reasons,
     )
 
 
@@ -419,6 +448,136 @@ def clear_resolution(
     activity.record(db, manager, "sighting.resolution_cleared", ("sighting", s.id, s.raw_name))
     db.commit()
     return _sighting(db, sighting_id)
+
+
+class BulkIn(BaseModel):
+    """One action on every sighting the filters select (the review list's filters)."""
+
+    action: Literal["dismiss", "rematch", "resolve"]
+    status: SightingStatus | Literal["all"] = "unresolved"
+    source_id: int | None = None
+    q: str | None = Field(default=None, max_length=100)
+    reason: str | None = Field(default=None, max_length=64)
+    # dismiss: the note shown on each sighting.
+    note: str | None = Field(default=None, max_length=500)
+    # resolve: profile attribute/qualifier -> value, as in a single resolution.
+    attributes: dict[str, str | None] = Field(default_factory=dict, max_length=16)
+    # True: count what the action would touch and change nothing.
+    dry_run: bool = False
+    # The count from the dry run: the action is refused if it changed since.
+    expected: int | None = Field(default=None, ge=0)
+
+
+class BulkOut(BaseModel):
+    count: int
+
+
+def _bulk_where(db: Db, body: BulkIn) -> list:
+    where = _filters(body.status, body.source_id, body.q, body.reason)
+    # A sighting that completed a claim is never reopened or dismissed.
+    where.append(or_(Sighting.match_reason.is_(None), Sighting.match_reason != "completed"))
+    if body.action == "dismiss":
+        where.append(Sighting.match_status.in_(("unresolved", "ignored", "matched")))
+    else:
+        where.append(Sighting.withdrawn_at.is_(None))
+    if body.action == "rematch":
+        where.append(Sighting.match_status != "pending")
+    if body.action == "resolve":
+        where.append(Sighting.match_status.in_(("unresolved", "ignored")))
+        observing = select(ReleaseSource.id).where(ReleaseSource.mode == "observe")
+        where.append(Sighting.source_id.not_in(observing))
+    return where
+
+
+BULK_ACTIVITY = {
+    "dismiss": "sighting.bulk_dismissed",
+    "rematch": "sighting.bulk_rematched",
+    "resolve": "sighting.bulk_resolved",
+}
+
+REQUEUED = {
+    "match_status": "pending",
+    "match_reason": None,
+    "match_detail": None,
+    "last_error": None,
+    "attempts": 0,
+    "next_attempt_at": None,
+}
+
+
+@router.post("/sightings/bulk", response_model=BulkOut)
+def bulk(body: BulkIn, db: Db, manager: Manager) -> BulkOut:
+    """Dismiss, match again or resolve every sighting the filters select.
+
+    Send `dry_run` first and show the count; the real call sends it back as
+    `expected` and is refused if the selection changed in between. Rematched
+    and resolved sightings are matched by the worker (not here), and a sighting
+    that comes back to review for the same reason sends no new alert.
+    """
+    resolution = (
+        _resolution(db, ResolveIn(updated_at=datetime.now(UTC), attributes=body.attributes))
+        if body.action == "resolve"
+        else None
+    )
+    if resolution is not None and set(resolution) != {"attributes"}:
+        raise ClaimError(422, "empty", "Pick the variant to resolve them to.")
+    where = _bulk_where(db, body)
+    count = db.scalar(select(func.count()).select_from(Sighting).where(*where)) or 0
+    if body.dry_run:
+        return BulkOut(count=count)
+    if body.expected is None or body.expected != count:
+        raise ClaimError(
+            409, "selection_changed", f"The selection changed ({count} now). Check it again."
+        )
+    if count == 0:
+        return BulkOut(count=0)
+    if body.action == "dismiss":
+        note = (body.note or "").strip()
+        values: dict[str, Any] = {
+            "match_status": "dismissed",
+            "match_detail": f"Dismissed by {manager.username}" + (f": {note}" if note else "."),
+        }
+    elif body.action == "rematch":
+        values = dict(REQUEUED)
+    else:
+        old = Sighting.resolved_evidence
+        attrs = func.coalesce(old["attributes"], cast({}, JSONB)).op("||")(
+            cast(resolution["attributes"], JSONB)
+        )
+        # As a single resolution: keep any title or season, merge the attributes;
+        # the resolution brought the confirmation unless one was there before.
+        confirms = or_(
+            func.coalesce(old["confirms"].astext.cast(Boolean), False),
+            Sighting.confirmed_at.is_(None),
+        )
+        values = {
+            **REQUEUED,
+            "resolved_evidence": func.coalesce(old, cast({}, JSONB)).op("||")(
+                func.jsonb_build_object("attributes", attrs, "by", manager.id, "confirms", confirms)
+            ),
+            "confirmed_at": func.coalesce(Sighting.confirmed_at, func.now()),
+            "confirmed_by": func.coalesce(Sighting.confirmed_by, manager.id),
+        }
+    db.execute(
+        update(Sighting).where(*where).values(**values),
+        execution_options={"synchronize_session": False},
+    )
+    activity.record(
+        db,
+        manager,
+        BULK_ACTIVITY[body.action],
+        ("site", None, f"{count} sightings"),
+        count=count,
+        filters={
+            k: v
+            for k, v in body.model_dump(include={"status", "source_id", "q", "reason"}).items()
+            if v is not None
+        },
+        note=(body.note or "").strip() or None if body.action == "dismiss" else None,
+        attributes=body.attributes or None,
+    )
+    db.commit()
+    return BulkOut(count=count)
 
 
 class CompleteIn(BaseModel):

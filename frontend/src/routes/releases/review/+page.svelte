@@ -10,6 +10,7 @@
 		type Variant,
 		type ReleaseSource,
 		type Sighting,
+		type SightingBulk,
 		type SightingPage,
 		type SightingStatus
 	} from '#lib/api.ts';
@@ -39,6 +40,9 @@
 	);
 	let sourceId = $state(page.url.searchParams.get('source') ?? '');
 	let query = $state('');
+	let reasonFilter = $state('');
+	// The filters the list shows: what a bulk action acts on (not unsubmitted edits).
+	let applied = $state<Omit<SightingBulk, 'action'> | null>(null);
 	let pageNumber = $state(1);
 	let result = $state<SightingPage | null>(null);
 	let managerCanComplete = $state(false);
@@ -202,8 +206,16 @@
 		});
 		if (sourceId) q.set('source_id', sourceId);
 		if (query.trim()) q.set('q', query.trim());
+		if (reasonFilter) q.set('reason', reasonFilter);
+		const filters = {
+			status,
+			source_id: sourceId ? Number(sourceId) : null,
+			q: query.trim() || null,
+			reason: reasonFilter || null
+		};
 		try {
 			result = await api.sightings(q);
+			applied = filters;
 			error = null;
 		} catch (e) {
 			error = (e as Error).message;
@@ -319,6 +331,88 @@
 		}
 	}
 
+	// Act on all: one action on every sighting the applied filters select.
+	type BulkAction = SightingBulk['action'];
+	const BULK_ACTIONS: { value: BulkAction; label: string }[] = [
+		{ value: 'dismiss', label: 'Dismiss all' },
+		{ value: 'rematch', label: 'Match all again' },
+		{ value: 'resolve', label: 'Resolve all to a variant' }
+	];
+	let bulkOpen = $state(false);
+	let bulkAction = $state<BulkAction>('dismiss');
+	let bulkNote = $state('');
+	let bulkVariant = $state('');
+	let bulkQualifiers = $state<Record<string, string>>({});
+	// How many the action touches now (a dry run); null while unknown.
+	let bulkCount = $state<number | null>(null);
+	let bulkError = $state<string | null>(null);
+	let bulkBusy = $state(false);
+
+	function bulkBody(): SightingBulk | null {
+		if (!applied) return null;
+		const body: SightingBulk = { ...applied, action: bulkAction };
+		if (bulkAction === 'dismiss') body.note = bulkNote.trim() || null;
+		if (bulkAction === 'resolve') {
+			if (!bulkVariant) return null;
+			// Only the qualifiers picked; the others stay as each name says.
+			const picked = Object.entries(bulkQualifiers).filter(([, v]) => v);
+			body.attributes = { ...assignment(bulkVariant), ...Object.fromEntries(picked) };
+		}
+		return body;
+	}
+
+	async function previewBulk() {
+		bulkCount = null;
+		bulkError = null;
+		const body = bulkBody();
+		if (!body) return;
+		try {
+			bulkCount = (await api.previewSightingBulk(body)).count;
+		} catch (e) {
+			bulkError = (e as Error).message;
+		}
+	}
+
+	async function openBulk() {
+		bulkAction = 'dismiss';
+		bulkNote = '';
+		bulkVariant = '';
+		bulkQualifiers = {};
+		bulkOpen = true;
+		if (!variants.length) {
+			try {
+				[variants, qualifierDefs] = await Promise.all([api.variants(), api.qualifiers()]);
+			} catch (e) {
+				bulkError = (e as Error).message;
+			}
+		}
+		await previewBulk();
+	}
+
+	async function submitBulk(event: SubmitEvent) {
+		event.preventDefault();
+		const body = bulkBody();
+		if (!body || bulkCount === null || bulkBusy) return;
+		bulkBusy = true;
+		bulkError = null;
+		try {
+			const { count } = await api.sightingBulk(body, bulkCount);
+			const n = `${count.toLocaleString()} sighting${count === 1 ? '' : 's'}`;
+			notice =
+				bulkAction === 'dismiss'
+					? `Dismissed ${n}.`
+					: `Queued ${n} for matching. The worker works through them shortly.`;
+			error = null;
+			bulkOpen = false;
+			await reload();
+		} catch (e) {
+			bulkError = (e as Error).message;
+			await previewBulk();
+		} finally {
+			bulkBusy = false;
+		}
+	}
+
 	function scopeText(s: Sighting) {
 		const p = s.parsed;
 		if (!p) return null;
@@ -390,6 +484,16 @@
 					...sources.map((s) => ({ value: String(s.id), label: s.label }))
 				]} />
 			</div>
+			<div class="field">
+				<label for="reason">Reason</label>
+				<Select id="reason" bind:value={reasonFilter} onchange={() => { pageNumber = 1; reload(); }} options={[
+					{ value: '', label: 'Any' },
+					...(result?.reasons ?? []).map((r) => ({ value: r.code, label: `${r.label} (${r.count.toLocaleString()})` })),
+					...(reasonFilter && !result?.reasons.some((r) => r.code === reasonFilter)
+						? [{ value: reasonFilter, label: reasonFilter }]
+						: [])
+				]} />
+			</div>
 			<div class="field grow">
 				<label for="q">Release name contains</label>
 				<input id="q" type="search" bind:value={query} maxlength="100" autocomplete="off" />
@@ -403,6 +507,9 @@
 		{#if result}
 			<p class="muted">
 				{result.total.toLocaleString()} sighting{result.total === 1 ? '' : 's'}
+				{#if result.total > 0}
+					· <button class="link" onclick={openBulk}>Act on all {result.total.toLocaleString()}…</button>
+				{/if}
 				{#if status !== 'unresolved' && result.unresolved}
 					· <button class="link" onclick={() => { status = 'unresolved'; pageNumber = 1; reload(); }}>
 						{result.unresolved} need review
@@ -749,3 +856,52 @@
 		}
 	}
 </style>
+
+<Modal bind:open={bulkOpen} dismissable={false} title="Act on all of these sightings">
+	<form class="stack" onsubmit={submitBulk}>
+		<p class="muted">
+			Every sighting the current filters select, not only this page. A sighting that completed a claim
+			is never touched.
+		</p>
+		<div class="field">
+			<label for="bulk-action">Action</label>
+			<Select id="bulk-action" value={bulkAction} options={BULK_ACTIONS}
+				onchange={(v) => { bulkAction = v as BulkAction; previewBulk(); }} />
+		</div>
+		{#if bulkAction === 'dismiss'}
+			<div class="field">
+				<label for="bulk-note">Note (optional)</label>
+				<textarea id="bulk-note" bind:value={bulkNote} maxlength="500" rows="2"></textarea>
+			</div>
+		{:else if bulkAction === 'rematch'}
+			<p class="muted">The worker matches them again on its next passes.</p>
+		{:else}
+			<p class="muted">
+				Say which variant they all are, for releases whose names never said it. Title and season stay
+				as each release reads. They are confirmed and matched again, completing active claims that fit.
+			</p>
+			<div class="field">
+				<label for="bulk-variant">Variant</label>
+				<Select id="bulk-variant" value={bulkVariant}
+					onchange={(v) => { bulkVariant = v; previewBulk(); }}
+					options={[{ value: '', label: 'Pick a variant' }, ...variants.map((v) => ({ value: v.key, label: v.label }))]} />
+			</div>
+			{#each qualifierDefs as q (q.key)}
+				<div class="field">
+					<label for={`bulk-q-${q.key}`}>{q.label}</label>
+					<Select id={`bulk-q-${q.key}`} value={bulkQualifiers[q.key] ?? ''}
+						onchange={(v) => { bulkQualifiers = { ...bulkQualifiers, [q.key]: v }; previewBulk(); }}
+						options={[{ value: '', label: 'As each name says' }, ...q.values.map((x) => ({ value: x.key, label: x.label }))]} />
+				</div>
+			{/each}
+		{/if}
+		{#if bulkError}<p class="error" role="alert">{bulkError}</p>{/if}
+		<div class="actions">
+			<button type="button" class="secondary" data-autofocus onclick={() => (bulkOpen = false)}>Cancel</button>
+			<button type="submit" disabled={bulkBusy || !bulkCount}>
+				{BULK_ACTIONS.find((a) => a.value === bulkAction)?.label.replace(' all', '').replace(' to a variant', '')}
+				{bulkCount === null ? '…' : `${bulkCount.toLocaleString()} sighting${bulkCount === 1 ? '' : 's'}`}
+			</button>
+		</div>
+	</form>
+</Modal>

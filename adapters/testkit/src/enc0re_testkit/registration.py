@@ -20,7 +20,7 @@ ENTRY_POINT_GROUP = "enc0re.extensions"
 REGISTRATION_CONTRACTS = ("1.0",)
 CAPABILITY_CONTRACTS = {
     "release_source": SUPPORTED_CONTRACTS,
-    "completion_consumer": ("1.0", "1.1"),
+    "completion_consumer": ("1.0", "1.1", "1.2"),
 }
 # Event type -> (payload version, consumer contract that introduced it).
 EVENT_TYPES = {
@@ -35,6 +35,7 @@ EVENT_TYPES = {
     "ops.error": (1, "1.1"),
     "ops.claim_review": (1, "1.1"),
     "ops.points_report": (1, "1.1"),
+    "ops.review_summary": (1, "1.2"),
 }
 FIELD_TYPES = ("string", "int", "bool", "path", "url")
 ID_RE = re.compile(r"^[a-z][a-z0-9._-]{0,63}$")

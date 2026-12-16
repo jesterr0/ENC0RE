@@ -1,6 +1,6 @@
 # Review queue
 
-The matcher settles most sightings on its own; what it can't, it sends here with a reason. **Releases → Review** (`/releases/review`) is the staff's queue, filterable by source and status: **Needs review**, **Waiting for worker**, **Matched**, **Ignored**, **Dismissed**, **All**.
+The matcher settles most sightings on its own; what it can't, it sends here with a reason. **Releases → Review** (`/releases/review`) is the staff's queue, filterable by source, status (**Needs review**, **Waiting for worker**, **Matched**, **Ignored**, **Dismissed**, **All**), reason (with a count for each) and name.
 
 ## The actions
 
@@ -13,10 +13,26 @@ The matcher settles most sightings on its own; what it can't, it sends here with
 | **Dismiss** | Ignore the sighting: it leaves the queue and never matches. |
 | **Rematch** | Run the matcher on it again — after a variant profile change, a parser fix, or a settings change. |
 
+## Acting on many at once
+
+**Act on all…** applies one action to every sighting the current filters select, not only the page shown: pick a reason, a source and some name text (`DVD5`, `Remux`) to narrow it first. It shows how many sightings the action will touch before you confirm, and refuses if that number changed in the meantime (new sightings arrived, the worker matched some). Each run is one entry in the [activity log](logs.md).
+
+| Bulk action | What it does |
+| --- | --- |
+| **Dismiss all** | As **Dismiss**, with one optional note for all of them. |
+| **Match all again** | As **Rematch**; the worker matches them on its next passes. |
+| **Resolve all** | As **Resolve**, for the variant only (title and season differ release to release): pick the attributes, say 1080p and SDR, for old releases whose names never said them. It confirms them, and the worker matches them again, completing active claims that fit. |
+
+A sighting that completed a claim is never touched; **Resolve all** skips observe-only sources, and withdrawn sightings are not matched again.
+
+## Staff alerts
+
+With a staff chat consumer ([operator events](../../reference/contracts/completion-event.md#operator-events-11)), the worker announces each sighting that newly needs review, once matching has caught up. A sighting is announced once per reason: a re-match that leaves it in review for the same reason (after a profile or settings change) is quiet. When more than 5 arrive at once, staff get one summary with counts by reason and source instead of a message each.
+
 What lands in review, and why:
 
 - **Review-mode sources**: every sighting (`untrusted_source`) until confirmed.
-- **No group tag / group tags unset**: the name or evidence doesn't carry one of the group's tags — or the group hasn't set which tags are its own yet ([release matching](settings.md)).
+- **No group tag / group tags unset**: the name or evidence carries no group tag at all — or the group hasn't set which tags are its own yet ([release matching](settings.md)). A group that always tags its releases can set **Names without a group tag** to **Ignore**, and untagged names never reach the queue.
 - **No usable external ID**, an IMDb ID the catalog doesn't know, or IDs that disagree.
 - **Ambiguous variant** (several fit), **missing evidence** (a profile attribute the sighting doesn't mention and that has no default), **two named cuts**.
 - **Multi-season packs**, scope conflicts, **unknown scope**.

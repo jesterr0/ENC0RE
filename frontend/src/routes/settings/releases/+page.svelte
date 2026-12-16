@@ -17,6 +17,7 @@
 	let groupTags = $state('');
 	let manualCompletionRole = $state<ManualCompletionRole>('manager');
 	let tolerance = $state<number | null | undefined>(0);
+	let untagged = $state<Group['untagged']>('review');
 
 	// Catalog copy from TMDB-Service
 	// Svelte binds number inputs as numbers; an empty input gives null/undefined.
@@ -28,6 +29,7 @@
 		manualCompletionRole = g.manual_completion_role;
 		groupTags = g.group_tags.join(', ');
 		tolerance = g.tolerance_hours;
+		untagged = g.untagged;
 		refreshHours = g.catalog_refresh_hours;
 	}
 
@@ -59,6 +61,7 @@
 				load(
 					await api.updateGroup({
 						group_tags: tags,
+						untagged,
 						tolerance_hours: typeof tolerance === 'number' && tolerance >= 0 ? tolerance : 0
 					})
 				),
@@ -105,6 +108,16 @@
 						aria-describedby="group-tags-hint" />
 					<small id="group-tags-hint" class="muted">
 						Comma-separated, any case. Until this is set, every sighting waits for review.
+					</small>
+				</div>
+				<div class="field">
+					<label for="untagged">Names without a group tag</label>
+					<select id="untagged" bind:value={untagged} aria-describedby="untagged-hint">
+						<option value="review">Send to review</option>
+						<option value="ignore">Ignore</option>
+					</select>
+					<small id="untagged-hint" class="muted">
+						Ignore them if the group always tags its releases: an untagged name is someone else's.
 					</small>
 				</div>
 				<div class="field">

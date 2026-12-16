@@ -6,6 +6,18 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Added
+
+- **Act on many review items at once.** **Releases → Review** filters by reason (with a count for each) as well as source, status and name, and **Act on all…** applies one action to everything the filters select: **Dismiss all** (with one note), **Match all again**, or **Resolve all** to a variant, for old releases whose names never said their resolution or dynamic range. It shows how many sightings the action touches before you confirm and refuses if that changed meanwhile; sightings that completed a claim are never touched. Each run is one activity log entry. API: `POST /api/sightings/bulk` (`dry_run`, then `expected`), `reason` on `GET /api/sightings` and the `reasons` counts it returns.
+- **Names without a group tag** (Settings → Releases → Release matching): **Send to review** (the default, as before) or **Ignore**, for a group that always tags its releases. A tracker full of untagged uploads from other people no longer fills the review queue. Changing it matches what waits in review, and what was ignored, again. API: `untagged` on `GET` and `PATCH /api/group`.
+- **Completion consumer contract 1.2: `ops.review_summary`.** When more than 5 sightings go to review at once, staff get one summary (counts by reason and source, a few examples) instead of an `ops.claim_review` each. A consumer names it with `"contract": "1.2"`; one that doesn't hears nothing about such a burst. The adapter test kit knows the new event.
+
+### Fixed
+
+- **Review alerts no longer repeat.** `ops.claim_review` went out every time a sighting was matched again and stayed in review, so saving the variant profile re-announced the whole review queue (one group's staff room got about 700 messages before the chat server rate-limited the bot). Alerts now go out once per sighting and reason, after release matching has caught up; a re-match that leaves a sighting in review for the same reason is quiet. Sightings already in review when you upgrade are not announced again.
+
 ## [0.3.3] - 2026-12-16
 
 ### Fixed

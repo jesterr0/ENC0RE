@@ -12,13 +12,18 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from enc0re.contribution import enabled as contribution_enabled
 from enc0re.contribution import summaries
 from enc0re.db import session_scope
-from enc0re.event_types import OPS_CLAIM_REVIEW, OPS_ERROR, OPS_POINTS_REPORT
+from enc0re.event_types import (
+    OPS_CLAIM_REVIEW,
+    OPS_ERROR,
+    OPS_POINTS_REPORT,
+    OPS_REVIEW_SUMMARY,
+)
 from enc0re.models import Claim, ConsumerSubscription, ExtensionStatus, ReleaseSource, Sighting
 from enc0re.outbox import claim_section, iso, publish_event
 from enc0re.settings import get_setting, set_setting
@@ -85,17 +90,34 @@ def report_task_errors(
 # ------------------------------------------------------------------ review
 
 
-def report_review(db: Session, sighting: Sighting, source: ReleaseSource, decision: Any) -> None:
-    """An `ops.claim_review` for a sighting that waits for a person.
+# Up to this many new review items in one go are sent one by one; more become
+# one ops.review_summary (a profile change or a backfill can send thousands).
+REVIEW_ALERT_LIMIT = 5
+
+
+def _pending_alerts(db: Session):
+    """Sightings in review whose reason staff haven't been alerted about.
 
     A review-mode source sends everything to review by design (`untrusted_source`);
-    that is its queue, not news, so it is not reported.
+    that is its queue, not news. A withdrawn item is no longer waiting.
     """
-    if decision.reason == "untrusted_source" or not has_subscriber(db, OPS_CLAIM_REVIEW):
-        return
-    claim = db.get(Claim, decision.claim_id) if decision.claim_id else None
+    return db.scalars(
+        select(Sighting)
+        .where(
+            Sighting.match_status == "unresolved",
+            Sighting.match_reason != "untrusted_source",
+            Sighting.withdrawn_at.is_(None),
+            Sighting.review_alerted_reason.is_distinct_from(Sighting.match_reason),
+        )
+        .order_by(Sighting.id)
+        .with_for_update(skip_locked=True)
+    ).all()
+
+
+def _review_event(db: Session, sighting: Sighting, source: ReleaseSource) -> None:
+    claim = db.get(Claim, sighting.claim_id) if sighting.claim_id else None
     sections: dict[str, Any] = {
-        "review": {"reason": decision.reason, "detail": decision.detail},
+        "review": {"reason": sighting.match_reason, "detail": sighting.match_detail},
         "sighting": {
             "id": sighting.id,
             "source": source.name,
@@ -106,6 +128,56 @@ def report_review(db: Session, sighting: Sighting, source: ReleaseSource, decisi
     if claim is not None:
         sections["claim"] = claim_section(db, claim)
     publish_event(db, OPS_CLAIM_REVIEW, claim_id=claim.id if claim else None, **sections)
+
+
+def _counts(values) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for v in values:
+        out[v] = out.get(v, 0) + 1
+    return dict(sorted(out.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def send_review_alerts() -> int:
+    """Tell staff about sightings that newly wait in review. Returns how many.
+
+    Each sighting is reported once per reason: a re-match that leaves it in
+    review for the same reason (a profile save, `enc0re reparse`) is quiet. Up
+    to REVIEW_ALERT_LIMIT go out as one `ops.claim_review` each; more go out as
+    one `ops.review_summary`, so a burst is one message. They are marked as
+    reported even when no consumer names the event, so turning one on later
+    doesn't replay the queue.
+    """
+    with session_scope() as db:
+        rows = _pending_alerts(db)
+        if not rows:
+            return 0
+        sources = {s.id: s for s in db.scalars(select(ReleaseSource))}
+        if len(rows) <= REVIEW_ALERT_LIMIT:
+            if has_subscriber(db, OPS_CLAIM_REVIEW):
+                for s in rows:
+                    _review_event(db, s, sources[s.source_id])
+        elif has_subscriber(db, OPS_REVIEW_SUMMARY):
+            publish_event(
+                db,
+                OPS_REVIEW_SUMMARY,
+                summary={
+                    "new": len(rows),
+                    "in_review": db.scalar(
+                        select(func.count())
+                        .select_from(Sighting)
+                        .where(Sighting.match_status == "unresolved")
+                    ),
+                    "reasons": _counts(s.match_reason for s in rows),
+                    "sources": _counts(sources[s.source_id].name for s in rows),
+                    "examples": [
+                        {"id": s.id, "name": s.raw_name, "reason": s.match_reason}
+                        for s in rows[:REVIEW_ALERT_LIMIT]
+                    ],
+                },
+            )
+        for s in rows:
+            s.review_alerted_reason = s.match_reason
+        return len(rows)
 
 
 # ------------------------------------------------------------------ points
