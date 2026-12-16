@@ -7,7 +7,8 @@ The matcher settles most sightings on its own; what it can't, it sends here with
 | Action | What it does |
 | --- | --- |
 | **Confirm** | Vouch for a sighting from a `review`-mode source: it is recorded and matches as if its source were trusted, completing claims where it fits. |
-| **Resolve** | Say what the release is, for an ambiguous variant, missing evidence, or a variant that fits nothing: pick the variant (the ones that fit the name come first) and any cut or extra. It confirms the sighting and matches it again at once, completing an active claim on that variant. The pick stays with the sighting through later re-matches and profile changes, until the source changes the item. |
+| **Resolve** | Say what the release is, where matching couldn't tell: its **variant** (an ambiguous variant, missing evidence, or one that fits nothing; the variants that fit the name come first) with any cut or extra, its **title** (no usable external ID, an IMDb ID the catalog doesn't know, IDs that disagree), or its **season** (unknown scope, or a scope conflict; a movie title settles it as a movie). It confirms the sighting and matches it again at once, completing an active claim that fits. The answer stays with the sighting through later re-matches and profile changes, until the source changes the item. |
+| **Clear resolution** | Forget a resolution and the confirmation that came with it; the sighting is matched again at once as its source sent it. |
 | **Complete** | Complete a claim **by hand**: a required reason, optionally tied to the sighting (or to no release at all). Use it for encodes that never appear as a release, or when matching can't settle it. The claim's completion records you as the actor. |
 | **Dismiss** | Ignore the sighting: it leaves the queue and never matches. |
 | **Rematch** | Run the matcher on it again — after a variant profile change, a parser fix, or a settings change. |

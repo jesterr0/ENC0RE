@@ -18,6 +18,7 @@ from enc0re.matching.apply import process_sighting
 from enc0re.matching.complete import complete_claim
 from enc0re.matching.match import REASONS
 from enc0re.models import (
+    CatalogTitle,
     Claim,
     Consumer,
     OutboxDelivery,
@@ -69,9 +70,10 @@ class SightingOut(BaseModel):
     # The manager who confirmed a sighting from a review-mode source.
     confirmed_by: str | None
     confirmed_at: datetime | None
-    # A manager's resolution (attribute or qualifier key -> value, None for no
-    # qualifier value); matching applies it over the name and the adapter.
-    resolved: dict[str, str | None] | None = None
+    # A manager's resolution, applied over the name, the adapter's evidence and
+    # the external IDs: {"attributes": {key: value | None}, "title":
+    # {"media_type", "tmdb_id"}, "season": n}, each key optional.
+    resolved: dict[str, Any] | None = None
     attempts: int
     last_error: str | None
     # Its source withdrew the item (docs/scope/withdrawn-sightings.md).
@@ -286,17 +288,28 @@ def confirm(
     return _sighting(db, sighting_id)
 
 
+class ResolvedTitle(BaseModel):
+    media_type: Literal["movie", "tv"]
+    tmdb_id: int = Field(ge=1)
+
+
 class ResolveIn(BaseModel):
     updated_at: AwareDatetime
     # Profile attribute key -> value key; qualifier key -> value key or None (none).
-    attributes: dict[str, str | None] = Field(min_length=1, max_length=16)
+    attributes: dict[str, str | None] = Field(default_factory=dict, max_length=16)
+    # The title, when the IDs are missing, unknown or disagree.
+    title: ResolvedTitle | None = None
+    # The season, for a series whose name doesn't say it (or says another scope).
+    season: int | None = Field(default=None, ge=0, le=1000)
 
 
-def _check_resolution(db: Db, attributes: dict[str, str | None]) -> None:
+def _resolution(db: Db, body: ResolveIn) -> dict[str, Any]:
+    if not (body.attributes or body.title or body.season is not None):
+        raise ClaimError(422, "empty", "Pick a variant, a title or a season.")
     definition = current_profile(db).definition
     attrs = {a.key: a for a in definition.attributes}
     quals = {q.key: q for q in definition.qualifiers}
-    for key, value in attributes.items():
+    for key, value in body.attributes.items():
         owner = attrs.get(key) or quals.get(key)
         if owner is None:
             raise ClaimError(422, "unknown_attribute", f"The profile has no {key!r}.")
@@ -306,35 +319,79 @@ def _check_resolution(db: Db, attributes: dict[str, str | None]) -> None:
             continue
         if value not in {v.key for v in owner.values}:
             raise ClaimError(422, "unknown_value", f"{owner.label} has no value {value!r}.")
+    out: dict[str, Any] = {}
+    if body.attributes:
+        out["attributes"] = body.attributes
+    if body.title:
+        known = db.scalar(
+            select(CatalogTitle.tmdb_id).where(
+                CatalogTitle.media_type == body.title.media_type,
+                CatalogTitle.tmdb_id == body.title.tmdb_id,
+            )
+        )
+        if known is None:
+            raise ClaimError(422, "unknown_title", "That title is not in the catalog.")
+        if body.title.media_type == "movie" and body.season is not None:
+            raise ClaimError(422, "movie_season", "A movie has no season.")
+        out["title"] = body.title.model_dump()
+    if body.season is not None:
+        out["season"] = body.season
+    return out
+
+
+def _requeue(s: Sighting) -> None:
+    s.match_status = "pending"
+    s.match_reason = s.match_detail = s.last_error = None
+    s.attempts = 0
+    s.next_attempt_at = None
 
 
 @router.post("/sightings/{sighting_id}/resolve", response_model=SightingOut)
 def resolve(sighting_id: int, body: ResolveIn, db: Db, manager: Manager) -> SightingOut:
-    """Say what the release is, where matching couldn't tell (an ambiguous or
-    missing variant), then match it again at once.
+    """Say what the release is, where matching couldn't tell (its variant,
+    title or season), then match it again at once.
 
-    The values are stored on the sighting and win over the name and the
-    adapter's evidence in every later match (a profile change, `enc0re
-    reparse`), until the source changes the item. Resolving also confirms the
-    sighting: it is matched as if its source were trusted.
+    The answer is stored on the sighting and wins over the name, the adapter's
+    evidence and the external IDs in every later match (a profile change,
+    `enc0re reparse`), until the source changes the item. Resolving also
+    confirms the sighting: it is matched as if its source were trusted.
     """
     s = _locked_sighting(db, sighting_id)
     if s.match_reason == "completed":
         raise ClaimError(409, "completed", "This sighting completed a claim.")
     _not_withdrawn(s)
     _require_sighting_revision(s, body.updated_at)
-    _check_resolution(db, body.attributes)
-    s.resolved_evidence = body.attributes
+    s.resolved_evidence = _resolution(db, body)
     if s.confirmed_at is None:
         s.confirmed_at = func.now()
     s.confirmed_by = manager.id
-    s.match_status = "pending"
-    s.match_reason = s.match_detail = s.last_error = None
-    s.attempts = 0
-    s.next_attempt_at = None
+    _requeue(s)
     db.flush()
     process_sighting(db, s.id)
     activity.record(db, manager, "sighting.resolved", ("sighting", s.id, s.raw_name))
+    db.commit()
+    return _sighting(db, sighting_id)
+
+
+@router.delete("/sightings/{sighting_id}/resolve", response_model=SightingOut)
+def clear_resolution(
+    sighting_id: int, db: Db, manager: Manager, updated_at: AwareDatetime = Query()
+) -> SightingOut:
+    """Forget a resolution (and the confirmation that came with it), then match
+    the sighting again at once as its source sent it."""
+    s = _locked_sighting(db, sighting_id)
+    if s.match_reason == "completed":
+        raise ClaimError(409, "completed", "This sighting completed a claim.")
+    _not_withdrawn(s)
+    _require_sighting_revision(s, updated_at)
+    if s.resolved_evidence is None:
+        raise ClaimError(409, "not_resolved", "This sighting has no resolution.")
+    s.resolved_evidence = None
+    s.confirmed_at = s.confirmed_by = None
+    _requeue(s)
+    db.flush()
+    process_sighting(db, s.id)
+    activity.record(db, manager, "sighting.resolution_cleared", ("sighting", s.id, s.raw_name))
     db.commit()
     return _sighting(db, sighting_id)
 

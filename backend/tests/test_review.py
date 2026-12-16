@@ -317,7 +317,7 @@ def test_resolve_an_ambiguous_variant(client, db, setup):
     assert r.status_code == 200, r.text
     out = r.json()
     assert (out["status"], out["reason"]) == ("matched", "completed")
-    assert out["resolved"] == {"dr": "hdr10"} and out["confirmed_by"] == "boss"
+    assert out["resolved"] == {"attributes": {"dr": "hdr10"}} and out["confirmed_by"] == "boss"
     assert claim_state(db, setup["claim"]) == "completed"
     assert post({"dr": "dv"}, out["updated_at"]).json()["detail"]["code"] == "completed"
 
@@ -330,11 +330,56 @@ def test_source_change_clears_a_resolution(client, db, setup):
         f"/api/sightings/{s['id']}/resolve",
         json={"updated_at": s["updated_at"], "attributes": {"res": "2160p"}},
     )
-    assert r.json()["resolved"] == {"res": "2160p"}
+    assert r.json()["resolved"] == {"attributes": {"res": "2160p"}}
     ingest(client, setup["token"], item(1, hours=2, url="https://example.test/1"))
     sighting = db.get(Sighting, s["id"])
     db.refresh(sighting)
     assert sighting.resolved_evidence is None and sighting.confirmed_at is None
+
+
+def test_resolve_a_title_then_clear_it(client, db, setup):
+    ingest(client, setup["token"], item(1, external_ids={}))
+    run_once()
+    (s,) = client.get("/api/sightings").json()["items"]
+    assert s["reason"] == "no_external_ids"
+    url = f"/api/sightings/{s['id']}/resolve"
+    body = {"updated_at": s["updated_at"]}
+
+    def post(**extra):
+        return client.post(url, json={**body, **extra})
+
+    assert post().json()["detail"]["code"] == "empty"
+    assert post(title={"media_type": "tv", "tmdb_id": 9}).json()["detail"]["code"] == (
+        "unknown_title"
+    )
+    assert post(title={"media_type": "movie", "tmdb_id": 1399}, season=1).status_code == 422
+
+    out = post(title={"media_type": "tv", "tmdb_id": 1399}).json()
+    assert (out["status"], out["reason"]) == ("matched", "completed")
+    assert out["resolved"] == {"title": {"media_type": "tv", "tmdb_id": 1399}}
+    history = db.scalars(
+        select(ClaimEvent.reason).where(ClaimEvent.claim_id == setup["claim"])
+    ).all()
+    assert any("resolved by boss" in (note or "") for note in history)
+    r = client.delete(url, params={"updated_at": out["updated_at"]})
+    assert r.json()["detail"]["code"] == "completed"
+
+
+def test_clear_a_resolution(client, db, setup):
+    ingest(client, setup["token"], item(1, hours=2))  # tolerance window: review
+    run_once()
+    (s,) = client.get("/api/sightings").json()["items"]
+    url = f"/api/sightings/{s['id']}/resolve"
+    assert (
+        client.delete(url, params={"updated_at": s["updated_at"]}).json()["detail"]["code"]
+        == "not_resolved"
+    )
+    client.post(url, json={"updated_at": s["updated_at"], "attributes": {"res": "2160p"}})
+    r = client.delete(url, params={"updated_at": s["updated_at"]})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["resolved"] is None and out["confirmed_by"] is None
+    assert out["reason"] == "tolerance_window"
 
 
 def test_manual_completion_from_a_review_item(client, db, setup, consumer):

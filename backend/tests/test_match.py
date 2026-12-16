@@ -378,6 +378,75 @@ def test_dv_file_on_an_hdr_name_matches_hdr10(db, world):
     assert d.unit.variant_key == "dr=hdr10|res=2160p"
 
 
+DV_HDR_NAME = "Movie.1999.2160p.BluRay.HDR.x265-GRP"
+
+
+def _layered_profile(db):
+    profile = ProfileDef(
+        attributes=[
+            AttributeDef(
+                key="res", label="Resolution", values=[ValueDef(key="2160p", label="2160p")]
+            ),
+            DR,
+        ],
+        variants=[{"res": "2160p", "dr": "hdr10"}, {"res": "2160p", "dr": "dv"}],
+    )
+    apply_profile(db, profile, None)
+
+
+def test_a_layered_release_completes_the_claim_that_waits_for_it(db, world):
+    _layered_profile(db)
+    db.query(Claim).filter(Claim.id == world["movie"]).update({"variant_key": "dr=dv|res=2160p"})
+    db.commit()
+    d = decide(db, facts(DV_HDR_NAME, MOVIE, evidence={"dynamic_range": ["dv", "hdr10"]}))
+    assert (d.reason, d.unit.variant_key) == ("completed", "dr=dv|res=2160p")
+
+
+def test_a_layered_release_keeps_the_variant_it_was_recorded_with(db, world):
+    _layered_profile(db)
+    db.add(
+        Release(
+            media_type="movie",
+            tmdb_id=603,
+            season_number=None,
+            variant_key="dr=dv|res=2160p",
+            title_snapshot="Movie",
+            name=DV_HDR_NAME,
+            name_key=name_key(DV_HDR_NAME),
+            group_tag="GRP",
+            published_at=T0,
+        )
+    )
+    db.commit()
+    d = decide(db, facts(DV_HDR_NAME, MOVIE, evidence={"dynamic_range": ["dv", "hdr10"]}))
+    assert d.unit.variant_key == "dr=dv|res=2160p" and not d.move_release
+
+
+def test_resolved_title_and_season_win_over_ids_and_name(db, world):
+    d = decide(
+        db,
+        Facts(
+            raw_name="Show.2160p.WEB-DL-GRP",
+            published_at=T0 + timedelta(hours=24),
+            external_ids={},
+            mode="trusted",
+            resolved={"title": {"media_type": "tv", "tmdb_id": 1399}, "season": 1},
+        ),
+    )
+    assert (d.reason, d.unit.season_number) == ("completed", 1)
+    d = decide(
+        db,
+        Facts(
+            raw_name="Movie.S01.1080p.BluRay-GRP",
+            published_at=T0 + timedelta(hours=24),
+            external_ids=SHOW,
+            mode="trusted",
+            resolved={"title": {"media_type": "movie", "tmdb_id": 603}},
+        ),
+    )
+    assert (d.reason, d.unit.media_type) == ("completed", "movie")
+
+
 def test_carries_must_name_other_values_without_cycles():
     with pytest.raises(ValueError, match="only carry other values"):
         AttributeDef(key="dr", label="DR", values=[ValueDef(key="dv", label="DV", carries=["x"])])

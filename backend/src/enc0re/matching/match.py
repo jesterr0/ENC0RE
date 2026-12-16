@@ -105,8 +105,10 @@ class Facts:
     # confirmed is matched as `trusted`.
     mode: Mode = "review"
     # A manager's resolution in review (Sighting.resolved_evidence): wins over
-    # the parser and the adapter.
-    resolved: dict[str, str | None] | None = None
+    # the parser, the adapter and the external IDs. Keys, each optional:
+    # "attributes" (attribute or qualifier key -> value key, None: no value of
+    # that qualifier), "title" ({"media_type", "tmdb_id"}), "season" (int).
+    resolved: dict[str, Any] | None = None
 
 
 @dataclass
@@ -168,7 +170,9 @@ def _base_value(attr: AttributeDef, values: set[str]) -> set[str]:
     return {base[0]} if base else values
 
 
-def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[str], str | None]:
+def project_evidence(
+    profile: Profile, evidence: Evidence, *, layered: bool = True
+) -> tuple[str, list[str], str | None]:
     """Fit evidence onto the profile.
 
     Returns (outcome, variant keys, missing attribute) where outcome is "ok"
@@ -181,7 +185,7 @@ def project_evidence(profile: Profile, evidence: Evidence) -> tuple[str, list[st
             if attr.default is None:
                 return "missing", [], attr.label
             values = [attr.default]
-        choices[attr.key] = _base_value(attr, set(values))
+        choices[attr.key] = _base_value(attr, set(values)) if layered else set(values)
     fits = sorted(
         variant.key
         for variant in profile.variants
@@ -296,18 +300,45 @@ def read_name(
     return evidence_for(raw_name, adapter, d.qualifiers, titles, d.attributes)
 
 
-def resolve(evidence: Evidence, resolved: dict[str, str | None] | None) -> Evidence:
-    """Evidence with a manager's resolution applied: each key set to its value,
-    or removed (None: no value of that qualifier)."""
+def resolve(evidence: Evidence, resolved: dict[str, Any] | None) -> Evidence:
+    """Evidence with a manager's resolution applied (`Facts.resolved`)."""
     if not resolved:
         return evidence
     attributes = {k: list(v) for k, v in evidence.attributes.items()}
-    for key, value in resolved.items():
+    for key, value in (resolved.get("attributes") or {}).items():
         if value is None:
             attributes.pop(key, None)
         else:
             attributes[key] = [value]
-    return dataclasses.replace(evidence, attributes=attributes)
+    out = dataclasses.replace(evidence, attributes=attributes)
+    title = resolved.get("title")
+    if title and title["media_type"] == "movie":
+        out.scope, out.season, out.episode = "movie", None, None
+    elif resolved.get("season") is not None:
+        out.scope, out.season, out.episode = "season", resolved["season"], None
+    return out
+
+
+def _prefer(db: Session, unit: Unit, keys: list[str], existing: tuple | None) -> str:
+    """The variant for a release the profile's layers read as `unit` but whose
+    evidence also fits `keys` (a DV file named "HDR"). The release is all of
+    them, so: the variant a release of this name already has, else the one
+    an active claim waits for (exactly one), else the carried value."""
+    same_work = (unit.media_type, unit.tmdb_id, unit.season_number)
+    if existing and existing[1:4] == same_work and existing[4] in keys:
+        return existing[4]
+    claimed = db.scalars(
+        select(Claim.variant_key).where(
+            Claim.state == "active",
+            Claim.media_type == unit.media_type,
+            Claim.tmdb_id == unit.tmdb_id,
+            Claim.season_number.is_(None)
+            if unit.season_number is None
+            else Claim.season_number == unit.season_number,
+            Claim.variant_key.in_(keys),
+        )
+    ).all()
+    return claimed[0] if len(claimed) == 1 else unit.variant_key
 
 
 def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
@@ -327,9 +358,13 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
         return out("ignored", "not_our_group", detail=f"Group: {evidence.group}.")
 
     # 2. media identity
-    problem, media_type, tmdb_id = _identity(db, facts.external_ids)
-    if problem:
-        return out("unresolved", problem)
+    title = (facts.resolved or {}).get("title")
+    if title:
+        media_type, tmdb_id = title["media_type"], int(title["tmdb_id"])
+    else:
+        problem, media_type, tmdb_id = _identity(db, facts.external_ids)
+        if problem:
+            return out("unresolved", problem)
 
     # Read the name again without its title, now that the catalog knows it:
     # words in a title ("Uncut", "Season") are not tags.
@@ -387,6 +422,12 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
             Release.variant_key,
         ).where(Release.name_key == key)
     ).first()
+    # Layers settled the variant; the evidence fits the carrying values too.
+    wider, wider_keys, _ = project_evidence(profile, evidence, layered=False)
+    if wider == "ambiguous" and unit.variant_key in wider_keys:
+        unit = dataclasses.replace(
+            unit, variant_key=_prefer(db, unit, wider_keys, tuple(existing) if existing else None)
+        )
     move = False
     if existing and Unit(*existing[1:]) != unit:
         if _release_settled(db, existing[0], facts.mode):

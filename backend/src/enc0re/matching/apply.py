@@ -121,7 +121,11 @@ def process_sighting(db: Session, sighting_id: int) -> Decision | None:
             decision.claim_id,
             mode="automatic",
             reason=f"Matched {sighting.raw_name} from {source.label}"
-            + (f", confirmed by {confirmer.username}." if confirmer else "."),
+            + (
+                f", {'resolved' if sighting.resolved_evidence else 'confirmed'} by {confirmer.username}."
+                if confirmer
+                else "."
+            ),
             release=db.get(Release, release_id),
             sighting=sighting,
         )
