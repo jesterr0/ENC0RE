@@ -17,6 +17,7 @@ from sqlalchemy import (
     Computed,
     Date,
     DateTime,
+    Double,
     Index,
     Integer,
     SmallInteger,
@@ -152,7 +153,8 @@ class CatalogEpisodeGroupPart(Base):
     # TMDB's group type: 1 original air date, 2 absolute, 3 DVD, 4 digital,
     # 5 story arc, 6 production, 7 TV.
     group_type: Mapped[int | None] = mapped_column(SmallInteger)
-    part_order: Mapped[int | None] = mapped_column(Integer)
+    # TMDB allows fractional orders (108.5) to slot a part between two others.
+    part_order: Mapped[float | None] = mapped_column(Double)
     name: Mapped[str | None] = mapped_column(Text)
     episode_count: Mapped[int | None] = mapped_column(Integer)
     first_season_number: Mapped[int | None] = mapped_column(Integer)

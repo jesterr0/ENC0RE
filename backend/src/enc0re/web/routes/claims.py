@@ -586,7 +586,8 @@ class SeasonOut(BaseModel):
 
 class GroupPartOut(BaseModel):
     name: str | None
-    part_order: int | None
+    # Fractional when TMDB slots a part between two others; only whole orders are claimable.
+    part_order: float | None
     episode_count: int | None
     # In TMDB's default numbering.
     first_season_number: int | None
