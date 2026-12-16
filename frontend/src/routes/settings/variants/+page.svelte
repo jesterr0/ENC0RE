@@ -328,10 +328,10 @@
 								share instead of going to review.
 							</p>
 							<ul class="values">
-								{#each attr.values.filter((v) => v.key) as value (value.key)}
+								{#each attr.values.filter((v) => v.key) as value, i (i)}
 									<li class="row carries">
 										<span class="carrier">{value.label || value.key} carries</span>
-										{#each attr.values.filter((o) => o.key && o.key !== value.key) as other (other.key)}
+										{#each attr.values.filter((o) => o.key && o.key !== value.key) as other, j (j)}
 											<label class="inline">
 												<input type="checkbox" checked={value.carries?.includes(other.key) ?? false}
 													onchange={(e) => toggleCarry(value, other.key, e.currentTarget.checked)} />

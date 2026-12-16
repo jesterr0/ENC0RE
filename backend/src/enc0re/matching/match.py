@@ -71,6 +71,7 @@ REASONS: dict[str, str] = {
     "multi_season": "The release covers several seasons.",
     "missing_evidence": "The release doesn't say which variant it is.",
     "ambiguous_variant": "Several claimable variants fit this release.",
+    "stale_resolution": "A manager resolved this release to a value the variant profile no longer has.",
     "release_conflict": "A release with this name was already matched to other work.",
     "tolerance_window": "Published too close to the claim's creation to be sure.",
     "untrusted_source": "Seen on a source in review mode. Confirm it to record the release.",
@@ -341,6 +342,42 @@ def _prefer(db: Session, unit: Unit, keys: list[str], existing: tuple | None) ->
     return claimed[0] if len(claimed) == 1 else unit.variant_key
 
 
+def stale_resolution(profile: Profile, resolved: dict[str, Any] | None) -> str | None:
+    """The first resolved value the profile no longer has, as "Label: value"."""
+    d = profile.definition
+    owners = {o.key: o for o in [*d.attributes, *d.qualifiers]}
+    for key, value in ((resolved or {}).get("attributes") or {}).items():
+        owner = owners.get(key)
+        if owner is None:
+            return f"{key}: {value}"
+        if value is not None and value not in {v.key for v in owner.values}:
+            return f"{owner.label}: {value}"
+    return None
+
+
+def _layer_order(profile: Profile, a: str, b: str) -> int:
+    """1 when variant `a` carries `b` (a DV file is also HDR10), -1 when `b`
+    carries `a`, 0 when they differ otherwise or are the same."""
+    pa, pb = parse_key(a), parse_key(b)
+    if a == b or pa.keys() != pb.keys():
+        return 0
+    attrs = {attr.key: attr for attr in profile.definition.attributes}
+    order = set()
+    for key in pa:
+        if pa[key] == pb[key]:
+            continue
+        if key not in attrs:
+            return 0  # qualifiers are never layered
+        layers = carried(attrs[key].values)
+        if pb[key] in layers.get(pa[key], ()):
+            order.add(1)
+        elif pa[key] in layers.get(pb[key], ()):
+            order.add(-1)
+        else:
+            return 0
+    return order.pop() if len(order) == 1 else 0
+
+
 def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
     profile = profile or current_profile(db)
     evidence = resolve(read_name(profile, facts.raw_name, facts.evidence), facts.resolved)
@@ -398,6 +435,8 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
         return out("ignored", "scope_disabled")
 
     # 4. variant
+    if stale := stale_resolution(profile, facts.resolved):
+        return out("unresolved", "stale_resolution", detail=f"No longer in the profile: {stale}.")
     outcome, keys, missing = project_evidence(profile, evidence)
     if outcome == "missing":
         return out("unresolved", "missing_evidence", detail=f"Missing: {missing}.")
@@ -429,7 +468,20 @@ def _decide(db: Session, facts: Facts, profile: Profile | None) -> Decision:
             unit, variant_key=_prefer(db, unit, wider_keys, tuple(existing) if existing else None)
         )
     move = False
-    if existing and Unit(*existing[1:]) != unit:
+    if existing and tuple(existing[1:4]) == (unit.media_type, unit.tmdb_id, unit.season_number):
+        # The same file read at another layer: one sighting said "DV HDR10"
+        # (recorded as HDR10), another says DV. A more specific reading moves
+        # the release up unless a claim was completed with it; a less specific
+        # one joins it.
+        order = _layer_order(profile, unit.variant_key, existing[4])
+        completed = order == 1 and db.scalar(
+            select(exists().where(Claim.completed_release_id == existing[0]))
+        )
+        if order == -1 or completed:
+            unit = dataclasses.replace(unit, variant_key=existing[4])
+        elif order == 1:
+            move = True
+    if existing and Unit(*existing[1:]) != unit and not move:
         if _release_settled(db, existing[0], facts.mode):
             return out("unresolved", "release_conflict", unit=unit, name_key=key)
         move = True

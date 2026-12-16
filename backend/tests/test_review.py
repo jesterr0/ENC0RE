@@ -382,6 +382,39 @@ def test_clear_a_resolution(client, db, setup):
     assert out["reason"] == "tolerance_window"
 
 
+def test_clearing_keeps_an_earlier_confirmation(client, db, setup):
+    ingest(client, setup["token"], item(1, hours=2))  # tolerance window: review
+    run_once()
+    (s,) = client.get("/api/sightings").json()["items"]
+    boss = client.get("/api/session").json()["user"]["id"]
+    db.execute(
+        update(Sighting)
+        .where(Sighting.id == s["id"])
+        .values(confirmed_at=func.now(), confirmed_by=boss)
+    )
+    db.commit()
+    url = f"/api/sightings/{s['id']}/resolve"
+    out = client.post(url, json={"updated_at": s["updated_at"], "attributes": {"res": "2160p"}})
+    assert out.json()["resolved_by"] == "boss", out.text
+    out = client.delete(url, params={"updated_at": s["updated_at"]}).json()
+    assert out["resolved"] is None and out["confirmed_by"] == "boss"
+
+
+def test_observe_sources_and_settled_sightings_cant_be_resolved(client, db, setup):
+    r = client.post("/api/sources", json={"name": "watch", "label": "Watch", "mode": "observe"})
+    ingest(client, r.json()["token"], item(1, external_ids={}))
+    ingest(client, setup["token"], item(2, name="Show.S02.2160p.WEB-DL-GRP"))  # matched
+    run_once()
+    every = client.get("/api/sightings", params={"status": "all"}).json()["items"]
+    for s in every:
+        r = client.post(
+            f"/api/sightings/{s['id']}/resolve",
+            json={"updated_at": s["updated_at"], "attributes": {"res": "2160p"}},
+        )
+        code = "observe_source" if s["source"] == "watch" else "not_in_review"
+        assert r.status_code == 409 and r.json()["detail"]["code"] == code, s
+
+
 def test_manual_completion_from_a_review_item(client, db, setup, consumer):
     ingest(client, setup["token"], item(1, hours=2))
     run_once()

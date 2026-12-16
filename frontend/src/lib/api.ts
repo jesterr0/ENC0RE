@@ -1356,6 +1356,7 @@ export interface Sighting {
 	/** A manager's resolution, applied over the name, the adapter's evidence and
 	 * the external IDs. */
 	resolved: SightingResolution | null;
+	resolved_by: string | null;
 	claim: {
 		id: number;
 		title: string;

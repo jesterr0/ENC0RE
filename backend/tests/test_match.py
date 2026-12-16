@@ -465,3 +465,69 @@ def test_carries_must_name_other_values_without_cycles():
             label="Cut",
             values=[ValueDef(key="a", label="A", carries=["b"]), ValueDef(key="b", label="B")],
         )
+
+
+def _hdr_release_held(db, *, completed: bool = False) -> None:
+    """DV_HDR_NAME recorded as HDR10 by a matched sighting (and a completed claim)."""
+    _layered_profile(db)
+    release = Release(
+        media_type="movie",
+        tmdb_id=603,
+        variant_key="dr=hdr10|res=2160p",
+        title_snapshot="Movie",
+        name=DV_HDR_NAME,
+        name_key=name_key(DV_HDR_NAME),
+        group_tag="GRP",
+        published_at=T0,
+    )
+    src = ReleaseSource(name="s", label="S", token_hash="h")
+    db.add_all([release, src])
+    db.flush()
+    db.add(
+        Sighting(
+            source_id=src.id,
+            source_item_id="1",
+            raw_name=DV_HDR_NAME,
+            published_at=T0,
+            match_status="matched",
+            release_id=release.id,
+        )
+    )
+    if completed:
+        db.query(Claim).filter(Claim.id == world_movie(db)).update(
+            {"state": "completed", "completed_release_id": release.id}
+        )
+    db.commit()
+
+
+def world_movie(db) -> int:
+    return db.query(Claim.id).filter(Claim.media_type == "movie").scalar()
+
+
+def test_a_more_specific_reading_moves_a_layered_release_up(db, world):
+    _hdr_release_held(db)
+    d = decide(db, facts(DV_HDR_NAME, MOVIE, evidence={"dynamic_range": "dv"}))
+    assert (d.unit.variant_key, d.move_release) == ("dr=dv|res=2160p", True)
+    assert d.reason != "release_conflict"
+
+
+def test_a_more_specific_reading_joins_a_release_that_completed_a_claim(db, world):
+    _hdr_release_held(db, completed=True)
+    d = decide(db, facts(DV_HDR_NAME, MOVIE, evidence={"dynamic_range": "dv"}))
+    assert (d.unit.variant_key, d.move_release) == ("dr=hdr10|res=2160p", False)
+    assert d.reason != "release_conflict"
+
+
+def test_a_resolution_the_profile_lost_goes_back_to_review(db, world):
+    d = decide(
+        db,
+        Facts(
+            raw_name=PACK,
+            published_at=T0 + timedelta(hours=24),
+            external_ids=SHOW,
+            mode="trusted",
+            resolved={"attributes": {"res": "720p"}},
+        ),
+    )
+    assert (d.status, d.reason) == ("unresolved", "stale_resolution")
+    assert "720p" in d.message

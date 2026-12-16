@@ -74,6 +74,7 @@ class SightingOut(BaseModel):
     # the external IDs: {"attributes": {key: value | None}, "title":
     # {"media_type", "tmdb_id"}, "season": n}, each key optional.
     resolved: dict[str, Any] | None = None
+    resolved_by: str | None = None
     attempts: int
     last_error: str | None
     # Its source withdrew the item (docs/scope/withdrawn-sightings.md).
@@ -106,12 +107,12 @@ def _sightings_out(db: Db, rows) -> list[SightingOut]:
             .where(Claim.id.in_(claim_ids))
         )
     }
-    confirmers = {
-        u.id: u.username
-        for u in db.scalars(
-            select(User).where(User.id.in_({s.confirmed_by for s, *_ in rows if s.confirmed_by}))
-        )
+    people = {s.confirmed_by for s, *_ in rows if s.confirmed_by} | {
+        s.resolved_evidence["by"]
+        for s, *_ in rows
+        if s.resolved_evidence and s.resolved_evidence.get("by")
     }
+    confirmers = {u.id: u.username for u in db.scalars(select(User).where(User.id.in_(people)))}
     out = []
     for s, src, release_name in rows:
         out.append(
@@ -138,13 +139,24 @@ def _sightings_out(db: Db, rows) -> list[SightingOut]:
                 claim=claims.get(s.claim_id),
                 confirmed_by=confirmers.get(s.confirmed_by),
                 confirmed_at=s.confirmed_at,
-                resolved=s.resolved_evidence,
+                resolved=_public_resolution(s.resolved_evidence),
+                resolved_by=confirmers.get((s.resolved_evidence or {}).get("by")),
                 attempts=s.attempts,
                 last_error=s.last_error,
                 withdrawn_at=s.withdrawn_at,
             )
         )
     return out
+
+
+# What a resolution says about the release; "by" and "confirms" are bookkeeping.
+RESOLUTION_KEYS = ("attributes", "title", "season")
+
+
+def _public_resolution(resolved: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not resolved:
+        return None
+    return {k: resolved[k] for k in RESOLUTION_KEYS if k in resolved}
 
 
 def _sighting_query():
@@ -361,10 +373,22 @@ def resolve(sighting_id: int, body: ResolveIn, db: Db, manager: Manager) -> Sigh
         raise ClaimError(409, "completed", "This sighting completed a claim.")
     _not_withdrawn(s)
     _require_sighting_revision(s, body.updated_at)
-    s.resolved_evidence = _resolution(db, body)
+    if db.scalar(select(ReleaseSource.mode).where(ReleaseSource.id == s.source_id)) == "observe":
+        raise ClaimError(
+            409, "observe_source", "Its source only observes; its sightings never complete claims."
+        )
+    if s.match_status not in ("unresolved", "ignored"):
+        raise ClaimError(409, "not_in_review", "Only a sighting in review can be resolved.")
+    resolution = _resolution(db, body)
+    previous = s.resolved_evidence or {}
+    # Whether this resolution brought the confirmation (cleared with it), or
+    # the sighting was confirmed before (kept).
+    resolution["confirms"] = bool(previous.get("confirms")) or s.confirmed_at is None
+    resolution["by"] = manager.id
+    s.resolved_evidence = resolution
     if s.confirmed_at is None:
         s.confirmed_at = func.now()
-    s.confirmed_by = manager.id
+        s.confirmed_by = manager.id
     _requeue(s)
     db.flush()
     process_sighting(db, s.id)
@@ -377,8 +401,8 @@ def resolve(sighting_id: int, body: ResolveIn, db: Db, manager: Manager) -> Sigh
 def clear_resolution(
     sighting_id: int, db: Db, manager: Manager, updated_at: AwareDatetime = Query()
 ) -> SightingOut:
-    """Forget a resolution (and the confirmation that came with it), then match
-    the sighting again at once as its source sent it."""
+    """Forget a resolution (and the confirmation it brought; one made before
+    stays), then match the sighting again at once as its source sent it."""
     s = _locked_sighting(db, sighting_id)
     if s.match_reason == "completed":
         raise ClaimError(409, "completed", "This sighting completed a claim.")
@@ -386,8 +410,9 @@ def clear_resolution(
     _require_sighting_revision(s, updated_at)
     if s.resolved_evidence is None:
         raise ClaimError(409, "not_resolved", "This sighting has no resolution.")
+    if s.resolved_evidence.get("confirms"):
+        s.confirmed_at = s.confirmed_by = None
     s.resolved_evidence = None
-    s.confirmed_at = s.confirmed_by = None
     _requeue(s)
     db.flush()
     process_sighting(db, s.id)

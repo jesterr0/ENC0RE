@@ -76,6 +76,35 @@ def test_no_variant_in_the_name_is_the_whole_title(db, world):
     assert unit(r) == ("movie", 603, None, None, None)
 
 
+def test_layered_values_are_the_whole_title(db, world):
+    from enc0re.variants import AttributeDef, ProfileDef, ValueDef, apply_profile
+
+    dr = AttributeDef(
+        key="dr",
+        label="Dynamic range",
+        default="sdr",
+        values=[
+            ValueDef(key="sdr", label="SDR"),
+            ValueDef(key="hdr10", label="HDR10"),
+            ValueDef(key="dv", label="Dolby Vision", carries=["hdr10"]),
+        ],
+    )
+    res = AttributeDef(key="res", label="Resolution", values=[ValueDef(key="2160p", label="2160p")])
+    apply_profile(
+        db,
+        ProfileDef(
+            attributes=[res, dr],
+            variants=[{"res": "2160p", "dr": "hdr10"}, {"res": "2160p", "dr": "dv"}],
+        ),
+        None,
+    )
+    db.commit()
+    r = match(
+        db, request(db, world, "Movie 1999 2160p", evidence={"dynamic_range": ["dv", "hdr10"]})
+    )
+    assert (r.match_reason, r.variant_key) == ("whole_unit", None)
+
+
 def test_several_variants_are_the_whole_title(db, world):
     r = match(db, request(db, world, "Movie 1999", evidence={"resolution": ["1080p", "2160p"]}))
     assert (r.match_reason, r.variant_key) == ("whole_unit", None)

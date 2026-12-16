@@ -120,8 +120,9 @@ def decide_request(
     if MEDIA_TYPE_SCOPE[media_type] not in enabled_scopes(db):
         return review("scope_disabled")
 
-    # 3. variant: nothing known, or several fits, means the whole unit.
-    outcome, keys, _missing = project_evidence(profile, evidence)
+    # 3. variant: nothing known, or several fits, means the whole unit. The
+    # profile's layers don't narrow a request: "DV HDR10" asks for either.
+    outcome, keys, _missing = project_evidence(profile, evidence, layered=False)
     if outcome == "none":
         return review("variant_not_claimable", "The group doesn't encode this variant.")
     variant = keys[0] if outcome == "ok" else None

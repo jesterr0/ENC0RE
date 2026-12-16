@@ -61,11 +61,15 @@
 	let busy = $state(false);
 
 	// The resolve dialog: say what a release is (variant, title, season).
-	const VARIANT_REASONS = new Set(['ambiguous_variant', 'missing_evidence', 'variant_not_claimable']);
+	const VARIANT_REASONS = new Set(['ambiguous_variant', 'missing_evidence', 'variant_not_claimable', 'stale_resolution']);
 	const TITLE_REASONS = new Set(['no_external_ids', 'unknown_title', 'conflicting_ids']);
 	const SCOPE_REASONS = new Set(['unknown_scope', 'scope_conflict']);
+	// Observe-only sources never complete claims, so their sightings aren't resolved.
 	const resolvable = (s: Sighting) =>
-		!!s.reason && [VARIANT_REASONS, TITLE_REASONS, SCOPE_REASONS].some((set) => set.has(s.reason!));
+		(s.status === 'unresolved' || s.status === 'ignored') &&
+		s.source_mode !== 'observe' &&
+		!!s.reason &&
+		[VARIANT_REASONS, TITLE_REASONS, SCOPE_REASONS].some((set) => set.has(s.reason!));
 	let resolveOpen = $state(false);
 	let resolving = $state<Sighting | null>(null);
 	let variants = $state<Variant[]>([]);
@@ -73,8 +77,9 @@
 	let pickedVariant = $state('');
 	let pickedQualifiers = $state<Record<string, string>>({});
 	let titleType = $state<'movie' | 'tv'>('movie');
-	let titleId = $state('');
-	let season = $state('');
+	// Number inputs: bind:value gives a number, or null when emptied.
+	let titleId = $state<number | null>(null);
+	let season = $state<number | null>(null);
 	let resolveError = $state<string | null>(null);
 
 	const needsVariant = $derived(!!resolving?.reason && VARIANT_REASONS.has(resolving.reason));
@@ -112,14 +117,15 @@
 		pickedVariant = VARIANT_REASONS.has(s.reason ?? '') && fitting.length === 1 ? fitting[0].key : '';
 		pickedQualifiers = Object.fromEntries(
 			qualifierDefs.map((q) => {
-				const values = read[q.key] ?? [];
+				// Only a value the list has: an unknown one (sent by an adapter) can't be picked.
+				const values = (read[q.key] ?? []).filter((v) => q.values.some((x) => x.key === v));
 				return [q.key, values.length === 1 ? values[0] : ''];
 			})
 		);
 		const known = s.resolved?.title ?? (s.external_ids.tmdb && { media_type: s.external_ids.tmdb.media_type, tmdb_id: s.external_ids.tmdb.id });
 		titleType = known ? known.media_type : 'movie';
-		titleId = known ? String(known.tmdb_id) : '';
-		season = String(s.resolved?.season ?? s.parsed?.season ?? '');
+		titleId = known ? known.tmdb_id : null;
+		season = s.resolved?.season ?? s.parsed?.season ?? null;
 		resolveOpen = true;
 	}
 
@@ -134,18 +140,18 @@
 		const ids = s.external_ids.tmdb;
 		// A movie title also settles the scope (a movie whose name says a season).
 		const movieScope = needsSeason && titleType === 'movie';
-		const changed = !ids || ids.media_type !== titleType || ids.id !== Number(titleId);
-		if (titleId && (needsTitle || movieScope || changed))
-			out.title = { media_type: titleType, tmdb_id: Number(titleId) };
-		if (titleType === 'tv' && season !== '' && (needsSeason || Number(season) !== s.parsed?.season))
-			out.season = Number(season);
+		const changed = !ids || ids.media_type !== titleType || ids.id !== titleId;
+		if (titleId != null && (needsTitle || movieScope || changed))
+			out.title = { media_type: titleType, tmdb_id: titleId };
+		if (titleType === 'tv' && season != null && (needsSeason || season !== s.parsed?.season))
+			out.season = season;
 		return out;
 	}
 
 	const canResolve = $derived.by(() => {
 		if (!resolving) return false;
 		if (needsVariant && !pickedVariant) return false;
-		if (needsTitle && !titleId) return false;
+		if (needsTitle && titleId == null) return false;
 		return Object.keys(resolution(resolving)).length > 0;
 	});
 
@@ -444,7 +450,10 @@
 							{/if}
 							{#if resolvedText(s)}
 								<dt>Resolved as</dt>
-								<dd>{resolvedText(s)}</dd>
+								<dd>
+									{resolvedText(s)}
+									{#if s.resolved_by}<span class="muted">· by <MemberName name={s.resolved_by} /></span>{/if}
+								</dd>
 							{/if}
 							{#if s.claim}
 								<dt>Claim</dt>
