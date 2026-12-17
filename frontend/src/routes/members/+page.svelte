@@ -99,27 +99,28 @@
 	let labelFilter = $state('');
 	let twoFactorFilter = $state<'' | 'missing'>('');
 	let staleFilter = $state('');
-	let sort = $state<'name' | 'signin' | 'claims' | 'newest'>('name');
+	let sort = $state<'name' | 'seen' | 'signin' | 'claims' | 'newest'>('name');
 
 	// The page loads every member, so searching, filtering and ordering happen here.
 	const shownMembers = $derived.by(() => {
 		const needle = search.trim().toLowerCase();
 		const time = (v: string | null) => (v ? Date.parse(v) : 0);
-		const signedInWithin = (m: Member, days: number) =>
-			time(m.last_login_at) > Date.now() - days * 86_400_000;
+		const seen = (m: Member) => Math.max(time(m.last_seen_at), time(m.last_login_at));
+		const seenWithin = (m: Member, days: number) => seen(m) > Date.now() - days * 86_400_000;
 		const rows = members.filter(
 			(m) =>
 				(!hideDeactivated || m.is_active) &&
 				(!roleFilter || m.role === roleFilter) &&
 				(!labelFilter || m.labels.some((a) => String(a.label_id) === labelFilter)) &&
 				(!twoFactorFilter || (m.two_factor_required && !m.two_factor_enabled)) &&
-				(!staleFilter || !signedInWithin(m, Number(staleFilter))) &&
+				(!staleFilter || !seenWithin(m, Number(staleFilter))) &&
 				(!needle ||
 					m.username.toLowerCase().includes(needle) ||
 					(m.email ?? '').toLowerCase().includes(needle))
 		);
 		const by = {
 			name: (a: Member, b: Member) => a.username.localeCompare(b.username),
+			seen: (a: Member, b: Member) => seen(b) - seen(a),
 			signin: (a: Member, b: Member) => time(b.last_login_at) - time(a.last_login_at),
 			claims: (a: Member, b: Member) =>
 				b.active_claims - a.active_claims || a.username.localeCompare(b.username),
@@ -404,11 +405,11 @@
 						...labels.map((l) => ({ value: String(l.id), label: l.name }))
 					]} />
 				{/if}
-				<Select id="member-signin-filter" aria-label="Last sign-in" bind:value={staleFilter} options={[
-					{ value: '', label: 'Any sign-in' },
-					{ value: '30', label: 'Not in 30 days' },
-					{ value: '90', label: 'Not in 90 days' },
-					{ value: '180', label: 'Not in 180 days' }
+				<Select id="member-seen-filter" aria-label="Last seen" bind:value={staleFilter} options={[
+					{ value: '', label: 'Any activity' },
+					{ value: '30', label: 'Not seen in 30 days' },
+					{ value: '90', label: 'Not seen in 90 days' },
+					{ value: '180', label: 'Not seen in 180 days' }
 				]} />
 				<Select id="member-2fa-filter" aria-label="Two-factor" bind:value={twoFactorFilter} options={[
 					{ value: '', label: 'Any two-factor' },
@@ -416,6 +417,7 @@
 				]} />
 				<Select id="member-sort" aria-label="Order by" bind:value={sort} options={[
 					{ value: 'name', label: 'Username A–Z' },
+					{ value: 'seen', label: 'Recently seen' },
 					{ value: 'signin', label: 'Recent sign-in' },
 					{ value: 'claims', label: 'Most active claims' },
 					{ value: 'newest', label: 'Newest members' }
@@ -438,6 +440,7 @@
 							<th scope="col">Role</th>
 							<th scope="col">Labels</th>
 							<th scope="col">Active claims</th>
+							<th scope="col"><Hint text="Last used the site or an API token">Last seen</Hint></th>
 							<th scope="col">Last sign-in</th>
 							{#if admin}<th scope="col">API tokens</th>{/if}
 							<th scope="col"><Hint text="Two-factor login"><abbr>2FA</abbr></Hint></th>
@@ -495,6 +498,7 @@
 									</div>
 								</td>
 								<td data-label="Active claims">{m.active_claims}</td>
+								<td data-label="Last seen">{when(m.last_seen_at ?? m.last_login_at)}</td>
 								<td data-label="Last sign-in">{when(m.last_login_at)}</td>
 								{#if admin}
 									<td data-label="API tokens">

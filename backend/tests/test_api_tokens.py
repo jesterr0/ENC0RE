@@ -100,6 +100,12 @@ def test_last_used_is_recorded(client, anon, db):
     assert anon.get("/api/v1/me", headers=bearer(token)).status_code == 200
     (listed,) = client.get("/api/account/tokens").json()
     assert listed["last_used_at"] is not None
+    # Token use counts as being seen.
+    from enc0re.models import User
+
+    db.expire_all()
+    ann = db.query(User).filter_by(username="ann").one()
+    assert ann.last_seen_at is not None and ann.last_seen_at >= ann.last_login_at
 
 
 def test_required_enrollment_applies_to_existing_tokens(client, anon, db):

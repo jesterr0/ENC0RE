@@ -644,6 +644,8 @@ export interface Member {
 	is_active: boolean;
 	created_at: string;
 	last_login_at: string | null;
+	/** Last used the site or an API token (updated at most every 5 minutes). */
+	last_seen_at: string | null;
 	active_claims: number;
 	avatar_url: string | null;
 	api_tokens: number;

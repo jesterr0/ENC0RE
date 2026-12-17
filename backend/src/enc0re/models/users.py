@@ -36,6 +36,10 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(default=True, server_default="true")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Last used the site or an API token: written with the session's or token's
+    # own 5-minute touch (enc0re.auth.sessions, enc0re.auth.tokens), so it lags by
+    # up to that much.
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Asked for a password reset from the sign-in page (enc0re.auth.reset_requests);
     # cleared when they sign in, a reset link is issued, or their logins are ended.
     reset_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -52,6 +52,7 @@ def find_token(db: Session, token: str) -> ApiToken | None:
     now = datetime.now(UTC)
     if row.last_used_at is None or now - row.last_used_at > TOUCH_INTERVAL:
         row.last_used_at = now
+        row.user.last_seen_at = now
     return row
 
 

@@ -278,3 +278,36 @@ def test_member_list_counts_active_claims(client, db):
     members = {m["username"]: m for m in client.get("/api/members").json()}
     assert members["busy"]["active_claims"] == 1
     assert members["boss"]["role"] == "manager"
+
+
+def test_member_list_shows_last_seen(client, db):
+    from enc0re.auth.sessions import TOUCH_INTERVAL
+    from enc0re.models import User, UserSession
+
+    manager_client(client, db)
+    member = make_user(db, "regular")
+    with fresh_client() as theirs:
+        login(theirs, "regular")
+        db.refresh(member)
+        assert member.last_seen_at == member.last_login_at
+
+        # A visit after the touch interval moves last seen, not last sign-in.
+        old = datetime.now(UTC) - TOUCH_INTERVAL - timedelta(minutes=1)
+        db.execute(
+            text("UPDATE user_session SET last_seen_at = :t WHERE user_id = :u"),
+            {"t": old, "u": member.id},
+        )
+        db.execute(
+            text("UPDATE app_user SET last_seen_at = :t, last_login_at = :t WHERE id = :u"),
+            {"t": old, "u": member.id},
+        )
+        db.commit()
+        assert theirs.get("/api/session").json()["user"]["username"] == "regular"
+
+    db.expire_all()
+    seen = db.get(User, member.id)
+    assert seen.last_seen_at > seen.last_login_at
+    assert db.query(UserSession).filter_by(user_id=member.id).one().last_seen_at > old
+    members = {m["username"]: m for m in client.get("/api/members").json()}
+    assert members["regular"]["last_seen_at"] is not None
+    assert members["regular"]["last_seen_at"] != members["regular"]["last_login_at"]

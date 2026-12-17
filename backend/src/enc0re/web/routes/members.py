@@ -59,6 +59,7 @@ class MemberOut(BaseModel):
     is_active: bool
     created_at: datetime
     last_login_at: datetime | None
+    last_seen_at: datetime | None
     active_claims: int
     avatar_url: str | None
     # Personal API tokens (Members -> a member's tokens lists them).
@@ -134,6 +135,7 @@ def list_members(db: Db, manager: Manager) -> list[MemberOut]:
             is_active=u.is_active,
             created_at=u.created_at,
             last_login_at=u.last_login_at,
+            last_seen_at=u.last_seen_at,
             active_claims=n,
             avatar_url=avatar_url(u),
             api_tokens=t if manager.is_admin else 0,
