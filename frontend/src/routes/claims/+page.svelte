@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { timestampDate } from '#lib/format.ts';
-	import { isStaff } from '#lib/permissions.ts';
+	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import { api, type ClaimInfo } from '#lib/api.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import ClaimDeleteDialog from '#lib/ClaimDeleteDialog.svelte';
@@ -11,9 +11,12 @@
 	import MemberName from '#lib/MemberName.svelte';
 	import ClaimPoster from '#lib/ClaimPoster.svelte';
 
-	type Action = { kind: 'release' | 'extend' | 'request'; claim: ClaimInfo };
+	type Action = { kind: 'release' | 'extend' | 'request' | 'complete'; claim: ClaimInfo };
 
 	const isManager = $derived(isStaff(session.info?.user?.role));
+	// Manual completion follows the group's setting: Admins always, Managers when allowed.
+	let managerCanComplete = $state(false);
+	const canComplete = $derived(isAdmin(session.info?.user?.role) || (isManager && managerCanComplete));
 	let view = $state<'mine' | 'all'>('mine');
 	let claims = $state<ClaimInfo[] | null>(null);
 	let error = $state<string | null>(null);
@@ -61,6 +64,11 @@
 	}
 
 	$effect(() => {
+		if (!isManager) return;
+		api.group().then((g) => (managerCanComplete = g.manual_completion_role === 'manager')).catch(() => {});
+	});
+
+	$effect(() => {
 		void view;
 		claims = null;
 		reload();
@@ -93,6 +101,10 @@
 		const reason = String(form.get('reason') ?? '');
 		try {
 			if (action.kind === 'release') await api.cancelClaim(action.claim.id, reason);
+			else if (action.kind === 'complete') {
+				await api.completeClaim(action.claim.id, reason.trim(), null);
+				notice = `Claim on ${action.claim.title} completed.`;
+			}
 			else if (action.kind === 'extend') {
 				await api.extendClaim(action.claim.id, Number(form.get('days')), reason);
 			} else {
@@ -191,6 +203,9 @@
 						{#if view === 'mine' && c.expires_at}
 							<button type="button" onclick={() => renew(c)}>Renew</button>
 						{/if}
+						{#if view === 'all' && canComplete}
+							<button type="button" class="secondary" onclick={() => ask('complete', c)}>Complete…</button>
+						{/if}
 						{#if view === 'all' && c.expires_at}
 							<button type="button" class="secondary" onclick={() => ask('extend', c)}>Extend</button>
 						{/if}
@@ -208,7 +223,7 @@
 <ClaimDeleteDialog bind:this={deleteDialog} ondeleted={reload} />
 
 <Modal bind:open={dialogOpen} dismissable={false} onclosed={() => (action = null)}
-	title={action?.kind === 'request' ? 'Request claim completion' : action?.kind === 'extend' ? 'Extend this claim?' : 'Release this claim?'}>
+	title={action?.kind === 'request' ? 'Request claim completion' : action?.kind === 'complete' ? 'Complete this claim?' : action?.kind === 'extend' ? 'Extend this claim?' : 'Release this claim?'}>
 	{#if action}
 		<p>
 			<strong>{action.claim.title}</strong> · {scope(action.claim)} · {action.claim.variant_label}
@@ -217,6 +232,9 @@
 		{#if action.kind === 'release'}
 			<p class="muted">Anyone can claim it again. The claim stays in history as cancelled; to remove it
 				for good, use Delete.</p>
+		{:else if action.kind === 'complete'}
+			<p class="muted">Marks the claim complete as if its release had been matched: the member earns its
+				contribution points and is notified. Use it when you've verified the release yourself.</p>
 		{/if}
 		<form class="stack" onsubmit={submitAction}>
 			{#if action.kind === 'extend'}
@@ -236,6 +254,11 @@
 					<label for="completion-url">Release link (optional)</label>
 					<input id="completion-url" name="release_url" type="url" maxlength="2083" />
 				</div>
+			{:else if action.kind === 'complete'}
+				<div class="field">
+					<label for="complete-reason">Reason (recorded in the claim's history)</label>
+					<input id="complete-reason" name="reason" maxlength="500" required autocomplete="off" />
+				</div>
 			{:else if action.kind === 'extend' || !ownClaim}
 				<div class="field">
 					<label for="action-reason">Reason (recorded in the claim's history)</label>
@@ -249,7 +272,7 @@
 					{action.kind === 'request' ? 'Cancel' : 'Keep'}
 				</button>
 				<button type="submit" disabled={actionBusy}>
-					{action.kind === 'request' ? 'Send request' : action.kind === 'extend' ? 'Extend' : 'Release'}
+					{action.kind === 'request' ? 'Send request' : action.kind === 'complete' ? 'Complete' : action.kind === 'extend' ? 'Extend' : 'Release'}
 				</button>
 			</div>
 		</form>
