@@ -6,6 +6,13 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [0.3.5] - 2026-12-17
+
+### Added
+
+- **Complete a claim from the claims page.** Staff get **Complete…** on each claim under **Claims → Everyone**, with a reason that goes into the claim's history: the member earns the contribution points and is notified, as when a matched release completes it. For a release you verified yourself, such as one published before the member claimed it (which matching records but never completes). It follows **Manual completion** in Settings → Releases, like the review queue: Admins always, Managers when allowed.
+- **Last seen on the members list.** **Members** shows when each member last used the site or one of their API tokens, next to their last sign-in, and can sort by it; the "not in 30/90/180 days" filter now goes by last seen rather than last sign-in. It is written with the session's and token's existing 5-minute touch, so it costs no extra writes per request. On upgrade it starts from live sessions, token use and the last sign-in. API: `last_seen_at` on `GET /api/members`.
+
 ## [0.3.4] - 2026-12-16
 
 ### Added
@@ -13,8 +20,6 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - **Act on many review items at once.** **Releases → Review** filters by reason (with a count for each) as well as source, status and name, and **Act on all…** applies one action to everything the filters select: **Dismiss all** (with one note), **Match all again**, or **Resolve all** to a variant, for old releases whose names never said their resolution or dynamic range. It shows how many sightings the action touches before you confirm and refuses if that changed meanwhile; sightings that completed a claim are never touched. Each run is one activity log entry. API: `POST /api/sightings/bulk` (`dry_run`, then `expected`), `reason` on `GET /api/sightings` and the `reasons` counts it returns.
 - **Names without a group tag** (Settings → Releases → Release matching): **Send to review** (the default, as before) or **Ignore**, for a group that always tags its releases. A tracker full of untagged uploads from other people no longer fills the review queue. Changing it matches what waits in review, and what was ignored, again. API: `untagged` on `GET` and `PATCH /api/group`.
 - **Completion consumer contract 1.2: `ops.review_summary`.** When more than 5 sightings go to review at once, staff get one summary (counts by reason and source, a few examples) instead of an `ops.claim_review` each. A consumer names it with `"contract": "1.2"`; one that doesn't hears nothing about such a burst. The adapter test kit knows the new event.
-- **Complete a claim from the claims page.** Staff get **Complete…** on each claim under **Claims → Everyone**, with a reason that goes into the claim's history: the member earns the contribution points and is notified, as when a matched release completes it. For a release you verified yourself, such as one published before the member claimed it (which matching records but never completes). It follows **Manual completion** in Settings → Releases, like the review queue: Admins always, Managers when allowed.
-- **Last seen on the members list.** **Members** shows when each member last used the site or one of their API tokens, next to their last sign-in, and can sort by it; the "not in 30/90/180 days" filter now goes by last seen rather than last sign-in. It is written with the session's and token's existing 5-minute touch, so it costs no extra writes per request. On upgrade it starts from live sessions, token use and the last sign-in. API: `last_seen_at` on `GET /api/members`.
 - **Read API 1.2: a claim's attributes, on request.** `GET /api/v1/claims?include=attributes` adds `attributes` and `qualifiers` to each claim (key, label, value and value label, e.g. Dynamic range: HDR10, Extra: IMAX), so a client no longer parses `variant_key`. Without `include` the answer is unchanged.
 
 ### Fixed
