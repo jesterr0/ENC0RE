@@ -1,0 +1,385 @@
+# Porting the core to Rust
+
+Branch: `rust-rewrite`. The Rust core lives in `core/` next to the Python core in `backend/`. Both run against the same PostgreSQL schema until the switch. The frontend (`frontend/`) is not changed: the Rust core serves the same static build and answers the same JSON API.
+
+## What "parity" means
+
+The Rust core is at parity when it answers every endpoint below as the Python core does (same paths, status codes, JSON bodies, cookies, headers and error shapes), runs every worker job, and has every CLI command, **with one deliberate exception: completion consumers.**
+
+- Python consumers are loaded in-process through the `enc0re.extensions` entry point. The Rust core can't do that, and consumer delivery is out of scope until parity.
+- The Rust core still writes every event to `outbox_event` in the same transaction as the change, exactly as now. When consumers come back (as polling containers, see "After parity"), the queue already exists.
+- Release sources need no work: they use the HTTP ingest API, which is ported like any other endpoint.
+
+Backwards compatibility with existing installs is not a goal beyond the one-off move described below. This becomes a major version.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `core/Cargo.toml` | The crate: axum, sqlx (PostgreSQL), tokio, argon2. |
+| `core/migrations/` | sqlx migrations, embedded in the binary. `0001_baseline.sql` is the Python schema at Alembic `0042`, checked byte-for-byte against a `pg_dump` of a database migrated by Alembic. |
+| `core/src/main.rs` | CLI (`enc0re migrate`, `web`, `worker`, `adopt-database`, ...). |
+| `core/src/config.rs` | `ENC0RE_*` environment, same names and defaults as `enc0re.config`. |
+| `core/src/error.rs` | Errors in FastAPI's JSON shape (`{"detail": ...}`). |
+| `core/src/settings.rs` | Instance settings and their defaults (`enc0re.settings`). |
+| `core/src/models.rs` | Rows used across modules (`User`). |
+| `core/src/auth/` | Passwords (argon2-cffi compatible), sessions, member access lock. |
+| `core/src/web/` | Router, security headers, session and CSRF, permission extractors, login limiter, static files. |
+| `core/src/web/routes/` | One module per Python routes module. |
+
+Queries use sqlx's runtime API for now, so the crate builds without a database. Moving hot or complex queries to the compile-time-checked `query!` macros (with a committed `.sqlx/` cache) is planned once the port settles.
+
+## Run it
+
+```sh
+cd core
+cargo test                    # unit tests, no database needed
+cargo run -- migrate          # uses ENC0RE_DATABASE_URL (a fresh database)
+cargo run -- web --port 8081  # next to the Python core on 8080
+```
+
+`ENC0RE_DATABASE_URL` may keep the SQLAlchemy form (`postgresql+psycopg://...`); the driver part is dropped.
+
+## Checking parity
+
+`parity/` is a black-box suite (pytest + httpx, its own uv project) that talks HTTP to a running server, so the same tests check both cores:
+
+```sh
+cd core && cargo build                       # the suite runs core/target/debug/enc0re
+cd ../parity
+PARITY_SERVER=python uv run pytest           # must pass first: proves the test is right
+PARITY_SERVER=rust uv run pytest
+```
+
+- Each run creates `enc0re_parity_<server>` (from `ENC0RE_TEST_ADMIN_URL`), migrates it with that core, and starts it on a free port. Tables are emptied before each test; ids keep counting so the servers' in-memory per-account limits don't carry over.
+- Each client sends its own `X-Forwarded-For` address (127.0.0.1 is a trusted proxy), so per-address login limits don't carry over either.
+- Setup the API can't do yet is plain SQL. Members get `PASSWORD_HASH`, a real argon2-cffi hash both cores verify.
+- The Python core commits after it has sent the response. Database checks right after a request use `eventually(...)`.
+- Port tests from `backend/tests/` area by area. Logic-only tests (parser, matching, variants, contribution rules) become Rust unit tests next to the code, with the same cases.
+
+## Moving an install
+
+1. Upgrade with the last Python release, so the database is at Alembic `0042`.
+2. Run `enc0re adopt-database` from the Rust core. It checks the revision, records the baseline as applied (without running it), drops `alembic_version`, then applies later migrations.
+
+A database at another revision is refused, and `enc0re migrate` refuses any Python-created database with a pointer to these steps.
+
+## After parity
+
+- Completion consumers as small containers that poll the core (`GET` events after a cursor, `POST` an acknowledgement), with a token, like release sources. Contract 2.0.
+- Delete `backend/`, `adapters/testkit`'s in-process parts, and the Python CI jobs; switch the Dockerfile to the Rust binary.
+
+## Order of work
+
+Each step ends with its endpoints passing the parity suite.
+
+1. Foundation: config, database, migrations, errors, settings, security headers, sessions, CSRF, permissions, static files, health/version. **Done.**
+2. Auth: setup, login (with two-factor), logout, session, password reset links, invites, two-factor, API tokens. **Done** (49 parity tests pass on both cores). Issuing invites and reset links lives in the members routes (step 6).
+3. Catalog: TMDB-Service projection refresh, search, browse, title view.
+4. Variants and claims: profiles, claim, renew, cancel, complete, expire, history.
+5. Ingest and matching: parser, sightings, review queue, requests.
+6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks.
+7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops.
+8. Read API v1 (read and write).
+9. Worker: every job in `enc0re.worker.main`.
+10. CLI: every command in `enc0re.cli` (consumer-related ones dropped).
+
+## CLI commands
+
+- [x] `migrate`
+- [x] `web` (server only; routes as ticked below)
+- [ ] `worker`
+- [x] `adopt-database` (new)
+- [ ] `check`, `extensions` (drop or replace: no in-process extensions)
+- [ ] `create-admin`, `create-manager`
+- [ ] `disable-user`, `enable-user`
+- [ ] `reset-password`, `reset-two-factor`, `promote-admin`
+- [ ] `import-members`, `import-contribution`
+- [ ] `catalog-refresh`, `reparse`
+
+## Endpoints
+
+Generated from the Python app's OpenAPI schema (221 operations).
+
+### meta (2)
+- [x] `GET /api/health`
+- [x] `GET /api/version`
+
+### auth (12)
+- [x] `GET /api/session`
+- [x] `POST /api/setup`
+- [x] `POST /api/auth/login`
+- [x] `POST /api/auth/reset-request`
+- [x] `POST /api/auth/login/two-factor`
+- [x] `POST /api/auth/logout`
+- [x] `GET /api/account/email`
+- [x] `PUT /api/account/email`
+- [x] `PUT /api/account/password`
+- [x] `GET /api/links/{token}`
+- [x] `POST /api/invites/accept/{token}`
+- [x] `POST /api/password-reset/{token}`
+
+### catalog (8)
+- [ ] `GET /api/browse`
+- [ ] `GET /api/search`
+- [ ] `GET /api/genres`
+- [ ] `GET /api/variants`
+- [ ] `GET /api/qualifiers`
+- [ ] `POST /api/qualifiers/{qualifier_key}/values`
+- [ ] `GET /api/catalog/status`
+- [ ] `POST /api/catalog/refresh`
+
+### checklists (12)
+- [ ] `GET /api/lists`
+- [ ] `POST /api/lists`
+- [ ] `GET /api/lists/{list_id}`
+- [ ] `PATCH /api/lists/{list_id}`
+- [ ] `DELETE /api/lists/{list_id}`
+- [ ] `POST /api/lists/{list_id}/items`
+- [ ] `PATCH /api/lists/{list_id}/items/{item_id}`
+- [ ] `DELETE /api/lists/{list_id}/items/{item_id}`
+- [ ] `GET /api/lists/{list_id}/export`
+- [ ] `PUT /api/lists/{list_id}/visibility`
+- [ ] `PUT /api/lists/{list_id}/members`
+- [ ] `DELETE /api/lists/{list_id}/members/{user_id}`
+
+### members (11)
+- [ ] `GET /api/members`
+- [ ] `PATCH /api/members/{user_id}`
+- [ ] `DELETE /api/members/{user_id}/avatar`
+- [ ] `GET /api/avatars`
+- [ ] `PUT /api/account/avatar`
+- [ ] `DELETE /api/account/avatar`
+- [ ] `POST /api/members/{user_id}/password-reset`
+- [ ] `DELETE /api/members/{user_id}/reset-request`
+- [ ] `GET /api/invites`
+- [ ] `POST /api/invites`
+- [ ] `POST /api/invites/{invite_id}/revoke`
+
+### group (6)
+- [ ] `GET /api/group`
+- [ ] `PATCH /api/group`
+- [ ] `POST /api/variant-profile/preview`
+- [ ] `PUT /api/variant-profile`
+- [ ] `POST /api/variant-profile/try`
+- [ ] `GET /api/variant-profile/review`
+
+### claims (13)
+- [ ] `GET /api/claims/check`
+- [ ] `POST /api/claims`
+- [ ] `PATCH /api/claims/{claim_id}`
+- [ ] `DELETE /api/claims/{claim_id}`
+- [ ] `GET /api/claims/{claim_id}`
+- [ ] `POST /api/claims/{claim_id}/cancel`
+- [ ] `POST /api/claims/{claim_id}/completion-request`
+- [ ] `POST /api/claims/{claim_id}/renew`
+- [ ] `POST /api/claims/{claim_id}/extend`
+- [ ] `GET /api/claims/active`
+- [ ] `GET /api/me/claims`
+- [ ] `GET /api/claims/history`
+- [ ] `GET /api/titles/{media_type}/{tmdb_id}/history`
+
+### suggestions (8)
+- [ ] `GET /api/suggestions`
+- [ ] `POST /api/suggestions/hide`
+- [ ] `POST /api/suggestions/unhide`
+- [ ] `GET /api/suggestions/hidden`
+- [ ] `POST /api/suggestions/removals`
+- [ ] `GET /api/suggestions/removals`
+- [ ] `PUT /api/suggestions/removals/{request_id}/decision`
+- [ ] `PUT /api/suggestions/removals/{request_id}/restore`
+
+### inbox (3)
+- [ ] `GET /api/inbox`
+- [ ] `GET /api/inbox/counts`
+- [ ] `PUT /api/inbox/{notice_id}/read`
+
+### branding (4)
+- [ ] `GET /api/branding`
+- [ ] `PATCH /api/branding`
+- [ ] `PUT /api/branding/{kind}`
+- [ ] `DELETE /api/branding/{kind}`
+
+### sources (4)
+- [ ] `GET /api/sources`
+- [ ] `POST /api/sources`
+- [ ] `PATCH /api/sources/{source_id}`
+- [ ] `POST /api/sources/{source_id}/rotate-token`
+
+### other (3)
+- [ ] `GET /api/source-jobs`
+- [ ] `POST /api/source-jobs/{source_id}/{job_key}`
+- [ ] `PUT /api/ingest/v1/jobs`
+
+### jobs (2)
+- [ ] `GET /api/worker-status`
+- [ ] `POST /api/worker-status/tasks/{key}`
+
+### releases (1)
+- [ ] `GET /api/releases`
+
+### review (13)
+- [ ] `GET /api/sightings`
+- [ ] `POST /api/sightings/{sighting_id}/dismiss`
+- [ ] `POST /api/sightings/{sighting_id}/rematch`
+- [ ] `POST /api/sightings/{sighting_id}/confirm`
+- [ ] `POST /api/sightings/{sighting_id}/resolve`
+- [ ] `DELETE /api/sightings/{sighting_id}/resolve`
+- [ ] `POST /api/sightings/bulk`
+- [ ] `POST /api/claims/{claim_id}/complete`
+- [ ] `GET /api/completion-requests`
+- [ ] `POST /api/claims/{claim_id}/completion-decision`
+- [ ] `GET /api/consumers`
+- [ ] `GET /api/deliveries`
+- [ ] `POST /api/deliveries/{delivery_id}/retry`
+
+### theming (10)
+- [ ] `POST /api/theming/check-css`
+- [ ] `GET /api/theming`
+- [ ] `PATCH /api/theming`
+- [ ] `POST /api/theming/themes`
+- [ ] `PATCH /api/theming/themes/{theme_id}`
+- [ ] `DELETE /api/theming/themes/{theme_id}`
+- [ ] `POST /api/theming/assets`
+- [ ] `DELETE /api/theming/assets/{name}`
+- [ ] `GET /api/account/appearance`
+- [ ] `PATCH /api/account/appearance`
+
+### api tokens (5)
+- [x] `GET /api/account/tokens`
+- [x] `POST /api/account/tokens`
+- [x] `DELETE /api/account/tokens/{token_id}`
+- [x] `GET /api/members/{user_id}/tokens`
+- [x] `DELETE /api/members/{user_id}/tokens/{token_id}`
+
+### contribution (9)
+- [ ] `GET /api/contribution/settings`
+- [ ] `PATCH /api/contribution/settings`
+- [ ] `GET /api/contribution/me`
+- [ ] `POST /api/contribution/notice/dismiss`
+- [ ] `GET /api/contribution/members`
+- [ ] `GET /api/contribution/members/{member_id}`
+- [ ] `POST /api/contribution/members/{member_id}/adjustments`
+- [ ] `PUT /api/contribution/entries/{entry_id}/points`
+- [ ] `POST /api/contribution/members/{member_id}/recompute`
+
+### labels (6)
+- [ ] `GET /api/labels`
+- [ ] `POST /api/labels`
+- [ ] `PATCH /api/labels/{label_id}`
+- [ ] `DELETE /api/labels/{label_id}`
+- [ ] `PUT /api/labels/order`
+- [ ] `PUT /api/members/{user_id}/labels`
+
+### blocks (3)
+- [ ] `GET /api/blocks`
+- [ ] `PUT /api/blocks`
+- [ ] `DELETE /api/blocks/{block_id}`
+
+### tools (13)
+- [ ] `GET /api/tools/settings`
+- [ ] `PATCH /api/tools/settings`
+- [ ] `GET /api/tools`
+- [ ] `POST /api/tools`
+- [ ] `PUT /api/tools/{tool_id}/ack`
+- [ ] `POST /api/tools/ack-all`
+- [ ] `PATCH /api/tools/{tool_id}`
+- [ ] `DELETE /api/tools/{tool_id}`
+- [ ] `PUT /api/tools/order`
+- [ ] `POST /api/tools/{tool_id}/releases`
+- [ ] `PATCH /api/tools/releases/{release_id}`
+- [ ] `DELETE /api/tools/releases/{release_id}`
+- [ ] `POST /api/tools/preview`
+
+### forum (24)
+- [ ] `GET /api/forum/settings`
+- [ ] `PATCH /api/forum/settings`
+- [ ] `GET /api/forum/categories`
+- [ ] `POST /api/forum/categories`
+- [ ] `PATCH /api/forum/categories/{category_id}`
+- [ ] `DELETE /api/forum/categories/{category_id}`
+- [ ] `PUT /api/forum/categories/order`
+- [ ] `GET /api/forum/categories/{slug}/topics`
+- [ ] `POST /api/forum/categories/{slug}/topics`
+- [ ] `GET /api/forum/titles/{media_type}/{tmdb_id}`
+- [ ] `GET /api/forum/topics/{topic_id}`
+- [ ] `PATCH /api/forum/topics/{topic_id}`
+- [ ] `DELETE /api/forum/topics/{topic_id}`
+- [ ] `POST /api/forum/topics/{topic_id}/publish`
+- [ ] `POST /api/forum/topics/{topic_id}/posts`
+- [ ] `PATCH /api/forum/posts/{post_id}`
+- [ ] `POST /api/forum/posts/{post_id}/remove`
+- [ ] `POST /api/forum/posts/{post_id}/restore`
+- [ ] `POST /api/forum/topics/{topic_id}/read`
+- [ ] `POST /api/forum/read-all`
+- [ ] `GET /api/forum/search`
+- [ ] `GET /api/forum/news`
+- [ ] `POST /api/forum/news/{topic_id}/dismiss`
+- [ ] `POST /api/forum/preview`
+
+### activity (1)
+- [ ] `GET /api/activity`
+
+### two-factor (6)
+- [x] `GET /api/account/two-factor`
+- [x] `POST /api/account/two-factor`
+- [x] `DELETE /api/account/two-factor`
+- [x] `POST /api/account/two-factor/confirm`
+- [x] `POST /api/account/two-factor/recovery-codes`
+- [x] `POST /api/members/{user_id}/two-factor/reset`
+
+### stats (1)
+- [ ] `GET /api/stats`
+
+### requests (6)
+- [ ] `GET /api/requests`
+- [ ] `GET /api/requests/settings`
+- [ ] `PATCH /api/requests/settings`
+- [ ] `GET /api/requests/review`
+- [ ] `POST /api/requests/{request_id}/title`
+- [ ] `POST /api/requests/{request_id}/dismiss`
+
+### overview (1)
+- [ ] `GET /api/settings/overview/review-queues`
+
+### ops (3)
+- [ ] `GET /api/settings/overview/extension-status`
+- [ ] `GET /api/settings/points-report`
+- [ ] `PUT /api/settings/points-report`
+
+### logs (4)
+- [ ] `GET /api/settings/logs`
+- [ ] `GET /api/settings/logs/components`
+- [ ] `GET /api/settings/logs/config`
+- [ ] `PUT /api/settings/logs/config`
+
+### read api v1 (18)
+- [ ] `GET /api/v1/me`
+- [ ] `GET /api/v1/claims`
+- [ ] `POST /api/v1/claims`
+- [ ] `GET /api/v1/titles/{media_type}/{tmdb_id}`
+- [ ] `GET /api/v1/releases`
+- [ ] `GET /api/v1/tools`
+- [ ] `GET /api/v1/requests`
+- [ ] `GET /api/v1/lists`
+- [ ] `POST /api/v1/lists`
+- [ ] `GET /api/v1/lists/{list_id}`
+- [ ] `PATCH /api/v1/lists/{list_id}`
+- [ ] `POST /api/v1/lists/{list_id}/items`
+- [ ] `PATCH /api/v1/lists/{list_id}/items/{item_id}`
+- [ ] `DELETE /api/v1/lists/{list_id}/items/{item_id}`
+- [ ] `GET /api/v1/lists/{list_id}/export`
+- [ ] `GET /api/v1/claims/check`
+- [ ] `POST /api/v1/claims/{claim_id}/cancel`
+- [ ] `POST /api/v1/claims/{claim_id}/renew`
+
+### ingest (9)
+- [ ] `GET /api/ingest/v1/source`
+- [ ] `POST /api/ingest/v1/sightings`
+- [ ] `POST /api/ingest/v1/withdrawals`
+- [ ] `GET /api/ingest/v1/items`
+- [ ] `POST /api/ingest/v1/requests`
+- [ ] `POST /api/ingest/v1/request-withdrawals`
+- [ ] `GET /api/ingest/v1/request-items`
+- [ ] `POST /api/ingest/v1/status`
+- [ ] `POST /api/ingest/v1/logs`

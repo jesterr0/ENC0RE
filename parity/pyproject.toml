@@ -1,0 +1,17 @@
+[project]
+name = "enc0re-parity"
+version = "0"
+description = "Black-box HTTP tests that run against the Python core or the Rust core"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28",
+    "psycopg[binary]>=3.2",
+    "pytest>=9.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

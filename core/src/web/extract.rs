@@ -1,0 +1,130 @@
+//! Request helpers: JSON bodies with FastAPI-style 422 errors, the client's
+//! address, and running blocking work (Argon2) off the async threads.
+
+use axum::extract::rejection::JsonRejection;
+use axum::extract::{FromRequest, FromRequestParts, Request};
+use axum::http::request::Parts;
+use axum::Json;
+use serde::de::DeserializeOwned;
+
+use super::client::client_address;
+use super::AppState;
+use crate::error::{ApiError, ValidationErrors};
+
+/// A JSON request body. Bad JSON or wrong fields answer 422 with a pydantic-style
+/// `detail` list, as FastAPI does.
+pub struct Body<T>(pub T);
+
+impl<T, S> FromRequest<S> for Body<T>
+where
+    T: DeserializeOwned,
+    S: Send + Sync,
+{
+    type Rejection = ApiError;
+
+    async fn from_request(request: Request, state: &S) -> Result<Self, ApiError> {
+        match Json::<T>::from_request(request, state).await {
+            Ok(Json(value)) => Ok(Body(value)),
+            Err(rejection) => Err(body_error(&rejection)),
+        }
+    }
+}
+
+fn body_error(rejection: &JsonRejection) -> ApiError {
+    let text = rejection.body_text();
+    let mut errors = ValidationErrors::default();
+    match rejection {
+        JsonRejection::JsonDataError(_) => {
+            // serde: "...: missing field `name` at line 1 column 2"
+            if let Some(field) = between(&text, "missing field `", "`") {
+                errors.push(&["body", field], "missing", "Field required");
+            } else if let Some(field) = between(&text, "unknown field `", "`") {
+                errors.push(&["body", field], "extra_forbidden", "Extra inputs are not permitted");
+            } else {
+                let message = text.rsplit_once(": ").map_or(text.as_str(), |(_, m)| m);
+                errors.push(&["body"], "value_error", message);
+            }
+        }
+        JsonRejection::JsonSyntaxError(_) => {
+            errors.push(&["body"], "json_invalid", "JSON decode error");
+        }
+        _ => errors.push(&["body"], "missing", "Field required"),
+    }
+    errors.into_error()
+}
+
+fn between<'a>(text: &'a str, start: &str, end: &str) -> Option<&'a str> {
+    let rest = &text[text.find(start)? + start.len()..];
+    Some(&rest[..rest.find(end)?])
+}
+
+/// Path parameters. A value that doesn't parse (`/members/abc`) answers 422,
+/// as FastAPI does, not axum's plain-text 400.
+pub struct PathParams<T>(pub T);
+
+impl<T, S> FromRequestParts<S> for PathParams<T>
+where
+    T: DeserializeOwned + Send,
+    S: Send + Sync,
+{
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, ApiError> {
+        match axum::extract::Path::<T>::from_request_parts(parts, state).await {
+            Ok(axum::extract::Path(value)) => Ok(PathParams(value)),
+            Err(rejection) => Err(ValidationErrors::default()
+                .field(&["path"], "int_parsing", rejection.body_text())
+                .into_error()),
+        }
+    }
+}
+
+/// The client's address, corrected for a trusted proxy (`ENC0RE_FORWARDED_ALLOW_IPS`).
+pub struct ClientAddr(pub String);
+
+impl FromRequestParts<AppState> for ClientAddr {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, ApiError> {
+        Ok(ClientAddr(client_address(parts, &state.config.forwarded_allow_ips)))
+    }
+}
+
+/// The request's path as the client sent it (routers are nested under /api).
+pub struct FullPath(pub String);
+
+impl<S: Send + Sync> FromRequestParts<S> for FullPath {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, ApiError> {
+        let path = parts
+            .extensions
+            .get::<axum::extract::OriginalUri>()
+            .map(|u| u.path().to_owned())
+            .unwrap_or_else(|| parts.uri.path().to_owned());
+        Ok(FullPath(path))
+    }
+}
+
+/// Run CPU-heavy work (password hashing) on the blocking pool.
+pub async fn blocking<T, F>(work: F) -> Result<T, ApiError>
+where
+    F: FnOnce() -> T + Send + 'static,
+    T: Send + 'static,
+{
+    tokio::task::spawn_blocking(work).await.map_err(|err| anyhow::anyhow!(err).into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_quoted_field() {
+        assert_eq!(
+            between("Failed: missing field `username` at line 1", "missing field `", "`"),
+            Some("username")
+        );
+        assert_eq!(between("nothing here", "missing field `", "`"), None);
+    }
+}

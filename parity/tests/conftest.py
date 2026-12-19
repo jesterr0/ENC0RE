@@ -1,0 +1,219 @@
+"""Black-box parity tests: the same HTTP checks against either core.
+
+    PARITY_SERVER=python uv run pytest     # the Python core (backend/)
+    PARITY_SERVER=rust uv run pytest       # the Rust core (core/, built first)
+
+Each run starts the chosen core on a fresh database and talks to it only over
+HTTP. Setup the API can't do (a member with a known password, an expired
+challenge) is done with SQL, which both cores share. Tables are emptied
+before every test.
+
+ENC0RE_TEST_ADMIN_URL is a superuser libpq URL (default: local postgres/postgres).
+"""
+
+from __future__ import annotations
+
+import itertools
+import os
+import socket
+import subprocess
+import time
+from collections.abc import Iterator
+from pathlib import Path
+
+import httpx
+import psycopg
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SERVER = os.environ.get("PARITY_SERVER", "rust")
+ADMIN_URL = os.environ.get(
+    "ENC0RE_TEST_ADMIN_URL", "postgresql://postgres:postgres@localhost:5432/postgres"
+)
+DB_NAME = f"enc0re_parity_{SERVER}"
+SETUP_TOKEN = "parity-setup-token"
+
+PASSWORD = "correct horse battery"
+# argon2-cffi PasswordHasher().hash(PASSWORD): both cores verify it.
+PASSWORD_HASH = (
+    "$argon2id$v=19$m=65536,t=3,p=4$MhmSNSI2PYRBaKaA1fcOjg$"
+    "Qja2YNwW7r8AdvWyqW7i70dc8lbBUOUs8qcJKtYC8r8"
+)
+ANON = {"X-CSRF-Token": "anonymous"}
+DEFAULT_PROFILE = (
+    '{"variants": [{"res": "1080p"}, {"res": "2160p"}], "attributes": [{"key": "res", '
+    '"label": "Resolution", "values": [{"key": "1080p", "label": "1080p"}, {"key": "2160p", '
+    '"label": "2160p"}], "default": null}]}'
+)
+# Tables that hold migration bookkeeping or seed rows, kept between tests.
+KEEP = {"_sqlx_migrations", "alembic_version", "catalog_sync_state", "variant_profile"}
+
+
+def db_url(name: str) -> str:
+    base, _, _ = ADMIN_URL.rpartition("/")
+    return f"{base}/{name}"
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def server_env(port: int) -> dict[str, str]:
+    return {
+        **os.environ,
+        "ENC0RE_DATABASE_URL": db_url(DB_NAME),
+        "ENC0RE_CATALOG_DATABASE_URL": "",
+        "ENC0RE_SETUP_TOKEN": SETUP_TOKEN,
+        "ENC0RE_SECURE_COOKIES": "false",
+        "ENC0RE_FRONTEND_DIR": "",
+        "ENC0RE_DOCS_PATH": "",
+        "ENC0RE_LOG_LEVEL": "WARNING",
+        "ENC0RE_FORWARDED_ALLOW_IPS": "127.0.0.1",
+    }
+
+
+def command(*args: str) -> list[str]:
+    if SERVER == "python":
+        return ["uv", "run", "--project", str(ROOT / "backend"), "enc0re", *args]
+    if SERVER == "rust":
+        binary = ROOT / "core" / "target" / "debug" / "enc0re"
+        if not binary.exists():
+            pytest.exit(f"build the Rust core first: {binary} is missing", returncode=2)
+        return [str(binary), *args]
+    pytest.exit(f"PARITY_SERVER must be python or rust, not {SERVER!r}", returncode=2)
+
+
+@pytest.fixture(scope="session")
+def base_url() -> Iterator[str]:
+    with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
+        conn.execute(f"DROP DATABASE IF EXISTS {DB_NAME} WITH (FORCE)")
+        conn.execute(f"CREATE DATABASE {DB_NAME}")
+    port = free_port()
+    env = server_env(port)
+    # The cwd has no .env, so only the variables above apply.
+    subprocess.run(command("migrate"), env=env, cwd=ROOT / "parity", check=True,
+                   capture_output=True)
+    log = open(ROOT / "parity" / f".server-{SERVER}.log", "w")
+    proc = subprocess.Popen(
+        command("web", "--host", "127.0.0.1", "--port", str(port), "--no-migrate"),
+        env=env, cwd=ROOT / "parity", stdout=log, stderr=subprocess.STDOUT,
+    )
+    url = f"http://127.0.0.1:{port}"
+    deadline = time.monotonic() + 60
+    while True:
+        try:
+            if httpx.get(f"{url}/api/health", timeout=1).status_code == 200:
+                break
+        except httpx.TransportError:
+            pass
+        if proc.poll() is not None or time.monotonic() > deadline:
+            proc.kill()
+            pytest.exit(f"the {SERVER} server did not start; see parity/.server-{SERVER}.log")
+        time.sleep(0.2)
+    yield url
+    proc.terminate()
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+    log.close()
+
+
+@pytest.fixture(scope="session")
+def _tables(base_url) -> str:
+    with psycopg.connect(db_url(DB_NAME)) as conn:
+        names = [
+            r[0]
+            for r in conn.execute(
+                "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1"
+            )
+        ]
+    return ", ".join(n for n in names if n not in KEEP)
+
+
+@pytest.fixture(autouse=True)
+def _clean(_tables) -> None:
+    with psycopg.connect(db_url(DB_NAME)) as conn:
+        conn.execute(f"TRUNCATE {_tables} CASCADE")
+        conn.execute("TRUNCATE variant_profile")
+        conn.execute(
+            "INSERT INTO variant_profile (version, definition) VALUES (1, %s::jsonb)",
+            (DEFAULT_PROFILE,),
+        )
+        conn.execute(
+            "UPDATE catalog_sync_state SET requested_at = NULL, last_started_at = NULL,"
+            " last_success_at = NULL, last_error_at = NULL, last_error = NULL,"
+            " title_count = NULL, season_count = NULL, duration_seconds = NULL"
+        )
+
+
+@pytest.fixture
+def db(_clean) -> Iterator[psycopg.Connection]:
+    """A connection to the server's database, autocommit."""
+    with psycopg.connect(db_url(DB_NAME), autocommit=True) as conn:
+        yield conn
+
+
+# Each client gets its own address (through the trusted-proxy header), so the
+# servers' in-memory login limits don't carry over between tests.
+_addresses = itertools.count(1)
+
+
+def new_address() -> str:
+    n = next(_addresses)
+    return f"198.18.{n // 250}.{n % 250 + 1}"
+
+
+class Browser(httpx.Client):
+    """One browser: its own cookies, CSRF header and client address."""
+
+    def __init__(self, base_url: str, address: str | None = None) -> None:
+        super().__init__(
+            base_url=base_url,
+            headers={"X-Forwarded-For": address or new_address()},
+            timeout=30,
+        )
+
+    def browser(self, same_address: bool = True) -> Browser:
+        """Another browser on the same server, by default from the same address."""
+        return Browser(str(self.base_url), self.headers["X-Forwarded-For"] if same_address else None)
+
+
+@pytest.fixture
+def client(base_url) -> Iterator[Browser]:
+    with Browser(base_url) as c:
+        yield c
+
+
+def make_user(
+    db: psycopg.Connection, username: str, role: str = "member", *, active: bool = True
+) -> int:
+    return db.execute(
+        "INSERT INTO app_user (username, password_hash, role, is_active)"
+        " VALUES (%s, %s, %s, %s) RETURNING id",
+        (username, PASSWORD_HASH, role, active),
+    ).fetchone()[0]
+
+
+def eventually(check, seconds: float = 2.0) -> bool:
+    """For database checks right after a request: the Python core commits a
+    request's transaction after it has sent the response."""
+    deadline = time.monotonic() + seconds
+    while not check():
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.05)
+    return True
+
+
+def login(client: httpx.Client, username: str, password: str = PASSWORD) -> dict:
+    """Log in and make the client send the session's CSRF token from now on."""
+    r = client.post(
+        "/api/auth/login", json={"username": username, "password": password}, headers=ANON
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    client.headers["X-CSRF-Token"] = body["csrf_token"]
+    return body
