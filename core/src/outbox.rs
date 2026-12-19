@@ -1,9 +1,9 @@
 //! Writing consumer events (the Python core's `enc0re.outbox`).
 //!
 //! `publish` adds an `outbox_event` row in the caller's transaction, so an event
-//! exists exactly when the change it describes commits. Delivery comes back
-//! with consumer contract 2.0; until then events are only recorded. Every claim
-//! event carries the same `claim` object; each type adds its own section.
+//! exists exactly when the change it describes commits. Consumers poll for
+//! their events (`consumers.rs`, contract 2.0). Every claim event carries the
+//! same `claim` object; each type adds its own section.
 
 use chrono::{DateTime, NaiveDate, Utc};
 use serde_json::{Map, Value, json};
@@ -71,8 +71,8 @@ pub async fn publish_event(
 ) -> sqlx::Result<()> {
     let version = EVENT_TYPES
         .iter()
-        .find(|(name, _, _)| *name == event_type)
-        .map(|(_, v, _)| *v)
+        .find(|(name, _)| *name == event_type)
+        .map(|(_, v)| *v)
         .unwrap_or_else(|| panic!("unknown event type {event_type:?}"));
     let now: DateTime<Utc> = sqlx::query_scalar("SELECT now()").fetch_one(&mut *db).await?;
     let mut payload = Map::new();

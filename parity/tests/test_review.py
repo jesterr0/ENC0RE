@@ -340,8 +340,13 @@ def test_completion_requests(client, world, snapshot):
 
 def test_consumers_and_deliveries(client, world, snapshot):
     db = world["db"]
-    db.execute("INSERT INTO consumer (name, last_error, last_error_at) VALUES ('ops', 'boom', now()), ('quiet', NULL, NULL)")
-    rows = [("e0000000-0000-0000-0000-000000000001", "failed", "secret"),
+    # Consumers themselves are contract 2.0, tested in test_consumers.py. The
+    # error text is the one the Python core stored, so both cores show it.
+    db.execute("INSERT INTO consumer (name) VALUES ('ops')")
+    # The retry's activity label names the delivery id ("#1 to ops").
+    db.execute("ALTER SEQUENCE outbox_delivery_id_seq RESTART")
+    rows = [("e0000000-0000-0000-0000-000000000001", "failed",
+             "Completion delivery failed. See the worker logs."),
             ("e0000000-0000-0000-0000-000000000002", "pending", None),
             ("e0000000-0000-0000-0000-000000000003", "delivered", None)]
     for n, (event, status, error) in enumerate(rows):
@@ -351,7 +356,6 @@ def test_consumers_and_deliveries(client, world, snapshot):
         db.execute("INSERT INTO outbox_delivery (event_id, consumer, status, attempts, last_error, delivered_at)"
                    " VALUES (%s, 'ops', %s, 3, %s, CASE WHEN %s = 'delivered' THEN now() END)",
                    (event, status, error, status))
-    snapshot("consumers", answer(client.get("/api/consumers")))
     for label, params in {"default": {}, "pending": {"status": "pending"}, "delivered": {"status": "delivered"},
                           "limit": {"status": "failed", "limit": 1},
                           "bad": {"status": "gone", "limit": 501}}.items():

@@ -3,8 +3,10 @@
 //! manager can ask for one task between passes. After the pass the catalog is
 //! refreshed when it is due.
 //!
-//! `consumers` and `event-delivery` do nothing: the Rust core loads no
-//! in-process consumers (core/PORTING.md). Events still go to `outbox_event`.
+//! Consumers poll the core for their events (contract 2.0, `consumers.rs`).
+//! `consumers` fails deliveries whose last lease ran out unanswered;
+//! `event-delivery` queues the pass's new events for every enabled consumer,
+//! so Releases -> Deliveries counts them before a consumer next polls.
 
 pub mod status;
 
@@ -21,7 +23,7 @@ use crate::claiming::{expire_due_claims, remind_expiring_claims};
 use crate::config::Config;
 use crate::matching::{queue, requests};
 use crate::time::Ts;
-use crate::{contribution, logs, ops};
+use crate::{consumers, contribution, logs, ops};
 use status::TaskResult;
 
 /// (key, label) in execution order, as Settings shows them.
@@ -54,8 +56,8 @@ fn job_name(key: &str) -> &'static str {
 /// Run one task. Ok(Some(message)): it ran but reports a failure.
 pub async fn run_task(pool: &PgPool, key: &str) -> anyhow::Result<Option<String>> {
     match key {
-        // No in-process consumers to sync or deliver to.
-        "consumers" | "event-delivery" => Ok(None),
+        "consumers" => sync_consumers(pool).await,
+        "event-delivery" => queue_events(pool).await,
         "claim-expiry" => expire_claims(pool).await,
         "release-matching" => match_sightings(pool).await,
         "request-matching" => match_requests(pool).await,
@@ -207,6 +209,21 @@ async fn refresh_contribution(pool: &PgPool) -> anyhow::Result<Option<String>> {
     if changes > 0 {
         tracing::info!(target: "enc0re.worker", "contribution standings changed for {changes} members");
     }
+    Ok(None)
+}
+
+async fn sync_consumers(pool: &PgPool) -> anyhow::Result<Option<String>> {
+    let mut db = pool.acquire().await?;
+    let failed = consumers::fail_unanswered(&mut db, None).await?;
+    if failed > 0 {
+        tracing::warn!(target: "enc0re.events", "{failed} deliveries failed: no acknowledgement after the last attempt");
+    }
+    Ok(None)
+}
+
+async fn queue_events(pool: &PgPool) -> anyhow::Result<Option<String>> {
+    let mut db = pool.acquire().await?;
+    consumers::fan_out(&mut db, None).await?;
     Ok(None)
 }
 

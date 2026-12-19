@@ -41,7 +41,6 @@ pub fn router() -> Router<AppState> {
         .route("/claims/{claim_id}/complete", post(complete_manually))
         .route("/completion-requests", get(completion_requests))
         .route("/claims/{claim_id}/completion-decision", post(review_completion_request))
-        .route("/consumers", get(list_consumers))
         .route("/deliveries", get(list_deliveries))
         .route("/deliveries/{delivery_id}/retry", post(retry))
 }
@@ -1169,55 +1168,6 @@ async fn review_completion_request(
 
 // ---------------------------------------------------------------- deliveries
 
-const DELIVERY_ERROR: &str = "Completion delivery failed. See the worker logs.";
-const CONSUMER_ERROR: &str = "Completion consumer reported a problem. See the worker logs.";
-
-#[derive(Serialize)]
-struct ConsumerOut {
-    name: String,
-    enabled: bool,
-    first_seen_at: Option<Ts>,
-    last_success_at: Option<Ts>,
-    last_error_at: Option<Ts>,
-    last_error: Option<&'static str>,
-    pending: i64,
-    failed: i64,
-    delivered: i64,
-}
-
-/// Consumers recorded in the database. The Rust core loads none in process
-/// (core/PORTING.md), so none is enabled.
-async fn list_consumers(State(state): State<AppState>, Manager(_): Manager) -> ApiResult<Json<Vec<ConsumerOut>>> {
-    let counts: Vec<(String, String, i64)> =
-        sqlx::query_as("SELECT consumer, status, count(*) FROM outbox_delivery GROUP BY consumer, status")
-            .fetch_all(&state.pool)
-            .await?;
-    let count = |name: &str, status: &str| {
-        counts.iter().find(|(c, s, _)| c == name && s == status).map_or(0, |(_, _, n)| *n)
-    };
-    #[allow(clippy::type_complexity)]
-    let rows: Vec<(String, Option<Ts>, Option<Ts>, Option<Ts>, Option<String>)> = sqlx::query_as(
-        "SELECT name, first_seen_at, last_success_at, last_error_at, last_error FROM consumer ORDER BY name",
-    )
-    .fetch_all(&state.pool)
-    .await?;
-    Ok(Json(
-        rows.into_iter()
-            .map(|(name, first_seen_at, last_success_at, last_error_at, last_error)| ConsumerOut {
-                enabled: false,
-                pending: count(&name, "pending"),
-                failed: count(&name, "failed"),
-                delivered: count(&name, "delivered"),
-                last_error: last_error.filter(|e| !e.is_empty()).map(|_| CONSUMER_ERROR),
-                name,
-                first_seen_at,
-                last_success_at,
-                last_error_at,
-            })
-            .collect(),
-    ))
-}
-
 #[derive(Serialize, sqlx::FromRow)]
 struct DeliveryOut {
     id: i64,
@@ -1226,20 +1176,12 @@ struct DeliveryOut {
     status: String,
     attempts: i32,
     next_attempt_at: Ts,
-    #[serde(serialize_with = "delivery_error")]
     last_error: Option<String>,
     delivered_at: Option<Ts>,
     event_type: String,
     claim_id: Option<i64>,
     title: Option<String>,
     created_at: Ts,
-}
-
-fn delivery_error<S: serde::Serializer>(value: &Option<String>, s: S) -> Result<S::Ok, S::Error> {
-    match value.as_deref().filter(|e| !e.is_empty()) {
-        Some(_) => s.serialize_str(DELIVERY_ERROR),
-        None => s.serialize_none(),
-    }
 }
 
 async fn list_deliveries(

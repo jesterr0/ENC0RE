@@ -12,6 +12,7 @@ mod checklists;
 mod claiming;
 mod cli;
 mod config;
+mod consumers;
 mod contribution;
 mod css;
 mod db;

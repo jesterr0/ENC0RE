@@ -1,31 +1,4 @@
 {
- "consumers": [
-  200,
-  [
-   {
-    "delivered": 1,
-    "enabled": false,
-    "failed": 1,
-    "first_seen_at": "<first_seen_at>",
-    "last_error": "Completion consumer reported a problem. See the worker logs.",
-    "last_error_at": "<last_error_at>",
-    "last_success_at": null,
-    "name": "ops",
-    "pending": 1
-   },
-   {
-    "delivered": 0,
-    "enabled": false,
-    "failed": 0,
-    "first_seen_at": "<first_seen_at>",
-    "last_error": null,
-    "last_error_at": null,
-    "last_success_at": null,
-    "name": "quiet",
-    "pending": 0
-   }
-  ]
- ],
  "deliveries bad": [
   422,
   {

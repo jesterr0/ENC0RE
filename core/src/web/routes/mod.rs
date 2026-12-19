@@ -5,6 +5,8 @@ mod auth;
 mod blocks;
 pub(crate) mod branding;
 mod checklists;
+mod consumer_api;
+mod consumers;
 mod forum;
 mod contribution;
 mod group;
@@ -56,6 +58,7 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(requests::router())
         .merge(source_jobs::router())
         .merge(review::router())
+        .merge(consumers::router())
         .merge(labels::router())
         .merge(blocks::router())
         .merge(activity::router())
@@ -79,5 +82,5 @@ pub fn cookie_api() -> Router<AppState> {
 
 /// Bearer-token APIs (read API, ingest, source jobs): no cookie, no CSRF.
 pub fn token_api() -> Router<AppState> {
-    Router::new().merge(read_api::router()).merge(ingest::router()).merge(source_jobs::adapter_router())
+    Router::new().merge(read_api::router()).merge(ingest::router()).merge(consumer_api::router()).merge(source_jobs::adapter_router())
 }

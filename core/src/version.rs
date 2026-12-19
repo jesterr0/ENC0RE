@@ -11,33 +11,32 @@ pub const RELEASE_SOURCE_CONTRACTS: &[&str] = &["1.0"];
 /// Contract name -> supported versions, oldest first.
 pub fn contracts() -> Value {
     json!({
-        "extension": ["1.0"],
         "release_source": RELEASE_SOURCE_CONTRACTS,
-        "completion_consumer": ["1.0", "1.1", "1.2"],
+        "completion_consumer": crate::consumers::CONTRACTS,
         "read_api": ["1.0", "1.1", "1.2"],
     })
 }
 
-/// Event type -> (payload version, consumer contract version that introduced it).
-pub const EVENT_TYPES: &[(&str, i64, &str)] = &[
-    ("claim.completed", 1, "1.0"),
-    ("claim.created", 1, "1.0"),
-    ("claim.canceled", 1, "1.0"),
-    ("claim.expired", 1, "1.0"),
-    ("claim.renewed", 1, "1.0"),
-    ("tool.released", 1, "1.0"),
-    ("forum.topic_published", 1, "1.0"),
-    ("request.opened", 1, "1.0"),
-    ("ops.error", 1, "1.1"),
-    ("ops.claim_review", 1, "1.1"),
-    ("ops.points_report", 1, "1.1"),
-    ("ops.review_summary", 1, "1.2"),
+/// Event type -> payload version, in the order the contract lists them.
+pub const EVENT_TYPES: &[(&str, i64)] = &[
+    ("claim.completed", 1),
+    ("claim.created", 1),
+    ("claim.canceled", 1),
+    ("claim.expired", 1),
+    ("claim.renewed", 1),
+    ("tool.released", 1),
+    ("forum.topic_published", 1),
+    ("request.opened", 1),
+    ("ops.error", 1),
+    ("ops.claim_review", 1),
+    ("ops.points_report", 1),
+    ("ops.review_summary", 1),
 ];
 
 /// GET /api/version.
 pub fn version_info() -> Value {
     let events: Map<String, Value> =
-        EVENT_TYPES.iter().map(|(name, v, _)| ((*name).to_owned(), json!([v]))).collect();
+        EVENT_TYPES.iter().map(|(name, v)| ((*name).to_owned(), json!([v]))).collect();
     let mut info = json!({
         "name": "Enc0re",
         "version": CORE_VERSION,
