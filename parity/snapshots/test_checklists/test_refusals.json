@@ -1,0 +1,443 @@
+{
+ "broken json": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      9
+     ],
+     "msg": "JSON decode error",
+     "type": "json_invalid"
+    }
+   ]
+  }
+ ],
+ "create bad visibility": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "visibility"
+     ],
+     "msg": "Input should be 'private' or 'group'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "create empty name": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  }
+ ],
+ "create long description": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "String should have at most 2000 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "create long name": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at most 120 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "create missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "create not object": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "create nul description": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "String should match pattern '^[^\\x00]*$'",
+     "type": "string_pattern_mismatch"
+    }
+   ]
+  }
+ ],
+ "create nul name": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should match pattern '^[^\\x00]*$'",
+     "type": "string_pattern_mismatch"
+    }
+   ]
+  }
+ ],
+ "create types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "delete item paths": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "path",
+      "item_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "detail huge": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be less than or equal to 9223372036854775807",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "detail missing": [
+  404,
+  {
+   "detail": "Checklist not found."
+  }
+ ],
+ "detail negative": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "detail text": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "detail zero": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "item paths": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "path",
+      "item_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "done"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "items empty text": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "text"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  }
+ ],
+ "items long note": [
+  422,
+  {
+   "detail": "Titles can have up to 300 characters and notes 1000."
+  }
+ ],
+ "items long title": [
+  422,
+  {
+   "detail": "Titles can have up to 300 characters and notes 1000."
+  }
+ ],
+ "items missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "text"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "items nul": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "text"
+     ],
+     "msg": "String should match pattern '^[^\\x00]*$'",
+     "type": "string_pattern_mismatch"
+    }
+   ]
+  }
+ ],
+ "items only headings": [
+  422,
+  {
+   "detail": "Enter at least one checklist item."
+  }
+ ],
+ "items over the limit": [
+  422,
+  {
+   "detail": "A checklist can hold up to 10000 items."
+  }
+ ],
+ "items to the limit": [
+  204,
+  null
+ ],
+ "patch missing description": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "patch path and body": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "share missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "unshare paths": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "user_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "visibility bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "visibility"
+     ],
+     "msg": "Input should be 'private' or 'group'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ]
+}

@@ -4,6 +4,7 @@ mod activity;
 mod auth;
 mod blocks;
 mod branding;
+mod checklists;
 mod group;
 mod catalog;
 mod claims;
@@ -62,6 +63,7 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(logs::router())
         .merge(suggestions::router())
         .merge(suggestion_removals::router())
+        .merge(checklists::router())
         .merge(members::router())
         .merge(group::router())
         .merge(branding::router())

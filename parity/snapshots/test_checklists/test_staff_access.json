@@ -1,0 +1,59 @@
+{
+ "manager admin list": [
+  404,
+  {
+   "detail": "Checklist not found."
+  }
+ ],
+ "manager deletes member list": [
+  204,
+  null
+ ],
+ "manager index": [
+  [
+   "Orphan",
+   null
+  ],
+  [
+   "Member list",
+   "ann"
+  ]
+ ],
+ "manager member list": [
+  200,
+  {
+   "can_edit": true,
+   "can_manage": true,
+   "description": "",
+   "id": "<id>",
+   "items": [],
+   "members": [],
+   "name": "Member list",
+   "owner": "ann",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "manager orphan": [
+  200,
+  {
+   "can_edit": true,
+   "can_manage": true,
+   "description": "",
+   "id": "<id>",
+   "items": [],
+   "members": [],
+   "name": "Orphan",
+   "owner": null,
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "member index": [],
+ "member sees private": [
+  404,
+  {
+   "detail": "Checklist not found."
+  }
+ ]
+}

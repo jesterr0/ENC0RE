@@ -8,6 +8,7 @@ mod auth;
 mod blocks;
 mod branding;
 mod catalog;
+mod checklists;
 mod claiming;
 mod config;
 mod contribution;
