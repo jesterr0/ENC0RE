@@ -257,6 +257,22 @@ def _normalize(value):
     return value
 
 
+def _type_mismatch(got, want, path="$"):
+    """The first place a number or boolean differs in type (`10` vs `10.0`,
+    `1` vs `true`), which `==` lets through; None when there is none."""
+    if isinstance(got, (bool, int, float)) and isinstance(want, (bool, int, float)):
+        return None if type(got) is type(want) else f"{path}: {got!r} vs {want!r}"
+    if isinstance(got, dict) and isinstance(want, dict):
+        for key in got.keys() & want.keys():
+            if found := _type_mismatch(got[key], want[key], f"{path}.{key}"):
+                return found
+    if isinstance(got, list) and isinstance(want, list):
+        for i, (g, w) in enumerate(zip(got, want)):
+            if found := _type_mismatch(g, w, f"{path}[{i}]"):
+                return found
+    return None
+
+
 @pytest.fixture
 def snapshot(request):
     """Record a response on the Python core; compare the Rust core's to it.
@@ -276,6 +292,7 @@ def snapshot(request):
         assert expected is not None, f"no snapshot {path}; run PARITY_SERVER=python first"
         assert label in expected, f"{label!r} not in {path}"
         assert value == expected[label], label
+        assert (mismatch := _type_mismatch(value, expected[label])) is None, f"{label}: {mismatch}"
 
     yield check
     if SERVER == "python" and recorded:
