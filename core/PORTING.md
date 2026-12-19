@@ -81,7 +81,7 @@ Each step ends with its endpoints passing the parity suite.
 3. Catalog: search, browse, genres, variants, qualifiers, catalog status and refresh. **Done** (63 parity tests). The variant profile module (`variants.rs`) is ported with its unit tests. The TMDB-Service projection copy itself runs in the worker (step 9).
 4. Variants and claims: claim, edit, renew, extend, cancel, delete, completion requests, history, title page. **Done** (94 parity tests). Expiry and reminders are written (`claiming::expire_due_claims`, `remind_expiring_claims`) and get their parity tests with the worker (step 9); completion comes with matching (step 5); editing the profile with the group settings (step 6).
 5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching done (`matching/requests.rs`; 5 parity tests in `test_request_matching.py`: the decision table, manager-set titles, layered values, fulfilment marks, `request.opened` announcements). Sources, releases, requests, source-jobs and review routes done (`test_sources_releases.py`, `test_requests_jobs.py`, `test_review.py`). **Done** apart from `POST /api/ingest/v1/logs` (step 7) and `enc0re reparse` (step 10). `GET /api/consumers` lists consumers recorded in the database; none is enabled, since the Rust core loads none in process.
-6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks. Labels (`labels.rs`), blocks, members, invites, reset links and avatars and group settings and the variant profile done (`test_labels_blocks.py`, `test_members.py`, `test_group.py`). Bodies whose 422s must list nested locations go through `web/pyval.rs` (pydantic-style checks; `profile_body.rs` for `ProfileDef`). Group tags differing only in case sort in set order in Python (random), so tests avoid them. Parity servers write uploads to `parity/.media-<core>`.
+6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks. **Done** (`test_labels_blocks.py`, `test_members.py`, `test_group.py`, `test_branding_theming.py`). Bodies whose 422s must list nested locations go through `web/pyval.rs` (pydantic-style checks; `profile_body.rs` for `ProfileDef`). `css.rs` ports the tinycss2 tokenizer and stylesheet parser, so refusals match word for word with line and column. Also `GET /api/branding/favicon` and `/media/css/{name}`. Parity servers write uploads to `parity/.media-<core>`. Known gaps: an SVG that is not valid XML is refused with roxmltree's wording, not expat's (same status and prefix); group tags differing only in case sort in set order in Python (random), so tests avoid them; time zones come from walking the system zoneinfo folders, as Python does without the tzdata package.
 7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops.
 8. Read API v1 (read and write).
 9. Worker: every job in `enc0re.worker.main`. `worker --task <key>` runs one task once (claim-expiry, release-matching, request-matching so far); the loop, heartbeat and the other tasks are still to do.
@@ -198,10 +198,10 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [ ] `PUT /api/inbox/{notice_id}/read`
 
 ### branding (4)
-- [ ] `GET /api/branding`
-- [ ] `PATCH /api/branding`
-- [ ] `PUT /api/branding/{kind}`
-- [ ] `DELETE /api/branding/{kind}`
+- [x] `GET /api/branding`
+- [x] `PATCH /api/branding`
+- [x] `PUT /api/branding/{kind}`
+- [x] `DELETE /api/branding/{kind}`
 
 ### sources (4)
 - [x] `GET /api/sources`
@@ -237,16 +237,16 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [x] `POST /api/deliveries/{delivery_id}/retry`
 
 ### theming (10)
-- [ ] `POST /api/theming/check-css`
-- [ ] `GET /api/theming`
-- [ ] `PATCH /api/theming`
-- [ ] `POST /api/theming/themes`
-- [ ] `PATCH /api/theming/themes/{theme_id}`
-- [ ] `DELETE /api/theming/themes/{theme_id}`
-- [ ] `POST /api/theming/assets`
-- [ ] `DELETE /api/theming/assets/{name}`
-- [ ] `GET /api/account/appearance`
-- [ ] `PATCH /api/account/appearance`
+- [x] `POST /api/theming/check-css`
+- [x] `GET /api/theming`
+- [x] `PATCH /api/theming`
+- [x] `POST /api/theming/themes`
+- [x] `PATCH /api/theming/themes/{theme_id}`
+- [x] `DELETE /api/theming/themes/{theme_id}`
+- [x] `POST /api/theming/assets`
+- [x] `DELETE /api/theming/assets/{name}`
+- [x] `GET /api/account/appearance`
+- [x] `PATCH /api/account/appearance`
 
 ### api tokens (5)
 - [x] `GET /api/account/tokens`

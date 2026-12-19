@@ -2,6 +2,7 @@
 
 mod auth;
 mod blocks;
+mod branding;
 mod group;
 mod catalog;
 mod claims;
@@ -16,12 +17,18 @@ mod requests;
 mod review;
 mod source_jobs;
 mod sources;
+mod theming;
 mod tokens;
 mod two_factor;
 
 use axum::Router;
 
 use super::AppState;
+
+/// The CSS files under /media/css/ (no CSRF; the session only for personal CSS).
+pub fn stylesheet_routes() -> Router<AppState> {
+    theming::media_router()
+}
 
 /// Routes under /api that use the session cookie (and CSRF on unsafe methods).
 pub fn cookie_api() -> Router<AppState> {
@@ -39,6 +46,8 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(blocks::router())
         .merge(members::router())
         .merge(group::router())
+        .merge(branding::router())
+        .merge(theming::router())
 }
 
 /// Bearer-token APIs (read API, ingest, source jobs): no cookie, no CSRF.

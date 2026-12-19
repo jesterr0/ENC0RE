@@ -60,6 +60,11 @@ pub fn app(state: AppState) -> Router {
     let mut router = Router::new()
         .nest("/api", cookie_api)
         .merge(routes::token_api())
+        // /media/css/... before /media/{name}; personal stylesheets need the session.
+        .merge(
+            routes::stylesheet_routes()
+                .layer(middleware::from_fn_with_state(state.clone(), session::load_session)),
+        )
         .merge(static_files::media_routes());
     if let Some(docs) = static_files::docs_routes(&state) {
         router = router.merge(

@@ -1,0 +1,197 @@
+{
+ "anon": [
+  401,
+  {
+   "detail": "Login required."
+  }
+ ],
+ "clear when off": [
+  200,
+  {
+   "color_scheme": null,
+   "css_url": null,
+   "custom_css": "",
+   "date_format": null,
+   "personal_css": false,
+   "seasonal_effects": false,
+   "theme_id": null,
+   "time_zone": "UTC"
+  }
+ ],
+ "css when off": [
+  409,
+  {
+   "detail": "Personal CSS is turned off here."
+  }
+ ],
+ "get": [
+  200,
+  {
+   "color_scheme": null,
+   "css_url": null,
+   "custom_css": "",
+   "date_format": null,
+   "personal_css": true,
+   "seasonal_effects": true,
+   "theme_id": null,
+   "time_zone": null
+  }
+ ],
+ "other css": [
+  404,
+  "private, no-store"
+ ],
+ "own css": [
+  200,
+  "private, no-store",
+  "a { color: red }"
+ ],
+ "own css off": [
+  404,
+  "private, no-store"
+ ],
+ "patch bad css": [
+  422,
+  {
+   "detail": "line 1, column 8: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "patch builtin": [
+  200,
+  {
+   "color_scheme": "light",
+   "css_url": "/media/css/user-<id>-2c7bc03c8b6671cf.css",
+   "custom_css": "a { color: red }",
+   "date_format": "dmy",
+   "personal_css": true,
+   "seasonal_effects": false,
+   "theme_id": "<theme_id>",
+   "time_zone": "Europe/London"
+  }
+ ],
+ "patch invalid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "theme_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "color_scheme"
+     ],
+     "msg": "Input should be 'dark' or 'light'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "custom_css"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "seasonal_effects"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "time_zone"
+     ],
+     "msg": "String should have at most 64 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "date_format"
+     ],
+     "msg": "Input should be 'ymd', 'dmy' or 'mdy'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "patch missing theme": [
+  404,
+  {
+   "detail": "No such theme."
+  }
+ ],
+ "patch negative theme": [
+  404,
+  {
+   "detail": "No such theme."
+  }
+ ],
+ "patch nulls": [
+  200,
+  {
+   "color_scheme": null,
+   "css_url": "/media/css/user-<id>-2c7bc03c8b6671cf.css",
+   "custom_css": "a { color: red }",
+   "date_format": null,
+   "personal_css": true,
+   "seasonal_effects": false,
+   "theme_id": null,
+   "time_zone": null
+  }
+ ],
+ "patch set": [
+  200,
+  {
+   "color_scheme": "light",
+   "css_url": "/media/css/user-<id>-2c7bc03c8b6671cf.css",
+   "custom_css": "a { color: red }",
+   "date_format": "dmy",
+   "personal_css": true,
+   "seasonal_effects": false,
+   "theme_id": "<theme_id>",
+   "time_zone": "Europe/London"
+  }
+ ],
+ "patch utc": [
+  200,
+  {
+   "color_scheme": null,
+   "css_url": "/media/css/user-<id>-2c7bc03c8b6671cf.css",
+   "custom_css": "a { color: red }",
+   "date_format": null,
+   "personal_css": true,
+   "seasonal_effects": false,
+   "theme_id": null,
+   "time_zone": "UTC"
+  }
+ ],
+ "patch zone": [
+  422,
+  {
+   "detail": "Unknown time zone."
+  }
+ ],
+ "personal off": [
+  200,
+  {
+   "color_scheme": null,
+   "css_url": null,
+   "custom_css": "a { color: red }",
+   "date_format": null,
+   "personal_css": false,
+   "seasonal_effects": false,
+   "theme_id": null,
+   "time_zone": "UTC"
+  }
+ ]
+}

@@ -14,7 +14,7 @@
    "root",
    "member.invited",
    "invite",
-   "#3",
+   "#<id>",
    {
     "days": 1,
     "role": "manager"
@@ -24,7 +24,7 @@
    "root",
    "member.invited",
    "invite",
-   "#4",
+   "#<id>",
    {
     "days": 30,
     "role": "member"
@@ -34,14 +34,14 @@
    "boss",
    "member.invite_revoked",
    "invite",
-   "#4",
+   "#<id>",
    {}
   ],
   [
    "root",
    "member.invite_revoked",
    "invite",
-   "#3",
+   "#<id>",
    {}
   ]
  ],

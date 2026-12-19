@@ -51,6 +51,7 @@ url = "2"
 uuid = { version = "1", features = ["v4"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+roxmltree = "0.21.3"
 
 
 [profile.release]

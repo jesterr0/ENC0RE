@@ -216,6 +216,31 @@ pub fn float(errors: &mut ValidationErrors, loc: &Loc, value: &Value, min: Optio
     Some(n)
 }
 
+/// `bool` in lax mode: 0/1 and the usual words ("yes", "off", ...).
+pub fn boolean(errors: &mut ValidationErrors, loc: &Loc, value: &Value) -> Option<bool> {
+    let parsing = |errors: &mut ValidationErrors| {
+        errors.push_at(loc.clone(), "bool_parsing", "Input should be a valid boolean, unable to interpret input");
+        None
+    };
+    match value {
+        Value::Bool(b) => Some(*b),
+        Value::Number(n) => match n.as_f64() {
+            Some(0.0) => Some(false),
+            Some(1.0) => Some(true),
+            _ => parsing(errors),
+        },
+        Value::String(s) => match s.to_lowercase().as_str() {
+            "0" | "off" | "f" | "false" | "n" | "no" => Some(false),
+            "1" | "on" | "t" | "true" | "y" | "yes" => Some(true),
+            _ => parsing(errors),
+        },
+        _ => {
+            errors.push_at(loc.clone(), "bool_type", "Input should be a valid boolean");
+            None
+        }
+    }
+}
+
 /// A model validator's refusal: `value_error` at the model's own location.
 pub fn value_error(errors: &mut ValidationErrors, loc: &Loc, message: impl std::fmt::Display) {
     errors.push_at(loc.clone(), "value_error", format!("Value error, {message}"));

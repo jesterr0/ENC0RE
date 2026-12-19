@@ -1,0 +1,157 @@
+{
+ "activity": [
+  [
+   "root",
+   "settings.asset_uploaded",
+   "asset",
+   "Logo picture",
+   {}
+  ],
+  [
+   "root",
+   "settings.asset_uploaded",
+   "asset",
+   "asset-d8fb97023a9cf03d.woff2",
+   {}
+  ],
+  [
+   "root",
+   "settings.asset_uploaded",
+   "asset",
+   "renamed",
+   {}
+  ],
+  [
+   "root",
+   "settings.asset_uploaded",
+   "asset",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   {}
+  ],
+  [
+   "root",
+   "settings.asset_deleted",
+   "asset",
+   "asset-d8fb97023a9cf03d.woff2",
+   {}
+  ]
+ ],
+ "assets": [
+  {
+   "bytes": 36,
+   "file": "asset-d8fb97023a9cf03d.woff2",
+   "label": "asset-d8fb97023a9cf03d.woff2",
+   "url": "/media/asset-d8fb97023a9cf03d.woff2"
+  },
+  {
+   "bytes": 72,
+   "file": "asset-8c6806d8d6093084.png",
+   "label": "renamed",
+   "url": "/media/asset-8c6806d8d6093084.png"
+  },
+  {
+   "bytes": 92,
+   "file": "asset-71c81cb88b28442b.svg",
+   "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "url": "/media/asset-71c81cb88b28442b.svg"
+  }
+ ],
+ "delete": [
+  204,
+  null
+ ],
+ "delete again": [
+  404,
+  {
+   "detail": "No such file."
+  }
+ ],
+ "file gone": true,
+ "full": [
+  422,
+  {
+   "detail": "At most 50 files; delete one first."
+  }
+ ],
+ "manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "upload bad svg": [
+  422,
+  {
+   "detail": "SVG <script> elements are not allowed."
+  }
+ ],
+ "upload empty": [
+  422,
+  {
+   "detail": "The upload is empty."
+  }
+ ],
+ "upload font": [
+  201,
+  {
+   "bytes": 36,
+   "file": "asset-d8fb97023a9cf03d.woff2",
+   "label": "asset-d8fb97023a9cf03d.woff2",
+   "url": "/media/asset-d8fb97023a9cf03d.woff2"
+  }
+ ],
+ "upload long label": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "label"
+     ],
+     "msg": "String should have at most 200 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "upload png": [
+  201,
+  {
+   "bytes": 72,
+   "file": "asset-8c6806d8d6093084.png",
+   "label": "Logo picture",
+   "url": "/media/asset-8c6806d8d6093084.png"
+  }
+ ],
+ "upload same again": [
+  201,
+  {
+   "bytes": 72,
+   "file": "asset-8c6806d8d6093084.png",
+   "label": "renamed",
+   "url": "/media/asset-8c6806d8d6093084.png"
+  }
+ ],
+ "upload svg": [
+  201,
+  {
+   "bytes": 92,
+   "file": "asset-71c81cb88b28442b.svg",
+   "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "url": "/media/asset-71c81cb88b28442b.svg"
+  }
+ ],
+ "upload too large": [
+  413,
+  {
+   "detail": "A file must be at most 1024 KB."
+  }
+ ],
+ "upload unknown": [
+  422,
+  {
+   "detail": "Use a WOFF2 or WOFF font, or a PNG, JPEG, WebP, GIF, ICO, or SVG image."
+  }
+ ]
+}

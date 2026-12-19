@@ -1,6 +1,9 @@
 """Members, invites, password-reset links and avatars (from
 backend/tests/test_members.py, test_invites.py and test_avatars.py)."""
 
+import json
+import re
+
 import pytest
 
 from conftest import MEDIA_DIR, answer, eventually, login, make_user
@@ -8,6 +11,14 @@ from test_labels_blocks import activity, as_user
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 GIF = b"GIF89a" + b"\x01" * 64
+
+
+@pytest.fixture
+def snapshot(snapshot):
+    """Invites without a note are labelled by ID, which differs between runs."""
+    def check(label, value):
+        snapshot(label, json.loads(re.sub(r'"#\d+"', '"#<id>"', json.dumps(value))))
+    return check
 
 
 @pytest.fixture

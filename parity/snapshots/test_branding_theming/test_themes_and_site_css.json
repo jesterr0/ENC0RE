@@ -1,0 +1,598 @@
+{
+ "activity": [
+  [
+   "root",
+   "settings.theme_created",
+   "theme",
+   "Night",
+   {}
+  ],
+  [
+   "root",
+   "settings.theme_created",
+   "theme",
+   "Plain",
+   {}
+  ],
+  [
+   "root",
+   "settings.theme_edited",
+   "theme",
+   "Midnight",
+   {
+    "changes": {
+     "name": [
+      "Night",
+      "Midnight"
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.theme_edited",
+   "theme",
+   "Midnight",
+   {
+    "changes": {
+     "palette": [
+      {
+       "dark": {
+        "bg": "#000"
+       },
+       "light": {}
+      },
+      {
+       "dark": {},
+       "light": {
+        "accent": "#fff"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.theme_edited",
+   "theme",
+   "Midnight",
+   {
+    "changes": {
+     "css": null
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.theming",
+   "site",
+   "",
+   {
+    "changes": {
+     "branding.default_theme": [
+      null,
+      1
+     ],
+     "branding.personal_css": [
+      true,
+      false
+     ],
+     "branding.seasonal": [
+      "off",
+      "snow"
+     ],
+     "branding.site_css": null
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.theming",
+   "site",
+   "",
+   {
+    "changes": {
+     "branding.site_css": null
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.theming",
+   "site",
+   "",
+   {
+    "changes": {
+     "branding.default_theme": [
+      1,
+      null
+     ],
+     "branding.personal_css": [
+      false,
+      true
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.theming",
+   "site",
+   "",
+   {
+    "changes": {
+     "branding.default_theme": [
+      null,
+      2
+     ],
+     "branding.site_css": null
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.theme_deleted",
+   "theme",
+   "Plain",
+   {}
+  ]
+ ],
+ "after": [
+  200,
+  {
+   "assets": [],
+   "default_theme_id": null,
+   "personal_css": true,
+   "seasonal": "snow",
+   "site_css": "a{}",
+   "themes": [
+    {
+     "css": "b { color: blue }",
+     "id": "<id>",
+     "name": "Midnight",
+     "palette": {
+      "dark": {},
+      "light": {
+       "accent": "#fff"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "bad name": [
+  404,
+  {
+   "detail": "Not Found"
+  }
+ ],
+ "create bad css": [
+  422,
+  {
+   "detail": "line 1, column 1: @import is not allowed."
+  }
+ ],
+ "create blank": [
+  422,
+  {
+   "detail": "A theme needs a name."
+  }
+ ],
+ "create clash": [
+  409,
+  {
+   "detail": "A theme named 'night' already exists."
+  }
+ ],
+ "create create": [
+  201,
+  {
+   "css": "a { color: red }",
+   "id": "<id>",
+   "name": "Night",
+   "palette": {
+    "dark": {
+     "bg": "#000"
+    },
+    "light": {}
+   }
+  }
+ ],
+ "create default": [
+  409,
+  {
+   "detail": "A theme named 'DEFAULT' already exists."
+  }
+ ],
+ "create invalid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "palette",
+      "light",
+      "bg"
+     ],
+     "msg": "String should match pattern '^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "css"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "create long name": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at most 64 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "create null palette": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "palette"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "create plain": [
+  201,
+  {
+   "css": "",
+   "id": "<id>",
+   "name": "Plain",
+   "palette": {
+    "dark": {},
+    "light": {}
+   }
+  }
+ ],
+ "css Midnight": [
+  200,
+  "text/css; charset=utf-8",
+  "public, max-age=31536000, immutable",
+  ":root {\n  --accent-light: #fff;\n  --button-light: var(--accent-light);\n  --button-text-light: var(--accent-text-light);\n}\n\nb { color: blue }"
+ ],
+ "delete": [
+  204,
+  null
+ ],
+ "delete again": [
+  404,
+  {
+   "detail": "No such theme."
+  }
+ ],
+ "edit bad css": [
+  422,
+  {
+   "detail": "line 1, column 8: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "edit clash": [
+  409,
+  {
+   "detail": "A theme named 'PLAIN' already exists."
+  }
+ ],
+ "edit css": [
+  200,
+  {
+   "css": "b { color: blue }",
+   "id": "<id>",
+   "name": "Midnight",
+   "palette": {
+    "dark": {},
+    "light": {
+     "accent": "#fff"
+    }
+   }
+  }
+ ],
+ "edit invalid missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  }
+ ],
+ "edit missing": [
+  404,
+  {
+   "detail": "No such theme."
+  }
+ ],
+ "edit nulls": [
+  200,
+  {
+   "css": "b { color: blue }",
+   "id": "<id>",
+   "name": "Midnight",
+   "palette": {
+    "dark": {},
+    "light": {
+     "accent": "#fff"
+    }
+   }
+  }
+ ],
+ "edit palette": [
+  200,
+  {
+   "css": "a { color: red }",
+   "id": "<id>",
+   "name": "Midnight",
+   "palette": {
+    "dark": {},
+    "light": {
+     "accent": "#fff"
+    }
+   }
+  }
+ ],
+ "edit rename": [
+  200,
+  {
+   "css": "a { color: red }",
+   "id": "<id>",
+   "name": "Midnight",
+   "palette": {
+    "dark": {
+     "bg": "#000"
+    },
+    "light": {}
+   }
+  }
+ ],
+ "edit same": [
+  200,
+  {
+   "css": "b { color: blue }",
+   "id": "<id>",
+   "name": "Midnight",
+   "palette": {
+    "dark": {},
+    "light": {
+     "accent": "#fff"
+    }
+   }
+  }
+ ],
+ "empty": [
+  200,
+  {
+   "assets": [],
+   "default_theme_id": null,
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css": "",
+   "themes": []
+  }
+ ],
+ "manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "public themes": [
+  [
+   {
+    "css_url": null,
+    "id": null,
+    "name": "Default"
+   },
+   {
+    "css_url": "/media/css/theme-<id>-3bd3a48cbbb0e73c.css",
+    "id": "<id>",
+    "name": "Midnight"
+   },
+   {
+    "css_url": null,
+    "id": "<id>",
+    "name": "Plain"
+   }
+  ],
+  2,
+  "/media/css/site-default-5f546eb4606b5c2b.css"
+ ],
+ "site css": [
+  200,
+  "public, max-age=31536000, immutable",
+  "a{}"
+ ],
+ "stale": [
+  404,
+  {
+   "detail": "Not Found"
+  }
+ ],
+ "theming bad css": [
+  422,
+  {
+   "detail": "line 1, column 1: @import is not allowed."
+  }
+ ],
+ "theming builtin": [
+  200,
+  {
+   "assets": [],
+   "default_theme_id": null,
+   "personal_css": true,
+   "seasonal": "snow",
+   "site_css": "",
+   "themes": [
+    {
+     "css": "b { color: blue }",
+     "id": "<id>",
+     "name": "Midnight",
+     "palette": {
+      "dark": {},
+      "light": {
+       "accent": "#fff"
+      }
+     }
+    },
+    {
+     "css": "",
+     "id": "<id>",
+     "name": "Plain",
+     "palette": {
+      "dark": {},
+      "light": {}
+     }
+    }
+   ]
+  }
+ ],
+ "theming invalid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "site_css"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "personal_css"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "default_theme_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "seasonal"
+     ],
+     "msg": "Input should be 'off', 'snow' or 'auto'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "theming missing theme": [
+  404,
+  {
+   "detail": "No such theme."
+  }
+ ],
+ "theming nulls": [
+  200,
+  {
+   "assets": [],
+   "default_theme_id": "<default_theme_id>",
+   "personal_css": false,
+   "seasonal": "snow",
+   "site_css": "",
+   "themes": [
+    {
+     "css": "b { color: blue }",
+     "id": "<id>",
+     "name": "Midnight",
+     "palette": {
+      "dark": {},
+      "light": {
+       "accent": "#fff"
+      }
+     }
+    },
+    {
+     "css": "",
+     "id": "<id>",
+     "name": "Plain",
+     "palette": {
+      "dark": {},
+      "light": {}
+     }
+    }
+   ]
+  }
+ ],
+ "theming set": [
+  200,
+  {
+   "assets": [],
+   "default_theme_id": "<default_theme_id>",
+   "personal_css": false,
+   "seasonal": "snow",
+   "site_css": "a { color: red }",
+   "themes": [
+    {
+     "css": "b { color: blue }",
+     "id": "<id>",
+     "name": "Midnight",
+     "palette": {
+      "dark": {},
+      "light": {
+       "accent": "#fff"
+      }
+     }
+    },
+    {
+     "css": "",
+     "id": "<id>",
+     "name": "Plain",
+     "palette": {
+      "dark": {},
+      "light": {}
+     }
+    }
+   ]
+  }
+ ]
+}

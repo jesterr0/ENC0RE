@@ -1,0 +1,424 @@
+{
+ "0 ''": [
+  204,
+  null
+ ],
+ "1 '   '": [
+  204,
+  null
+ ],
+ "10 '@IMPORT url(x.css);'": [
+  422,
+  {
+   "detail": "line 1, column 1: @import is not allowed."
+  }
+ ],
+ "11 '@namespace svg url(http://www.w3.org/2000/svg);'": [
+  422,
+  {
+   "detail": "line 1, column 1: @namespace is not allowed."
+  }
+ ],
+ "12 'a { @import x }'": [
+  422,
+  {
+   "detail": "line 1, column 5: @import is not allowed."
+  }
+ ],
+ "13 '@media (min-width: 1px) { a { color: red } }'": [
+  204,
+  null
+ ],
+ "14 '@media screen'": [
+  204,
+  null
+ ],
+ "15 '@font-face { src: url(/media/asset-0123456789abcdef.woff2) }'": [
+  204,
+  null
+ ],
+ "16 'a { background: url(/media/asset-0123456789abcdef.png) }'": [
+  204,
+  null
+ ],
+ "17 \"a { background: url('/media/asset-0123456789abcdef.png') }\"": [
+  204,
+  null
+ ],
+ "18 'a { background: url( \"/media/asset-0123456789abcdef.png\" ) }'": [
+  204,
+  null
+ ],
+ "19 'a { background: url(#f) }'": [
+  204,
+  null
+ ],
+ "2 'a { color: red }'": [
+  204,
+  null
+ ],
+ "20 \"a { filter: url('#f') }\"": [
+  204,
+  null
+ ],
+ "21 'a { background: url(data:image/png;base64,AAAA) }'": [
+  204,
+  null
+ ],
+ "22 'a { background: url(DATA:x) }'": [
+  204,
+  null
+ ],
+ "23 'a { background: url(http://evil/x) }'": [
+  422,
+  {
+   "detail": "line 1, column 17: url('http://evil/x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "24 \"a { background: url('//evil/x') }\"": [
+  422,
+  {
+   "detail": "line 1, column 17: url('//evil/x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "25 'a {}\\n  b { background: url(https://x/y) }'": [
+  422,
+  {
+   "detail": "line 2, column 19: url('https://x/y') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "26 'a { b: \\\\75 rl(http://x) }'": [
+  422,
+  {
+   "detail": "line 1, column 8: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "27 'a { b: u\\\\72l(http://x) }'": [
+  422,
+  {
+   "detail": "line 1, column 8: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "28 'a { b: url(http://x }'": [
+  422,
+  {
+   "detail": "line 1, column 8: bad URL token"
+  }
+ ],
+ "29 'a { b: url(a b) }'": [
+  422,
+  {
+   "detail": "line 1, column 8: bad URL token"
+  }
+ ],
+ "3 'a{}b{}'": [
+  204,
+  null
+ ],
+ "30 'a { b: url(a\"b) }'": [
+  422,
+  {
+   "detail": "line 1, column 8: bad URL token"
+  }
+ ],
+ "31 'a { b: url( ) }'": [
+  422,
+  {
+   "detail": "line 1, column 8: url('') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "32 'a { b: url('": [
+  422,
+  {
+   "detail": "line 1, column 8: url('') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "33 'a { b: src(x) }'": [
+  422,
+  {
+   "detail": "line 1, column 8: src() needs an address."
+  }
+ ],
+ "34 'a { b: src() }'": [
+  422,
+  {
+   "detail": "line 1, column 8: src() needs an address."
+  }
+ ],
+ "35 \"a { b: src('http://x') }\"": [
+  422,
+  {
+   "detail": "line 1, column 8: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "36 \"a { b: src('/media/asset-0123456789abcdef.png') format('woff2') }\"": [
+  204,
+  null
+ ],
+ "37 \"a { b: image-set('x.png' 1x) }\"": [
+  422,
+  {
+   "detail": "line 1, column 18: url('x.png') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "38 'a { b: image-set(\\'/media/asset-0123456789abcdef.png\\' 1x, \"/media/asset-0123456789abcdef.png\" 2x) }'": [
+  204,
+  null
+ ],
+ "39 'a { b: -webkit-image-set(url(x) 1x) }'": [
+  422,
+  {
+   "detail": "line 1, column 26: url('x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "4 'a { color: red'": [
+  204,
+  null
+ ],
+ "40 \"a { b: cross-fade('a', 'b') }\"": [
+  422,
+  {
+   "detail": "line 1, column 19: url('a') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "41 \"a { b: image('http://x') }\"": [
+  422,
+  {
+   "detail": "line 1, column 14: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "42 'a { b: calc(url(http://x)) }'": [
+  422,
+  {
+   "detail": "line 1, column 13: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "43 'a { b: var(--x, url(http://y)) }'": [
+  422,
+  {
+   "detail": "line 1, column 17: url('http://y') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "44 \"a { b: 'x\\n' }\"": [
+  422,
+  {
+   "detail": "line 1, column 8: Bad string token"
+  }
+ ],
+ "45 \"a { b: 'x\"": [
+  422,
+  {
+   "detail": "line 1, column 8: EOF in string"
+  }
+ ],
+ "46 'a { b: \"x\\\\\\ny\" }'": [
+  204,
+  null
+ ],
+ "47 '/* url(http://x) */ a {}'": [
+  204,
+  null
+ ],
+ "48 'a { /* @import */ }'": [
+  204,
+  null
+ ],
+ "49 'a /* unclosed'": [
+  422,
+  {
+   "detail": "line 1, column 2: EOF reached before {} block for a qualified rule."
+  }
+ ],
+ "5 'a'": [
+  422,
+  {
+   "detail": "line 1, column 1: EOF reached before {} block for a qualified rule."
+  }
+ ],
+ "50 '<!-- a {} -->'": [
+  204,
+  null
+ ],
+ "51 \"a { content: '\\\\'' }\"": [
+  204,
+  null
+ ],
+ "52 \"a { b: url(\\\\'x) }\"": [
+  422,
+  {
+   "detail": "line 1, column 8: url(\"'x\") is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "53 'a { --x: { url(http://x) } }'": [
+  422,
+  {
+   "detail": "line 1, column 12: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "54 \"a[href^='http'] { color: red }\"": [
+  204,
+  null
+ ],
+ "55 'a { b: U+0025-00FF; c: u+4?? }'": [
+  204,
+  null
+ ],
+ "56 'a { b: 1e3px 50% .5em -1 +2 }'": [
+  204,
+  null
+ ],
+ "57 '#id.class > a ~ b | c || d { }'": [
+  204,
+  null
+ ],
+ "58 'a { b: #fff }'": [
+  204,
+  null
+ ],
+ "59 '\\ufeffa { }'": [
+  204,
+  null
+ ],
+ "6 'a ) {}'": [
+  422,
+  {
+   "detail": "line 1, column 3: Unmatched )"
+  }
+ ],
+ "60 'a\\r\\n{\\r\\nb: url(http://x)\\r\\n}'": [
+  422,
+  {
+   "detail": "line 3, column 4: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "61 'a\\x0c{ b: url(http://x) }'": [
+  422,
+  {
+   "detail": "line 2, column 6: url('http://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "62 'é { b: url(ftp://x) }'": [
+  422,
+  {
+   "detail": "line 1, column 8: url('ftp://x') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "63 'a { b: url(  /media/logo-0123456789abcdef.svg  ) }'": [
+  204,
+  null
+ ],
+ "64 'a { b: url(/media/avatar-0123456789abcdef.png) }'": [
+  422,
+  {
+   "detail": "line 1, column 8: url('/media/avatar-0123456789abcdef.png') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "65 'a { b: url(/media/asset-0123456789ABCDEF.png) }'": [
+  422,
+  {
+   "detail": "line 1, column 8: url('/media/asset-0123456789ABCDEF.png') is not allowed. Upload the file under Settings → Themes and CSS → Files for CSS and use its /media/ address."
+  }
+ ],
+ "66 '@import'": [
+  422,
+  {
+   "detail": "line 1, column 1: @import is not allowed."
+  }
+ ],
+ "67 '@'": [
+  422,
+  {
+   "detail": "line 1, column 1: EOF reached before {} block for a qualified rule."
+  }
+ ],
+ "68 'a { @ }'": [
+  204,
+  null
+ ],
+ "69 'a { b: @import }'": [
+  422,
+  {
+   "detail": "line 1, column 8: @import is not allowed."
+  }
+ ],
+ "7 '}'": [
+  422,
+  {
+   "detail": "line 1, column 1: EOF reached before {} block for a qualified rule."
+  }
+ ],
+ "70 \"@charset 'utf-8'; a {}\"": [
+  204,
+  null
+ ],
+ "71 'a;b{}'": [
+  204,
+  null
+ ],
+ "72 'a { } ;'": [
+  422,
+  {
+   "detail": "line 1, column 7: EOF reached before {} block for a qualified rule."
+  }
+ ],
+ "8 'a { b: ] }'": [
+  422,
+  {
+   "detail": "line 1, column 8: Unmatched ]"
+  }
+ ],
+ "9 \"@import 'x.css';\"": [
+  422,
+  {
+   "detail": "line 1, column 1: @import is not allowed."
+  }
+ ],
+ "anon": [
+  401,
+  {
+   "detail": "Login required."
+  }
+ ],
+ "missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "css"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "not a string": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "css"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "nul": [
+  422,
+  {
+   "detail": "CSS may not contain NUL characters."
+  }
+ ],
+ "too large": [
+  422,
+  {
+   "detail": "CSS must be at most 100 KB."
+  }
+ ]
+}
