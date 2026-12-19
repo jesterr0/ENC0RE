@@ -14,6 +14,7 @@ ENC0RE_TEST_ADMIN_URL is a superuser libpq URL (default: local postgres/postgres
 from __future__ import annotations
 
 import itertools
+import json
 import os
 import socket
 import subprocess
@@ -217,3 +218,46 @@ def login(client: httpx.Client, username: str, password: str = PASSWORD) -> dict
     body = r.json()
     client.headers["X-CSRF-Token"] = body["csrf_token"]
     return body
+
+
+SNAPSHOTS = Path(__file__).resolve().parent.parent / "snapshots"
+
+
+def _normalize(value):
+    """Ids and timestamps differ between runs; keep only whether they are set."""
+    if isinstance(value, dict):
+        out = {}
+        for k, v in value.items():
+            if v is not None and (k == "id" or k.endswith("_id") and k != "tmdb_id" or k.endswith("_at")):
+                out[k] = f"<{k}>"
+            else:
+                out[k] = _normalize(v)
+        return out
+    if isinstance(value, list):
+        return [_normalize(v) for v in value]
+    return value
+
+
+@pytest.fixture
+def snapshot(request):
+    """Record a response on the Python core; compare the Rust core's to it.
+
+    `snapshot(label, value)`. Snapshots live in parity/snapshots/ and are
+    committed, so a Rust run needs no Python run first."""
+    path = SNAPSHOTS / request.module.__name__ / f"{request.node.name}.json"
+    recorded: dict = {}
+    expected = json.loads(path.read_text()) if path.exists() else None
+
+    def check(label: str, value) -> None:
+        value = _normalize(value)
+        if SERVER == "python":
+            recorded[label] = value
+            return
+        assert expected is not None, f"no snapshot {path}; run PARITY_SERVER=python first"
+        assert label in expected, f"{label!r} not in {path}"
+        assert value == expected[label], label
+
+    yield check
+    if SERVER == "python" and recorded:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(recorded, indent=1, ensure_ascii=False, sort_keys=True) + "\n")

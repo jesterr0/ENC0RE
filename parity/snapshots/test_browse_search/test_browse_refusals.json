@@ -1,0 +1,66 @@
+{
+ "bad availability": [
+  [
+   "literal_error",
+   [
+    "query",
+    "availability"
+   ]
+  ]
+ ],
+ "bad group": [
+  [
+   "literal_error",
+   [
+    "query",
+    "group"
+   ]
+  ]
+ ],
+ "bad media type": [
+  [
+   "literal_error",
+   [
+    "query",
+    "media_type"
+   ]
+  ]
+ ],
+ "missing variant": [
+  [
+   "missing",
+   [
+    "query",
+    "variant"
+   ]
+  ]
+ ],
+ "page size": [
+  [
+   "less_than_equal",
+   [
+    "query",
+    "page_size"
+   ]
+  ]
+ ],
+ "page zero": [
+  [
+   "greater_than_equal",
+   [
+    "query",
+    "page"
+   ]
+  ]
+ ],
+ "unknown variant": "Unknown variant.",
+ "year": [
+  [
+   "greater_than_equal",
+   [
+    "query",
+    "year_from"
+   ]
+  ]
+ ]
+}

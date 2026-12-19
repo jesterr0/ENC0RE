@@ -1,0 +1,127 @@
+{
+ "with releases": [
+  {
+   "active_claims": 1,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "2011-09-20",
+   "release_list": [
+    {
+     "id": "<id>",
+     "name": "New.Girl.S01-0",
+     "season_number": 1,
+     "seen_on": [
+      {
+       "source": "trk",
+       "source_label": "Tracker",
+       "url": "https://t/0",
+       "withdrawn": false
+      }
+     ],
+     "variant_label": "2160p"
+    },
+    {
+     "id": "<id>",
+     "name": "New.Girl.S02-2",
+     "season_number": 2,
+     "seen_on": [
+      {
+       "source": "trk",
+       "source_label": "Tracker",
+       "url": "https://t/2",
+       "withdrawn": false
+      }
+     ],
+     "variant_label": "res=720p"
+    },
+    {
+     "id": "<id>",
+     "name": "New.Girl.S01-3",
+     "season_number": 1,
+     "seen_on": [
+      {
+       "source": "trk",
+       "source_label": "Tracker",
+       "url": "https://t/3",
+       "withdrawn": false
+      }
+     ],
+     "variant_label": "1080p"
+    }
+   ],
+   "releases": 3,
+   "season_count": 2,
+   "title": "New Girl",
+   "tmdb_id": 1420
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "1969-04-07",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "New Girl",
+   "tmdb_id": 9001
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2015-09-01",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "New Girls 24 Hours",
+   "tmdb_id": 9002
+  }
+ ],
+ "without": [
+  {
+   "active_claims": 0,
+   "blocked": true,
+   "media_type": "movie",
+   "original_title": "Dune",
+   "poster_path": null,
+   "release_date": "2021-09-15",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Dune",
+   "tmdb_id": 438631
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2024-02-27",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Dune: Part Two",
+   "tmdb_id": 693134
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Dune",
+   "poster_path": null,
+   "release_date": "1984-12-14",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Dune",
+   "tmdb_id": 841
+  }
+ ]
+}

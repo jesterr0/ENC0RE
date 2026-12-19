@@ -55,6 +55,7 @@ PARITY_SERVER=rust uv run pytest
 - Each client sends its own `X-Forwarded-For` address (127.0.0.1 is a trusted proxy), so per-address login limits don't carry over either.
 - Setup the API can't do yet is plain SQL. Members get `PASSWORD_HASH`, a real argon2-cffi hash both cores verify.
 - The Python core commits after it has sent the response. Database checks right after a request use `eventually(...)`.
+- Responses too large to assert field by field (browse pages, search results) go through the `snapshot` fixture: a Python run records them in `parity/snapshots/`, a Rust run compares against them. Ids and `*_at` timestamps are reduced to whether they are set. Snapshots are committed; re-record them with a Python run when a test changes.
 - Port tests from `backend/tests/` area by area. Logic-only tests (parser, matching, variants, contribution rules) become Rust unit tests next to the code, with the same cases.
 
 ## Moving an install
@@ -75,7 +76,7 @@ Each step ends with its endpoints passing the parity suite.
 
 1. Foundation: config, database, migrations, errors, settings, security headers, sessions, CSRF, permissions, static files, health/version. **Done.**
 2. Auth: setup, login (with two-factor), logout, session, password reset links, invites, two-factor, API tokens. **Done** (49 parity tests pass on both cores). Issuing invites and reset links lives in the members routes (step 6).
-3. Catalog: TMDB-Service projection refresh, search, browse, title view.
+3. Catalog: search, browse, genres, variants, qualifiers, catalog status and refresh. **Done** (63 parity tests). The variant profile module (`variants.rs`) is ported with its unit tests. The TMDB-Service projection copy itself runs in the worker (step 9).
 4. Variants and claims: profiles, claim, renew, cancel, complete, expire, history.
 5. Ingest and matching: parser, sightings, review queue, requests.
 6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks.
@@ -120,14 +121,14 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [x] `POST /api/password-reset/{token}`
 
 ### catalog (8)
-- [ ] `GET /api/browse`
-- [ ] `GET /api/search`
-- [ ] `GET /api/genres`
-- [ ] `GET /api/variants`
-- [ ] `GET /api/qualifiers`
-- [ ] `POST /api/qualifiers/{qualifier_key}/values`
-- [ ] `GET /api/catalog/status`
-- [ ] `POST /api/catalog/refresh`
+- [x] `GET /api/browse`
+- [x] `GET /api/search`
+- [x] `GET /api/genres`
+- [x] `GET /api/variants`
+- [x] `GET /api/qualifiers`
+- [x] `POST /api/qualifiers/{qualifier_key}/values`
+- [x] `GET /api/catalog/status`
+- [x] `POST /api/catalog/refresh`
 
 ### checklists (12)
 - [ ] `GET /api/lists`

@@ -79,6 +79,45 @@ where
     }
 }
 
+/// Query parameters. A missing or malformed one answers 422, as FastAPI does.
+pub struct QueryParams<T>(pub T);
+
+impl<T, S> FromRequestParts<S> for QueryParams<T>
+where
+    T: DeserializeOwned,
+    S: Send + Sync,
+{
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, ApiError> {
+        match axum::extract::Query::<T>::from_request_parts(parts, state).await {
+            Ok(axum::extract::Query(value)) => Ok(QueryParams(value)),
+            Err(rejection) => {
+                let text = rejection.body_text();
+                let mut errors = ValidationErrors::default();
+                if let Some(field) = between(&text, "missing field `", "`") {
+                    errors.push(&["query", field], "missing", "Field required");
+                } else {
+                    let message = text.rsplit_once(": ").map_or(text.as_str(), |(_, m)| m);
+                    errors.push(&["query"], "value_error", message);
+                }
+                Err(errors.into_error())
+            }
+        }
+    }
+}
+
+/// Range check for a query value, as FastAPI's `Query(ge=, le=)` reports it.
+pub fn check_range(errors: &mut ValidationErrors, name: &str, value: Option<i64>, min: i64, max: i64) {
+    if let Some(v) = value {
+        if v < min {
+            errors.push(&["query", name], "greater_than_equal", format!("Input should be greater than or equal to {min}"));
+        } else if v > max {
+            errors.push(&["query", name], "less_than_equal", format!("Input should be less than or equal to {max}"));
+        }
+    }
+}
+
 /// The client's address, corrected for a trusted proxy (`ENC0RE_FORWARDED_ALLOW_IPS`).
 pub struct ClientAddr(pub String);
 

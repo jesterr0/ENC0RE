@@ -5,11 +5,15 @@
 
 mod activity;
 mod auth;
+mod catalog;
 mod config;
 mod db;
 mod error;
 mod models;
+mod releases;
 mod settings;
+mod sql;
+mod variants;
 mod version;
 mod web;
 
