@@ -1,0 +1,20 @@
+{
+ "tracker": [
+  409,
+  {
+   "detail": {
+    "code": "not_in_review",
+    "message": "Only a sighting in review can be resolved."
+   }
+  }
+ ],
+ "watch": [
+  409,
+  {
+   "detail": {
+    "code": "observe_source",
+    "message": "Its source only observes; its sightings never complete claims."
+   }
+  }
+ ]
+}

@@ -13,7 +13,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value, json};
 use sqlx::{FromRow, PgConnection};
 
-use crate::activity::{self, Target};
+use crate::activity::{self, claim_details, claim_target};
 use crate::blocks::{self, TitleBlock};
 use crate::catalog::browse::{SeasonRow, series_seasons};
 use crate::claiming::{
@@ -343,26 +343,6 @@ pub async fn claims_out(db: &mut PgConnection, claims: &[Claim], viewer: Option<
 
 async fn claim_out(db: &mut PgConnection, claim: &Claim, viewer: &User) -> sqlx::Result<ClaimOut> {
     Ok(claims_out(db, std::slice::from_ref(claim), Some(viewer)).await?.remove(0))
-}
-
-fn claim_target(claim: &Claim) -> Target {
-    Target::new(
-        "claim",
-        Some(claim.id),
-        activity::work_label(Some(&claim.title_snapshot), &claim.media_type, claim.tmdb_id, claim.season_number),
-    )
-}
-
-/// Whose claim and which variant, for an activity entry's details.
-async fn claim_details(db: &mut PgConnection, claim: &Claim) -> sqlx::Result<Map<String, Value>> {
-    let owner: Option<String> = sqlx::query_scalar("SELECT username FROM app_user WHERE id = $1")
-        .bind(claim.member_id)
-        .fetch_optional(db)
-        .await?;
-    let mut details = Map::new();
-    details.insert("owner".into(), json!(owner));
-    details.insert("variant".into(), json!(claim.variant_key));
-    Ok(details)
 }
 
 // ---------------------------------------------------------------- handlers

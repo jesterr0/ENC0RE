@@ -7,9 +7,10 @@
 //! name. Long text is recorded as `{field: null}` (decision 4); secrets never
 //! go into details.
 
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 use sqlx::PgConnection;
 
+use crate::claiming::Claim;
 use crate::models::User;
 
 pub const PAGE_SIZE: i64 = 50;
@@ -224,6 +225,27 @@ pub fn work_label(title: Option<&str>, media_type: &str, tmdb_id: i64, season: O
         None => name,
         Some(season) => format!("{name} season {season}"),
     }
+}
+
+/// A claim as an entry's target: its work's name.
+pub fn claim_target(claim: &Claim) -> Target {
+    Target::new(
+        "claim",
+        Some(claim.id),
+        work_label(Some(&claim.title_snapshot), &claim.media_type, claim.tmdb_id, claim.season_number),
+    )
+}
+
+/// Whose claim and which variant, for an activity entry's details.
+pub async fn claim_details(db: &mut PgConnection, claim: &Claim) -> sqlx::Result<Map<String, Value>> {
+    let owner: Option<String> = sqlx::query_scalar("SELECT username FROM app_user WHERE id = $1")
+        .bind(claim.member_id)
+        .fetch_optional(db)
+        .await?;
+    let mut details = Map::new();
+    details.insert("owner".into(), json!(owner));
+    details.insert("variant".into(), json!(claim.variant_key));
+    Ok(details)
 }
 
 #[cfg(test)]

@@ -312,8 +312,9 @@ def run_task(key: str) -> None:
 
 def answer(r: httpx.Response) -> list:
     """[status, body] for a snapshot. FastAPI's 422 entries also carry `ctx`
-    and `input`; browser routes compare only type, loc and msg."""
-    body = r.json()
+    and `input`; browser routes compare only type, loc and msg. An empty body
+    (204) is None."""
+    body = r.json() if r.content else None
     if r.status_code == 422 and isinstance(body, dict) and isinstance(body.get("detail"), list):
         body = {**body, "detail": [
             {k: v for k, v in e.items() if k in ("type", "loc", "msg")} if isinstance(e, dict) else e

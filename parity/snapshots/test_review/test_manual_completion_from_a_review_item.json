@@ -1,0 +1,175 @@
+{
+ "again": [
+  409,
+  {
+   "detail": {
+    "code": "not_active",
+    "message": "This claim is no longer active."
+   }
+  }
+ ],
+ "blank": [
+  422,
+  {
+   "detail": {
+    "code": "reason_required",
+    "message": "Give a reason for completing the claim."
+   }
+  }
+ ],
+ "completed": [
+  200,
+  {
+   "id": "<id>",
+   "state": "completed"
+  }
+ ],
+ "dismiss": [
+  409,
+  {
+   "detail": {
+    "code": "completed",
+    "message": "This sighting completed a claim."
+   }
+  }
+ ],
+ "effects": {
+  "activity": [
+   [
+    "boss",
+    "claim.completed",
+    "claim",
+    "Show season 1",
+    {
+     "owner": "ann",
+     "reason": "Checked the upload log",
+     "sighting": "Show.S01.2160p.WEB-DL-GRP",
+     "variant": "res=2160p"
+    }
+   ]
+  ],
+  "claims": [
+   [
+    "completed",
+    "manual",
+    "Checked the upload log",
+    true,
+    true,
+    false
+   ]
+  ],
+  "events": [
+   [
+    "completed",
+    "Checked the upload log"
+   ]
+  ],
+  "inbox": [
+   [
+    "claims.completed",
+    "Claim completed",
+    "boss marked your claim on Show · Season 1 · 2160p complete. Reason: Checked the upload log"
+   ]
+  ],
+  "outbox": [
+   [
+    "claim.completed",
+    {
+     "actor": "boss",
+     "episode_count": null,
+     "mode": "manual",
+     "reason": "Checked the upload log"
+    }
+   ]
+  ],
+  "sightings": [
+   [
+    "1",
+    "matched",
+    "completed",
+    "Completed by boss: Checked the upload log",
+    null,
+    false,
+    true
+   ]
+  ]
+ },
+ "long": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "String should have at most 500 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "no claim": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such claim."
+   }
+  }
+ ],
+ "no sighting": [
+  404,
+  {
+   "detail": "No such sighting."
+  }
+ ],
+ "null": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "rematch": [
+  409,
+  {
+   "detail": {
+    "code": "completed",
+    "message": "This sighting completed a claim."
+   }
+  }
+ ],
+ "stale": [
+  409,
+  {
+   "detail": {
+    "code": "sighting_changed",
+    "message": "The sighting changed. Reload it and review again."
+   }
+  }
+ ]
+}

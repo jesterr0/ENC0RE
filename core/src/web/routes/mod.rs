@@ -8,6 +8,7 @@ pub mod me;
 mod meta;
 mod releases;
 mod requests;
+mod review;
 mod source_jobs;
 mod sources;
 mod tokens;
@@ -28,6 +29,7 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(releases::router())
         .merge(requests::router())
         .merge(source_jobs::router())
+        .merge(review::router())
 }
 
 /// Bearer-token APIs (read API, ingest, source jobs): no cookie, no CSRF.

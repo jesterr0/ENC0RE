@@ -1,0 +1,176 @@
+{
+ "again": [
+  409,
+  {
+   "detail": {
+    "code": "completed",
+    "message": "This sighting completed a claim."
+   }
+  }
+ ],
+ "confirmed": [
+  200,
+  {
+   "attempts": 0,
+   "claim": {
+    "id": "<id>",
+    "member": "ann",
+    "season_number": 1,
+    "state": "completed",
+    "title": "Show",
+    "variant_key": "res=2160p"
+   },
+   "confirmed_at": "<confirmed_at>",
+   "confirmed_by": "boss",
+   "detail": null,
+   "evidence": {},
+   "external_ids": {
+    "tmdb": {
+     "id": "<id>",
+     "media_type": "tv"
+    }
+   },
+   "id": "<id>",
+   "ingested_at": "<ingested_at>",
+   "last_error": null,
+   "message": "Completed the active claim.",
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "published_at": "<published_at>",
+   "raw_name": "Show.S01.2160p.WEB-DL-GRP",
+   "reason": "completed",
+   "release_id": "<release_id>",
+   "release_name": "Show.S01.2160p.WEB-DL-GRP",
+   "resolved": null,
+   "resolved_by": null,
+   "source": "mirror",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Mirror",
+   "source_mode": "review",
+   "status": "matched",
+   "updated_at": "<updated_at>",
+   "url": null,
+   "withdrawn_at": null
+  }
+ ],
+ "dismiss completed": [
+  409,
+  {
+   "detail": {
+    "code": "completed",
+    "message": "This sighting completed a claim."
+   }
+  }
+ ],
+ "effects": {
+  "activity": [
+   [
+    "boss",
+    "sighting.confirmed",
+    "sighting",
+    "Show.S01.2160p.WEB-DL-GRP",
+    {}
+   ]
+  ],
+  "claims": [
+   [
+    "completed",
+    "automatic",
+    "Matched Show.S01.2160p.WEB-DL-GRP from Mirror, confirmed by boss.",
+    true,
+    true,
+    false
+   ]
+  ],
+  "events": [
+   [
+    "completed",
+    "Matched Show.S01.2160p.WEB-DL-GRP from Mirror, confirmed by boss."
+   ]
+  ],
+  "inbox": [],
+  "outbox": [
+   [
+    "claim.completed",
+    {
+     "actor": null,
+     "episode_count": null,
+     "mode": "automatic",
+     "reason": "Matched Show.S01.2160p.WEB-DL-GRP from Mirror, confirmed by boss."
+    }
+   ]
+  ],
+  "sightings": [
+   [
+    "1",
+    "matched",
+    "completed",
+    null,
+    null,
+    true,
+    true
+   ]
+  ]
+ },
+ "empty": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "updated_at"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "naive": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "updated_at"
+     ],
+     "msg": "Input should have timezone info",
+     "type": "timezone_aware"
+    }
+   ]
+  }
+ ],
+ "no body": [
+  409,
+  {
+   "detail": {
+    "code": "sighting_changed",
+    "message": "The sighting changed. Reload it and review again."
+   }
+  }
+ ],
+ "stale": [
+  409,
+  {
+   "detail": {
+    "code": "sighting_changed",
+    "message": "The sighting changed. Reload it and review again."
+   }
+  }
+ ]
+}

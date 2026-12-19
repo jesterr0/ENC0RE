@@ -1,0 +1,297 @@
+{
+ "bad value": [
+  422,
+  {
+   "detail": {
+    "code": "unknown_value",
+    "message": "Resolution has no value '720p'."
+   }
+  }
+ ],
+ "effects": {
+  "activity": [
+   [
+    "boss",
+    "sighting.bulk_resolved",
+    "site",
+    "2 sightings",
+    {
+     "attributes": {
+      "res": "2160p"
+     },
+     "count": 2,
+     "filters": {
+      "reason": "missing_evidence",
+      "status": "all"
+     }
+    }
+   ]
+  ],
+  "claims": [
+   [
+    "completed",
+    "automatic",
+    "Matched Show.S01.WEB-DL-GRP from Tracker, resolved by boss.",
+    true,
+    true,
+    false
+   ]
+  ],
+  "events": [
+   [
+    "completed",
+    "Matched Show.S01.WEB-DL-GRP from Tracker, resolved by boss."
+   ]
+  ],
+  "inbox": [],
+  "outbox": [
+   [
+    "claim.completed",
+    {
+     "actor": null,
+     "episode_count": null,
+     "mode": "automatic",
+     "reason": "Matched Show.S01.WEB-DL-GRP from Tracker, resolved by boss."
+    }
+   ]
+  ],
+  "sightings": [
+   [
+    "1",
+    "matched",
+    "completed",
+    null,
+    {
+     "attributes": {
+      "res": "2160p"
+     },
+     "confirms": true
+    },
+    true,
+    true
+   ],
+   [
+    "2",
+    "matched",
+    "no_active_claim",
+    null,
+    {
+     "attributes": {
+      "res": "2160p"
+     },
+     "confirms": true
+    },
+    true,
+    false
+   ],
+   [
+    "3",
+    "ignored",
+    "missing_evidence",
+    "Missing: Resolution.",
+    null,
+    false,
+    false
+   ]
+  ]
+ },
+ "items": [
+  200,
+  {
+   "items": [
+    {
+     "attempts": 0,
+     "claim": null,
+     "confirmed_at": null,
+     "confirmed_by": null,
+     "detail": "Missing: Resolution.",
+     "evidence": {},
+     "external_ids": {
+      "tmdb": {
+       "id": "<id>",
+       "media_type": "tv"
+      }
+     },
+     "id": "<id>",
+     "ingested_at": "<ingested_at>",
+     "last_error": null,
+     "message": "The release doesn't say which variant it is.",
+     "parsed": {
+      "attributes": {
+       "source": [
+        "hdtv"
+       ]
+      },
+      "episode": null,
+      "group": "GRP",
+      "parser_version": 3,
+      "scope": "season",
+      "season": 1
+     },
+     "published_at": "<published_at>",
+     "raw_name": "Show.S01.HDTV-GRP",
+     "reason": "missing_evidence",
+     "release_id": null,
+     "release_name": null,
+     "resolved": null,
+     "resolved_by": null,
+     "source": "watch",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Watch",
+     "source_mode": "observe",
+     "status": "ignored",
+     "updated_at": "<updated_at>",
+     "url": null,
+     "withdrawn_at": null
+    },
+    {
+     "attempts": 0,
+     "claim": null,
+     "confirmed_at": "<confirmed_at>",
+     "confirmed_by": "boss",
+     "detail": null,
+     "evidence": {},
+     "external_ids": {
+      "tmdb": {
+       "id": "<id>",
+       "media_type": "tv"
+      }
+     },
+     "id": "<id>",
+     "ingested_at": "<ingested_at>",
+     "last_error": null,
+     "message": "Recorded the release; nobody had claimed it.",
+     "parsed": {
+      "attributes": {
+       "res": [
+        "2160p"
+       ],
+       "source": [
+        "bluray"
+       ]
+      },
+      "episode": null,
+      "group": "GRP",
+      "parser_version": 3,
+      "scope": "season",
+      "season": 1
+     },
+     "published_at": "<published_at>",
+     "raw_name": "Show.S01.BluRay-GRP",
+     "reason": "no_active_claim",
+     "release_id": "<release_id>",
+     "release_name": "Show.S01.BluRay-GRP",
+     "resolved": {
+      "attributes": {
+       "res": "2160p"
+      }
+     },
+     "resolved_by": "boss",
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "source_mode": "trusted",
+     "status": "matched",
+     "updated_at": "<updated_at>",
+     "url": null,
+     "withdrawn_at": null
+    },
+    {
+     "attempts": 0,
+     "claim": {
+      "id": "<id>",
+      "member": "ann",
+      "season_number": 1,
+      "state": "completed",
+      "title": "Show",
+      "variant_key": "res=2160p"
+     },
+     "confirmed_at": "<confirmed_at>",
+     "confirmed_by": "boss",
+     "detail": null,
+     "evidence": {},
+     "external_ids": {
+      "tmdb": {
+       "id": "<id>",
+       "media_type": "tv"
+      }
+     },
+     "id": "<id>",
+     "ingested_at": "<ingested_at>",
+     "last_error": null,
+     "message": "Completed the active claim.",
+     "parsed": {
+      "attributes": {
+       "res": [
+        "2160p"
+       ],
+       "source": [
+        "webdl"
+       ]
+      },
+      "episode": null,
+      "group": "GRP",
+      "parser_version": 3,
+      "scope": "season",
+      "season": 1
+     },
+     "published_at": "<published_at>",
+     "raw_name": "Show.S01.WEB-DL-GRP",
+     "reason": "completed",
+     "release_id": "<release_id>",
+     "release_name": "Show.S01.WEB-DL-GRP",
+     "resolved": {
+      "attributes": {
+       "res": "2160p"
+      }
+     },
+     "resolved_by": "boss",
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "source_mode": "trusted",
+     "status": "matched",
+     "updated_at": "<updated_at>",
+     "url": null,
+     "withdrawn_at": null
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "reasons": [
+    {
+     "code": "completed",
+     "count": 1,
+     "label": "Completed the active claim."
+    },
+    {
+     "code": "missing_evidence",
+     "count": 1,
+     "label": "The release doesn't say which variant it is."
+    },
+    {
+     "code": "no_active_claim",
+     "count": 1,
+     "label": "Recorded the release; nobody had claimed it."
+    }
+   ],
+   "total": 3,
+   "unresolved": 0
+  }
+ ],
+ "no attributes": [
+  422,
+  {
+   "detail": {
+    "code": "empty",
+    "message": "Pick a variant, a title or a season."
+   }
+  }
+ ],
+ "resolved": [
+  200,
+  {
+   "count": 2
+  }
+ ]
+}

@@ -80,7 +80,7 @@ Each step ends with its endpoints passing the parity suite.
 2. Auth: setup, login (with two-factor), logout, session, password reset links, invites, two-factor, API tokens. **Done** (49 parity tests pass on both cores). Issuing invites and reset links lives in the members routes (step 6).
 3. Catalog: search, browse, genres, variants, qualifiers, catalog status and refresh. **Done** (63 parity tests). The variant profile module (`variants.rs`) is ported with its unit tests. The TMDB-Service projection copy itself runs in the worker (step 9).
 4. Variants and claims: claim, edit, renew, extend, cancel, delete, completion requests, history, title page. **Done** (94 parity tests). Expiry and reminders are written (`claiming::expire_due_claims`, `remind_expiring_claims`) and get their parity tests with the worker (step 9); completion comes with matching (step 5); editing the profile with the group settings (step 6).
-5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching done (`matching/requests.rs`; 5 parity tests in `test_request_matching.py`: the decision table, manager-set titles, layered values, fulfilment marks, `request.opened` announcements). Sources, releases, requests and source-jobs routes done (`test_sources_releases.py`, `test_requests_jobs.py`). Next: the review routes.
+5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching done (`matching/requests.rs`; 5 parity tests in `test_request_matching.py`: the decision table, manager-set titles, layered values, fulfilment marks, `request.opened` announcements). Sources, releases, requests, source-jobs and review routes done (`test_sources_releases.py`, `test_requests_jobs.py`, `test_review.py`). **Done** apart from `POST /api/ingest/v1/logs` (step 7) and `enc0re reparse` (step 10). `GET /api/consumers` lists consumers recorded in the database; none is enabled, since the Rust core loads none in process.
 6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks.
 7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops.
 8. Read API v1 (read and write).
@@ -222,19 +222,19 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [x] `GET /api/releases`
 
 ### review (13)
-- [ ] `GET /api/sightings`
-- [ ] `POST /api/sightings/{sighting_id}/dismiss`
-- [ ] `POST /api/sightings/{sighting_id}/rematch`
-- [ ] `POST /api/sightings/{sighting_id}/confirm`
-- [ ] `POST /api/sightings/{sighting_id}/resolve`
-- [ ] `DELETE /api/sightings/{sighting_id}/resolve`
-- [ ] `POST /api/sightings/bulk`
-- [ ] `POST /api/claims/{claim_id}/complete`
-- [ ] `GET /api/completion-requests`
-- [ ] `POST /api/claims/{claim_id}/completion-decision`
-- [ ] `GET /api/consumers`
-- [ ] `GET /api/deliveries`
-- [ ] `POST /api/deliveries/{delivery_id}/retry`
+- [x] `GET /api/sightings`
+- [x] `POST /api/sightings/{sighting_id}/dismiss`
+- [x] `POST /api/sightings/{sighting_id}/rematch`
+- [x] `POST /api/sightings/{sighting_id}/confirm`
+- [x] `POST /api/sightings/{sighting_id}/resolve`
+- [x] `DELETE /api/sightings/{sighting_id}/resolve`
+- [x] `POST /api/sightings/bulk`
+- [x] `POST /api/claims/{claim_id}/complete`
+- [x] `GET /api/completion-requests`
+- [x] `POST /api/claims/{claim_id}/completion-decision`
+- [x] `GET /api/consumers`
+- [x] `GET /api/deliveries`
+- [x] `POST /api/deliveries/{delivery_id}/retry`
 
 ### theming (10)
 - [ ] `POST /api/theming/check-css`

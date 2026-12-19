@@ -68,7 +68,7 @@ struct Heartbeat {
 }
 
 /// Pydantic's JSON form of an aware time: `Z` for UTC, else the offset.
-fn pydantic_time(dt: &DateTime<FixedOffset>) -> String {
+pub(super) fn pydantic_time(dt: &DateTime<FixedOffset>) -> String {
     let iso = timestamp::isoformat(dt);
     match iso.strip_suffix("+00:00") {
         Some(base) => format!("{base}Z"),
@@ -92,7 +92,7 @@ fn uuid_field(errors: &mut ValidationErrors, loc: &[&str], value: &Value) -> Opt
     }
 }
 
-fn time_field(errors: &mut ValidationErrors, loc: &[&str], value: &Value) -> Option<DateTime<FixedOffset>> {
+pub(super) fn time_field(errors: &mut ValidationErrors, loc: &[&str], value: &Value) -> Option<DateTime<FixedOffset>> {
     let text = match value {
         Value::String(s) => s.clone(),
         Value::Number(n) => n.to_string(),
@@ -179,10 +179,8 @@ fn job_report(errors: &mut ValidationErrors, key: &str, raw: &Value) -> Option<M
         Some(v) => string_field(errors, &loc("label"), v, 1, 80),
     };
     out.insert("label".into(), json!(label));
-    for name in ["next_at"] {
-        let v = field(name).and_then(|v| time_field(errors, &loc("next_at"), v));
-        out.insert(name.into(), json!(v.as_ref().map(pydantic_time)));
-    }
+    let next_at = field("next_at").and_then(|v| time_field(errors, &loc("next_at"), v));
+    out.insert("next_at".into(), json!(next_at.as_ref().map(pydantic_time)));
     for name in ["run_id", "request_id"] {
         let l = if name == "run_id" { loc("run_id") } else { loc("request_id") };
         let v = field(name).and_then(|v| uuid_field(errors, &l, v));

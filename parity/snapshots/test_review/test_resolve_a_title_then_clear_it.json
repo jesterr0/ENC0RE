@@ -1,0 +1,296 @@
+{
+ "bad title": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "title",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "title",
+      "tmdb_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "season"
+     ],
+     "msg": "Input should be less than or equal to 1000",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "clear completed": [
+  409,
+  {
+   "detail": {
+    "code": "completed",
+    "message": "This sighting completed a claim."
+   }
+  }
+ ],
+ "clear no time": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "updated_at"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "clear stale": [
+  409,
+  {
+   "detail": {
+    "code": "sighting_changed",
+    "message": "The sighting changed. Reload it and review again."
+   }
+  }
+ ],
+ "clear unresolved": [
+  409,
+  {
+   "detail": {
+    "code": "not_resolved",
+    "message": "This sighting has no resolution."
+   }
+  }
+ ],
+ "effects": {
+  "activity": [
+   [
+    "boss",
+    "sighting.resolved",
+    "sighting",
+    "Show.S01.2160p.WEB-DL-GRP",
+    {}
+   ],
+   [
+    "boss",
+    "sighting.resolved",
+    "sighting",
+    "Show.S01.2160p.WEB-DL-GRP",
+    {}
+   ]
+  ],
+  "claims": [
+   [
+    "completed",
+    "automatic",
+    "Matched Show.S01.2160p.WEB-DL-GRP from Tracker, resolved by boss.",
+    true,
+    true,
+    false
+   ]
+  ],
+  "events": [
+   [
+    "completed",
+    "Matched Show.S01.2160p.WEB-DL-GRP from Tracker, resolved by boss."
+   ]
+  ],
+  "inbox": [],
+  "outbox": [
+   [
+    "claim.completed",
+    {
+     "actor": null,
+     "episode_count": null,
+     "mode": "automatic",
+     "reason": "Matched Show.S01.2160p.WEB-DL-GRP from Tracker, resolved by boss."
+    }
+   ]
+  ],
+  "sightings": [
+   [
+    "1",
+    "matched",
+    "completed",
+    null,
+    {
+     "confirms": true,
+     "season": 1,
+     "title": {
+      "media_type": "tv",
+      "tmdb_id": 1399
+     }
+    },
+    true,
+    true
+   ],
+   [
+    "2",
+    "matched",
+    "no_active_claim",
+    null,
+    {
+     "attributes": {
+      "res": "2160p"
+     },
+     "confirms": true
+    },
+    true,
+    false
+   ]
+  ]
+ },
+ "empty": [
+  422,
+  {
+   "detail": {
+    "code": "empty",
+    "message": "Pick a variant, a title or a season."
+   }
+  }
+ ],
+ "movie season": [
+  422,
+  {
+   "detail": {
+    "code": "movie_season",
+    "message": "A movie has no season."
+   }
+  }
+ ],
+ "resolve second": [
+  200,
+  {
+   "attempts": 0,
+   "claim": null,
+   "confirmed_at": "<confirmed_at>",
+   "confirmed_by": "boss",
+   "detail": null,
+   "evidence": {},
+   "external_ids": {
+    "tmdb": {
+     "id": "<id>",
+     "media_type": "tv"
+    }
+   },
+   "id": "<id>",
+   "ingested_at": "<ingested_at>",
+   "last_error": null,
+   "message": "Recorded the release; nobody had claimed it.",
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "published_at": "<published_at>",
+   "raw_name": "Show.S01.2160p.WEB-DL-GRP",
+   "reason": "no_active_claim",
+   "release_id": "<release_id>",
+   "release_name": "Show.S01.2160p.WEB-DL-GRP",
+   "resolved": {
+    "attributes": {
+     "res": "2160p"
+    }
+   },
+   "resolved_by": "boss",
+   "source": "tracker",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Tracker",
+   "source_mode": "trusted",
+   "status": "matched",
+   "updated_at": "<updated_at>",
+   "url": null,
+   "withdrawn_at": null
+  }
+ ],
+ "resolved": [
+  200,
+  {
+   "attempts": 0,
+   "claim": {
+    "id": "<id>",
+    "member": "ann",
+    "season_number": 1,
+    "state": "completed",
+    "title": "Show",
+    "variant_key": "res=2160p"
+   },
+   "confirmed_at": "<confirmed_at>",
+   "confirmed_by": "boss",
+   "detail": null,
+   "evidence": {},
+   "external_ids": {},
+   "id": "<id>",
+   "ingested_at": "<ingested_at>",
+   "last_error": null,
+   "message": "Completed the active claim.",
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "published_at": "<published_at>",
+   "raw_name": "Show.S01.2160p.WEB-DL-GRP",
+   "reason": "completed",
+   "release_id": "<release_id>",
+   "release_name": "Show.S01.2160p.WEB-DL-GRP",
+   "resolved": {
+    "season": 1,
+    "title": {
+     "media_type": "tv",
+     "tmdb_id": 1399
+    }
+   },
+   "resolved_by": "boss",
+   "source": "tracker",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Tracker",
+   "source_mode": "trusted",
+   "status": "matched",
+   "updated_at": "<updated_at>",
+   "url": null,
+   "withdrawn_at": null
+  }
+ ],
+ "unknown title": [
+  422,
+  {
+   "detail": {
+    "code": "unknown_title",
+    "message": "That title is not in the catalog."
+   }
+  }
+ ]
+}

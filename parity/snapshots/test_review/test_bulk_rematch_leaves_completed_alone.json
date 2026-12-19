@@ -1,0 +1,72 @@
+{
+ "effects": {
+  "activity": [
+   [
+    "boss",
+    "sighting.bulk_rematched",
+    "site",
+    "1 sightings",
+    {
+     "count": 1,
+     "filters": {
+      "status": "all"
+     }
+    }
+   ]
+  ],
+  "claims": [
+   [
+    "completed",
+    "automatic",
+    "Matched Show.S01.2160p.WEB-DL-GRP from Tracker.",
+    true,
+    true,
+    false
+   ]
+  ],
+  "events": [
+   [
+    "completed",
+    "Matched Show.S01.2160p.WEB-DL-GRP from Tracker."
+   ]
+  ],
+  "inbox": [],
+  "outbox": [
+   [
+    "claim.completed",
+    {
+     "actor": null,
+     "episode_count": null,
+     "mode": "automatic",
+     "reason": "Matched Show.S01.2160p.WEB-DL-GRP from Tracker."
+    }
+   ]
+  ],
+  "sightings": [
+   [
+    "1",
+    "matched",
+    "completed",
+    null,
+    null,
+    false,
+    true
+   ],
+   [
+    "2",
+    "matched",
+    "no_active_claim",
+    null,
+    null,
+    false,
+    false
+   ]
+  ]
+ },
+ "rematched": [
+  200,
+  {
+   "count": 1
+  }
+ ]
+}

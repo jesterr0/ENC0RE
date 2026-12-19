@@ -1,0 +1,196 @@
+{
+ "consumers": [
+  200,
+  [
+   {
+    "delivered": 1,
+    "enabled": false,
+    "failed": 1,
+    "first_seen_at": "<first_seen_at>",
+    "last_error": "Completion consumer reported a problem. See the worker logs.",
+    "last_error_at": "<last_error_at>",
+    "last_success_at": null,
+    "name": "ops",
+    "pending": 1
+   },
+   {
+    "delivered": 0,
+    "enabled": false,
+    "failed": 0,
+    "first_seen_at": "<first_seen_at>",
+    "last_error": null,
+    "last_error_at": null,
+    "last_success_at": null,
+    "name": "quiet",
+    "pending": 0
+   }
+  ]
+ ],
+ "deliveries bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "status"
+     ],
+     "msg": "Input should be 'pending', 'delivered' or 'failed'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 500",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "deliveries default": [
+  200,
+  [
+   {
+    "attempts": 3,
+    "claim_id": "<claim_id>",
+    "consumer": "ops",
+    "created_at": "<created_at>",
+    "delivered_at": null,
+    "event_id": "<event_id>",
+    "event_type": "claim.completed",
+    "id": "<id>",
+    "last_error": "Completion delivery failed. See the worker logs.",
+    "next_attempt_at": "<next_attempt_at>",
+    "status": "failed",
+    "title": "Show"
+   }
+  ]
+ ],
+ "deliveries delivered": [
+  200,
+  [
+   {
+    "attempts": 3,
+    "claim_id": null,
+    "consumer": "ops",
+    "created_at": "<created_at>",
+    "delivered_at": "<delivered_at>",
+    "event_id": "<event_id>",
+    "event_type": "claim.completed",
+    "id": "<id>",
+    "last_error": null,
+    "next_attempt_at": "<next_attempt_at>",
+    "status": "delivered",
+    "title": null
+   }
+  ]
+ ],
+ "deliveries limit": [
+  200,
+  [
+   {
+    "attempts": 3,
+    "claim_id": "<claim_id>",
+    "consumer": "ops",
+    "created_at": "<created_at>",
+    "delivered_at": null,
+    "event_id": "<event_id>",
+    "event_type": "claim.completed",
+    "id": "<id>",
+    "last_error": "Completion delivery failed. See the worker logs.",
+    "next_attempt_at": "<next_attempt_at>",
+    "status": "failed",
+    "title": "Show"
+   }
+  ]
+ ],
+ "deliveries pending": [
+  200,
+  [
+   {
+    "attempts": 3,
+    "claim_id": null,
+    "consumer": "ops",
+    "created_at": "<created_at>",
+    "delivered_at": null,
+    "event_id": "<event_id>",
+    "event_type": "claim.completed",
+    "id": "<id>",
+    "last_error": null,
+    "next_attempt_at": "<next_attempt_at>",
+    "status": "pending",
+    "title": null
+   }
+  ]
+ ],
+ "effects": {
+  "activity": [
+   [
+    "boss",
+    "delivery.retried",
+    "delivery",
+    "#1 to ops",
+    {}
+   ]
+  ],
+  "claims": [
+   [
+    "active",
+    null,
+    null,
+    false,
+    false,
+    false
+   ]
+  ],
+  "events": [],
+  "inbox": [],
+  "outbox": [
+   [
+    "claim.completed",
+    null
+   ],
+   [
+    "claim.completed",
+    null
+   ],
+   [
+    "claim.completed",
+    null
+   ]
+  ],
+  "sightings": []
+ },
+ "retry delivered": [
+  404,
+  {
+   "detail": "No such undelivered delivery."
+  }
+ ],
+ "retry failed": [
+  204,
+  null
+ ],
+ "retry missing": [
+  404,
+  {
+   "detail": "No such undelivered delivery."
+  }
+ ],
+ "rows": [
+  [
+   "pending",
+   0
+  ],
+  [
+   "pending",
+   3
+  ],
+  [
+   "delivered",
+   3
+  ]
+ ]
+}
