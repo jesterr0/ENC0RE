@@ -30,6 +30,17 @@ def as_user(client, name):
 # ---------------------------------------------------------------- labels
 
 
+
+def labels(r):
+    """The label list, with each member's label ids given as names: ids
+    depend on the labels earlier tests made."""
+    status, body = answer(r)
+    if isinstance(body, dict) and isinstance(body.get("members"), dict):
+        r_body = r.json()
+        names = {l["id"]: l["name"] for l in r_body["labels"]}
+        body["members"] = {m: [names.get(i, i) for i in ids] for m, ids in r_body["members"].items()}
+    return [status, body]
+
 def test_create_edit_and_list(client, db, staff, snapshot):
     login(client, "boss")
     for label, body in {
@@ -70,9 +81,9 @@ def test_create_edit_and_list(client, db, staff, snapshot):
         snapshot("admin edit policy", answer(root.patch(f"/api/labels/{ids['Mods']}",
                                                         json={"min_points": None, "exempt": True})))
         snapshot("admin edit minimum", answer(root.patch(f"/api/labels/{ids['Big']}", json={"min_points": 5.0})))
-    snapshot("manager list", answer(client.get("/api/labels")))
+    snapshot("manager list", labels(client.get("/api/labels")))
     with as_user(client, "ann") as ann:
-        snapshot("member list", answer(ann.get("/api/labels")))
+        snapshot("member list", labels(ann.get("/api/labels")))
     snapshot("activity", activity(db))
 
 
@@ -111,13 +122,13 @@ def test_assignment(client, db, staff, snapshot):
         snapshot("no member", answer(boss.put("/api/members/999999/labels", json={"label_ids": []})))
         snapshot("list too long", answer(boss.put(path, json={"label_ids": list(range(65))})))
     snapshot("admin policy", answer(client.put(path, json={"label_ids": [made["A"], made["Mod"]]})))
-    snapshot("manager list", answer(client.get("/api/labels")))
+    snapshot("manager list", labels(client.get("/api/labels")))
     with as_user(client, "ann") as ann:
-        snapshot("member list", answer(ann.get("/api/labels")))
+        snapshot("member list", labels(ann.get("/api/labels")))
         snapshot("member assigns", answer(ann.put(path, json={"label_ids": []})))
         snapshot("member creates", answer(ann.post("/api/labels", json={"name": "x", "color": "#000000"})))
     with client.browser(same_address=False) as anon:
-        snapshot("anon", answer(anon.get("/api/labels")))
+        snapshot("anon", labels(anon.get("/api/labels")))
     snapshot("activity", activity(db)[-4:])
 
 

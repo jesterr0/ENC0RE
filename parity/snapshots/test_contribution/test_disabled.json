@@ -1,0 +1,92 @@
+{
+ "admin settings": [
+  200,
+  {
+   "backfilled": null,
+   "enabled": false,
+   "grace_days": 42,
+   "minimum": null,
+   "round_up_seasons": false,
+   "rules": [
+    {
+     "episode": 0.5,
+     "label": "Default",
+     "match": {},
+     "movie": 1.0
+    }
+   ],
+   "unbackfilled": 0,
+   "warning_days": 14,
+   "window_days": 42
+  }
+ ],
+ "anonymous get /api/contribution/me": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "Contribution tracking is off."
+   }
+  }
+ ],
+ "anonymous get /api/contribution/members": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "Contribution tracking is off."
+   }
+  }
+ ],
+ "anonymous get /api/contribution/members/1": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "Contribution tracking is off."
+   }
+  }
+ ],
+ "anonymous post /api/contribution/members/1/recompute": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous post /api/contribution/notice/dismiss": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "manager settings": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "member me": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "Contribution tracking is off."
+   }
+  }
+ ],
+ "member members bad query": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "Contribution tracking is off."
+   }
+  }
+ ],
+ "member settings": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ]
+}

@@ -301,8 +301,8 @@
    "max_per_member": 8,
    "members": {
     "ann": [
-     38,
-     40
+     "A",
+     "Mod"
     ]
    }
   }
@@ -503,8 +503,8 @@
    "max_per_member": 8,
    "members": {
     "ann": [
-     38,
-     40
+     "A",
+     "Mod"
     ]
    }
   }

@@ -206,7 +206,7 @@ pub fn changes(before: &Map<String, Value>, after: &Map<String, Value>, long: &[
     let mut out = Map::new();
     for (key, new) in after {
         let old = before.get(key).unwrap_or(&Value::Null);
-        if old != new {
+        if !py_eq(old, new) {
             let value = if long.contains(&key.as_str()) {
                 Value::Null
             } else {
@@ -216,6 +216,28 @@ pub fn changes(before: &Map<String, Value>, after: &Map<String, Value>, long: &[
         }
     }
     out
+}
+
+/// Python's `==` on JSON values: numbers by value (1 == 1.0) and booleans as
+/// 0 and 1.
+pub fn py_eq(a: &Value, b: &Value) -> bool {
+    let number = |v: &Value| match v {
+        Value::Bool(b) => Some(f64::from(u8::from(*b))),
+        Value::Number(n) => n.as_f64(),
+        _ => None,
+    };
+    match (a, b) {
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(x, y)| py_eq(x, y)),
+        (Value::Object(x), Value::Object(y)) => {
+            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| py_eq(v, w)))
+        }
+        (Value::Bool(x), Value::Bool(y)) => x == y,
+        (Value::Number(x), Value::Number(y)) if x.is_i64() && y.is_i64() => x == y,
+        _ => match (number(a), number(b)) {
+            (Some(x), Some(y)) => x == y,
+            _ => a == b,
+        },
+    }
 }
 
 /// A title's name for a target label, with the season when there is one.
