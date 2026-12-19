@@ -3,6 +3,7 @@
 mod auth;
 mod catalog;
 mod claims;
+mod ingest;
 pub mod me;
 mod meta;
 mod tokens;
@@ -23,5 +24,5 @@ pub fn cookie_api() -> Router<AppState> {
 
 /// Bearer-token APIs (read API, ingest, source jobs): no cookie, no CSRF.
 pub fn token_api() -> Router<AppState> {
-    Router::new()
+    Router::new().merge(ingest::router())
 }

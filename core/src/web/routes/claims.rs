@@ -27,7 +27,7 @@ use crate::time::Ts;
 use crate::tracker_requests::{OpenRequest, RequestFilter, RequestRow, list_requests, open_for_work};
 use crate::variants::{current_profile, with_qualifiers};
 use crate::web::AppState;
-use crate::web::extract::{Body, PathParams, QueryParams, check_range};
+use crate::web::extract::{Body, PathParams, QueryParams, check_range, query_int};
 use crate::web::session::{CurrentUser, Manager};
 
 pub fn router() -> Router<AppState> {
@@ -385,18 +385,7 @@ async fn check(
         Some(mt) => check_media_type(&mut errors, &["query", "media_type"], mt),
     }
     let int = |errors: &mut ValidationErrors, name: &str| -> Option<i64> {
-        let raw = one(name)?;
-        match raw.parse::<i64>() {
-            Ok(v) => Some(v),
-            Err(_) => {
-                errors.push(
-                    &["query", name],
-                    "int_parsing",
-                    "Input should be a valid integer, unable to parse string as an integer",
-                );
-                None
-            }
-        }
+        query_int(errors, name, one(name).as_deref())
     };
     let tmdb_id = int(&mut errors, "tmdb_id");
     if one("tmdb_id").is_none() {

@@ -263,7 +263,8 @@ def snapshot(request):
     expected = json.loads(path.read_text()) if path.exists() else None
 
     def check(label: str, value) -> None:
-        value = _normalize(value)
+        # Through JSON, as the snapshot was: database rows' tuples become lists.
+        value = _normalize(json.loads(json.dumps(value, default=str)))
         if SERVER == "python":
             recorded[label] = value
             return

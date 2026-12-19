@@ -1,0 +1,74 @@
+{
+ "basic": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ],
+ "basic post": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ],
+ "empty": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ],
+ "empty post": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ],
+ "none": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ],
+ "none post": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ],
+ "unknown": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ],
+ "unknown post": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ]
+}

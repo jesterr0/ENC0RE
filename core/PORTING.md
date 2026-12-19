@@ -78,7 +78,7 @@ Each step ends with its endpoints passing the parity suite.
 2. Auth: setup, login (with two-factor), logout, session, password reset links, invites, two-factor, API tokens. **Done** (49 parity tests pass on both cores). Issuing invites and reset links lives in the members routes (step 6).
 3. Catalog: search, browse, genres, variants, qualifiers, catalog status and refresh. **Done** (63 parity tests). The variant profile module (`variants.rs`) is ported with its unit tests. The TMDB-Service projection copy itself runs in the worker (step 9).
 4. Variants and claims: claim, edit, renew, extend, cancel, delete, completion requests, history, title page. **Done** (94 parity tests). Expiry and reminders are written (`claiming::expire_due_claims`, `remind_expiring_claims`) and get their parity tests with the worker (step 9); completion comes with matching (step 5); editing the profile with the group settings (step 6).
-5. Ingest and matching: parser, sightings, review queue, requests.
+5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`); matching, review and the source routes next.
 6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks.
 7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops.
 8. Read API v1 (read and write).
@@ -375,12 +375,12 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [ ] `POST /api/v1/claims/{claim_id}/renew`
 
 ### ingest (9)
-- [ ] `GET /api/ingest/v1/source`
-- [ ] `POST /api/ingest/v1/sightings`
-- [ ] `POST /api/ingest/v1/withdrawals`
-- [ ] `GET /api/ingest/v1/items`
-- [ ] `POST /api/ingest/v1/requests`
-- [ ] `POST /api/ingest/v1/request-withdrawals`
-- [ ] `GET /api/ingest/v1/request-items`
-- [ ] `POST /api/ingest/v1/status`
-- [ ] `POST /api/ingest/v1/logs`
+- [x] `GET /api/ingest/v1/source`
+- [x] `POST /api/ingest/v1/sightings`
+- [x] `POST /api/ingest/v1/withdrawals`
+- [x] `GET /api/ingest/v1/items`
+- [x] `POST /api/ingest/v1/requests`
+- [x] `POST /api/ingest/v1/request-withdrawals`
+- [x] `GET /api/ingest/v1/request-items`
+- [x] `POST /api/ingest/v1/status`
+- [ ] `POST /api/ingest/v1/logs` (with the logs module, step 7)

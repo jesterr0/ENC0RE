@@ -1,0 +1,102 @@
+{
+ "changed": [
+  200,
+  {
+   "accepted": 3,
+   "checkpoint": "cp-2",
+   "contract": "1.0",
+   "created": 1,
+   "unchanged": 0,
+   "updated": 2
+  }
+ ],
+ "changed rows": [
+  {
+   "confirmed": false,
+   "match_reason": null,
+   "match_status": "pending",
+   "raw_name": "Changed.Name-GRP",
+   "source_item_id": "<source_item_id>"
+  },
+  {
+   "confirmed": true,
+   "match_reason": "completed",
+   "match_status": "matched",
+   "raw_name": "Changed.Too-GRP",
+   "source_item_id": "<source_item_id>"
+  },
+  {
+   "confirmed": false,
+   "match_reason": null,
+   "match_status": "pending",
+   "raw_name": "Movie.2020.1080p.BluRay-GRP.a3",
+   "source_item_id": "<source_item_id>"
+  }
+ ],
+ "first": [
+  200,
+  {
+   "accepted": 2,
+   "checkpoint": "cp-1",
+   "contract": "1.0",
+   "created": 2,
+   "unchanged": 0,
+   "updated": 0
+  }
+ ],
+ "replay": [
+  200,
+  {
+   "accepted": 2,
+   "checkpoint": "cp-1",
+   "contract": "1.0",
+   "created": 0,
+   "unchanged": 2,
+   "updated": 0
+  }
+ ],
+ "rows": [
+  {
+   "evidence": {
+    "attributes": {
+     "src": [
+      "web",
+      "bluray"
+     ]
+    },
+    "group": "GRP",
+    "resolution": "1080p"
+   },
+   "external_ids": {
+    "imdb": "tt01",
+    "tmdb": {
+     "id": "<id>",
+     "media_type": "movie"
+    }
+   },
+   "match_reason": null,
+   "match_status": "pending",
+   "published_at": "<published_at iso>",
+   "raw_name": "Movie.2020.1080p.BluRay-GRP.a1",
+   "source_item_id": "<source_item_id>",
+   "url": "https://t.example/a1",
+   "withdrawn": false
+  },
+  {
+   "evidence": {},
+   "external_ids": {},
+   "match_reason": null,
+   "match_status": "pending",
+   "published_at": "<published_at iso>",
+   "raw_name": "Movie.2020.1080p.BluRay-GRP.a2",
+   "source_item_id": "<source_item_id>",
+   "url": null,
+   "withdrawn": false
+  }
+ ],
+ "source": [
+  "cp-1",
+  2,
+  true
+ ]
+}

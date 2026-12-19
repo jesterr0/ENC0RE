@@ -1,0 +1,115 @@
+{
+ "all": [
+  200,
+  [
+   "c",
+   "a",
+   "d",
+   "e"
+  ],
+  null
+ ],
+ "bad cursor": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_cursor",
+    "message": "The cursor is not one this core gave out."
+   }
+  }
+ ],
+ "bad limit": [
+  422,
+  {
+   "detail": [
+    {
+     "input": "x",
+     "loc": [
+      "query",
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "empty cursor": [
+  200,
+  [
+   "c",
+   "a",
+   "d",
+   "e"
+  ],
+  false
+ ],
+ "huge limit": [
+  200,
+  [
+   "c",
+   "a",
+   "d",
+   "e"
+  ],
+  false
+ ],
+ "long": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_cursor",
+    "message": "The cursor is not one this core gave out."
+   }
+  }
+ ],
+ "negative": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_cursor",
+    "message": "The cursor is not one this core gave out."
+   }
+  }
+ ],
+ "pages": [
+  [
+   200,
+   "1.0",
+   [
+    "c",
+    "a"
+   ],
+   true
+  ],
+  [
+   200,
+   "1.0",
+   [
+    "d",
+    "e"
+   ],
+   false
+  ]
+ ],
+ "past the end": [
+  200,
+  [],
+  false
+ ],
+ "requests": [
+  200,
+  {
+   "contract": "1.0",
+   "next_cursor": null,
+   "source_item_ids": []
+  }
+ ],
+ "zero limit": [
+  200,
+  [
+   "c"
+  ],
+  true
+ ]
+}

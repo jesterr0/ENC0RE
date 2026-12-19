@@ -107,6 +107,23 @@ where
     }
 }
 
+/// An integer query value, read as pydantic reads one from a string.
+pub fn query_int(errors: &mut ValidationErrors, name: &str, raw: Option<&str>) -> Option<i64> {
+    let raw = raw?;
+    match raw.trim().parse::<i64>() {
+        Ok(v) => Some(v),
+        Err(_) => {
+            errors.push_input(
+                &["query", name],
+                "int_parsing",
+                "Input should be a valid integer, unable to parse string as an integer",
+                raw,
+            );
+            None
+        }
+    }
+}
+
 /// Range check for a query value, as FastAPI's `Query(ge=, le=)` reports it.
 pub fn check_range(errors: &mut ValidationErrors, name: &str, value: Option<i64>, min: i64, max: i64) {
     if let Some(v) = value {

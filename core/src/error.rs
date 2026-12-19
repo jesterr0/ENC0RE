@@ -97,6 +97,14 @@ impl ValidationErrors {
         self.0.push(Value::Object(entry));
     }
 
+    /// As `push`, with the refused value as pydantic reports it (`input`).
+    pub fn push_input(&mut self, loc: &[&str], kind: &str, msg: impl Into<String>, input: impl Into<Value>) {
+        self.push(loc, kind, msg);
+        if let Some(Value::Object(entry)) = self.0.last_mut() {
+            entry.insert("input".into(), input.into());
+        }
+    }
+
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }

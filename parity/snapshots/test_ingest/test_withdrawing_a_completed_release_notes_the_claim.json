@@ -1,0 +1,38 @@
+{
+ "claims": [
+  [
+   "completed"
+  ],
+  [
+   "completed"
+  ],
+  [
+   "completed"
+  ]
+ ],
+ "events": [
+  [
+   true,
+   "withdrawn",
+   "Release Gone.Release-GRP withdrawn from Tracker Tracker.",
+   null,
+   null
+  ],
+  [
+   false,
+   "withdrawn",
+   "Release withdrawn from Tracker Tracker.",
+   null,
+   null
+  ]
+ ],
+ "result": [
+  200,
+  {
+   "already_withdrawn": 0,
+   "contract": "1.0",
+   "unknown": 0,
+   "withdrawn": 3
+  }
+ ]
+}

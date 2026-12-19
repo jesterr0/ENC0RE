@@ -1,0 +1,156 @@
+{
+ "changed": [
+  200,
+  {
+   "accepted": 3,
+   "contract": "1.0",
+   "created": 0,
+   "unchanged": 2,
+   "updated": 1
+  }
+ ],
+ "changed rows": [
+  {
+   "claimed_on_tracker": false,
+   "dismissed": true,
+   "evidence": {
+    "resolution": "2160p"
+   },
+   "external_ids": {},
+   "match_status": "matched",
+   "name": "Movie r1 1080p",
+   "opened": true,
+   "requested_at": "<requested_at iso>",
+   "reward_amount": "2.68",
+   "reward_unit": "BP",
+   "source_item_id": "<source_item_id>",
+   "status": "open",
+   "url": "https://t.example/r1",
+   "withdrawn": false
+  },
+  {
+   "claimed_on_tracker": null,
+   "dismissed": false,
+   "evidence": {},
+   "external_ids": {},
+   "match_status": "pending",
+   "name": "Movie r2 1080p",
+   "opened": true,
+   "requested_at": "<requested_at iso>",
+   "reward_amount": null,
+   "reward_unit": null,
+   "source_item_id": "<source_item_id>",
+   "status": "open",
+   "url": null,
+   "withdrawn": false
+  },
+  {
+   "claimed_on_tracker": null,
+   "dismissed": true,
+   "evidence": {},
+   "external_ids": {},
+   "match_status": "matched",
+   "name": "Movie r3 1080p",
+   "opened": false,
+   "requested_at": "<requested_at iso>",
+   "reward_amount": "10.00",
+   "reward_unit": "GB",
+   "source_item_id": "<source_item_id>",
+   "status": "filled",
+   "url": null,
+   "withdrawn": false
+  }
+ ],
+ "checkpoint": [
+  null,
+  null
+ ],
+ "first": [
+  200,
+  {
+   "accepted": 3,
+   "contract": "1.0",
+   "created": 3,
+   "unchanged": 0,
+   "updated": 0
+  }
+ ],
+ "invalid": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_batch",
+    "errors": [
+     {
+      "field": "reward.amount",
+      "index": 0,
+      "message": "Value error, must be a number"
+     }
+    ],
+    "message": "The batch is not valid."
+   }
+  }
+ ],
+ "replay": [
+  200,
+  {
+   "accepted": 3,
+   "contract": "1.0",
+   "created": 0,
+   "unchanged": 3,
+   "updated": 0
+  }
+ ],
+ "rows": [
+  {
+   "claimed_on_tracker": false,
+   "dismissed": false,
+   "evidence": {
+    "resolution": "2160p"
+   },
+   "external_ids": {},
+   "match_status": "pending",
+   "name": "Movie r1 1080p",
+   "opened": true,
+   "requested_at": "<requested_at iso>",
+   "reward_amount": "2.68",
+   "reward_unit": "BP",
+   "source_item_id": "<source_item_id>",
+   "status": "open",
+   "url": "https://t.example/r1",
+   "withdrawn": false
+  },
+  {
+   "claimed_on_tracker": null,
+   "dismissed": false,
+   "evidence": {},
+   "external_ids": {},
+   "match_status": "pending",
+   "name": "Movie r2 1080p",
+   "opened": false,
+   "requested_at": "<requested_at iso>",
+   "reward_amount": null,
+   "reward_unit": null,
+   "source_item_id": "<source_item_id>",
+   "status": "pending",
+   "url": null,
+   "withdrawn": false
+  },
+  {
+   "claimed_on_tracker": null,
+   "dismissed": false,
+   "evidence": {},
+   "external_ids": {},
+   "match_status": "pending",
+   "name": "Movie r3 1080p",
+   "opened": false,
+   "requested_at": "<requested_at iso>",
+   "reward_amount": "10.00",
+   "reward_unit": "GB",
+   "source_item_id": "<source_item_id>",
+   "status": "filled",
+   "url": null,
+   "withdrawn": false
+  }
+ ]
+}

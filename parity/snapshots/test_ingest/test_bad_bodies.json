@@ -1,0 +1,112 @@
+{
+ "array": [
+  422,
+  {
+   "detail": {
+    "code": "unsupported_contract",
+    "message": "Contract None is not supported.",
+    "supported": [
+     "1.0"
+    ]
+   }
+  }
+ ],
+ "bad utf8": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_batch",
+    "errors": [],
+    "message": "The body is not JSON."
+   }
+  }
+ ],
+ "contract": [
+  422,
+  {
+   "detail": {
+    "code": "unsupported_contract",
+    "message": "Contract '9.9' is not supported.",
+    "supported": [
+     "1.0"
+    ]
+   }
+  }
+ ],
+ "duplicate": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_batch",
+    "errors": [
+     {
+      "field": "source_item_id",
+      "index": 1,
+      "message": "duplicates sighting 0 in this batch"
+     }
+    ],
+    "message": "The batch is not valid."
+   }
+  }
+ ],
+ "empty": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_batch",
+    "errors": [],
+    "message": "The body is not JSON."
+   }
+  }
+ ],
+ "invalid": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_batch",
+    "errors": [
+     {
+      "field": "source_item_id",
+      "index": 0,
+      "message": "String should have at least 1 character"
+     },
+     {
+      "field": "source_item_id",
+      "index": 1,
+      "message": "Field required"
+     },
+     {
+      "field": "raw_name",
+      "index": 1,
+      "message": "Input should be a valid string"
+     },
+     {
+      "field": "published_at",
+      "index": 1,
+      "message": "Field required"
+     }
+    ],
+    "message": "The batch is not valid."
+   }
+  }
+ ],
+ "not json": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_batch",
+    "errors": [],
+    "message": "The body is not JSON."
+   }
+  }
+ ],
+ "too large": [
+  413,
+  {
+   "detail": {
+    "code": "batch_too_large",
+    "message": "The body must be at most 2048 KB."
+   }
+  }
+ ]
+}

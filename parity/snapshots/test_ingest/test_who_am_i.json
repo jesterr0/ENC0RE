@@ -1,0 +1,44 @@
+{
+ "cs_other-token": [
+  200,
+  {
+   "checkpoint": "cp-9",
+   "contracts": [
+    "1.0"
+   ],
+   "enabled": false,
+   "label": "Other Tracker",
+   "mode": "observe",
+   "name": "other",
+   "trusted": false
+  }
+ ],
+ "cs_parity-token": [
+  200,
+  {
+   "checkpoint": null,
+   "contracts": [
+    "1.0"
+   ],
+   "enabled": true,
+   "label": "Tracker Tracker",
+   "mode": "trusted",
+   "name": "tracker",
+   "trusted": true
+  }
+ ],
+ "loose header": [
+  200,
+  {
+   "checkpoint": null,
+   "contracts": [
+    "1.0"
+   ],
+   "enabled": true,
+   "label": "Tracker Tracker",
+   "mode": "trusted",
+   "name": "tracker",
+   "trusted": true
+  }
+ ]
+}
