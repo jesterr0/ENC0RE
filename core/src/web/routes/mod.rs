@@ -3,7 +3,7 @@
 mod activity;
 mod auth;
 mod blocks;
-mod branding;
+pub(crate) mod branding;
 mod checklists;
 mod forum;
 mod contribution;

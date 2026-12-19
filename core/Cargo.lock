@@ -711,6 +711,7 @@ dependencies = [
  "hex",
  "hmac",
  "http-body-util",
+ "libc",
  "markdown-it",
  "qrcode",
  "rand 0.8.8",

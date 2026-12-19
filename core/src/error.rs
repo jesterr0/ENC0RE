@@ -123,6 +123,11 @@ impl ValidationErrors {
         self.0.is_empty()
     }
 
+    /// The entries, as FastAPI would list them.
+    pub fn entries(&self) -> &[Value] {
+        &self.0
+    }
+
     pub fn into_error(self) -> ApiError {
         ApiError {
             status: StatusCode::UNPROCESSABLE_ENTITY,

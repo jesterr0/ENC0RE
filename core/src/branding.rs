@@ -115,3 +115,67 @@ pub fn store_file(dir: &Path, name: &str, data: &[u8]) -> std::io::Result<()> {
     }
     Ok(())
 }
+
+/// `ENC0RE_BRANDING_*` values for settings that were never stored (the Python
+/// core's `branding.seed_from_env`, run by `enc0re migrate`). Returns what was
+/// seeded; an invalid value fails the whole seed, as in Python.
+pub async fn seed_from_env(pool: &sqlx::PgPool, config: &crate::config::Config) -> anyhow::Result<Vec<&'static str>> {
+    use anyhow::Context;
+    use serde_json::{Value, json};
+    use sha2::{Digest, Sha256};
+
+    use crate::error::ValidationErrors;
+    use crate::settings;
+    use crate::web::routes::branding::{max_bytes, palette};
+
+    async fn unset(db: &mut sqlx::PgConnection, key: &str) -> sqlx::Result<bool> {
+        let row: Option<String> = sqlx::query_scalar("SELECT key FROM instance_setting WHERE key = $1")
+            .bind(key)
+            .fetch_optional(db)
+            .await?;
+        Ok(row.is_none())
+    }
+
+    let mut tx = pool.begin().await?;
+    let mut seeded = Vec::new();
+    if !config.branding_site_name.is_empty() && unset(&mut tx, "branding.site_name").await? {
+        let name = crate::web::pyval::py_strip(&config.branding_site_name);
+        settings::set(&mut *tx, "branding.site_name", &json!(name), None).await?;
+        seeded.push("site_name");
+    }
+    if !config.branding_palette.is_empty() && unset(&mut tx, "branding.palette").await? {
+        let raw: Value = serde_json::from_str(&config.branding_palette).context("ENC0RE_BRANDING_PALETTE is not JSON")?;
+        let mut errors = ValidationErrors::default();
+        let Some(value) = palette(&mut errors, &Vec::new(), &raw) else {
+            anyhow::bail!("ENC0RE_BRANDING_PALETTE is not a valid palette: {}", Value::from(errors.entries().to_vec()));
+        };
+        settings::set(&mut *tx, "branding.palette", &value, None).await?;
+        seeded.push("palette");
+    }
+    for (kind, path) in [("logo", &config.branding_logo_file), ("favicon", &config.branding_favicon_file)] {
+        if path.is_empty() {
+            continue;
+        }
+        let key = format!("branding.{kind}");
+        if !unset(&mut tx, &key).await? {
+            continue;
+        }
+        let data = std::fs::read(path).with_context(|| format!("ENC0RE_BRANDING_{}_FILE: {path}", kind.to_uppercase()))?;
+        if data.is_empty() {
+            anyhow::bail!("The upload is empty.");
+        }
+        if data.len() > max_bytes(kind) {
+            anyhow::bail!("The {kind} must be at most {} KB.", max_bytes(kind) / 1024);
+        }
+        let ext = sniff(&data, true).map_err(|ImageRejected(m)| anyhow::anyhow!(m))?;
+        let name = format!("{kind}-{}.{ext}", &hex::encode(Sha256::digest(&data))[..16]);
+        store_file(&media_dir(&config.media_dir)?, &name, &data)?;
+        settings::set(&mut *tx, &key, &json!(name), None).await?;
+        seeded.push(kind);
+    }
+    tx.commit().await?;
+    if !seeded.is_empty() {
+        tracing::info!("seeded branding from environment: {}", seeded.join(", "));
+    }
+    Ok(seeded)
+}

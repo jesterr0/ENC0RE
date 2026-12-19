@@ -56,6 +56,10 @@ roxmltree = "0.21.3"
 markdown-it = "0.6"
 ammonia = "4"
 
+[target.'cfg(unix)'.dependencies]
+# Turning off echo for password prompts (getpass).
+libc = "0.2"
+
 
 [profile.release]
 lto = "thin"

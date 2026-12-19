@@ -40,7 +40,7 @@ pub const TOKENS: &[&str] = &[
 const HEX: &str = "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$";
 const KINDS: &[&str] = &["logo", "favicon", "background"];
 
-fn max_bytes(kind: &str) -> usize {
+pub(crate) fn max_bytes(kind: &str) -> usize {
     match kind {
         "logo" => 512 * 1024,
         "favicon" => 128 * 1024,
@@ -54,7 +54,7 @@ fn is_hex_color(s: &str) -> bool {
 }
 
 /// `Palette`: partial overrides; tokens left out keep the built-in colours.
-pub(super) fn palette(errors: &mut ValidationErrors, loc: &Loc, value: &Value) -> Option<Value> {
+pub(crate) fn palette(errors: &mut ValidationErrors, loc: &Loc, value: &Value) -> Option<Value> {
     let obj = model(errors, loc, value)?;
     let mut own = ValidationErrors::default();
     let mut out = Map::new();
