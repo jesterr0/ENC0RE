@@ -1,0 +1,29 @@
+{
+ "anon": [
+  401
+ ],
+ "manager PATCH /api/sources/1": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager POST /api/sources": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager POST /api/sources/1/rotate-token": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "member": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ]
+}

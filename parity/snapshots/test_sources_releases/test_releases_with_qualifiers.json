@@ -1,0 +1,648 @@
+{
+ "all": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p.Theatrical-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/4",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "cut=theatrical|dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR · Theatrical"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.2160p.DV-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/3",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "dr=dv|res=2160p",
+     "variant_label": "2160p · Dolby Vision"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p.Extended-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/1",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "cut=extended|dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR · Extended"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "qualifiers": [
+    {
+     "key": "cut",
+     "label": "Cut",
+     "values": [
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "theatrical",
+       "label": "Theatrical"
+      },
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "extended",
+       "label": "Extended"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "label": "Archive",
+     "name": "archive"
+    },
+    {
+     "label": "Mirror",
+     "name": "mirror"
+    },
+    {
+     "label": "Tracker",
+     "name": "tracker"
+    }
+   ],
+   "total": 4,
+   "variants": [
+    {
+     "key": "dr=hdr10|res=2160p",
+     "label": "2160p · HDR10"
+    },
+    {
+     "key": "dr=dv|res=2160p",
+     "label": "2160p · Dolby Vision"
+    },
+    {
+     "key": "dr=sdr|res=1080p",
+     "label": "1080p · SDR"
+    }
+   ]
+  }
+ ],
+ "base": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p.Theatrical-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/4",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "cut=theatrical|dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR · Theatrical"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p.Extended-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/1",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "cut=extended|dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR · Extended"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "qualifiers": [
+    {
+     "key": "cut",
+     "label": "Cut",
+     "values": [
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "theatrical",
+       "label": "Theatrical"
+      },
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "extended",
+       "label": "Extended"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "label": "Archive",
+     "name": "archive"
+    },
+    {
+     "label": "Mirror",
+     "name": "mirror"
+    },
+    {
+     "label": "Tracker",
+     "name": "tracker"
+    }
+   ],
+   "total": 3,
+   "variants": [
+    {
+     "key": "dr=hdr10|res=2160p",
+     "label": "2160p · HDR10"
+    },
+    {
+     "key": "dr=dv|res=2160p",
+     "label": "2160p · Dolby Vision"
+    },
+    {
+     "key": "dr=sdr|res=1080p",
+     "label": "1080p · SDR"
+    }
+   ]
+  }
+ ],
+ "extended": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p.Extended-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/1",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "cut=extended|dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR · Extended"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "qualifiers": [
+    {
+     "key": "cut",
+     "label": "Cut",
+     "values": [
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "theatrical",
+       "label": "Theatrical"
+      },
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "extended",
+       "label": "Extended"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "label": "Archive",
+     "name": "archive"
+    },
+    {
+     "label": "Mirror",
+     "name": "mirror"
+    },
+    {
+     "label": "Tracker",
+     "name": "tracker"
+    }
+   ],
+   "total": 1,
+   "variants": [
+    {
+     "key": "dr=hdr10|res=2160p",
+     "label": "2160p · HDR10"
+    },
+    {
+     "key": "dr=dv|res=2160p",
+     "label": "2160p · Dolby Vision"
+    },
+    {
+     "key": "dr=sdr|res=1080p",
+     "label": "1080p · SDR"
+    }
+   ]
+  }
+ ],
+ "no cut": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "qualifiers": [
+    {
+     "key": "cut",
+     "label": "Cut",
+     "values": [
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "theatrical",
+       "label": "Theatrical"
+      },
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "extended",
+       "label": "Extended"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "label": "Archive",
+     "name": "archive"
+    },
+    {
+     "label": "Mirror",
+     "name": "mirror"
+    },
+    {
+     "label": "Tracker",
+     "name": "tracker"
+    }
+   ],
+   "total": 1,
+   "variants": [
+    {
+     "key": "dr=hdr10|res=2160p",
+     "label": "2160p · HDR10"
+    },
+    {
+     "key": "dr=dv|res=2160p",
+     "label": "2160p · Dolby Vision"
+    },
+    {
+     "key": "dr=sdr|res=1080p",
+     "label": "1080p · SDR"
+    }
+   ]
+  }
+ ],
+ "two": [
+  200,
+  {
+   "items": [],
+   "page": 1,
+   "page_size": 50,
+   "qualifiers": [
+    {
+     "key": "cut",
+     "label": "Cut",
+     "values": [
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "theatrical",
+       "label": "Theatrical"
+      },
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "extended",
+       "label": "Extended"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "label": "Archive",
+     "name": "archive"
+    },
+    {
+     "label": "Mirror",
+     "name": "mirror"
+    },
+    {
+     "label": "Tracker",
+     "name": "tracker"
+    }
+   ],
+   "total": 0,
+   "variants": [
+    {
+     "key": "dr=hdr10|res=2160p",
+     "label": "2160p · HDR10"
+    },
+    {
+     "key": "dr=dv|res=2160p",
+     "label": "2160p · Dolby Vision"
+    },
+    {
+     "key": "dr=sdr|res=1080p",
+     "label": "1080p · SDR"
+    }
+   ]
+  }
+ ],
+ "unknown key": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p.Theatrical-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/4",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "cut=theatrical|dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR · Theatrical"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.2160p.DV-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/3",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "dr=dv|res=2160p",
+     "variant_label": "2160p · Dolby Vision"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "Movie.1999.1080p.Extended-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/1",
+       "withdrawn": false
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "cut=extended|dr=sdr|res=1080p",
+     "variant_label": "1080p · SDR · Extended"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "qualifiers": [
+    {
+     "key": "cut",
+     "label": "Cut",
+     "values": [
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "theatrical",
+       "label": "Theatrical"
+      },
+      {
+       "aliases": [],
+       "custom": false,
+       "key": "extended",
+       "label": "Extended"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "label": "Archive",
+     "name": "archive"
+    },
+    {
+     "label": "Mirror",
+     "name": "mirror"
+    },
+    {
+     "label": "Tracker",
+     "name": "tracker"
+    }
+   ],
+   "total": 4,
+   "variants": [
+    {
+     "key": "dr=hdr10|res=2160p",
+     "label": "2160p · HDR10"
+    },
+    {
+     "key": "dr=dv|res=2160p",
+     "label": "2160p · Dolby Vision"
+    },
+    {
+     "key": "dr=sdr|res=1080p",
+     "label": "1080p · SDR"
+    }
+   ]
+  }
+ ]
+}

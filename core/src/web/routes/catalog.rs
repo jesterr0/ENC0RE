@@ -243,19 +243,19 @@ async fn list_variants(
 }
 
 #[derive(Serialize)]
-struct QualifierValueOut {
-    key: String,
-    label: String,
-    aliases: Vec<String>,
+pub(super) struct QualifierValueOut {
+    pub key: String,
+    pub label: String,
+    pub aliases: Vec<String>,
     /// Typed in by a member rather than listed by a manager.
-    custom: bool,
+    pub custom: bool,
 }
 
 #[derive(Serialize)]
-struct QualifierOut {
-    key: String,
-    label: String,
-    values: Vec<QualifierValueOut>,
+pub(super) struct QualifierOut {
+    pub key: String,
+    pub label: String,
+    pub values: Vec<QualifierValueOut>,
 }
 
 /// Optional qualifiers (cuts, extras) any variant may carry when claimed.

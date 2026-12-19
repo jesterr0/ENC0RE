@@ -72,11 +72,40 @@ where
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, ApiError> {
         match axum::extract::Path::<T>::from_request_parts(parts, state).await {
             Ok(axum::extract::Path(value)) => Ok(PathParams(value)),
-            Err(rejection) => Err(ValidationErrors::default()
-                .field(&["path"], "int_parsing", rejection.body_text())
-                .into_error()),
+            Err(rejection) => {
+                // Name the parameter: axum gives its key or its index; a lone
+                // value gives neither, then the one that isn't an integer.
+                use axum::extract::path::ErrorKind;
+                use axum::extract::rejection::PathRejection;
+                let raw: Vec<(String, String)> = axum::extract::RawPathParams::from_request_parts(parts, state)
+                    .await
+                    .map(|raw| raw.iter().map(|(k, v)| (k.to_owned(), v.to_owned())).collect())
+                    .unwrap_or_default();
+                let key = match &rejection {
+                    PathRejection::FailedToDeserializePathParams(e) => match e.kind() {
+                        ErrorKind::ParseErrorAtKey { key, .. } | ErrorKind::DeserializeError { key, .. } => {
+                            Some(key.clone())
+                        }
+                        ErrorKind::ParseErrorAtIndex { index, .. } => raw.get(*index).map(|(k, _)| k.clone()),
+                        _ => None,
+                    },
+                    _ => None,
+                }
+                .or_else(|| raw.iter().find(|(_, v)| v.parse::<i64>().is_err()).map(|(k, _)| k.clone()));
+                Err(path_error(key.as_deref()))
+            }
         }
     }
+}
+
+/// FastAPI's error for a path value that isn't an integer (every typed path
+/// parameter of the API is one).
+fn path_error(key: Option<&str>) -> ApiError {
+    let mut loc = vec!["path"];
+    loc.extend(key);
+    ValidationErrors::default()
+        .field(&loc, "int_parsing", "Input should be a valid integer, unable to parse string as an integer")
+        .into_error()
 }
 
 /// Query parameters. A missing or malformed one answers 422, as FastAPI does.

@@ -1,0 +1,224 @@
+{
+ "activity": [
+  [
+   "root",
+   "source.created",
+   "source",
+   "archive",
+   {
+    "mode": "observe"
+   }
+  ],
+  [
+   "root",
+   "source.created",
+   "source",
+   "mirror",
+   {
+    "mode": "review"
+   }
+  ]
+ ],
+ "bad mode": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "mode"
+     ],
+     "msg": "Input should be 'trusted', 'review' or 'observe'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "bad name": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should match pattern '^[a-z0-9][a-z0-9-]{0,31}$'",
+     "type": "string_pattern_mismatch"
+    }
+   ]
+  }
+ ],
+ "default mode": [
+  201,
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": true,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Mirror",
+   "last_batch_at": null,
+   "last_batch_size": null,
+   "mode": "review",
+   "name": "mirror",
+   "pending": 0,
+   "sightings": 0,
+   "trusted": false,
+   "unresolved": 0
+  }
+ ],
+ "duplicate": [
+  409,
+  {
+   "detail": "A source with that name exists."
+  }
+ ],
+ "empty label": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  }
+ ],
+ "everything": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should match pattern '^[a-z0-9][a-z0-9-]{0,31}$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "mode"
+     ],
+     "msg": "Input should be 'trusted', 'review' or 'observe'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "list": [
+  200,
+  [
+   {
+    "checkpoint": null,
+    "created_at": "<created_at>",
+    "enabled": true,
+    "id": "<id>",
+    "ignored": 0,
+    "label": "Archive",
+    "last_batch_at": null,
+    "last_batch_size": null,
+    "mode": "observe",
+    "name": "archive",
+    "pending": 0,
+    "sightings": 0,
+    "trusted": false,
+    "unresolved": 0
+   },
+   {
+    "checkpoint": null,
+    "created_at": "<created_at>",
+    "enabled": true,
+    "id": "<id>",
+    "ignored": 0,
+    "label": "Mirror",
+    "last_batch_at": null,
+    "last_batch_size": null,
+    "mode": "review",
+    "name": "mirror",
+    "pending": 0,
+    "sightings": 0,
+    "trusted": false,
+    "unresolved": 0
+   }
+  ]
+ ],
+ "long label": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "label"
+     ],
+     "msg": "String should have at most 80 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "long name": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should match pattern '^[a-z0-9][a-z0-9-]{0,31}$'",
+     "type": "string_pattern_mismatch"
+    }
+   ]
+  }
+ ],
+ "missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "observe": [
+  201,
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": true,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Archive",
+   "last_batch_at": null,
+   "last_batch_size": null,
+   "mode": "observe",
+   "name": "archive",
+   "pending": 0,
+   "sightings": 0,
+   "trusted": false,
+   "unresolved": 0
+  }
+ ]
+}

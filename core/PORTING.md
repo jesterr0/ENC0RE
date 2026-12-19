@@ -57,6 +57,7 @@ PARITY_SERVER=rust uv run pytest
 - The Python core commits after it has sent the response. Database checks right after a request use `eventually(...)`.
 - Worker tasks: `run_task(key)` (conftest) runs one core task once: the Python core's function through `uv run python -c`, the Rust core's `worker --task`. Matching tests post sightings through the ingest API, run `release-matching`, and snapshot what it wrote. Outbox event ids are UUIDs, so order events by content, not id.
 - Responses too large to assert field by field (browse pages, search results) go through the `snapshot` fixture: a Python run records them in `parity/snapshots/`, a Rust run compares against them. Ids and `*_at` timestamps are reduced to whether they are set. Snapshots are committed; re-record them with a Python run when a test changes.
+- FastAPI's 422 entries also carry `ctx` and `input`. Browser routes compare only `type`, `loc` and `msg` (`answer(r)` in conftest); the ingest API matches pydantic exactly.
 - Port tests from `backend/tests/` area by area. Logic-only tests (parser, matching, variants, contribution rules) become Rust unit tests next to the code, with the same cases.
 
 ## Moving an install
@@ -79,7 +80,7 @@ Each step ends with its endpoints passing the parity suite.
 2. Auth: setup, login (with two-factor), logout, session, password reset links, invites, two-factor, API tokens. **Done** (49 parity tests pass on both cores). Issuing invites and reset links lives in the members routes (step 6).
 3. Catalog: search, browse, genres, variants, qualifiers, catalog status and refresh. **Done** (63 parity tests). The variant profile module (`variants.rs`) is ported with its unit tests. The TMDB-Service projection copy itself runs in the worker (step 9).
 4. Variants and claims: claim, edit, renew, extend, cancel, delete, completion requests, history, title page. **Done** (94 parity tests). Expiry and reminders are written (`claiming::expire_due_claims`, `remind_expiring_claims`) and get their parity tests with the worker (step 9); completion comes with matching (step 5); editing the profile with the group settings (step 6).
-5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching done (`matching/requests.rs`; 5 parity tests in `test_request_matching.py`: the decision table, manager-set titles, layered values, fulfilment marks, `request.opened` announcements). Next: the review, sources, source-jobs, releases and requests routes.
+5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching done (`matching/requests.rs`; 5 parity tests in `test_request_matching.py`: the decision table, manager-set titles, layered values, fulfilment marks, `request.opened` announcements). Sources and releases routes done (`test_sources_releases.py`). Next: the review, source-jobs and requests routes.
 6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks.
 7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops.
 8. Read API v1 (read and write).
@@ -203,10 +204,10 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [ ] `DELETE /api/branding/{kind}`
 
 ### sources (4)
-- [ ] `GET /api/sources`
-- [ ] `POST /api/sources`
-- [ ] `PATCH /api/sources/{source_id}`
-- [ ] `POST /api/sources/{source_id}/rotate-token`
+- [x] `GET /api/sources`
+- [x] `POST /api/sources`
+- [x] `PATCH /api/sources/{source_id}`
+- [x] `POST /api/sources/{source_id}/rotate-token`
 
 ### other (3)
 - [ ] `GET /api/source-jobs`
@@ -218,7 +219,7 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [ ] `POST /api/worker-status/tasks/{key}`
 
 ### releases (1)
-- [ ] `GET /api/releases`
+- [x] `GET /api/releases`
 
 ### review (13)
 - [ ] `GET /api/sightings`

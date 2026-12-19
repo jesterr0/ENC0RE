@@ -1,0 +1,162 @@
+{
+ "everything": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "q"
+     ],
+     "msg": "String should have at most 100 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "query",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "media type": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "not ints": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "page": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be less than or equal to 100",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "q": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "q"
+     ],
+     "msg": "String should have at most 100 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "qualifiers": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "qualifier"
+     ],
+     "msg": "List should have at most 8 items after validation, not 9",
+     "type": "too_long"
+    }
+   ]
+  }
+ ],
+ "seen on": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "seen_on"
+     ],
+     "msg": "String should have at most 32 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "query",
+      "not_seen_on"
+     ],
+     "msg": "String should have at most 32 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "variant": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "variant_key"
+     ],
+     "msg": "String should have at most 255 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ]
+}
