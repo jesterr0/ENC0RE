@@ -1,5 +1,6 @@
 //! Route tables. One module per Python `enc0re.web.routes` module as it is ported.
 
+mod activity;
 mod auth;
 mod blocks;
 mod branding;
@@ -8,18 +9,22 @@ mod catalog;
 mod claims;
 mod ingest;
 mod labels;
+mod inbox;
 mod members;
 mod profile_body;
 pub mod me;
 mod meta;
+mod overview;
 mod releases;
 mod requests;
 mod review;
 mod source_jobs;
 mod sources;
+mod stats;
 mod theming;
 mod tokens;
 mod two_factor;
+mod worker_status;
 
 use axum::Router;
 
@@ -44,6 +49,11 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(review::router())
         .merge(labels::router())
         .merge(blocks::router())
+        .merge(activity::router())
+        .merge(stats::router())
+        .merge(inbox::router())
+        .merge(overview::router())
+        .merge(worker_status::router())
         .merge(members::router())
         .merge(group::router())
         .merge(branding::router())

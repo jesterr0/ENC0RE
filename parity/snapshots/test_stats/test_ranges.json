@@ -1,0 +1,856 @@
+{
+ "empty from": [
+  200,
+  {
+   "end": "2026-01",
+   "members": [
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 2,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "ann"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 1,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "boss"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "Bob"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": null,
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "zed"
+    }
+   ],
+   "months": [
+    {
+     "episodes": 0,
+     "month": "2025-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-12",
+     "movies": 1,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-01",
+     "movies": 2,
+     "releases": 1,
+     "seasons": 0
+    }
+   ],
+   "points": false,
+   "start": "2025-02",
+   "totals": {
+    "active_claims": 1,
+    "active_members": 4,
+    "episodes": 0,
+    "members_completed": 2,
+    "movies": 3,
+    "releases": 1,
+    "seasons": 0
+   },
+   "years": [
+    2026,
+    2025,
+    2024
+   ]
+  }
+ ],
+ "long": [
+  200,
+  {
+   "end": "2026-12",
+   "members": [
+    {
+     "active": true,
+     "episodes": 6,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 2,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 1,
+     "username": "ann"
+    },
+    {
+     "active": true,
+     "episodes": 12,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 2,
+     "username": "Bob"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 1,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "boss"
+    },
+    {
+     "active": false,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 1,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "old"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": null,
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "zed"
+    }
+   ],
+   "months": [
+    {
+     "episodes": 0,
+     "month": "2024-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-07",
+     "movies": 0,
+     "releases": 1,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-12",
+     "movies": 1,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-01",
+     "movies": 2,
+     "releases": 1,
+     "seasons": 0
+    },
+    {
+     "episodes": 6,
+     "month": "2026-02",
+     "movies": 1,
+     "releases": 3,
+     "seasons": 2
+    },
+    {
+     "episodes": 12,
+     "month": "2026-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 1
+    },
+    {
+     "episodes": 0,
+     "month": "2026-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    }
+   ],
+   "points": false,
+   "start": "2024-01",
+   "totals": {
+    "active_claims": 1,
+    "active_members": 4,
+    "episodes": 18,
+    "members_completed": 4,
+    "movies": 4,
+    "releases": 5,
+    "seasons": 3
+   },
+   "years": [
+    2026,
+    2025,
+    2024
+   ]
+  }
+ ],
+ "one month": [
+  200,
+  {
+   "end": "2026-02",
+   "members": [
+    {
+     "active": true,
+     "episodes": 6,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 1,
+     "username": "ann"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 1,
+     "username": "Bob"
+    },
+    {
+     "active": false,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 1,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "old"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "boss"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": null,
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "zed"
+    }
+   ],
+   "months": [
+    {
+     "episodes": 6,
+     "month": "2026-02",
+     "movies": 1,
+     "releases": 3,
+     "seasons": 2
+    }
+   ],
+   "points": false,
+   "start": "2026-02",
+   "totals": {
+    "active_claims": 1,
+    "active_members": 4,
+    "episodes": 6,
+    "members_completed": 3,
+    "movies": 1,
+    "releases": 3,
+    "seasons": 2
+   },
+   "years": [
+    2026,
+    2025,
+    2024
+   ]
+  }
+ ],
+ "python ints": [
+  422,
+  {
+   "detail": "Not a month (YYYY-MM): '2026-0_'."
+  }
+ ],
+ "quarter": [
+  200,
+  {
+   "end": "2026-03",
+   "members": [
+    {
+     "active": true,
+     "episodes": 6,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 2,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 1,
+     "username": "ann"
+    },
+    {
+     "active": true,
+     "episodes": 12,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 2,
+     "username": "Bob"
+    },
+    {
+     "active": false,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 1,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "old"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "boss"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": null,
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "zed"
+    }
+   ],
+   "months": [
+    {
+     "episodes": 0,
+     "month": "2026-01",
+     "movies": 2,
+     "releases": 1,
+     "seasons": 0
+    },
+    {
+     "episodes": 6,
+     "month": "2026-02",
+     "movies": 1,
+     "releases": 3,
+     "seasons": 2
+    },
+    {
+     "episodes": 12,
+     "month": "2026-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 1
+    }
+   ],
+   "points": false,
+   "start": "2026-01",
+   "totals": {
+    "active_claims": 1,
+    "active_members": 4,
+    "episodes": 18,
+    "members_completed": 3,
+    "movies": 3,
+    "releases": 4,
+    "seasons": 3
+   },
+   "years": [
+    2026,
+    2025,
+    2024
+   ]
+  }
+ ],
+ "spaces": [
+  422,
+  {
+   "detail": "Not a month (YYYY-MM): ' 2026-1'."
+  }
+ ],
+ "to only": [
+  200,
+  {
+   "end": "2026-02",
+   "members": [
+    {
+     "active": true,
+     "episodes": 6,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 2,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 1,
+     "username": "ann"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 1,
+     "username": "Bob"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 1,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "boss"
+    },
+    {
+     "active": false,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 1,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "old"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": null,
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "zed"
+    }
+   ],
+   "months": [
+    {
+     "episodes": 0,
+     "month": "2025-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-12",
+     "movies": 1,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-01",
+     "movies": 2,
+     "releases": 1,
+     "seasons": 0
+    },
+    {
+     "episodes": 6,
+     "month": "2026-02",
+     "movies": 1,
+     "releases": 3,
+     "seasons": 2
+    }
+   ],
+   "points": false,
+   "start": "2025-03",
+   "totals": {
+    "active_claims": 1,
+    "active_members": 4,
+    "episodes": 6,
+    "members_completed": 4,
+    "movies": 4,
+    "releases": 4,
+    "seasons": 2
+   },
+   "years": [
+    2026,
+    2025,
+    2024
+   ]
+  }
+ ]
+}

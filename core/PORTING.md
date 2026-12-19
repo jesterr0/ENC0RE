@@ -82,7 +82,7 @@ Each step ends with its endpoints passing the parity suite.
 4. Variants and claims: claim, edit, renew, extend, cancel, delete, completion requests, history, title page. **Done** (94 parity tests). Expiry and reminders are written (`claiming::expire_due_claims`, `remind_expiring_claims`) and get their parity tests with the worker (step 9); completion comes with matching (step 5); editing the profile with the group settings (step 6).
 5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching done (`matching/requests.rs`; 5 parity tests in `test_request_matching.py`: the decision table, manager-set titles, layered values, fulfilment marks, `request.opened` announcements). Sources, releases, requests, source-jobs and review routes done (`test_sources_releases.py`, `test_requests_jobs.py`, `test_review.py`). **Done** apart from `POST /api/ingest/v1/logs` (step 7) and `enc0re reparse` (step 10). `GET /api/consumers` lists consumers recorded in the database; none is enabled, since the Rust core loads none in process.
 6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks. **Done** (`test_labels_blocks.py`, `test_members.py`, `test_group.py`, `test_branding_theming.py`). Bodies whose 422s must list nested locations go through `web/pyval.rs` (pydantic-style checks; `profile_body.rs` for `ProfileDef`). `css.rs` ports the tinycss2 tokenizer and stylesheet parser, so refusals match word for word with line and column. Also `GET /api/branding/favicon` and `/media/css/{name}`. Parity servers write uploads to `parity/.media-<core>`. Known gaps: an SVG that is not valid XML is refused with roxmltree's wording, not expat's (same status and prefix); group tags differing only in case sort in set order in Python (random), so tests avoid them; time zones come from walking the system zoneinfo folders, as Python does without the tzdata package.
-7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops.
+7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops. Activity, stats, inbox, overview and worker status are done (`test_activity.py`, `test_stats.py`, `test_inbox_overview_jobs.py`). `ingest::timestamp::parse_date` reads a `date` query value as pydantic does, errors included; `pyval::py_int` is Python's `int()` of a string. Python answers 500 where the Rust core answers 422 or proceeds: an unknown action key in the activity log, and a stats range reaching year 0 or past 9999.
 8. Read API v1 (read and write).
 9. Worker: every job in `enc0re.worker.main`. `worker --task <key>` runs one task once (claim-expiry, release-matching, request-matching so far); the loop, heartbeat and the other tasks are still to do.
 10. CLI: every command in `enc0re.cli` (consumer-related ones dropped).
@@ -221,9 +221,9 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [ ] `PUT /api/suggestions/removals/{request_id}/restore`
 
 ### inbox (3)
-- [ ] `GET /api/inbox`
-- [ ] `GET /api/inbox/counts`
-- [ ] `PUT /api/inbox/{notice_id}/read`
+- [x] `GET /api/inbox`
+- [x] `GET /api/inbox/counts`
+- [x] `PUT /api/inbox/{notice_id}/read`
 
 ### branding (4)
 - [x] `GET /api/branding`
@@ -243,8 +243,8 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [x] `PUT /api/ingest/v1/jobs`
 
 ### jobs (2)
-- [ ] `GET /api/worker-status`
-- [ ] `POST /api/worker-status/tasks/{key}`
+- [x] `GET /api/worker-status`
+- [x] `POST /api/worker-status/tasks/{key}`
 
 ### releases (1)
 - [x] `GET /api/releases`
@@ -349,7 +349,7 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [ ] `POST /api/forum/preview`
 
 ### activity (1)
-- [ ] `GET /api/activity`
+- [x] `GET /api/activity`
 
 ### two-factor (6)
 - [x] `GET /api/account/two-factor`
@@ -360,7 +360,7 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [x] `POST /api/members/{user_id}/two-factor/reset`
 
 ### stats (1)
-- [ ] `GET /api/stats`
+- [x] `GET /api/stats`
 
 ### requests (6)
 - [x] `GET /api/requests`
@@ -371,7 +371,7 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [x] `POST /api/requests/{request_id}/dismiss`
 
 ### overview (1)
-- [ ] `GET /api/settings/overview/review-queues`
+- [x] `GET /api/settings/overview/review-queues`
 
 ### ops (3)
 - [ ] `GET /api/settings/overview/extension-status`

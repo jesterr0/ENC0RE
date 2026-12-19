@@ -24,6 +24,7 @@ mod outbox;
 mod releases;
 mod settings;
 mod sql;
+mod stats;
 mod time;
 mod theming;
 mod tracker_requests;

@@ -246,6 +246,20 @@ pub fn value_error(errors: &mut ValidationErrors, loc: &Loc, message: impl std::
     errors.push_at(loc.clone(), "value_error", format!("Value error, {message}"));
 }
 
+/// Python's `int()` of a string: surrounding whitespace, a sign, and
+/// underscores between digits.
+pub fn py_int(text: &str) -> Option<i64> {
+    let t = text.trim();
+    let digits = t.strip_prefix(['+', '-']).unwrap_or(t);
+    if digits.is_empty() || digits.starts_with('_') || digits.ends_with('_') || digits.contains("__") {
+        return None;
+    }
+    if !digits.chars().all(|c| c.is_ascii_digit() || c == '_') {
+        return None;
+    }
+    t.replace('_', "").parse().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

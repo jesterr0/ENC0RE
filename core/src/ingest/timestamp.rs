@@ -147,6 +147,132 @@ fn unix(text: &str) -> Option<DateTime<FixedOffset>> {
     Utc.timestamp_micros(micros).single().map(|dt| dt.fixed_offset())
 }
 
+/// A query value read as pydantic reads a `date` (its speedate parser): a
+/// date, or a datetime or Unix time at midnight. Errors are (type, message).
+pub fn parse_date(text: &str) -> Result<NaiveDate, (&'static str, String)> {
+    let b = text.as_bytes();
+    let bad = |reason: &str| ("date_from_datetime_parsing", format!("Input should be a valid date or datetime, {reason}"));
+    let inexact = || ("date_from_datetime_inexact", "Datetimes provided to dates should have zero time - e.g. be exact dates".to_string());
+    if let Some(seconds) = unix_seconds(text) {
+        if seconds.fract() != 0.0 || seconds.rem_euclid(86_400.0) != 0.0 {
+            return Err(inexact());
+        }
+        let days = (seconds / 86_400.0) as i64;
+        return NaiveDate::from_ymd_opt(1970, 1, 1)
+            .and_then(|d| d.checked_add_signed(chrono::Duration::days(days)))
+            .ok_or_else(|| bad("input is too short"));
+    }
+    if b.len() < 10 {
+        return Err(bad("input is too short"));
+    }
+    let year = digits(b, 0, 4).ok_or_else(|| bad("invalid character in year"))? as i32;
+    if b[4] != b'-' {
+        return Err(bad("invalid date separator, expected `-`"));
+    }
+    let month = digits(b, 5, 2).ok_or_else(|| bad("invalid character in month"))?;
+    if b[7] != b'-' {
+        return Err(bad("invalid date separator, expected `-`"));
+    }
+    let day = digits(b, 8, 2).ok_or_else(|| bad("invalid character in day"))?;
+    if !(1..=12).contains(&month) {
+        return Err(bad("month value is outside expected range of 1-12"));
+    }
+    if day == 0 || day > days_in_month(year, month) {
+        return Err(bad("day value is outside expected range"));
+    }
+    if b.len() > 10 {
+        if !matches!(b[10], b'T' | b't' | b'_' | b' ') {
+            return Err(bad("invalid datetime separator, expected `T`, `t`, `_` or space"));
+        }
+        if !strict_time(&b[11..]).map_err(bad)? {
+            return Err(inexact());
+        }
+    }
+    match NaiveDate::from_ymd_opt(year, month, day) {
+        Some(date) if year > 0 => Ok(date),
+        _ => Err(("date_parsing", "Input should be a valid date in the format YYYY-MM-DD, year 0 is out of range".to_string())),
+    }
+}
+
+/// A time with an optional offset, as speedate reads it: whether it is midnight.
+fn strict_time(b: &[u8]) -> Result<bool, &'static str> {
+    if b.len() < 5 {
+        return Err("input is too short");
+    }
+    let hour = digits(b, 0, 2).ok_or("invalid character in hour")?;
+    if hour > 23 {
+        return Err("hour value is outside expected range of 0-23");
+    }
+    if b[2] != b':' {
+        return Err("invalid time separator, expected `:`");
+    }
+    let minute = digits(b, 3, 2).ok_or("invalid character in minute")?;
+    if minute > 59 {
+        return Err("minute value is outside expected range of 0-59");
+    }
+    let mut at = 5;
+    let mut second = 0;
+    let mut fraction = 0;
+    if b.get(at) == Some(&b':') {
+        second = digits(b, at + 1, 2).ok_or("invalid character in second")?;
+        if second > 59 {
+            return Err("second value is outside expected range of 0-59");
+        }
+        at += 3;
+        if let Some(&sep @ (b'.' | b',')) = b.get(at) {
+            at += 1;
+            let start = at;
+            while b.get(at).is_some_and(u8::is_ascii_digit) {
+                at += 1;
+            }
+            if at == start {
+                return Err(if sep == b'.' {
+                    "second fraction digits missing after `.`"
+                } else {
+                    "second fraction digits missing after `,`"
+                });
+            }
+            fraction = b[start..at.min(start + 6)].iter().fold(0, |acc, d| acc * 10 + u32::from(d - b'0'));
+        }
+    }
+    match b.get(at) {
+        None => {}
+        Some(b'Z' | b'z') => at += 1,
+        Some(b'+' | b'-') => {
+            let h = digits(b, at + 1, 2).ok_or("invalid timezone hour")?;
+            at += 3;
+            if b.get(at) == Some(&b':') {
+                at += 1;
+            }
+            let m = digits(b, at, 2).ok_or("invalid timezone minute")?;
+            at += 2;
+            if m > 59 {
+                return Err("timezone minute value is outside expected range of 0-59");
+            }
+            if h * 60 + m >= 24 * 60 {
+                return Err("timezone offset must be less than 24 hours");
+            }
+        }
+        Some(_) => return Err("invalid timezone sign"),
+    }
+    if at != b.len() {
+        return Err("unexpected extra characters at the end of the input");
+    }
+    Ok(hour == 0 && minute == 0 && second == 0 && fraction == 0)
+}
+
+/// A number (optionally negative, with a fraction) as Unix seconds:
+/// milliseconds past 2e10.
+fn unix_seconds(text: &str) -> Option<f64> {
+    let body = text.strip_prefix('-').unwrap_or(text);
+    let (whole, frac) = body.split_once('.').unwrap_or((body, ""));
+    if whole.is_empty() || !whole.bytes().all(|c| c.is_ascii_digit()) || !frac.bytes().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    let value: f64 = text.parse().ok()?;
+    Some(if value.abs() > 2e10 { value / 1000.0 } else { value })
+}
+
 /// Python's `isoformat()` of an aware time: `+00:00`, six fraction digits when
 /// there are microseconds.
 pub fn isoformat(dt: &DateTime<FixedOffset>) -> String {
@@ -191,5 +317,52 @@ mod tests {
         assert!(err("2026-02-30T00:00:00Z").ends_with("day value is outside expected range"));
         assert!(err("yesterday").ends_with("input is too short"));
         assert_eq!(err("0000-01-01T00:00:00Z"), "Input should be a valid datetime, year 0 is out of range");
+    }
+
+    #[test]
+    fn reads_dates_like_pydantic() {
+        let ok = |s: &str| parse_date(s).unwrap().to_string();
+        let err = |s: &str| {
+            let (kind, msg) = parse_date(s).unwrap_err();
+            format!("{kind} | {msg}")
+        };
+        assert_eq!(ok("2024-01-01"), "2024-01-01");
+        assert_eq!(ok("2024-01-01T00:00"), "2024-01-01");
+        assert_eq!(ok("2024-01-01 00:00:00.000+05:00"), "2024-01-01");
+        assert_eq!(ok("2024-01-01T00:00:00-2359"), "2024-01-01");
+        assert_eq!(ok("0"), "1970-01-01");
+        assert_eq!(ok("86400"), "1970-01-02");
+        let inexact = "date_from_datetime_inexact | Datetimes provided to dates should have zero time - e.g. be exact dates";
+        for s in ["20240101", "86400.5", "-1", "2024-01-01T01:00:00+01:00", "2024-01-01T00:00:00.000001"] {
+            assert_eq!(err(s), inexact, "{s}");
+        }
+        let cases = [
+            ("x", "input is too short"),
+            ("2024-1-1", "input is too short"),
+            ("1e3", "input is too short"),
+            ("2024-01-01T", "input is too short"),
+            ("2024-01-01T00:0", "input is too short"),
+            ("2024-13-01", "month value is outside expected range of 1-12"),
+            ("2024-02-30", "day value is outside expected range"),
+            ("2024/01/01", "invalid date separator"),
+            ("2024-01-01Z", "invalid datetime separator"),
+            ("2024-01-01T24:00", "hour value is outside expected range of 0-23"),
+            ("2024-01-01T00-00", "invalid time separator"),
+            ("2024-01-01T00:00:", "invalid character in second"),
+            ("2024-01-01T00:00:00.", "second fraction digits missing after `.`"),
+            ("2024-01-01T00:00:00 ", "invalid timezone sign"),
+            ("2024-01-01T00:00:00+5", "invalid timezone hour"),
+            ("2024-01-01T00:00:00+05", "invalid timezone minute"),
+            ("2024-01-01T00:00:00+05:60", "timezone minute value is outside expected range of 0-59"),
+            ("2024-01-01T00:00:00+24:00", "timezone offset must be less than 24 hours"),
+            ("2024-01-01T00:00:00Zx", "unexpected extra characters at the end of the input"),
+        ];
+        for (s, reason) in cases {
+            let got = parse_date(s).unwrap_err();
+            assert_eq!(got.0, "date_from_datetime_parsing", "{s}");
+            assert!(got.1.starts_with("Input should be a valid date or datetime, "), "{s}");
+            assert!(got.1.contains(reason), "{s}: {}", got.1);
+        }
+        assert_eq!(parse_date("0000-01-01").unwrap_err().0, "date_parsing");
     }
 }

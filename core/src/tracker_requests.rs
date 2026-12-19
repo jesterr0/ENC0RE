@@ -295,3 +295,14 @@ pub async fn open_for_work(
     .fetch_all(db)
     .await
 }
+
+/// The managers' queue of requests to review: how many, and the oldest
+/// arrival.
+pub async fn request_review_summary(db: &mut PgConnection) -> sqlx::Result<(i64, Option<Ts>)> {
+    sqlx::query_as(&format!(
+        "SELECT count(*), min(q.ingested_at) FROM tracker_request q WHERE {} AND q.match_status = 'unresolved'",
+        listed_sql("q")
+    ))
+    .fetch_one(db)
+    .await
+}
