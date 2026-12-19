@@ -23,6 +23,8 @@ mod review;
 mod source_jobs;
 mod sources;
 mod stats;
+mod suggestion_removals;
+mod suggestions;
 mod theming;
 mod tokens;
 mod two_factor;
@@ -58,6 +60,8 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(worker_status::router())
         .merge(ops::router())
         .merge(logs::router())
+        .merge(suggestions::router())
+        .merge(suggestion_removals::router())
         .merge(members::router())
         .merge(group::router())
         .merge(branding::router())

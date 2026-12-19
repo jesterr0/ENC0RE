@@ -1,0 +1,116 @@
+{
+ "bad media": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "media_type"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "scope": [
+  422,
+  {
+   "detail": "That scope is not claimable."
+  }
+ ],
+ "several": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "genre"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "year_from"
+     ],
+     "msg": "Input should be greater than or equal to 1870",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be less than or equal to 100",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "group"
+     ],
+     "msg": "Input should be 'season' or 'series'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "requested_only"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "year to": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "year_to"
+     ],
+     "msg": "Input should be less than or equal to 2200",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ]
+}

@@ -248,6 +248,12 @@ pub fn value_error(errors: &mut ValidationErrors, loc: &Loc, message: impl std::
     errors.push_at(loc.clone(), "value_error", format!("Value error, {message}"));
 }
 
+/// Python's `str.strip()` whitespace: Unicode whitespace plus the ASCII
+/// separators (\x1c-\x1f) Rust's `trim` leaves alone.
+pub fn py_strip(s: &str) -> &str {
+    s.trim_matches(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
+}
+
 /// Python's `int()` of a string: surrounding whitespace, a sign, and
 /// underscores between digits.
 pub fn py_int(text: &str) -> Option<i64> {

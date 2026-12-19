@@ -162,6 +162,16 @@ pub struct BrowsePage {
     pub items: Vec<BrowseItem>,
 }
 
+/// A request object as pydantic's `RequestedOut` gives it: the reward is a
+/// float (`10.0`), whatever JSON number the database built.
+pub fn requested_out(request: Option<Value>) -> Option<Value> {
+    let mut request = request?;
+    if let Some(amount) = request.get_mut("reward_amount").filter(|a| a.is_number()) {
+        *amount = Value::from(amount.as_f64().unwrap_or(0.0));
+    }
+    Some(request)
+}
+
 fn work_match(alias: &str, row: &str, season_expr: &str, variant: Option<&str>) -> String {
     let mut s = format!(
         "{alias}.media_type = {row}.media_type AND {alias}.tmdb_id = {row}.tmdb_id \
@@ -358,7 +368,7 @@ pub async fn browse(db: &mut PgConnection, q: &BrowseQuery) -> sqlx::Result<Brow
                 },
                 claimed_by,
                 blocked_reason: r.get("blocked_reason"),
-                request: r.get("request"),
+                request: requested_out(r.get("request")),
             }
         })
         .collect();

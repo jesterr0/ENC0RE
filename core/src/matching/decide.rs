@@ -26,6 +26,7 @@ use sqlx::PgConnection;
 use super::parser::{Evidence, evidence_for};
 use crate::settings;
 use crate::variants::{AttributeDef, Profile, carried, parse_key, variant_key};
+use crate::web::pyval::py_strip;
 
 /// Every reason code, with the text managers see. Codes are stable (API, events).
 pub const REASONS: &[(&str, &str)] = &[
@@ -133,12 +134,6 @@ static EXTENSION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\.(mkv|mp4|avi|m2ts|ts|iso|nzb|torrent)$").unwrap());
 static TRAILING_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\s*\[[^\]]*\]\s*$").unwrap());
 static SEPARATORS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\s._]+").unwrap());
-
-/// Python's `str.strip()` whitespace: Unicode whitespace plus the ASCII
-/// separators (\x1c-\x1f) Rust's `trim` leaves alone.
-fn py_strip(s: &str) -> &str {
-    s.trim_matches(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
-}
 
 /// Normalized release name: how sightings from different sources find one release.
 pub fn name_key(raw_name: &str) -> String {
