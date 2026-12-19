@@ -51,6 +51,40 @@ pub fn open_request_sql(alias: &str) -> String {
         .join(" AND ")
 }
 
+/// One season of a series: TMDB's, or an unlisted one with a claim or a release.
+#[derive(Clone, Debug, Serialize, sqlx::FromRow)]
+pub struct SeasonRow {
+    pub season_number: i32,
+    pub name: Option<String>,
+    pub episode_count: Option<i32>,
+    pub air_date: Option<NaiveDate>,
+    /// False for a season TMDB doesn't list that has a claim or a release.
+    pub listed: bool,
+}
+
+/// One series' seasons: TMDB's plus unlisted ones with a claim or a release.
+pub async fn series_seasons(db: &mut PgConnection, tmdb_id: i64) -> sqlx::Result<Vec<SeasonRow>> {
+    sqlx::query_as(&format!(
+        "SELECT season_number, name, episode_count, air_date, true AS listed
+        FROM catalog_season WHERE series_id = $1
+        UNION ALL
+        SELECT u.season_number, NULL, NULL, NULL, false FROM (
+            SELECT season_number FROM claim
+            WHERE media_type = 'tv' AND tmdb_id = $1 AND season_number IS NOT NULL
+            UNION
+            SELECT season_number FROM release r
+            WHERE media_type = 'tv' AND tmdb_id = $1 AND season_number IS NOT NULL AND {}
+        ) u
+        WHERE NOT EXISTS (SELECT 1 FROM catalog_season x
+                          WHERE x.series_id = $1 AND x.season_number = u.season_number)
+        ORDER BY 1",
+        counts_sql("r")
+    ))
+    .bind(tmdb_id)
+    .fetch_all(db)
+    .await
+}
+
 #[derive(Clone, Debug)]
 pub struct BrowseQuery {
     pub media_type: String,

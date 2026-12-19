@@ -1,0 +1,27 @@
+{
+ "check": {
+  "active_claims": 0,
+  "blocked": "taken",
+  "blocked_message": "ann already claimed this.",
+  "claim_limit": null,
+  "existing_release_rule": "warn",
+  "listed_seasons": null,
+  "needs_confirmation": false,
+  "owner": "ann",
+  "owner_since": "<owner_since>",
+  "releases": [],
+  "requested_on": [],
+  "season_listed": true,
+  "title": "The Movie",
+  "unlisted_message": null,
+  "variant_label": "1080p"
+ },
+ "taken": {
+  "detail": {
+   "code": "taken",
+   "message": "ann already claimed this.",
+   "owner": "ann",
+   "owner_since": "<owner_since iso>"
+  }
+ }
+}

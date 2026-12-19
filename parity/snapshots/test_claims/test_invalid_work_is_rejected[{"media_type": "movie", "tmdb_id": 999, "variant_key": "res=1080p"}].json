@@ -1,0 +1,9 @@
+{
+ "refusal": [
+  404,
+  {
+   "code": "not_in_catalog",
+   "message": "That title is not in the catalog."
+  }
+ ]
+}

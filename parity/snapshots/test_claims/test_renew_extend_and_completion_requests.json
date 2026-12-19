@@ -1,0 +1,314 @@
+{
+ "active": [
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "completion_request_pending": false,
+   "created_at": "<created_at>",
+   "expires_at": "<expires_at>",
+   "expiring_soon": true,
+   "id": "<id>",
+   "media_type": "tv",
+   "member": "ann",
+   "notes": null,
+   "poster_path": null,
+   "renewed_at": "<renewed_at>",
+   "season_number": 2,
+   "state": "active",
+   "title": "The Show",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  },
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "completion_request_pending": false,
+   "created_at": "<created_at>",
+   "expires_at": null,
+   "expiring_soon": false,
+   "id": "<id>",
+   "media_type": "movie",
+   "member": "ann",
+   "notes": null,
+   "poster_path": "/m.jpg",
+   "renewed_at": null,
+   "season_number": null,
+   "state": "active",
+   "title": "The Movie",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  }
+ ],
+ "bad url": 422,
+ "blank": {
+  "detail": {
+   "code": "reason_required",
+   "message": "Give a reason for requesting completion."
+  }
+ },
+ "blank reason": {
+  "detail": {
+   "code": "reason_required",
+   "message": "Give a reason for the extension."
+  }
+ },
+ "extended": {
+  "close_reason": null,
+  "closed_at": null,
+  "completion": null,
+  "completion_request_pending": false,
+  "created_at": "<created_at>",
+  "expires_at": "<expires_at>",
+  "expiring_soon": true,
+  "id": "<id>",
+  "media_type": "tv",
+  "member": "ann",
+  "notes": null,
+  "poster_path": null,
+  "renewed_at": "<renewed_at>",
+  "season_number": 2,
+  "state": "active",
+  "title": "The Show",
+  "tmdb_id": 100,
+  "variant_key": "res=1080p",
+  "variant_label": "1080p"
+ },
+ "member extends": {
+  "detail": "Staff permission required."
+ },
+ "mine": [
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "completion_request_pending": true,
+   "created_at": "<created_at>",
+   "expires_at": "<expires_at>",
+   "expiring_soon": true,
+   "id": "<id>",
+   "media_type": "tv",
+   "member": "ann",
+   "notes": null,
+   "poster_path": null,
+   "renewed_at": "<renewed_at>",
+   "season_number": 2,
+   "state": "active",
+   "title": "The Show",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  },
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "completion_request_pending": false,
+   "created_at": "<created_at>",
+   "expires_at": null,
+   "expiring_soon": false,
+   "id": "<id>",
+   "media_type": "movie",
+   "member": "ann",
+   "notes": null,
+   "poster_path": "/m.jpg",
+   "renewed_at": null,
+   "season_number": null,
+   "state": "active",
+   "title": "The Movie",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  }
+ ],
+ "no expiry": {
+  "detail": {
+   "code": "no_expiry",
+   "message": "This claim does not expire."
+  }
+ },
+ "no lifetime": {
+  "detail": {
+   "code": "no_lifetime",
+   "message": "Claims in this group do not expire."
+  }
+ },
+ "not owner renew": {
+  "detail": {
+   "code": "forbidden",
+   "message": "Only the claim's owner can renew it."
+  }
+ },
+ "pending": {
+  "detail": {
+   "code": "completion_pending",
+   "message": "A completion request is already pending."
+  }
+ },
+ "renewed": {
+  "close_reason": null,
+  "closed_at": null,
+  "completion": null,
+  "completion_request_pending": false,
+  "created_at": "<created_at>",
+  "expires_at": "<expires_at>",
+  "expiring_soon": true,
+  "id": "<id>",
+  "media_type": "tv",
+  "member": "ann",
+  "notes": null,
+  "poster_path": null,
+  "renewed_at": "<renewed_at>",
+  "season_number": 2,
+  "state": "active",
+  "title": "The Show",
+  "tmdb_id": 100,
+  "variant_key": "res=1080p",
+  "variant_label": "1080p"
+ },
+ "side effects": {
+  "activity": [
+   {
+    "action": "claim.extended",
+    "actor_name": "boss",
+    "details": {
+     "days": 7,
+     "owner": "ann",
+     "reason": "Holiday",
+     "variant": "res=1080p"
+    },
+    "target_label": "The Show season 2",
+    "target_type": "claim"
+   }
+  ],
+  "events": [
+   {
+    "claim": {
+     "created_at": "<created_at iso>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "movie",
+     "member": "ann",
+     "season_number": null,
+     "title": "The Movie",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "year": 1999
+    },
+    "event_id": "<event_id>",
+    "occurred_at": "<occurred_at iso>",
+    "type": "claim.created",
+    "version": 1
+   },
+   {
+    "claim": {
+     "created_at": "<created_at iso>",
+     "expires_at": "<expires_at iso>",
+     "id": "<id>",
+     "media_type": "tv",
+     "member": "ann",
+     "season_number": 2,
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "year": null
+    },
+    "event_id": "<event_id>",
+    "occurred_at": "<occurred_at iso>",
+    "type": "claim.created",
+    "version": 1
+   },
+   {
+    "claim": {
+     "created_at": "<created_at iso>",
+     "expires_at": "<expires_at iso>",
+     "id": "<id>",
+     "media_type": "tv",
+     "member": "ann",
+     "season_number": 2,
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "year": null
+    },
+    "event_id": "<event_id>",
+    "occurred_at": "<occurred_at iso>",
+    "renewal": {
+     "actor": "ann",
+     "mode": "renewed",
+     "reason": null
+    },
+    "type": "claim.renewed",
+    "version": 1
+   },
+   {
+    "claim": {
+     "created_at": "<created_at iso>",
+     "expires_at": "<expires_at iso>",
+     "id": "<id>",
+     "media_type": "tv",
+     "member": "ann",
+     "season_number": 2,
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "year": null
+    },
+    "event_id": "<event_id>",
+    "occurred_at": "<occurred_at iso>",
+    "renewal": {
+     "actor": "boss",
+     "mode": "extended",
+     "reason": "Holiday"
+    },
+    "type": "claim.renewed",
+    "version": 1
+   }
+  ],
+  "history": [
+   {
+    "actor": "ann",
+    "claim": "The Movie",
+    "expires": false,
+    "kind": "created",
+    "reason": null
+   },
+   {
+    "actor": "ann",
+    "claim": "The Show",
+    "expires": true,
+    "kind": "created",
+    "reason": null
+   },
+   {
+    "actor": "ann",
+    "claim": "The Show",
+    "expires": true,
+    "kind": "renewed",
+    "reason": null
+   },
+   {
+    "actor": "boss",
+    "claim": "The Show",
+    "expires": true,
+    "kind": "extended",
+    "reason": "Holiday"
+   }
+  ],
+  "notices": [
+   {
+    "kind": "claims.extended",
+    "message": "boss extended your claim on The Show · Season 2 · 1080p to <when>. Reason: Holiday",
+    "recipient": "ann",
+    "title": "Claim extended"
+   }
+  ]
+ },
+ "stored url": [
+  "Released it",
+  "https://example.com/"
+ ]
+}

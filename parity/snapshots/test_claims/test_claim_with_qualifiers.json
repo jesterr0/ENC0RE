@@ -1,0 +1,73 @@
+{
+ "bad qualifier": {
+  "detail": {
+   "code": "unknown_variant",
+   "message": "That variant is not claimable."
+  }
+ },
+ "check": {
+  "active_claims": 0,
+  "blocked": null,
+  "blocked_message": null,
+  "claim_limit": null,
+  "existing_release_rule": "warn",
+  "listed_seasons": null,
+  "needs_confirmation": false,
+  "owner": null,
+  "owner_since": null,
+  "releases": [],
+  "requested_on": [],
+  "season_listed": true,
+  "title": "The Movie",
+  "unlisted_message": null,
+  "variant_label": "1080p · Director's Cut"
+ },
+ "empty qualifier": {
+  "close_reason": null,
+  "closed_at": null,
+  "completion": null,
+  "completion_request_pending": false,
+  "created_at": "<created_at>",
+  "expires_at": null,
+  "expiring_soon": false,
+  "id": "<id>",
+  "media_type": "movie",
+  "member": "ann",
+  "notes": null,
+  "poster_path": "/m.jpg",
+  "renewed_at": null,
+  "season_number": null,
+  "state": "active",
+  "title": "The Movie",
+  "tmdb_id": 100,
+  "variant_key": "res=1080p",
+  "variant_label": "1080p"
+ },
+ "made": {
+  "close_reason": null,
+  "closed_at": null,
+  "completion": null,
+  "completion_request_pending": false,
+  "created_at": "<created_at>",
+  "expires_at": null,
+  "expiring_soon": false,
+  "id": "<id>",
+  "media_type": "movie",
+  "member": "ann",
+  "notes": null,
+  "poster_path": "/m.jpg",
+  "renewed_at": null,
+  "season_number": null,
+  "state": "active",
+  "title": "The Movie",
+  "tmdb_id": 100,
+  "variant_key": "cut=directors|res=1080p",
+  "variant_label": "1080p · Director's Cut"
+ },
+ "unknown": {
+  "detail": {
+   "code": "unknown_variant",
+   "message": "That variant is not claimable."
+  }
+ }
+}

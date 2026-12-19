@@ -1,0 +1,122 @@
+{
+ "manager": {
+  "close_reason": "Inactive for months",
+  "closed_at": "<closed_at>",
+  "completion": null,
+  "completion_request_pending": false,
+  "created_at": "<created_at>",
+  "expires_at": null,
+  "expiring_soon": false,
+  "id": "<id>",
+  "media_type": "movie",
+  "member": "ann",
+  "notes": null,
+  "poster_path": "/m.jpg",
+  "renewed_at": null,
+  "season_number": null,
+  "state": "canceled",
+  "title": "The Movie",
+  "tmdb_id": 100,
+  "variant_key": "res=1080p",
+  "variant_label": "1080p"
+ },
+ "missing": {
+  "detail": {
+   "code": "not_found",
+   "message": "No such claim."
+  }
+ },
+ "no reason": {
+  "detail": {
+   "code": "reason_required",
+   "message": "Give a reason when cancelling someone else's claim."
+  }
+ },
+ "not yours": {
+  "detail": {
+   "code": "forbidden",
+   "message": "Only the claim's owner or a manager can cancel it."
+  }
+ },
+ "side effects": {
+  "activity": [
+   {
+    "action": "claim.canceled",
+    "actor_name": "boss",
+    "details": {
+     "owner": "ann",
+     "reason": "  Inactive for months  ",
+     "variant": "res=1080p"
+    },
+    "target_label": "The Movie",
+    "target_type": "claim"
+   }
+  ],
+  "events": [
+   {
+    "claim": {
+     "created_at": "<created_at iso>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "movie",
+     "member": "ann",
+     "season_number": null,
+     "title": "The Movie",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "year": 1999
+    },
+    "event_id": "<event_id>",
+    "occurred_at": "<occurred_at iso>",
+    "type": "claim.created",
+    "version": 1
+   },
+   {
+    "cancellation": {
+     "actor": "boss",
+     "reason": "Inactive for months"
+    },
+    "claim": {
+     "created_at": "<created_at iso>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "movie",
+     "member": "ann",
+     "season_number": null,
+     "title": "The Movie",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "year": 1999
+    },
+    "event_id": "<event_id>",
+    "occurred_at": "<occurred_at iso>",
+    "type": "claim.canceled",
+    "version": 1
+   }
+  ],
+  "history": [
+   {
+    "actor": "ann",
+    "claim": "The Movie",
+    "expires": false,
+    "kind": "created",
+    "reason": null
+   },
+   {
+    "actor": "boss",
+    "claim": "The Movie",
+    "expires": false,
+    "kind": "canceled",
+    "reason": "Inactive for months"
+   }
+  ],
+  "notices": [
+   {
+    "kind": "claims.canceled",
+    "message": "boss canceled your claim on The Movie · 1080p. Reason: Inactive for months",
+    "recipient": "ann",
+    "title": "Claim canceled"
+   }
+  ]
+ }
+}

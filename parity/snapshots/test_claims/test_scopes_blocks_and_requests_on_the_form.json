@@ -1,0 +1,141 @@
+{
+ "blocked": {
+  "detail": {
+   "code": "title_blocked",
+   "message": "Season 2 is done elsewhere"
+  }
+ },
+ "blocked check": {
+  "active_claims": 0,
+  "blocked": "title_blocked",
+  "blocked_message": "Season 2 is done elsewhere",
+  "claim_limit": null,
+  "existing_release_rule": "warn",
+  "listed_seasons": [
+   1,
+   2
+  ],
+  "needs_confirmation": false,
+  "owner": null,
+  "owner_since": null,
+  "releases": [],
+  "requested_on": [],
+  "season_listed": true,
+  "title": "The Show",
+  "unlisted_message": null,
+  "variant_label": "1080p"
+ },
+ "requested check": {
+  "active_claims": 0,
+  "blocked": null,
+  "blocked_message": null,
+  "claim_limit": null,
+  "existing_release_rule": "warn",
+  "listed_seasons": null,
+  "needs_confirmation": false,
+  "owner": null,
+  "owner_since": null,
+  "releases": [],
+  "requested_on": [
+   {
+    "reward_amount": 25.5,
+    "reward_unit": "BP",
+    "source": "Tracker",
+    "url": "https://t/1"
+   },
+   {
+    "reward_amount": 10.0,
+    "reward_unit": "BP",
+    "source": "Tracker",
+    "url": "https://t/0"
+   }
+  ],
+  "season_listed": true,
+  "title": "The Movie",
+  "unlisted_message": null,
+  "variant_label": "1080p"
+ },
+ "scope": {
+  "detail": {
+   "code": "scope_disabled",
+   "message": "This group does not claim movies."
+  }
+ },
+ "title requests": [
+  {
+   "claimed_by": null,
+   "claimed_on_tracker": null,
+   "episode_number": null,
+   "fulfilled": false,
+   "id": "<id>",
+   "match_reason": null,
+   "match_status": "matched",
+   "media_type": "movie",
+   "message": null,
+   "name": "req",
+   "requested_at": "<requested_at>",
+   "reward_amount": "25.50",
+   "reward_unit": "BP",
+   "season_number": null,
+   "source": "trk",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Tracker",
+   "state": "open",
+   "title": "The Movie",
+   "tmdb_id": 100,
+   "url": "https://t/1",
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  },
+  {
+   "claimed_by": null,
+   "claimed_on_tracker": null,
+   "episode_number": null,
+   "fulfilled": false,
+   "id": "<id>",
+   "match_reason": null,
+   "match_status": "matched",
+   "media_type": "movie",
+   "message": null,
+   "name": "req",
+   "requested_at": "<requested_at>",
+   "reward_amount": "10.00",
+   "reward_unit": "BP",
+   "season_number": null,
+   "source": "trk",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Tracker",
+   "state": "open",
+   "title": "The Movie",
+   "tmdb_id": 100,
+   "url": "https://t/0",
+   "variant_key": null,
+   "variant_label": null
+  },
+  {
+   "claimed_by": null,
+   "claimed_on_tracker": null,
+   "episode_number": null,
+   "fulfilled": false,
+   "id": "<id>",
+   "match_reason": null,
+   "match_status": "matched",
+   "media_type": "movie",
+   "message": null,
+   "name": "req",
+   "requested_at": "<requested_at>",
+   "reward_amount": null,
+   "reward_unit": "BP",
+   "season_number": null,
+   "source": "trk",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Tracker",
+   "state": "open",
+   "title": "The Movie",
+   "tmdb_id": 100,
+   "url": "https://t/2",
+   "variant_key": "res=2160p",
+   "variant_label": "2160p"
+  }
+ ]
+}

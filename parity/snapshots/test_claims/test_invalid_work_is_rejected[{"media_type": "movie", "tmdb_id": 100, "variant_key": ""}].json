@@ -1,0 +1,14 @@
+{
+ "refusal": [
+  422,
+  [
+   [
+    "string_too_short",
+    [
+     "body",
+     "variant_key"
+    ]
+   ]
+  ]
+ ]
+}

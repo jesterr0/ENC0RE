@@ -400,7 +400,7 @@ async fn status_of(state: &AppState, db: &mut PgConnection) -> sqlx::Result<Cata
              AND classid = $1 AND objid = $2 AND objsubid = 1)",
         )
         .bind((SYNC_LOCK_ID >> 32) as u32 as i64)
-        .bind((SYNC_LOCK_ID & 0xFFFF_FFFF) as i64)
+        .bind(((SYNC_LOCK_ID & 0xFFFF_FFFF)))
         .fetch_one(&mut *db)
         .await?;
     let next_at = if configured { Some(catalog_next_run(db, &s, Utc::now()).await?) } else { None };

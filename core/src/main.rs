@@ -5,15 +5,20 @@
 
 mod activity;
 mod auth;
+mod blocks;
 mod catalog;
+mod claiming;
 mod config;
 mod db;
 mod error;
+mod inbox;
 mod models;
+mod outbox;
 mod releases;
 mod settings;
 mod sql;
 mod time;
+mod tracker_requests;
 mod variants;
 mod version;
 mod web;

@@ -1,0 +1,9 @@
+{
+ "refusal": [
+  422,
+  {
+   "code": "bad_scope",
+   "message": "Movies have no season; seasons need one."
+  }
+ ]
+}

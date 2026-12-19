@@ -1,0 +1,14 @@
+{
+ "refusal": [
+  422,
+  [
+   [
+    "literal_error",
+    [
+     "body",
+     "media_type"
+    ]
+   ]
+  ]
+ ]
+}

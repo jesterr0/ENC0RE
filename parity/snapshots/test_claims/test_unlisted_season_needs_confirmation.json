@@ -1,0 +1,75 @@
+{
+ "check": {
+  "active_claims": 0,
+  "blocked": null,
+  "blocked_message": null,
+  "claim_limit": null,
+  "existing_release_rule": "warn",
+  "listed_seasons": [
+   1,
+   2
+  ],
+  "needs_confirmation": false,
+  "owner": null,
+  "owner_since": null,
+  "releases": [],
+  "requested_on": [],
+  "season_listed": false,
+  "title": "The Show",
+  "unlisted_message": "TMDB lists seasons 1–2. Claim Season 5 anyway? Releases may number seasons differently.",
+  "variant_label": "1080p"
+ },
+ "listed check": {
+  "active_claims": 0,
+  "blocked": null,
+  "blocked_message": null,
+  "claim_limit": null,
+  "existing_release_rule": "warn",
+  "listed_seasons": [
+   1,
+   2
+  ],
+  "needs_confirmation": false,
+  "owner": null,
+  "owner_since": null,
+  "releases": [],
+  "requested_on": [],
+  "season_listed": true,
+  "title": "The Show",
+  "unlisted_message": null,
+  "variant_label": "1080p"
+ },
+ "refused": {
+  "detail": {
+   "code": "season_not_listed",
+   "listed_seasons": [
+    1,
+    2
+   ],
+   "message": "TMDB lists seasons 1–2. Claim Season 5 anyway? Releases may number seasons differently."
+  }
+ },
+ "seasons": [
+  {
+   "air_date": null,
+   "episode_count": null,
+   "listed": true,
+   "name": "Season 1",
+   "season_number": 1
+  },
+  {
+   "air_date": null,
+   "episode_count": null,
+   "listed": true,
+   "name": "Season 2",
+   "season_number": 2
+  },
+  {
+   "air_date": null,
+   "episode_count": null,
+   "listed": false,
+   "name": null,
+   "season_number": 5
+  }
+ ]
+}

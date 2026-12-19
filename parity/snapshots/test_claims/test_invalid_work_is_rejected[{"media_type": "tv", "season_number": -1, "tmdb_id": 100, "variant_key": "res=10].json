@@ -1,0 +1,14 @@
+{
+ "refusal": [
+  422,
+  [
+   [
+    "greater_than_equal",
+    [
+     "body",
+     "season_number"
+    ]
+   ]
+  ]
+ ]
+}

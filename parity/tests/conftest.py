@@ -225,6 +225,9 @@ SNAPSHOTS = Path(__file__).resolve().parent.parent / "snapshots"
 
 
 PYDANTIC_TIME = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{6})?Z$")
+ISO_TIME = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{6})?\+00:00$")
+# Times under names that don't end in _at.
+TIME_KEYS = {"at", "owner_since"}
 
 
 def _normalize(value):
@@ -234,9 +237,12 @@ def _normalize(value):
         for k, v in value.items():
             if v is not None and (k == "id" or k.endswith("_id") and k != "tmdb_id"):
                 out[k] = f"<{k}>"
-            elif isinstance(v, str) and k.endswith("_at") and PYDANTIC_TIME.match(v):
+            elif isinstance(v, str) and (k.endswith("_at") or k in TIME_KEYS) and PYDANTIC_TIME.match(v):
                 # A time in another format stays as it is, so the comparison fails.
                 out[k] = f"<{k}>"
+            elif isinstance(v, str) and (k.endswith("_at") or k in TIME_KEYS) and ISO_TIME.match(v):
+                # Python's isoformat(), as event payloads carry it.
+                out[k] = f"<{k} iso>"
             else:
                 out[k] = _normalize(v)
         return out
@@ -268,3 +274,12 @@ def snapshot(request):
     if SERVER == "python" and recorded:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(recorded, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def set_setting(db: psycopg.Connection, key: str, value) -> None:
+    """An instance setting, as the group settings page would store it."""
+    db.execute(
+        "INSERT INTO instance_setting (key, value) VALUES (%s, %s::jsonb)"
+        " ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+        (key, json.dumps(value)),
+    )
