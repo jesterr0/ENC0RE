@@ -27,6 +27,7 @@ mod sources;
 mod stats;
 mod suggestion_removals;
 mod suggestions;
+mod tools;
 mod theming;
 mod tokens;
 mod two_factor;
@@ -66,6 +67,7 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(suggestion_removals::router())
         .merge(checklists::router())
         .merge(contribution::router())
+        .merge(tools::router())
         .merge(members::router())
         .merge(group::router())
         .merge(branding::router())

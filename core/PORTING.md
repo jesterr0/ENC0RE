@@ -82,7 +82,7 @@ Each step ends with its endpoints passing the parity suite.
 4. Variants and claims: claim, edit, renew, extend, cancel, delete, completion requests, history, title page. **Done** (94 parity tests). Expiry and reminders are written (`claiming::expire_due_claims`, `remind_expiring_claims`) and get their parity tests with the worker (step 9); completion comes with matching (step 5); editing the profile with the group settings (step 6).
 5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching done (`matching/requests.rs`; 5 parity tests in `test_request_matching.py`: the decision table, manager-set titles, layered values, fulfilment marks, `request.opened` announcements). Sources, releases, requests, source-jobs and review routes done (`test_sources_releases.py`, `test_requests_jobs.py`, `test_review.py`). **Done** apart from `POST /api/ingest/v1/logs` (step 7) and `enc0re reparse` (step 10). `GET /api/consumers` lists consumers recorded in the database; none is enabled, since the Rust core loads none in process.
 6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks. **Done** (`test_labels_blocks.py`, `test_members.py`, `test_group.py`, `test_branding_theming.py`). Bodies whose 422s must list nested locations go through `web/pyval.rs` (pydantic-style checks; `profile_body.rs` for `ProfileDef`). `css.rs` ports the tinycss2 tokenizer and stylesheet parser, so refusals match word for word with line and column. Also `GET /api/branding/favicon` and `/media/css/{name}`. Parity servers write uploads to `parity/.media-<core>`. Known gaps: an SVG that is not valid XML is refused with roxmltree's wording, not expat's (same status and prefix); group tags differing only in case sort in set order in Python (random), so tests avoid them; time zones come from walking the system zoneinfo folders, as Python does without the tzdata package.
-7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops. Activity, stats, inbox, overview, worker status, ops, logs, suggestions, checklists and contribution are done (`test_activity.py`, `test_stats.py`, `test_inbox_overview_jobs.py`, `test_ops_logs.py`, `test_suggestions.py`, `test_checklists.py`, `test_contribution.py`). `contribution::refresh_standings` is written and runs after a settings change; the worker's standings task comes with step 9. `PUT /api/contribution/entries/{id}/points` answers with that entry's points as sent, not as the column rounded them: the Python session still holds the changed entry, and the Rust core repeats that. `activity::changes` compares as Python's `==` does (`activity::py_eq`: 1 == 1.0 == true). Checklist ETags embed Python's `str()` of a float timestamp; the tests rebuild them from the database. pydantic's `strip_whitespace` strips as Rust's `trim` does (pydantic-core), not as Python's `str.strip` (`pyval::py_strip`): `\x1c`–`\x1f` survive it. Still to do for logs: the core's own warnings and errors are not yet stored in `log_entry` (Python's `logs.install` / `DbLogHandler` for `web` and `worker`); `logs::write_collapsed` and `logs::prune` are ready for it and for the worker's log-retention task. Every JSON decode error now reports Python's character offset (`pyval::json_error`, a port of the C scanner's error positions), and `Body<T>` no longer needs a JSON content type, as FastAPI doesn't. `ingest::timestamp::parse_date` reads a `date` query value as pydantic does, errors included; `pyval::py_int` is Python's `int()` of a string. Python answers 500 where the Rust core answers 422 or proceeds: an unknown action key in the activity log, a stats range reaching year 0 or past 9999, and a log report time that matches the pattern but isn't a real time (Feb 30, hour 25, offset 24:00).
+7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops. Activity, stats, inbox, overview, worker status, ops, logs, suggestions, checklists, contribution and tools are done (`test_activity.py`, `test_stats.py`, `test_inbox_overview_jobs.py`, `test_ops_logs.py`, `test_suggestions.py`, `test_checklists.py`, `test_contribution.py`, `test_tools.py`). Markdown (`markdown.rs`: markdown-it + ammonia, the library nh3 wraps) is checked against `core/tests/fixtures/markdown_golden.json`; it differs from markdown-it in two places the renderer patches (an empty blockquote, an unclosed fence at the end of text without a final newline). `contribution::refresh_standings` is written and runs after a settings change; the worker's standings task comes with step 9. `PUT /api/contribution/entries/{id}/points` answers with that entry's points as sent, not as the column rounded them: the Python session still holds the changed entry, and the Rust core repeats that. `activity::changes` compares as Python's `==` does (`activity::py_eq`: 1 == 1.0 == true). Checklist ETags embed Python's `str()` of a float timestamp; the tests rebuild them from the database. pydantic's `strip_whitespace` strips as Rust's `trim` does (pydantic-core), not as Python's `str.strip` (`pyval::py_strip`): `\x1c`–`\x1f` survive it. Still to do for logs: the core's own warnings and errors are not yet stored in `log_entry` (Python's `logs.install` / `DbLogHandler` for `web` and `worker`); `logs::write_collapsed` and `logs::prune` are ready for it and for the worker's log-retention task. Every JSON decode error now reports Python's character offset (`pyval::json_error`, a port of the C scanner's error positions), and `Body<T>` no longer needs a JSON content type, as FastAPI doesn't. `ingest::timestamp::parse_date` reads a `date` query value as pydantic does, errors included; `pyval::py_int` is Python's `int()` of a string. Python answers 500 where the Rust core answers 422 or proceeds: an unknown action key in the activity log, a stats range reaching year 0 or past 9999, and a log report time that matches the pattern but isn't a real time (Feb 30, hour 25, offset 24:00).
 8. Read API v1 (read and write).
 9. Worker: every job in `enc0re.worker.main`. `worker --task <key>` runs one task once (claim-expiry, release-matching, request-matching so far); the loop, heartbeat and the other tasks are still to do.
 10. CLI: every command in `enc0re.cli` (consumer-related ones dropped).
@@ -308,19 +308,19 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [x] `DELETE /api/blocks/{block_id}`
 
 ### tools (13)
-- [ ] `GET /api/tools/settings`
-- [ ] `PATCH /api/tools/settings`
-- [ ] `GET /api/tools`
-- [ ] `POST /api/tools`
-- [ ] `PUT /api/tools/{tool_id}/ack`
-- [ ] `POST /api/tools/ack-all`
-- [ ] `PATCH /api/tools/{tool_id}`
-- [ ] `DELETE /api/tools/{tool_id}`
-- [ ] `PUT /api/tools/order`
-- [ ] `POST /api/tools/{tool_id}/releases`
-- [ ] `PATCH /api/tools/releases/{release_id}`
-- [ ] `DELETE /api/tools/releases/{release_id}`
-- [ ] `POST /api/tools/preview`
+- [x] `GET /api/tools/settings`
+- [x] `PATCH /api/tools/settings`
+- [x] `GET /api/tools`
+- [x] `POST /api/tools`
+- [x] `PUT /api/tools/{tool_id}/ack`
+- [x] `POST /api/tools/ack-all`
+- [x] `PATCH /api/tools/{tool_id}`
+- [x] `DELETE /api/tools/{tool_id}`
+- [x] `PUT /api/tools/order`
+- [x] `POST /api/tools/{tool_id}/releases`
+- [x] `PATCH /api/tools/releases/{release_id}`
+- [x] `DELETE /api/tools/releases/{release_id}`
+- [x] `POST /api/tools/preview`
 
 ### forum (24)
 - [ ] `GET /api/forum/settings`

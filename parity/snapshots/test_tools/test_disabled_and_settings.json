@@ -1,0 +1,149 @@
+{
+ "acks off": [
+  404,
+  {
+   "detail": {
+    "code": "acknowledgments_disabled",
+    "message": "Acknowledgments are off."
+   }
+  }
+ ],
+ "activity": [
+  [
+   "settings.tools",
+   "site",
+   "",
+   {
+    "changes": {
+     "tools.acknowledgments": [
+      true,
+      false
+     ],
+     "tools.enabled": [
+      false,
+      true
+     ]
+    }
+   }
+  ]
+ ],
+ "anonymous delete /api/tools/1": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous delete /api/tools/releases/1": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous get /api/tools": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "The Tools module is off."
+   }
+  }
+ ],
+ "anonymous patch /api/tools/1": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous patch /api/tools/releases/1": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous post /api/tools": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous post /api/tools/1/releases": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous post /api/tools/ack-all": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous post /api/tools/preview": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous put /api/tools/1/ack": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous put /api/tools/order": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "enabled"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "acknowledgments"
+     ],
+     "msg": "Input should be a valid boolean",
+     "type": "bool_type"
+    }
+   ]
+  }
+ ],
+ "enable": [
+  200,
+  {
+   "acknowledgments": false,
+   "enabled": true
+  }
+ ],
+ "get": [
+  200,
+  {
+   "acknowledgments": true,
+   "enabled": false
+  }
+ ],
+ "manager settings": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "nothing": [
+  200,
+  {
+   "acknowledgments": true,
+   "enabled": false
+  }
+ ]
+}

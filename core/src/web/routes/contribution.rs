@@ -69,7 +69,7 @@ impl FromRequestParts<AppState> for Enabled {
 
 /// An int path parameter with its error kept, so FastAPI's single 422 for
 /// path, query and body can be built.
-struct PathId(Option<i64>, ValidationErrors);
+pub(super) struct PathId(pub(super) Option<i64>, pub(super) ValidationErrors);
 
 impl<S: Send + Sync> FromRequestParts<S> for PathId {
     type Rejection = ApiError;

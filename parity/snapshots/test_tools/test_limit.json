@@ -1,0 +1,11 @@
+{
+ "full": [
+  409,
+  {
+   "detail": {
+    "code": "limit_reached",
+    "message": "At most 200 tools."
+   }
+  }
+ ]
+}
