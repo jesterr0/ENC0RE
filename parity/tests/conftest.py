@@ -16,6 +16,7 @@ from __future__ import annotations
 import itertools
 import json
 import os
+import re
 import socket
 import subprocess
 import time
@@ -223,12 +224,18 @@ def login(client: httpx.Client, username: str, password: str = PASSWORD) -> dict
 SNAPSHOTS = Path(__file__).resolve().parent.parent / "snapshots"
 
 
+PYDANTIC_TIME = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{6})?Z$")
+
+
 def _normalize(value):
     """Ids and timestamps differ between runs; keep only whether they are set."""
     if isinstance(value, dict):
         out = {}
         for k, v in value.items():
-            if v is not None and (k == "id" or k.endswith("_id") and k != "tmdb_id" or k.endswith("_at")):
+            if v is not None and (k == "id" or k.endswith("_id") and k != "tmdb_id"):
+                out[k] = f"<{k}>"
+            elif isinstance(v, str) and k.endswith("_at") and PYDANTIC_TIME.match(v):
+                # A time in another format stays as it is, so the comparison fails.
                 out[k] = f"<{k}>"
             else:
                 out[k] = _normalize(v)

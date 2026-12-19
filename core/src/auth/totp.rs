@@ -217,7 +217,7 @@ pub async fn turn_on(db: &mut PgConnection, user: &mut User, step: i64) -> sqlx:
     .await?;
     user.totp_secret = row.0;
     user.totp_pending_secret = None;
-    user.totp_enabled_at = Some(row.1);
+    user.totp_enabled_at = Some(crate::time::Ts(row.1));
     user.totp_last_step = Some(step);
     new_recovery_codes(db, user.id).await
 }

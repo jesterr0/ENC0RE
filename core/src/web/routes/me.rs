@@ -3,6 +3,7 @@
 //! counts. Shared by GET /api/session and every route that signs someone in.
 
 use chrono::{DateTime, Utc};
+use crate::time::Ts;
 use serde::Serialize;
 use sqlx::PgConnection;
 
@@ -192,7 +193,7 @@ pub struct ForumViewer {
     pub id: i64,
     pub moderator: bool,
     /// Nothing that happened before this is new to the member.
-    pub baseline: DateTime<Utc>,
+    pub baseline: Ts,
 }
 
 impl ForumViewer {
@@ -205,7 +206,7 @@ impl ForumViewer {
         Ok(Self {
             id: user.id,
             moderator: is_forum_moderator(db, user).await?,
-            baseline: mark.unwrap_or(user.created_at),
+            baseline: mark.map(Ts).unwrap_or(user.created_at),
         })
     }
 

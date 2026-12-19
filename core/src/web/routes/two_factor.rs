@@ -5,12 +5,12 @@
 //! requires two-factor of a member who hasn't set it up.
 
 use axum::extract::State;
+use crate::time::Ts;
 use axum::http::header::RETRY_AFTER;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 
@@ -40,7 +40,7 @@ pub fn router() -> Router<AppState> {
 #[derive(Serialize)]
 struct TwoFactorOut {
     enabled: bool,
-    enabled_at: Option<DateTime<Utc>>,
+    enabled_at: Option<Ts>,
     recovery_codes_left: i64,
     /// The account page warns below this many.
     recovery_codes_low: i64,

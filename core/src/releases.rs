@@ -7,8 +7,8 @@
 //! counting. `counts_sql` is the one definition.
 
 use std::collections::HashMap;
+use crate::time::Ts;
 
-use chrono::{DateTime, Utc};
 use serde::Serialize;
 use sqlx::{FromRow, PgConnection};
 
@@ -32,7 +32,7 @@ pub struct SeenOn {
     pub source: String,
     pub source_label: String,
     pub url: Option<String>,
-    pub published_at: DateTime<Utc>,
+    pub published_at: Ts,
     /// The source withdrew it; the release still counts through another source.
     pub withdrawn: bool,
 }
@@ -49,8 +49,8 @@ pub struct ReleaseRow {
     pub poster_path: Option<String>,
     pub name: Option<String>,
     pub group_tag: Option<String>,
-    pub published_at: Option<DateTime<Utc>>,
-    pub first_seen_at: DateTime<Utc>,
+    pub published_at: Option<Ts>,
+    pub first_seen_at: Ts,
     pub seen_on: Vec<SeenOn>,
 }
 
@@ -60,7 +60,7 @@ struct SeenRow {
     name: String,
     label: String,
     url: Option<String>,
-    published_at: DateTime<Utc>,
+    published_at: Ts,
     withdrawn: bool,
 }
 
@@ -102,8 +102,8 @@ struct ReleaseDbRow {
     title_snapshot: String,
     name: Option<String>,
     group_tag: Option<String>,
-    published_at: Option<DateTime<Utc>>,
-    first_seen_at: DateTime<Utc>,
+    published_at: Option<Ts>,
+    first_seen_at: Ts,
 }
 
 /// The newest `per_title` counting releases of each (media_type, tmdb_id), any

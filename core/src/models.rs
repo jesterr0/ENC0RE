@@ -1,6 +1,6 @@
 //! Rows shared across modules. Module-specific rows live with their module.
 
-use chrono::{DateTime, Utc};
+use crate::time::Ts;
 use serde::Serialize;
 use sqlx::{FromRow, PgExecutor};
 
@@ -49,10 +49,10 @@ pub struct User {
     #[sqlx(try_from = "String")]
     pub role: Role,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub last_login_at: Option<DateTime<Utc>>,
-    pub last_seen_at: Option<DateTime<Utc>>,
-    pub reset_requested_at: Option<DateTime<Utc>>,
+    pub created_at: Ts,
+    pub last_login_at: Option<Ts>,
+    pub last_seen_at: Option<Ts>,
+    pub reset_requested_at: Option<Ts>,
     pub theme_id: Option<i64>,
     pub builtin_theme: bool,
     pub color_scheme: Option<String>,
@@ -63,7 +63,7 @@ pub struct User {
     pub custom_css: String,
     pub totp_secret: Option<String>,
     pub totp_pending_secret: Option<String>,
-    pub totp_enabled_at: Option<DateTime<Utc>>,
+    pub totp_enabled_at: Option<Ts>,
     pub totp_last_step: Option<i64>,
 }
 

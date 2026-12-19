@@ -2,6 +2,7 @@
 //! (the Python core's `enc0re.auth.links`).
 
 use chrono::{DateTime, Utc};
+use crate::time::Ts;
 use sqlx::{FromRow, PgConnection};
 
 use super::{sha256_hex, token_urlsafe};
@@ -17,11 +18,11 @@ pub struct AccessLink {
     pub user_id: Option<i64>,
     pub note: Option<String>,
     pub created_by_id: Option<i64>,
-    pub created_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
-    pub used_at: Option<DateTime<Utc>>,
+    pub created_at: Ts,
+    pub expires_at: Ts,
+    pub used_at: Option<Ts>,
     pub used_by_id: Option<i64>,
-    pub revoked_at: Option<DateTime<Utc>>,
+    pub revoked_at: Option<Ts>,
 }
 
 const COLUMNS: &str = "id, kind, role, user_id, note, created_by_id, created_at, expires_at, \
@@ -34,7 +35,7 @@ impl AccessLink {
             "used"
         } else if self.revoked_at.is_some() {
             "revoked"
-        } else if self.expires_at <= now {
+        } else if *self.expires_at <= now {
             "expired"
         } else {
             "pending"

@@ -2,6 +2,7 @@
 //! (the Python core's `enc0re.web.routes.catalog`).
 
 use axum::extract::State;
+use crate::time::Ts;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
@@ -340,10 +341,10 @@ async fn add_qualifier_value(
 
 #[derive(FromRow)]
 struct SyncState {
-    requested_at: Option<DateTime<Utc>>,
-    last_started_at: Option<DateTime<Utc>>,
-    last_success_at: Option<DateTime<Utc>>,
-    last_error_at: Option<DateTime<Utc>>,
+    requested_at: Option<Ts>,
+    last_started_at: Option<Ts>,
+    last_success_at: Option<Ts>,
+    last_error_at: Option<Ts>,
     last_error: Option<String>,
     title_count: Option<i64>,
     season_count: Option<i64>,
@@ -354,11 +355,11 @@ struct SyncState {
 struct CatalogStatusOut {
     configured: bool,
     running: bool,
-    next_at: Option<DateTime<Utc>>,
-    requested_at: Option<DateTime<Utc>>,
-    last_started_at: Option<DateTime<Utc>>,
-    last_success_at: Option<DateTime<Utc>>,
-    last_error_at: Option<DateTime<Utc>>,
+    next_at: Option<Ts>,
+    requested_at: Option<Ts>,
+    last_started_at: Option<Ts>,
+    last_success_at: Option<Ts>,
+    last_error_at: Option<Ts>,
     last_error: Option<String>,
     title_count: Option<i64>,
     season_count: Option<i64>,
@@ -376,9 +377,9 @@ async fn catalog_next_run(db: &mut PgConnection, s: &SyncState, now: DateTime<Ut
     let hours = settings::get(db, "catalog.refresh_interval_hours").await?.as_f64().unwrap_or(6.0);
     let minutes = |m: f64| Duration::microseconds((m * 60_000_000.0).round() as i64);
     if s.last_error_at == Some(last_attempt) {
-        return Ok(last_attempt + minutes((hours * 60.0).min(30.0)));
+        return Ok(*last_attempt + minutes((hours * 60.0).min(30.0)));
     }
-    Ok(last_attempt + minutes(hours * 60.0))
+    Ok(*last_attempt + minutes(hours * 60.0))
 }
 
 async fn status_of(state: &AppState, db: &mut PgConnection) -> sqlx::Result<CatalogStatusOut> {
@@ -406,7 +407,7 @@ async fn status_of(state: &AppState, db: &mut PgConnection) -> sqlx::Result<Cata
     Ok(CatalogStatusOut {
         configured,
         running,
-        next_at,
+        next_at: next_at.map(Ts),
         requested_at: s.requested_at,
         last_started_at: s.last_started_at,
         last_success_at: s.last_success_at,

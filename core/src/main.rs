@@ -13,6 +13,7 @@ mod models;
 mod releases;
 mod settings;
 mod sql;
+mod time;
 mod variants;
 mod version;
 mod web;

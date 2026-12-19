@@ -4,7 +4,8 @@
 //! A token is `pt_` plus 32 random bytes (base64url), shown once. The database
 //! stores only its SHA-256. Revoking deletes the row; so does deactivating the owner.
 
-use chrono::{DateTime, Duration, Utc};
+use chrono::{Duration, Utc};
+use crate::time::Ts;
 use serde::Serialize;
 use sqlx::{FromRow, PgConnection};
 
@@ -23,8 +24,8 @@ pub struct ApiToken {
     pub user_id: i64,
     pub name: String,
     pub scope: String,
-    pub created_at: DateTime<Utc>,
-    pub last_used_at: Option<DateTime<Utc>>,
+    pub created_at: Ts,
+    pub last_used_at: Option<Ts>,
 }
 
 const COLUMNS: &str = "id, user_id, name, scope, created_at, last_used_at";
@@ -82,7 +83,7 @@ pub async fn find_token(
         return Ok(None);
     };
     let now = Utc::now();
-    if row.last_used_at.is_none_or(|last| now - last > TOUCH_INTERVAL) {
+    if row.last_used_at.is_none_or(|last| now - *last > TOUCH_INTERVAL) {
         sqlx::query("UPDATE api_token SET last_used_at = $2 WHERE id = $1")
             .bind(row.id)
             .bind(now)
@@ -93,8 +94,8 @@ pub async fn find_token(
             .bind(now)
             .execute(&mut *db)
             .await?;
-        row.last_used_at = Some(now);
-        user.last_seen_at = Some(now);
+        row.last_used_at = Some(Ts(now));
+        user.last_seen_at = Some(Ts(now));
     }
     Ok(Some((row, user)))
 }
