@@ -1,0 +1,822 @@
+[
+ {
+  "source": "#336699",
+  "html": "<p>#336699</p>\n"
+ },
+ {
+  "source": "**New** rules.",
+  "html": "<p><strong>New</strong> rules.</p>\n"
+ },
+ {
+  "source": "**bold**",
+  "html": "<p><strong>bold</strong></p>\n"
+ },
+ {
+  "source": "**hi**",
+  "html": "<p><strong>hi</strong></p>\n"
+ },
+ {
+  "source": "- First.",
+  "html": "<ul>\n<li>First.</li>\n</ul>\n"
+ },
+ {
+  "source": "- Fixed.",
+  "html": "<ul>\n<li>Fixed.</li>\n</ul>\n"
+ },
+ {
+  "source": ".\n\nMore text.",
+  "html": "<p>.</p>\n<p>More text.</p>\n"
+ },
+ {
+  "source": "/api/forum/read-all",
+  "html": "<p>/api/forum/read-all</p>\n"
+ },
+ {
+  "source": "/api/tools/ack-all",
+  "html": "<p>/api/tools/ack-all</p>\n"
+ },
+ {
+  "source": "/tools#tool-",
+  "html": "<p>/tools#tool-</p>\n"
+ },
+ {
+  "source": "3.1-beta",
+  "html": "<p>3.1-beta</p>\n"
+ },
+ {
+  "source": "<[^>]+>",
+  "html": "<p>&lt;[^&gt;]+&gt;</p>\n"
+ },
+ {
+  "source": "<a href=\"https://e.org\" rel=\"noopener noreferrer nofollow\">y</a>",
+  "html": "<p>&lt;a href=\"https://e.org\" rel=\"noopener noreferrer nofollow\"&gt;y&lt;/a&gt;</p>\n"
+ },
+ {
+  "source": "<a href=\"https://e.org/a.png\" rel=\"noopener noreferrer nofollow\">shot</a>",
+  "html": "<p>&lt;a href=\"https://e.org/a.png\" rel=\"noopener noreferrer nofollow\"&gt;shot&lt;/a&gt;</p>\n"
+ },
+ {
+  "source": "<b>",
+  "html": "<p>&lt;b&gt;</p>\n"
+ },
+ {
+  "source": "<img",
+  "html": "<p>&lt;img</p>\n"
+ },
+ {
+  "source": "<mark>slower</mark>",
+  "html": "<p>&lt;mark&gt;slower&lt;/mark&gt;</p>\n"
+ },
+ {
+  "source": "<p><strong>bold</strong></p>\n",
+  "html": "<p>&lt;p&gt;&lt;strong&gt;bold&lt;/strong&gt;&lt;/p&gt;</p>\n"
+ },
+ {
+  "source": "<p>Lead 3.</p>\n",
+  "html": "<p>&lt;p&gt;Lead 3.&lt;/p&gt;</p>\n"
+ },
+ {
+  "source": "<script",
+  "html": "<p>&lt;script</p>\n"
+ },
+ {
+  "source": "<script>alert(1)</script>\n\n[x](javascript:alert(1)) [ok](https://example.org)",
+  "html": "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>\n<p>[x](javascript:alert(1)) <a href=\"https://example.org\" rel=\"noopener noreferrer nofollow\">ok</a></p>\n"
+ },
+ {
+  "source": "<strong>hi</strong>",
+  "html": "<p>&lt;strong&gt;hi&lt;/strong&gt;</p>\n"
+ },
+ {
+  "source": "<ul>\n<li>Fixed.</li>\n</ul>\n",
+  "html": "<p>&lt;ul&gt;\n&lt;li&gt;Fixed.&lt;/li&gt;\n&lt;/ul&gt;</p>\n"
+ },
+ {
+  "source": "Members created in the test start \"now\"; move their join earlier so\n    posts made afterwards in the same test count as new.",
+  "html": "<p>Members created in the test start \"now\"; move their join earlier so\nposts made afterwards in the same test count as new.</p>\n"
+ },
+ {
+  "source": "Runs **x264**",
+  "html": "<p>Runs <strong>x264</strong></p>\n"
+ },
+ {
+  "source": "Use a <b>slower</b> preset.",
+  "html": "<p>Use a &lt;b&gt;slower&lt;/b&gt; preset.</p>\n"
+ },
+ {
+  "source": "X-CSRF-Token",
+  "html": "<p>X-CSRF-Token</p>\n"
+ },
+ {
+  "source": "[x](javascript:alert(1)) [y](https://e.org) <script>bad()</script> <a href=\"https://e.org\" onclick=\"x\">raw</a> ![shot](https://e.org/a.png)",
+  "html": "<p>[x](javascript:alert(1)) <a href=\"https://e.org\" rel=\"noopener noreferrer nofollow\">y</a> &lt;script&gt;bad()&lt;/script&gt; &lt;a href=\"https://e.org\" onclick=\"x\"&gt;raw&lt;/a&gt; !<a href=\"https://e.org/a.png\" rel=\"noopener noreferrer nofollow\">shot</a></p>\n"
+ },
+ {
+  "source": "_",
+  "html": "<p>_</p>\n"
+ },
+ {
+  "source": "```json\\n(.*?)```",
+  "html": "<p><code>json\\n(.*?)</code></p>\n"
+ },
+ {
+  "source": "acknowledgments_disabled",
+  "html": "<p>acknowledgments_disabled</p>\n"
+ },
+ {
+  "source": "body_html",
+  "html": "<p>body_html</p>\n"
+ },
+ {
+  "source": "can_edit",
+  "html": "<p>can_edit</p>\n"
+ },
+ {
+  "source": "can_restore",
+  "html": "<p>can_restore</p>\n"
+ },
+ {
+  "source": "can_start",
+  "html": "<p>can_start</p>\n"
+ },
+ {
+  "source": "category_id",
+  "html": "<p>category_id</p>\n"
+ },
+ {
+  "source": "category_not_empty",
+  "html": "<p>category_not_empty</p>\n"
+ },
+ {
+  "source": "changelog_html",
+  "html": "<p>changelog_html</p>\n"
+ },
+ {
+  "source": "claims-only",
+  "html": "<p>claims-only</p>\n"
+ },
+ {
+  "source": "created_at",
+  "html": "<p>created_at</p>\n"
+ },
+ {
+  "source": "docs/reference/contracts/completion-event.md",
+  "html": "<p>docs/reference/contracts/completion-event.md</p>\n"
+ },
+ {
+  "source": "download_url",
+  "html": "<p>download_url</p>\n"
+ },
+ {
+  "source": "edited_at",
+  "html": "<p>edited_at</p>\n"
+ },
+ {
+  "source": "edited_by",
+  "html": "<p>edited_by</p>\n"
+ },
+ {
+  "source": "encoding-help",
+  "html": "<p>encoding-help</p>\n"
+ },
+ {
+  "source": "event_id",
+  "html": "<p>event_id</p>\n"
+ },
+ {
+  "source": "excerpt_html",
+  "html": "<p>excerpt_html</p>\n"
+ },
+ {
+  "source": "first_post",
+  "html": "<p>first_post</p>\n"
+ },
+ {
+  "source": "first_unread_post_id",
+  "html": "<p>first_unread_post_id</p>\n"
+ },
+ {
+  "source": "forum.topic_published",
+  "html": "<p>forum.topic_published</p>\n"
+ },
+ {
+  "source": "forum_enabled",
+  "html": "<p>forum_enabled</p>\n"
+ },
+ {
+  "source": "forum_moderator",
+  "html": "<p>forum_moderator</p>\n"
+ },
+ {
+  "source": "forum_unread",
+  "html": "<p>forum_unread</p>\n"
+ },
+ {
+  "source": "important_outdated",
+  "html": "<p>important_outdated</p>\n"
+ },
+ {
+  "source": "label_ids",
+  "html": "<p>label_ids</p>\n"
+ },
+ {
+  "source": "last_author",
+  "html": "<p>last_author</p>\n"
+ },
+ {
+  "source": "media_type",
+  "html": "<p>media_type</p>\n"
+ },
+ {
+  "source": "member_count",
+  "html": "<p>member_count</p>\n"
+ },
+ {
+  "source": "module_disabled",
+  "html": "<p>module_disabled</p>\n"
+ },
+ {
+  "source": "name_taken",
+  "html": "<p>name_taken</p>\n"
+ },
+ {
+  "source": "new-2",
+  "html": "<p>new-2</p>\n"
+ },
+ {
+  "source": "no_releases",
+  "html": "<p>no_releases</p>\n"
+ },
+ {
+  "source": "not_allowed",
+  "html": "<p>not_allowed</p>\n"
+ },
+ {
+  "source": "occurred_at",
+  "html": "<p>occurred_at</p>\n"
+ },
+ {
+  "source": "post_id",
+  "html": "<p>post_id</p>\n"
+ },
+ {
+  "source": "published_at",
+  "html": "<p>published_at</p>\n"
+ },
+ {
+  "source": "release_id",
+  "html": "<p>release_id</p>\n"
+ },
+ {
+  "source": "removed_by",
+  "html": "<p>removed_by</p>\n"
+ },
+ {
+  "source": "replies_disabled",
+  "html": "<p>replies_disabled</p>\n"
+ },
+ {
+  "source": "reply_count",
+  "html": "<p>reply_count</p>\n"
+ },
+ {
+  "source": "snippet_html",
+  "html": "<p>snippet_html</p>\n"
+ },
+ {
+  "source": "tmdb_id",
+  "html": "<p>tmdb_id</p>\n"
+ },
+ {
+  "source": "tool_updated",
+  "html": "<p>tool_updated</p>\n"
+ },
+ {
+  "source": "tools_acknowledgments",
+  "html": "<p>tools_acknowledgments</p>\n"
+ },
+ {
+  "source": "tools_enabled",
+  "html": "<p>tools_enabled</p>\n"
+ },
+ {
+  "source": "tools_important_outdated",
+  "html": "<p>tools_important_outdated</p>\n"
+ },
+ {
+  "source": "tools_outdated",
+  "html": "<p>tools_outdated</p>\n"
+ },
+ {
+  "source": "topic_count",
+  "html": "<p>topic_count</p>\n"
+ },
+ {
+  "source": "topic_draft",
+  "html": "<p>topic_draft</p>\n"
+ },
+ {
+  "source": "topic_locked",
+  "html": "<p>topic_locked</p>\n"
+ },
+ {
+  "source": "topic_title",
+  "html": "<p>topic_title</p>\n"
+ },
+ {
+  "source": "unique-word",
+  "html": "<p>unique-word</p>\n"
+ },
+ {
+  "source": "up_to_date",
+  "html": "<p>up_to_date</p>\n"
+ },
+ {
+  "source": "up_to_date_count",
+  "html": "<p>up_to_date_count</p>\n"
+ },
+ {
+  "source": "utf-8",
+  "html": "<p>utf-8</p>\n"
+ },
+ {
+  "source": "version_taken",
+  "html": "<p>version_taken</p>\n"
+ },
+ {
+  "source": "",
+  "html": ""
+ },
+ {
+  "source": "   ",
+  "html": ""
+ },
+ {
+  "source": "plain",
+  "html": "<p>plain</p>\n"
+ },
+ {
+  "source": "**bold** and *em* and _em_ and __strong__",
+  "html": "<p><strong>bold</strong> and <em>em</em> and <em>em</em> and <strong>strong</strong></p>\n"
+ },
+ {
+  "source": "~~gone~~ and ~one~",
+  "html": "<p><s>gone</s> and ~one~</p>\n"
+ },
+ {
+  "source": "# H1\n## H2\n### H3\n#### H4\n##### H5\n###### H6\n####### seven",
+  "html": "<h1>H1</h1>\n<h2>H2</h2>\n<h3>H3</h3>\n<h4>H4</h4>\n<h5>H5</h5>\n<h6>H6</h6>\n<p>####### seven</p>\n"
+ },
+ {
+  "source": "Setext\n===\n\nTwo\n---",
+  "html": "<h1>Setext</h1>\n<h2>Two</h2>\n"
+ },
+ {
+  "source": "a\nb",
+  "html": "<p>a\nb</p>\n"
+ },
+ {
+  "source": "a  \nb",
+  "html": "<p>a<br>\nb</p>\n"
+ },
+ {
+  "source": "a\\\nb",
+  "html": "<p>a<br>\nb</p>\n"
+ },
+ {
+  "source": "---",
+  "html": "<hr>\n"
+ },
+ {
+  "source": "***",
+  "html": "<hr>\n"
+ },
+ {
+  "source": "- - -",
+  "html": "<hr>\n"
+ },
+ {
+  "source": "- one\n- two\n  - nested\n- three",
+  "html": "<ul>\n<li>one</li>\n<li>two\n<ul>\n<li>nested</li>\n</ul>\n</li>\n<li>three</li>\n</ul>\n"
+ },
+ {
+  "source": "1. one\n2. two",
+  "html": "<ol>\n<li>one</li>\n<li>two</li>\n</ol>\n"
+ },
+ {
+  "source": "3. three\n4. four",
+  "html": "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>\n"
+ },
+ {
+  "source": "1) paren",
+  "html": "<ol>\n<li>paren</li>\n</ol>\n"
+ },
+ {
+  "source": "- [ ] task\n- [x] done",
+  "html": "<ul>\n<li>[ ] task</li>\n<li>[x] done</li>\n</ul>\n"
+ },
+ {
+  "source": "* loose\n\n* list",
+  "html": "<ul>\n<li>\n<p>loose</p>\n</li>\n<li>\n<p>list</p>\n</li>\n</ul>\n"
+ },
+ {
+  "source": "> quote\n> more\n\n>> nested",
+  "html": "<blockquote>\n<p>quote\nmore</p>\n</blockquote>\n<blockquote>\n<blockquote>\n<p>nested</p>\n</blockquote>\n</blockquote>\n"
+ },
+ {
+  "source": "`code` and ``co`de``",
+  "html": "<p><code>code</code> and <code>co`de</code></p>\n"
+ },
+ {
+  "source": "```\nfenced\n```",
+  "html": "<pre><code>fenced\n</code></pre>\n"
+ },
+ {
+  "source": "```python\nprint('x')\n```",
+  "html": "<pre><code>print('x')\n</code></pre>\n"
+ },
+ {
+  "source": "~~~\ntilde\n~~~",
+  "html": "<pre><code>tilde\n</code></pre>\n"
+ },
+ {
+  "source": "    indented code",
+  "html": "<pre><code>indented code\n</code></pre>\n"
+ },
+ {
+  "source": "\tTab code",
+  "html": "<pre><code>Tab code\n</code></pre>\n"
+ },
+ {
+  "source": "[link](https://example.com)",
+  "html": "<p><a href=\"https://example.com\" rel=\"noopener noreferrer nofollow\">link</a></p>\n"
+ },
+ {
+  "source": "[link](https://example.com \"Title\")",
+  "html": "<p><a href=\"https://example.com\" title=\"Title\" rel=\"noopener noreferrer nofollow\">link</a></p>\n"
+ },
+ {
+  "source": "[x](http://a.b/c?d=e&f=g)",
+  "html": "<p><a href=\"http://a.b/c?d=e&amp;f=g\" rel=\"noopener noreferrer nofollow\">x</a></p>\n"
+ },
+ {
+  "source": "[bad](javascript:alert(1))",
+  "html": "<p>[bad](javascript:alert(1))</p>\n"
+ },
+ {
+  "source": "[mail](mailto:a@b.c)",
+  "html": "<p><a href=\"mailto:a@b.c\" rel=\"noopener noreferrer nofollow\">mail</a></p>\n"
+ },
+ {
+  "source": "[ftp](ftp://x.y)",
+  "html": "<p><a rel=\"noopener noreferrer nofollow\">ftp</a></p>\n"
+ },
+ {
+  "source": "[rel](/relative/path)",
+  "html": "<p><a href=\"/relative/path\" rel=\"noopener noreferrer nofollow\">rel</a></p>\n"
+ },
+ {
+  "source": "[ref][1]\n\n[1]: https://example.com",
+  "html": "<p><a href=\"https://example.com\" rel=\"noopener noreferrer nofollow\">ref</a></p>\n"
+ },
+ {
+  "source": "<https://auto.link>",
+  "html": "<p><a href=\"https://auto.link\" rel=\"noopener noreferrer nofollow\">https://auto.link</a></p>\n"
+ },
+ {
+  "source": "<a@b.c>",
+  "html": "<p><a href=\"mailto:a@b.c\" rel=\"noopener noreferrer nofollow\">a@b.c</a></p>\n"
+ },
+ {
+  "source": "https://bare.example.com",
+  "html": "<p>https://bare.example.com</p>\n"
+ },
+ {
+  "source": "![image](https://example.com/x.png)",
+  "html": "<p>!<a href=\"https://example.com/x.png\" rel=\"noopener noreferrer nofollow\">image</a></p>\n"
+ },
+ {
+  "source": "![alt *em*](x.png \"t\")",
+  "html": "<p>!<a href=\"x.png\" title=\"t\" rel=\"noopener noreferrer nofollow\">alt <em>em</em></a></p>\n"
+ },
+ {
+  "source": "<b>raw</b> <script>alert(1)</script>",
+  "html": "<p>&lt;b&gt;raw&lt;/b&gt; &lt;script&gt;alert(1)&lt;/script&gt;</p>\n"
+ },
+ {
+  "source": "<div>\nblock html\n</div>",
+  "html": "<p>&lt;div&gt;\nblock html\n&lt;/div&gt;</p>\n"
+ },
+ {
+  "source": "<!-- comment -->",
+  "html": "<p>&lt;!-- comment --&gt;</p>\n"
+ },
+ {
+  "source": "a <span>x</span> b",
+  "html": "<p>a &lt;span&gt;x&lt;/span&gt; b</p>\n"
+ },
+ {
+  "source": "&amp; &lt; &copy; &#35; &#x22; &bogus;",
+  "html": "<p>&amp; &lt; © # \" &amp;bogus;</p>\n"
+ },
+ {
+  "source": "5 < 6 > 4 & \"quotes\" 'single'",
+  "html": "<p>5 &lt; 6 &gt; 4 &amp; \"quotes\" 'single'</p>\n"
+ },
+ {
+  "source": "| a | b |\n|---|---|\n| 1 | 2 |",
+  "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
+ },
+ {
+  "source": "| left | center | right |\n|:--|:-:|--:|\n| a | b | c |",
+  "html": "<table>\n<thead>\n<tr>\n<th style=\"text-align:left\">left</th>\n<th style=\"text-align:center\">center</th>\n<th style=\"text-align:right\">right</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align:left\">a</td>\n<td style=\"text-align:center\">b</td>\n<td style=\"text-align:right\">c</td>\n</tr>\n</tbody>\n</table>\n"
+ },
+ {
+  "source": "a | b\n- | -\n1 | 2",
+  "html": "<p>a | b</p>\n<ul>\n<li>| -\n1 | 2</li>\n</ul>\n"
+ },
+ {
+  "source": "| a |\n|---|\n| `x|y` |",
+  "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>`x</td>\n</tr>\n</tbody>\n</table>\n"
+ },
+ {
+  "source": "|a|b|\n|-|-|\n|1|",
+  "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n"
+ },
+ {
+  "source": "| a | b |\n|---|\n| 1 | 2 |",
+  "html": "<p>| a | b |\n|---|\n| 1 | 2 |</p>\n"
+ },
+ {
+  "source": "\\*not em\\* \\# \\[x\\]",
+  "html": "<p>*not em* # [x]</p>\n"
+ },
+ {
+  "source": "*a **b** c*",
+  "html": "<p><em>a <strong>b</strong> c</em></p>\n"
+ },
+ {
+  "source": "***both***",
+  "html": "<p><em><strong>both</strong></em></p>\n"
+ },
+ {
+  "source": "**unclosed",
+  "html": "<p>**unclosed</p>\n"
+ },
+ {
+  "source": "_snake_case_word_",
+  "html": "<p><em>snake_case_word</em></p>\n"
+ },
+ {
+  "source": "foo*bar*baz",
+  "html": "<p>foo<em>bar</em>baz</p>\n"
+ },
+ {
+  "source": "Line one\n\n\n\nLine two",
+  "html": "<p>Line one</p>\n<p>Line two</p>\n"
+ },
+ {
+  "source": "  leading spaces",
+  "html": "<p>leading spaces</p>\n"
+ },
+ {
+  "source": "trailing spaces   ",
+  "html": "<p>trailing spaces</p>\n"
+ },
+ {
+  "source": "unicode: é ñ 日本 😀  nbsp",
+  "html": "<p>unicode: é ñ 日本 😀 &nbsp;nbsp</p>\n"
+ },
+ {
+  "source": "zero​width",
+  "html": "<p>zero​width</p>\n"
+ },
+ {
+  "source": "a\r\nb\r\n",
+  "html": "<p>a\nb</p>\n"
+ },
+ {
+  "source": "a\rb",
+  "html": "<p>a\nb</p>\n"
+ },
+ {
+  "source": "\u0000null",
+  "html": "<p>�null</p>\n"
+ },
+ {
+  "source": "<",
+  "html": "<p>&lt;</p>\n"
+ },
+ {
+  "source": ">",
+  "html": "<blockquote></blockquote>\n"
+ },
+ {
+  "source": "&",
+  "html": "<p>&amp;</p>\n"
+ },
+ {
+  "source": "[",
+  "html": "<p>[</p>\n"
+ },
+ {
+  "source": "[]()",
+  "html": "<p><a href=\"\" rel=\"noopener noreferrer nofollow\"></a></p>\n"
+ },
+ {
+  "source": "[a]()",
+  "html": "<p><a href=\"\" rel=\"noopener noreferrer nofollow\">a</a></p>\n"
+ },
+ {
+  "source": "[](x)",
+  "html": "<p><a href=\"x\" rel=\"noopener noreferrer nofollow\"></a></p>\n"
+ },
+ {
+  "source": "* * *\n- a\n+ b",
+  "html": "<hr>\n<ul>\n<li>a</li>\n</ul>\n<ul>\n<li>b</li>\n</ul>\n"
+ },
+ {
+  "source": "1. a\n\n   para\n2. b",
+  "html": "<ol>\n<li>\n<p>a</p>\n<p>para</p>\n</li>\n<li>\n<p>b</p>\n</li>\n</ol>\n"
+ },
+ {
+  "source": "- a\n\n      code in list",
+  "html": "<ul>\n<li>\n<p>a</p>\n<pre><code>code in list\n</code></pre>\n</li>\n</ul>\n"
+ },
+ {
+  "source": "> - quote list\n> 1. x",
+  "html": "<blockquote>\n<ul>\n<li>quote list</li>\n</ul>\n<ol>\n<li>x</li>\n</ol>\n</blockquote>\n"
+ },
+ {
+  "source": "Term\n: definition",
+  "html": "<p>Term\n: definition</p>\n"
+ },
+ {
+  "source": "Footnote[^1]\n\n[^1]: note",
+  "html": "<p>Footnote<a href=\"note\" rel=\"noopener noreferrer nofollow\">^1</a></p>\n"
+ },
+ {
+  "source": "==mark== ++ins++ H~2~O x^2^",
+  "html": "<p>==mark== ++ins++ H~2~O x^2^</p>\n"
+ },
+ {
+  "source": ":smile:",
+  "html": "<p>:smile:</p>\n"
+ },
+ {
+  "source": "<details><summary>s</summary>x</details>",
+  "html": "<p>&lt;details&gt;&lt;summary&gt;s&lt;/summary&gt;x&lt;/details&gt;</p>\n"
+ },
+ {
+  "source": "<a href=\"https://x.y\" onclick=\"z\">a</a>",
+  "html": "<p>&lt;a href=\"https://x.y\" onclick=\"z\"&gt;a&lt;/a&gt;</p>\n"
+ },
+ {
+  "source": "[x](<https://a.b/with space>)",
+  "html": "<p><a href=\"https://a.b/with%20space\" rel=\"noopener noreferrer nofollow\">x</a></p>\n"
+ },
+ {
+  "source": "[x](https://a.b/(paren))",
+  "html": "<p><a href=\"https://a.b/(paren)\" rel=\"noopener noreferrer nofollow\">x</a></p>\n"
+ },
+ {
+  "source": "[x](  https://a.b  )",
+  "html": "<p><a href=\"https://a.b\" rel=\"noopener noreferrer nofollow\">x</a></p>\n"
+ },
+ {
+  "source": "[x](HTTPS://EXAMPLE.COM)",
+  "html": "<p><a href=\"HTTPS://EXAMPLE.COM\" rel=\"noopener noreferrer nofollow\">x</a></p>\n"
+ },
+ {
+  "source": "[x](data:text/html,hi)",
+  "html": "<p>[x](data:text/html,hi)</p>\n"
+ },
+ {
+  "source": "[x](#anchor)",
+  "html": "<p><a href=\"#anchor\" rel=\"noopener noreferrer nofollow\">x</a></p>\n"
+ },
+ {
+  "source": "[x](?q=1)",
+  "html": "<p><a href=\"?q=1\" rel=\"noopener noreferrer nofollow\">x</a></p>\n"
+ },
+ {
+  "source": "# heading with `code` and [link](https://x.y)",
+  "html": "<h1>heading with <code>code</code> and <a href=\"https://x.y\" rel=\"noopener noreferrer nofollow\">link</a></h1>\n"
+ },
+ {
+  "source": "#not heading",
+  "html": "<p>#not heading</p>\n"
+ },
+ {
+  "source": "#\tTab heading",
+  "html": "<h1>Tab heading</h1>\n"
+ },
+ {
+  "source": "  # indented heading",
+  "html": "<h1>indented heading</h1>\n"
+ },
+ {
+  "source": "```\nunclosed fence",
+  "html": "<pre><code>unclosed fence</code></pre>\n"
+ },
+ {
+  "source": "``` js\nspaced info\n```",
+  "html": "<pre><code>spaced info\n</code></pre>\n"
+ },
+ {
+  "source": "````\n```\n````",
+  "html": "<pre><code>```\n</code></pre>\n"
+ },
+ {
+  "source": "1. a\n1. b\n1. c",
+  "html": "<ol>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n</ol>\n"
+ },
+ {
+  "source": "0. zero",
+  "html": "<ol start=\"0\">\n<li>zero</li>\n</ol>\n"
+ },
+ {
+  "source": "123456789. big",
+  "html": "<ol start=\"123456789\">\n<li>big</li>\n</ol>\n"
+ },
+ {
+  "source": "- a\n-\n- c",
+  "html": "<ul>\n<li>a</li>\n<li></li>\n<li>c</li>\n</ul>\n"
+ },
+ {
+  "source": "\n\n\nleading newlines",
+  "html": "<p>leading newlines</p>\n"
+ },
+ {
+  "source": "x\n\n- list after para",
+  "html": "<p>x</p>\n<ul>\n<li>list after para</li>\n</ul>\n"
+ },
+ {
+  "source": "para\n- list directly",
+  "html": "<p>para</p>\n<ul>\n<li>list directly</li>\n</ul>\n"
+ },
+ {
+  "source": "para\n1. ol directly",
+  "html": "<p>para</p>\n<ol>\n<li>ol directly</li>\n</ol>\n"
+ },
+ {
+  "source": "para\n2. ol not one",
+  "html": "<p>para\n2. ol not one</p>\n"
+ },
+ {
+  "source": "a *b\nc* d",
+  "html": "<p>a <em>b\nc</em> d</p>\n"
+ },
+ {
+  "source": "**a\n\nb**",
+  "html": "<p>**a</p>\n<p>b**</p>\n"
+ },
+ {
+  "source": "`a\nb`",
+  "html": "<p><code>a b</code></p>\n"
+ },
+ {
+  "source": "<p>para tag</p>",
+  "html": "<p>&lt;p&gt;para tag&lt;/p&gt;</p>\n"
+ },
+ {
+  "source": "<table><tr><td>x</td></tr></table>",
+  "html": "<p>&lt;table&gt;&lt;tr&gt;&lt;td&gt;x&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</p>\n"
+ },
+ {
+  "source": "| a | b |\n| --- | --- |\n| <b>x</b> | **y** |",
+  "html": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>&lt;b&gt;x&lt;/b&gt;</td>\n<td><strong>y</strong></td>\n</tr>\n</tbody>\n</table>\n"
+ },
+ {
+  "source": "| a |\n| :-: |\n| b |\n\npara",
+  "html": "<table>\n<thead>\n<tr>\n<th style=\"text-align:center\">a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align:center\">b</td>\n</tr>\n</tbody>\n</table>\n<p>para</p>\n"
+ },
+ {
+  "source": "Some text\n| a | b |\n|---|---|\n| 1 | 2 |",
+  "html": "<p>Some text</p>\n<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
+ },
+ {
+  "source": "- item with | pipe",
+  "html": "<ul>\n<li>item with | pipe</li>\n</ul>\n"
+ },
+ {
+  "source": "a ~~b~~ ~~~c~~~",
+  "html": "<p>a <s>b</s> ~<s>c</s>~</p>\n"
+ },
+ {
+  "source": "~~a\nb~~",
+  "html": "<p><s>a\nb</s></p>\n"
+ },
+ {
+  "source": "***\n---\n___",
+  "html": "<hr>\n<hr>\n<hr>\n"
+ },
+ {
+  "source": "_ _ _",
+  "html": "<hr>\n"
+ },
+ {
+  "source": "- \n  x",
+  "html": "<ul>\n<li>x</li>\n</ul>\n"
+ }
+]

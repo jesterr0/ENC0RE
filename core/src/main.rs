@@ -18,6 +18,7 @@ mod error;
 mod inbox;
 mod labels;
 mod logs;
+mod markdown;
 mod ingest;
 mod matching;
 mod models;
