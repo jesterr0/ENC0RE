@@ -46,7 +46,7 @@ pub fn router() -> Router<AppState> {
 }
 
 /// The base variant plus the chosen qualifiers (decision 0003).
-fn full_key(variant_key: &str, qualifiers: &BTreeMap<String, Option<String>>) -> Result<String, ApiError> {
+pub(super) fn full_key(variant_key: &str, qualifiers: &BTreeMap<String, Option<String>>) -> Result<String, ApiError> {
     with_qualifiers(variant_key, qualifiers)
         .map_err(|_| claim_error(422, "unknown_variant", "That variant is not claimable."))
 }
@@ -56,13 +56,13 @@ fn present<'de, T: Deserialize<'de>, D: Deserializer<'de>>(d: D) -> Result<Optio
     Option::<T>::deserialize(d).map(Some)
 }
 
-fn check_media_type(errors: &mut ValidationErrors, loc: &[&str], value: &str) {
+pub(super) fn check_media_type(errors: &mut ValidationErrors, loc: &[&str], value: &str) {
     if value != "movie" && value != "tv" {
         errors.push(loc, "literal_error", "Input should be 'movie' or 'tv'");
     }
 }
 
-fn check_len(errors: &mut ValidationErrors, loc: &[&str], value: &str, min: usize, max: usize) {
+pub(super) fn check_len(errors: &mut ValidationErrors, loc: &[&str], value: &str, min: usize, max: usize) {
     let n = value.chars().count();
     if n < min {
         let s = if min == 1 { "" } else { "s" };
@@ -73,7 +73,7 @@ fn check_len(errors: &mut ValidationErrors, loc: &[&str], value: &str, min: usiz
     }
 }
 
-fn check_int(errors: &mut ValidationErrors, loc: &[&str], value: Option<i64>, min: i64, max: Option<i64>) {
+pub(super) fn check_int(errors: &mut ValidationErrors, loc: &[&str], value: Option<i64>, min: i64, max: Option<i64>) {
     let Some(v) = value else { return };
     if v < min {
         errors.push(loc, "greater_than_equal", format!("Input should be greater than or equal to {min}"));
@@ -82,7 +82,7 @@ fn check_int(errors: &mut ValidationErrors, loc: &[&str], value: Option<i64>, mi
     }
 }
 
-fn check_qualifiers(errors: &mut ValidationErrors, loc: &[&str], count: usize) {
+pub(super) fn check_qualifiers(errors: &mut ValidationErrors, loc: &[&str], count: usize) {
     if count > 8 {
         errors.push(loc, "too_long", format!("Dictionary should have at most 8 items after validation, not {count}"));
     }
@@ -143,66 +143,66 @@ struct CompletionRequestIn {
 // ---------------------------------------------------------------- output
 
 #[derive(Serialize)]
-struct ReleaseOut {
+pub(super) struct ReleaseOut {
     id: i64,
     title: String,
     first_seen_at: Ts,
 }
 
 #[derive(Serialize)]
-struct EligibilityOut {
-    title: String,
-    variant_label: String,
-    owner: Option<String>,
-    owner_since: Option<Ts>,
-    releases: Vec<ReleaseOut>,
-    existing_release_rule: String,
-    active_claims: i64,
-    claim_limit: Option<i64>,
-    blocked: Option<Value>,
-    blocked_message: Option<Value>,
-    needs_confirmation: bool,
-    listed_seasons: Option<Vec<i32>>,
-    season_listed: bool,
-    unlisted_message: Option<String>,
-    requested_on: Vec<OpenRequest>,
+pub(super) struct EligibilityOut {
+    pub(super) title: String,
+    pub(super) variant_label: String,
+    pub(super) owner: Option<String>,
+    pub(super) owner_since: Option<Ts>,
+    pub(super) releases: Vec<ReleaseOut>,
+    pub(super) existing_release_rule: String,
+    pub(super) active_claims: i64,
+    pub(super) claim_limit: Option<i64>,
+    pub(super) blocked: Option<Value>,
+    pub(super) blocked_message: Option<Value>,
+    pub(super) needs_confirmation: bool,
+    pub(super) listed_seasons: Option<Vec<i32>>,
+    pub(super) season_listed: bool,
+    pub(super) unlisted_message: Option<String>,
+    pub(super) requested_on: Vec<OpenRequest>,
 }
 
 /// What completed a claim: the release, the source, and when it was published.
 #[derive(Serialize, Clone)]
-struct CompletionOut {
-    mode: String,
-    release_id: Option<i64>,
-    release_name: Option<String>,
-    source: Option<String>,
-    source_item_id: Option<String>,
-    published_at: Option<Ts>,
-    url: Option<String>,
+pub(super) struct CompletionOut {
+    pub(super) mode: String,
+    pub(super) release_id: Option<i64>,
+    pub(super) release_name: Option<String>,
+    pub(super) source: Option<String>,
+    pub(super) source_item_id: Option<String>,
+    pub(super) published_at: Option<Ts>,
+    pub(super) url: Option<String>,
 }
 
 #[derive(Serialize)]
 pub struct ClaimOut {
-    id: i64,
-    member: String,
-    media_type: String,
-    tmdb_id: i64,
-    season_number: Option<i32>,
-    variant_key: String,
-    variant_label: String,
-    title: String,
-    state: String,
-    created_at: Ts,
-    renewed_at: Option<Ts>,
-    expires_at: Option<Ts>,
+    pub(super) id: i64,
+    pub(super) member: String,
+    pub(super) media_type: String,
+    pub(super) tmdb_id: i64,
+    pub(super) season_number: Option<i32>,
+    pub(super) variant_key: String,
+    pub(super) variant_label: String,
+    pub(super) title: String,
+    pub(super) state: String,
+    pub(super) created_at: Ts,
+    pub(super) renewed_at: Option<Ts>,
+    pub(super) expires_at: Option<Ts>,
     /// An active claim expiring within the group's reminder window.
-    expiring_soon: bool,
-    closed_at: Option<Ts>,
-    close_reason: Option<String>,
-    completion: Option<CompletionOut>,
-    completion_request_pending: bool,
+    pub(super) expiring_soon: bool,
+    pub(super) closed_at: Option<Ts>,
+    pub(super) close_reason: Option<String>,
+    pub(super) completion: Option<CompletionOut>,
+    pub(super) completion_request_pending: bool,
     /// The owner's private notes: only in answers to the owner.
-    notes: Option<String>,
-    poster_path: Option<String>,
+    pub(super) notes: Option<String>,
+    pub(super) poster_path: Option<String>,
 }
 
 #[derive(Serialize, FromRow)]
@@ -341,7 +341,7 @@ pub async fn claims_out(db: &mut PgConnection, claims: &[Claim], viewer: Option<
         .collect())
 }
 
-async fn claim_out(db: &mut PgConnection, claim: &Claim, viewer: &User) -> sqlx::Result<ClaimOut> {
+pub(super) async fn claim_out(db: &mut PgConnection, claim: &Claim, viewer: &User) -> sqlx::Result<ClaimOut> {
     Ok(claims_out(db, std::slice::from_ref(claim), Some(viewer)).await?.remove(0))
 }
 
@@ -354,6 +354,11 @@ async fn check(
     CurrentUser(authed): CurrentUser,
     RawQuery(raw): RawQuery,
 ) -> ApiResult<Json<EligibilityOut>> {
+    Ok(Json(eligibility(&state, &authed.user, raw).await?))
+}
+
+/// GET /claims/check, validation included (the read API's check too).
+pub(super) async fn eligibility(state: &AppState, user: &User, raw: Option<String>) -> ApiResult<EligibilityOut> {
     let pairs: Vec<(String, String)> =
         url::form_urlencoded::parse(raw.unwrap_or_default().as_bytes()).into_owned().collect();
     let one = |name: &str| pairs.iter().rev().find(|(k, _)| k == name).map(|(_, v)| v.clone());
@@ -400,10 +405,10 @@ async fn check(
     let key = full_key(&variant_key, &chosen)?;
     let mut db = state.pool.acquire().await?;
     let work = Work { media_type: media_type.clone(), tmdb_id, season_number, variant_key: key.clone() };
-    let elig = claiming::check_work(&mut db, authed.user.id, &work).await?;
+    let elig = claiming::check_work(&mut db, user.id, &work).await?;
     let blocked = elig.blocked_reason();
     let requested_on = open_for_work(&mut db, &media_type, tmdb_id, season_number, &key).await?;
-    Ok(Json(EligibilityOut {
+    Ok(EligibilityOut {
         blocked: blocked.as_ref().map(|b| b.detail["code"].clone()),
         blocked_message: blocked.as_ref().map(|b| b.detail["message"].clone()),
         needs_confirmation: elig.needs_confirmation(),
@@ -423,7 +428,7 @@ async fn check(
         listed_seasons: elig.listed_seasons,
         season_listed: elig.season_listed,
         requested_on,
-    }))
+    })
 }
 
 async fn create(

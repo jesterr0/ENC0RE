@@ -1,0 +1,66 @@
+{
+ "contribution off": [
+  200,
+  {
+   "account_role": "admin",
+   "contribution": null,
+   "group": {
+    "name": "My Group"
+   },
+   "id": "<id>",
+   "labels": [],
+   "member_since": "<member_since>",
+   "role": "manager",
+   "username": "boss"
+  }
+ ],
+ "member": [
+  200,
+  {
+   "account_role": "member",
+   "contribution": {
+    "active_points": 2.5,
+    "all_time_points": 6.5,
+    "status": "below"
+   },
+   "group": {
+    "name": "My Group"
+   },
+   "id": "<id>",
+   "labels": [
+    {
+     "color": "#aabbcc",
+     "icon": null,
+     "name": "VIP"
+    },
+    {
+     "color": "#112233",
+     "icon": "star",
+     "name": "Crew"
+    }
+   ],
+   "member_since": "<member_since>",
+   "role": "member",
+   "username": "ann"
+  }
+ ],
+ "no entries": [
+  200,
+  {
+   "account_role": "admin",
+   "contribution": {
+    "active_points": 0.0,
+    "all_time_points": 0.0,
+    "status": "new"
+   },
+   "group": {
+    "name": "My Group"
+   },
+   "id": "<id>",
+   "labels": [],
+   "member_since": "<member_since>",
+   "role": "manager",
+   "username": "boss"
+  }
+ ]
+}

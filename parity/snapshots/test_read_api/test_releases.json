@@ -1,0 +1,490 @@
+{
+ "2160p": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2"
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "tv",
+     "name": "Show.S02.2160p.WEB-DL-GRP",
+     "poster_path": "/s.jpg",
+     "published_at": "<published_at>",
+     "season_number": 2,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "archive",
+       "source_label": "Archive",
+       "url": "https://archive.example/t/a2"
+      }
+     ],
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "tv",
+     "name": "Show.S01.2160p.WEB-DL.DV-GRP",
+     "poster_path": "/s.jpg",
+     "published_at": "<published_at>",
+     "season_number": 1,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/1"
+      }
+     ],
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 3
+  }
+ ],
+ "all": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2"
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "tv",
+     "name": "Show.S02.2160p.WEB-DL-GRP",
+     "poster_path": "/s.jpg",
+     "published_at": "<published_at>",
+     "season_number": 2,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "archive",
+       "source_label": "Archive",
+       "url": "https://archive.example/t/a2"
+      }
+     ],
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "tv",
+     "name": "Show.S01.2160p.WEB-DL.DV-GRP",
+     "poster_path": "/s.jpg",
+     "published_at": "<published_at>",
+     "season_number": 1,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/1"
+      }
+     ],
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 3
+  }
+ ],
+ "archive not tracker": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "tv",
+     "name": "Show.S02.2160p.WEB-DL-GRP",
+     "poster_path": "/s.jpg",
+     "published_at": "<published_at>",
+     "season_number": 2,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "archive",
+       "source_label": "Archive",
+       "url": "https://archive.example/t/a2"
+      }
+     ],
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 1
+  }
+ ],
+ "bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "q"
+     ],
+     "msg": "String should have at most 100 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "query",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "variant_key"
+     ],
+     "msg": "String should have at most 255 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "query",
+      "seen_on"
+     ],
+     "msg": "String should have at most 32 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "query",
+      "not_seen_on"
+     ],
+     "msg": "String should have at most 32 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be less than or equal to 100",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "blank": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "movies": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2"
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 1
+  }
+ ],
+ "page 2": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "tv",
+     "name": "Show.S02.2160p.WEB-DL-GRP",
+     "poster_path": "/s.jpg",
+     "published_at": "<published_at>",
+     "season_number": 2,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "archive",
+       "source_label": "Archive",
+       "url": "https://archive.example/t/a2"
+      }
+     ],
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    }
+   ],
+   "page": 2,
+   "page_size": 1,
+   "total": 3
+  }
+ ],
+ "qualifier ignored": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2"
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "tv",
+     "name": "Show.S02.2160p.WEB-DL-GRP",
+     "poster_path": "/s.jpg",
+     "published_at": "<published_at>",
+     "season_number": 2,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "archive",
+       "source_label": "Archive",
+       "url": "https://archive.example/t/a2"
+      }
+     ],
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "tv",
+     "name": "Show.S01.2160p.WEB-DL.DV-GRP",
+     "poster_path": "/s.jpg",
+     "published_at": "<published_at>",
+     "season_number": 1,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/1"
+      }
+     ],
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 3
+  }
+ ],
+ "title": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2"
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 1
+  }
+ ],
+ "tracker": [
+  200,
+  {
+   "items": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "movie",
+     "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
+     "poster_path": "/m.jpg",
+     "published_at": "<published_at>",
+     "season_number": null,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/2"
+      }
+     ],
+     "title": "The Matrix",
+     "tmdb_id": 603,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "group_tag": "GRP",
+     "id": "<id>",
+     "media_type": "tv",
+     "name": "Show.S01.2160p.WEB-DL.DV-GRP",
+     "poster_path": "/s.jpg",
+     "published_at": "<published_at>",
+     "season_number": 1,
+     "seen_on": [
+      {
+       "published_at": "<published_at>",
+       "source": "tracker",
+       "source_label": "Tracker",
+       "url": "https://tracker.example/t/1"
+      }
+     ],
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 2
+  }
+ ]
+}

@@ -33,15 +33,15 @@ pub fn router() -> Router<AppState> {
         .route("/lists/{list_id}/members/{user_id}", delete(unshare))
 }
 
-const NUL_PATTERN: &str = r"^[^\x00]*$";
+pub(super) const NUL_PATTERN: &str = r"^[^\x00]*$";
 
 // ---------------------------------------------------------------- path and body checks
 
 /// Row ids in the path (`Path(ge=1, le=2**63 - 1)`), with their errors kept
 /// so a bad body is reported with them, as FastAPI does.
-struct RowIds {
-    ids: Vec<Option<i64>>,
-    errors: ValidationErrors,
+pub(super) struct RowIds {
+    pub(super) ids: Vec<Option<i64>>,
+    pub(super) errors: ValidationErrors,
 }
 
 impl<S: Send + Sync> FromRequestParts<S> for RowIds {
@@ -80,7 +80,7 @@ impl<S: Send + Sync> FromRequestParts<S> for RowIds {
 
 impl RowIds {
     /// The ids, or the 422 for the path (and any body errors added to it).
-    fn finish(self) -> ApiResult<Vec<i64>> {
+    pub(super) fn finish(self) -> ApiResult<Vec<i64>> {
         self.errors.finish()?;
         Ok(self.ids.into_iter().flatten().collect())
     }
@@ -88,7 +88,7 @@ impl RowIds {
 
 /// A constrained string: stripped first when asked (pydantic-core strips as
 /// Rust's `trim`), then its length, then no NUL.
-fn text(errors: &mut ValidationErrors, loc: &Loc, value: &Value, strip: bool, min: usize, max: usize) -> Option<String> {
+pub(super) fn text(errors: &mut ValidationErrors, loc: &Loc, value: &Value, strip: bool, min: usize, max: usize) -> Option<String> {
     let Value::String(s) = value else {
         errors.push_at(loc.clone(), "string_type", "Input should be a valid string");
         return None;
@@ -102,32 +102,32 @@ fn text(errors: &mut ValidationErrors, loc: &Loc, value: &Value, strip: bool, mi
     Some(checked)
 }
 
-fn body_object<'a>(errors: &mut ValidationErrors, value: &'a Value) -> Option<&'a serde_json::Map<String, Value>> {
+pub(super) fn body_object<'a>(errors: &mut ValidationErrors, value: &'a Value) -> Option<&'a serde_json::Map<String, Value>> {
     pyval::model(errors, &loc(&["body"]), value)
 }
 
-fn visibility(errors: &mut ValidationErrors, value: &Value) -> Option<String> {
+pub(super) fn visibility(errors: &mut ValidationErrors, value: &Value) -> Option<String> {
     pyval::literal(errors, &loc(&["body", "visibility"]), value, &["private", "group"])
 }
 
 // ---------------------------------------------------------------- access
 
 #[derive(FromRow)]
-struct Visible {
-    id: i64,
-    owner_id: Option<i64>,
-    name: String,
-    description: String,
-    visibility: String,
-    updated_at: Ts,
-    owner: Option<String>,
-    can_edit: bool,
-    can_manage: bool,
+pub(super) struct Visible {
+    pub(super) id: i64,
+    pub(super) owner_id: Option<i64>,
+    pub(super) name: String,
+    pub(super) description: String,
+    pub(super) visibility: String,
+    pub(super) updated_at: Ts,
+    pub(super) owner: Option<String>,
+    pub(super) can_edit: bool,
+    pub(super) can_manage: bool,
 }
 
 /// The lists a member sees, with what they may do: the same rules for the
 /// index and every list endpoint.
-fn visible_sql(user: &User) -> String {
+pub(super) fn visible_sql(user: &User) -> String {
     let mut manage = "c.owner_id = $1".to_owned();
     if user.is_staff() {
         manage = format!("({manage} OR c.visibility = 'group' OR o.id IS NULL OR o.role = 'member')");
@@ -144,13 +144,13 @@ fn visible_sql(user: &User) -> String {
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum Need {
+pub(super) enum Need {
     View,
     Edit,
     Manage,
 }
 
-async fn access(db: &mut PgConnection, user: &User, list_id: i64, need: Need) -> ApiResult<Visible> {
+pub(super) async fn access(db: &mut PgConnection, user: &User, list_id: i64, need: Need) -> ApiResult<Visible> {
     // Take the parent lock before checking access: a waiting change then sees
     // permission changes that committed while it waited. Readers share it.
     let lock = if need == Need::View { "FOR SHARE" } else { "FOR UPDATE" };
@@ -170,7 +170,7 @@ async fn access(db: &mut PgConnection, user: &User, list_id: i64, need: Need) ->
     Ok(row)
 }
 
-async fn touch(db: &mut PgConnection, list_id: i64) -> sqlx::Result<()> {
+pub(super) async fn touch(db: &mut PgConnection, list_id: i64) -> sqlx::Result<()> {
     sqlx::query("UPDATE checklist SET updated_at = clock_timestamp() WHERE id = $1").bind(list_id).execute(db).await?;
     Ok(())
 }
@@ -413,7 +413,7 @@ async fn update(State(state): State<AppState>, CurrentUser(authed): CurrentUser,
 }
 
 /// Path errors first, then the body's, in one 422.
-fn path_then_body(ids: RowIds, body_errors: ValidationErrors) -> ApiResult<Vec<i64>> {
+pub(super) fn path_then_body(ids: RowIds, body_errors: ValidationErrors) -> ApiResult<Vec<i64>> {
     let RowIds { ids, mut errors } = ids;
     errors.extend(body_errors);
     errors.finish()?;
@@ -469,7 +469,7 @@ async fn add_items(State(state): State<AppState>, CurrentUser(authed): CurrentUs
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn find_item(db: &mut PgConnection, list_id: i64, item_id: i64) -> ApiResult<()> {
+pub(super) async fn find_item(db: &mut PgConnection, list_id: i64, item_id: i64) -> ApiResult<()> {
     let found: Option<i64> = sqlx::query_scalar("SELECT id FROM checklist_item WHERE id = $1 AND checklist_id = $2")
         .bind(item_id)
         .bind(list_id)

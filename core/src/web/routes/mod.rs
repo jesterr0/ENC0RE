@@ -16,6 +16,7 @@ mod logs;
 mod inbox;
 mod members;
 mod profile_body;
+mod read_api;
 pub mod me;
 mod meta;
 mod ops;
@@ -78,5 +79,5 @@ pub fn cookie_api() -> Router<AppState> {
 
 /// Bearer-token APIs (read API, ingest, source jobs): no cookie, no CSRF.
 pub fn token_api() -> Router<AppState> {
-    Router::new().merge(ingest::router()).merge(source_jobs::adapter_router())
+    Router::new().merge(read_api::router()).merge(ingest::router()).merge(source_jobs::adapter_router())
 }

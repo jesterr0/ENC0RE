@@ -1,0 +1,213 @@
+{
+ "activity": [],
+ "cancel bad path and body": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "claim_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "cancel closed": [
+  409,
+  {
+   "detail": {
+    "code": "not_active",
+    "message": "This claim is already canceled."
+   }
+  }
+ ],
+ "cancel missing": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such claim."
+   }
+  }
+ ],
+ "cancel no body": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "cancel not an int": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "claim_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "String should have at most 500 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "cancel someone else's": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such claim."
+   }
+  }
+ ],
+ "cancel too big": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "claim_id"
+     ],
+     "msg": "Input should be less than or equal to 9223372036854775807",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "canceled": [
+  200,
+  {
+   "close_reason": "done",
+   "closed_at": "<closed_at>",
+   "completion": null,
+   "created_at": "<created_at>",
+   "expires_at": "<expires_at>",
+   "id": "<id>",
+   "media_type": "tv",
+   "renewed_at": "<renewed_at>",
+   "season_number": 1,
+   "state": "canceled",
+   "title": "The Show",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  }
+ ],
+ "events": [
+  [
+   "renewed",
+   "ann",
+   null
+  ],
+  [
+   "canceled",
+   "ann",
+   "done"
+  ]
+ ],
+ "manager cancels a member's": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such claim."
+   }
+  }
+ ],
+ "renew bad path": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "claim_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "renew closed": [
+  409,
+  {
+   "detail": {
+    "code": "not_active",
+    "message": "This claim is already canceled."
+   }
+  }
+ ],
+ "renew someone else's": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such claim."
+   }
+  }
+ ],
+ "renew too early": [
+  409,
+  {
+   "detail": {
+    "code": "no_lifetime",
+    "message": "Claims in this group do not expire."
+   }
+  }
+ ],
+ "renewed": [
+  200,
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "created_at": "<created_at>",
+   "expires_at": "<expires_at>",
+   "id": "<id>",
+   "media_type": "tv",
+   "renewed_at": "<renewed_at>",
+   "season_number": 1,
+   "state": "active",
+   "title": "The Show",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  }
+ ]
+}
