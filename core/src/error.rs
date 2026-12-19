@@ -97,6 +97,15 @@ impl ValidationErrors {
         self.0.push(Value::Object(entry));
     }
 
+    /// As `push`, with a location that may hold list indexes.
+    pub fn push_at(&mut self, loc: Vec<Value>, kind: &str, msg: impl Into<String>) {
+        let mut entry = Map::new();
+        entry.insert("type".into(), kind.into());
+        entry.insert("loc".into(), Value::Array(loc));
+        entry.insert("msg".into(), msg.into().into());
+        self.0.push(Value::Object(entry));
+    }
+
     /// As `push`, with the refused value as pydantic reports it (`input`).
     pub fn push_input(&mut self, loc: &[&str], kind: &str, msg: impl Into<String>, input: impl Into<Value>) {
         self.push(loc, kind, msg);

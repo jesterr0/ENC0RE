@@ -1,0 +1,85 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "attributes",
+      1,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "attributes",
+      1,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes",
+      0,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes",
+      1,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  }
+ ]
+}

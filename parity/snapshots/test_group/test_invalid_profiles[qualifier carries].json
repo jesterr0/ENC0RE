@@ -1,0 +1,51 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "qualifiers",
+      0
+     ],
+     "msg": "Value error, values of qualifier 'cut' can't carry other values",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "qualifiers",
+      0
+     ],
+     "msg": "Value error, values of qualifier 'cut' can't carry other values",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition",
+      "qualifiers",
+      0
+     ],
+     "msg": "Value error, values of qualifier 'cut' can't carry other values",
+     "type": "value_error"
+    }
+   ]
+  }
+ ]
+}

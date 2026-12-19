@@ -1,0 +1,51 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0
+     ],
+     "msg": "Value error, attribute 'res' has duplicate values",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0
+     ],
+     "msg": "Value error, attribute 'res' has duplicate values",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes",
+      0
+     ],
+     "msg": "Value error, attribute 'res' has duplicate values",
+     "type": "value_error"
+    }
+   ]
+  }
+ ]
+}

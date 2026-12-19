@@ -1,0 +1,51 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      1
+     ],
+     "msg": "Value error, 'sdr' can only carry other values of 'dr', not 'nope'",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      1
+     ],
+     "msg": "Value error, 'sdr' can only carry other values of 'dr', not 'nope'",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes",
+      1
+     ],
+     "msg": "Value error, 'sdr' can only carry other values of 'dr', not 'nope'",
+     "type": "value_error"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,542 @@
+{
+ "activity": [
+  [
+   "root",
+   "settings.variant_profile",
+   "site",
+   "version 2",
+   {
+    "rekeyed_claims": 2,
+    "rekeyed_releases": 1
+   }
+  ],
+  [
+   "root",
+   "settings.variant_profile",
+   "site",
+   "version 3",
+   {
+    "rekeyed_claims": 2,
+    "rekeyed_releases": 1
+   }
+  ]
+ ],
+ "collision": [
+  200,
+  {
+   "rekeyed_claims": 2,
+   "rekeyed_releases": 1,
+   "review": [
+    {
+     "claim_id": "<claim_id>",
+     "media_type": "movie",
+     "member": "ann",
+     "proposed_key": null,
+     "reason": "not_in_profile",
+     "season_number": null,
+     "title": "Title",
+     "variant_key": "res=720p"
+    },
+    {
+     "claim_id": "<claim_id>",
+     "media_type": "movie",
+     "member": "ann",
+     "proposed_key": "res=2160p",
+     "reason": "collision",
+     "season_number": null,
+     "title": "Title",
+     "variant_key": "dr=dv|res=2160p"
+    },
+    {
+     "claim_id": "<claim_id>",
+     "media_type": "movie",
+     "member": "ann",
+     "proposed_key": "res=2160p",
+     "reason": "collision",
+     "season_number": null,
+     "title": "Title",
+     "variant_key": "dr=hdr10|res=2160p"
+    }
+   ],
+   "version": 3
+  }
+ ],
+ "group profile": {
+  "attribute_presets": [
+   {
+    "default": null,
+    "key": "res",
+    "label": "Resolution",
+    "values": [
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "720p",
+      "label": "720p"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "1080p",
+      "label": "1080p"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "2160p",
+      "label": "2160p"
+     }
+    ]
+   },
+   {
+    "default": "sdr",
+    "key": "dr",
+    "label": "Dynamic Range",
+    "values": [
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "sdr",
+      "label": "SDR"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "hdr",
+      "label": "HDR10"
+     },
+     {
+      "aliases": [],
+      "carries": [
+       "hdr"
+      ],
+      "key": "hdr10plus",
+      "label": "HDR10+"
+     },
+     {
+      "aliases": [],
+      "carries": [
+       "hdr"
+      ],
+      "key": "dv",
+      "label": "Dolby Vision"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "hlg",
+      "label": "HLG"
+     }
+    ]
+   }
+  ],
+  "custom_values": {},
+  "definition": {
+   "attributes": [
+    {
+     "default": null,
+     "key": "res",
+     "label": "Resolution",
+     "values": [
+      {
+       "aliases": [],
+       "carries": [],
+       "key": "1080p",
+       "label": "1080p"
+      },
+      {
+       "aliases": [],
+       "carries": [],
+       "key": "2160p",
+       "label": "2160p"
+      }
+     ]
+    },
+    {
+     "default": "sdr",
+     "key": "dr",
+     "label": "Dynamic range",
+     "values": [
+      {
+       "aliases": [],
+       "carries": [],
+       "key": "sdr",
+       "label": "SDR"
+      },
+      {
+       "aliases": [
+        "HDR"
+       ],
+       "carries": [],
+       "key": "hdr10",
+       "label": "HDR10"
+      },
+      {
+       "aliases": [
+        "DV",
+        "DoVi"
+       ],
+       "carries": [
+        "hdr10"
+       ],
+       "key": "dv",
+       "label": "Dolby Vision"
+      }
+     ]
+    }
+   ],
+   "qualifiers": [
+    {
+     "key": "cut",
+     "label": "Cut",
+     "values": [
+      {
+       "aliases": [],
+       "carries": [],
+       "key": "theatrical",
+       "label": "Theatrical"
+      },
+      {
+       "aliases": [],
+       "carries": [],
+       "key": "extended",
+       "label": "Extended"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "dr": "hdr10",
+     "res": "2160p"
+    },
+    {
+     "dr": "dv",
+     "res": "2160p"
+    },
+    {
+     "dr": "sdr",
+     "res": "1080p"
+    }
+   ]
+  },
+  "qualifier_presets": [
+   {
+    "key": "cut",
+    "label": "Cut",
+    "values": [
+     {
+      "aliases": [
+       "Theatrical Cut",
+       "Theatrical Edition"
+      ],
+      "carries": [],
+      "key": "theatrical",
+      "label": "Theatrical"
+     },
+     {
+      "aliases": [
+       "Extended Cut",
+       "Extended Edition"
+      ],
+      "carries": [],
+      "key": "extended",
+      "label": "Extended"
+     },
+     {
+      "aliases": [
+       "Directors Edition",
+       "Director's Edition"
+      ],
+      "carries": [],
+      "key": "directors",
+      "label": "Director's Cut"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "directors-definitive",
+      "label": "Director's Definitive Cut"
+     },
+     {
+      "aliases": [
+       "Alternate Cut"
+      ],
+      "carries": [],
+      "key": "alternative",
+      "label": "Alternative Cut"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "unrated",
+      "label": "Unrated"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "uncut",
+      "label": "Uncut"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "uncensored",
+      "label": "Uncensored"
+     },
+     {
+      "aliases": [
+       "Ultimate Cut"
+      ],
+      "carries": [],
+      "key": "ultimate",
+      "label": "Ultimate Edition"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "special",
+      "label": "Special Edition"
+     },
+     {
+      "aliases": [
+       "Collector Edition"
+      ],
+      "carries": [],
+      "key": "collectors",
+      "label": "Collector's Edition"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "deluxe",
+      "label": "Deluxe Edition"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "limited",
+      "label": "Limited Edition"
+     },
+     {
+      "aliases": [
+       "Criterion Collection"
+      ],
+      "carries": [],
+      "key": "criterion",
+      "label": "Criterion"
+     },
+     {
+      "aliases": [
+       "Festival Edition"
+      ],
+      "carries": [],
+      "key": "festival",
+      "label": "Festival Cut"
+     },
+     {
+      "aliases": [
+       "Fan Edition"
+      ],
+      "carries": [],
+      "key": "fan",
+      "label": "Fan Edit"
+     }
+    ]
+   },
+   {
+    "key": "extra",
+    "label": "Extra",
+    "values": [
+     {
+      "aliases": [
+       "IMAX Edition"
+      ],
+      "carries": [],
+      "key": "imax",
+      "label": "IMAX"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "open-matte",
+      "label": "Open Matte"
+     },
+     {
+      "aliases": [
+       "Remaster"
+      ],
+      "carries": [],
+      "key": "remastered",
+      "label": "Remastered"
+     },
+     {
+      "aliases": [],
+      "carries": [],
+      "key": "restored",
+      "label": "Restored"
+     }
+    ]
+   }
+  ],
+  "variants": [
+   {
+    "assignment": {
+     "dr": "hdr10",
+     "res": "2160p"
+    },
+    "key": "dr=hdr10|res=2160p",
+    "label": "2160p · HDR10"
+   },
+   {
+    "assignment": {
+     "dr": "dv",
+     "res": "2160p"
+    },
+    "key": "dr=dv|res=2160p",
+    "label": "2160p · Dolby Vision"
+   },
+   {
+    "assignment": {
+     "dr": "sdr",
+     "res": "1080p"
+    },
+    "key": "dr=sdr|res=1080p",
+    "label": "1080p · SDR"
+   }
+  ],
+  "version": 2
+ },
+ "keys": [
+  [
+   603,
+   "dr=sdr|res=1080p",
+   2
+  ],
+  [
+   604,
+   "res=2160p",
+   1
+  ],
+  [
+   605,
+   "res=720p",
+   1
+  ],
+  [
+   1399,
+   "dr=sdr|res=1080p",
+   2
+  ]
+ ],
+ "manager preview": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager review": [
+  200,
+  [
+   {
+    "claim_id": "<claim_id>",
+    "media_type": "movie",
+    "member": "ann",
+    "proposed_key": null,
+    "reason": "not_in_profile",
+    "season_number": null,
+    "title": "Title",
+    "variant_key": "res=720p"
+   }
+  ]
+ ],
+ "preview": [
+  200,
+  {
+   "rekeyed_claims": 2,
+   "rekeyed_releases": 1,
+   "review": [
+    {
+     "claim_id": "<claim_id>",
+     "media_type": "movie",
+     "member": "ann",
+     "proposed_key": null,
+     "reason": "not_in_profile",
+     "season_number": null,
+     "title": "Title",
+     "variant_key": "res=2160p"
+    },
+    {
+     "claim_id": "<claim_id>",
+     "media_type": "movie",
+     "member": "ann",
+     "proposed_key": null,
+     "reason": "not_in_profile",
+     "season_number": null,
+     "title": "Title",
+     "variant_key": "res=720p"
+    }
+   ],
+   "version": 2
+  }
+ ],
+ "put": [
+  200,
+  {
+   "rekeyed_claims": 2,
+   "rekeyed_releases": 1,
+   "review": [
+    {
+     "claim_id": "<claim_id>",
+     "media_type": "movie",
+     "member": "ann",
+     "proposed_key": null,
+     "reason": "not_in_profile",
+     "season_number": null,
+     "title": "Title",
+     "variant_key": "res=2160p"
+    },
+    {
+     "claim_id": "<claim_id>",
+     "media_type": "movie",
+     "member": "ann",
+     "proposed_key": null,
+     "reason": "not_in_profile",
+     "season_number": null,
+     "title": "Title",
+     "variant_key": "res=720p"
+    }
+   ],
+   "version": 2
+  }
+ ],
+ "release keys": [
+  "dr=sdr|res=1080p"
+ ],
+ "review": [
+  200,
+  [
+   {
+    "claim_id": "<claim_id>",
+    "media_type": "movie",
+    "member": "ann",
+    "proposed_key": null,
+    "reason": "not_in_profile",
+    "season_number": null,
+    "title": "Title",
+    "variant_key": "res=2160p"
+   },
+   {
+    "claim_id": "<claim_id>",
+    "media_type": "movie",
+    "member": "ann",
+    "proposed_key": null,
+    "reason": "not_in_profile",
+    "season_number": null,
+    "title": "Title",
+    "variant_key": "res=720p"
+   }
+  ]
+ ],
+ "version unchanged": 1
+}

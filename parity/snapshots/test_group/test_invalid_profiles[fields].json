@@ -1,0 +1,159 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "key"
+     ],
+     "msg": "String should match pattern '^[a-z0-9][a-z0-9-]{0,31}$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "values",
+      0,
+      "key"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "values",
+      0,
+      "label"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "key"
+     ],
+     "msg": "String should match pattern '^[a-z0-9][a-z0-9-]{0,31}$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "values",
+      0,
+      "key"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "attributes",
+      0,
+      "values",
+      0,
+      "label"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes",
+      0,
+      "key"
+     ],
+     "msg": "String should match pattern '^[a-z0-9][a-z0-9-]{0,31}$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes",
+      0,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes",
+      0,
+      "values",
+      0,
+      "key"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes",
+      0,
+      "values",
+      0,
+      "label"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ]
+}

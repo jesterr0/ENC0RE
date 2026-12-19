@@ -6,6 +6,7 @@ pub mod cookies;
 pub mod extract;
 pub mod headers;
 pub mod limiter;
+pub mod pyval;
 pub mod routes;
 pub mod session;
 pub mod static_files;

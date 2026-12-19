@@ -163,7 +163,7 @@ pub fn carried(values: &[ValueDef]) -> Result<HashMap<String, HashSet<String>>, 
             return Ok(found.clone());
         }
         if path.contains(&key) {
-            return Err(format!("{key:?} carries itself through {}", path.join(" -> ")));
+            return Err(format!("{} carries itself through {}", py_repr(key), path.join(" -> ")));
         }
         let mut found = HashSet::new();
         path.push(key);

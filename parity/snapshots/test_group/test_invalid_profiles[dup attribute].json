@@ -1,0 +1,45 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Value error, duplicate attribute keys",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Value error, duplicate attribute keys",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition"
+     ],
+     "msg": "Value error, duplicate attribute keys",
+     "type": "value_error"
+    }
+   ]
+  }
+ ]
+}
