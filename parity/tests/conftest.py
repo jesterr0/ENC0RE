@@ -66,7 +66,8 @@ def server_env(port: int) -> dict[str, str]:
     return {
         **os.environ,
         "ENC0RE_DATABASE_URL": db_url(DB_NAME),
-        "ENC0RE_CATALOG_DATABASE_URL": "",
+        # Only checked for being set: the web server never connects to it.
+        "ENC0RE_CATALOG_DATABASE_URL": "postgresql://catalog.invalid/tmdb",
         "ENC0RE_SETUP_TOKEN": SETUP_TOKEN,
         "ENC0RE_SECURE_COOKIES": "false",
         "ENC0RE_FRONTEND_DIR": "",

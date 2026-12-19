@@ -1,0 +1,28 @@
+{
+ "failed": {
+  "configured": true,
+  "duration_seconds": 1.5,
+  "last_error": "Catalog refresh failed. See the worker logs.",
+  "last_error_at": "<last_error_at>",
+  "last_started_at": null,
+  "last_success_at": null,
+  "next_at": "<next_at>",
+  "requested_at": null,
+  "running": false,
+  "season_count": 7,
+  "title_count": 5
+ },
+ "fresh": {
+  "configured": true,
+  "duration_seconds": null,
+  "last_error": null,
+  "last_error_at": null,
+  "last_started_at": null,
+  "last_success_at": null,
+  "next_at": "<next_at>",
+  "requested_at": null,
+  "running": false,
+  "season_count": null,
+  "title_count": null
+ }
+}

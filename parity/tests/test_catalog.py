@@ -150,31 +150,26 @@ def test_bad_custom_values_are_refused(client, db):
     assert db.execute("SELECT count(*) FROM custom_qualifier_value").fetchone()[0] == 0
 
 
-def test_catalog_status(client, db):
+def test_catalog_status(client, db, snapshot):
     member(client, db)
-    r = client.get("/api/catalog/status")
-    # The parity servers run without a TMDB-Service database.
-    assert r.json() == {
-        "configured": False,
-        "running": False,
-        "next_at": None,
-        "requested_at": None,
-        "last_started_at": None,
-        "last_success_at": None,
-        "last_error_at": None,
-        "last_error": None,
-        "title_count": None,
-        "season_count": None,
-        "duration_seconds": None,
-    }
+    snapshot("fresh", client.get("/api/catalog/status").json())
+    # A failed refresh: the next attempt comes sooner.
     db.execute(
         "UPDATE catalog_sync_state SET last_error_at = '2026-12-01T10:00:00Z', last_error = 'boom',"
         " title_count = 5, season_count = 7, duration_seconds = 1.5"
     )
     body = client.get("/api/catalog/status").json()
-    assert body["last_error"] == "Catalog refresh failed. See the worker logs."
-    assert body["last_error_at"] == "2026-12-01T10:00:00Z"
-    assert (body["title_count"], body["season_count"], body["duration_seconds"]) == (5, 7, 1.5)
+    assert body["next_at"] == "2026-12-01T10:30:00Z"
+    snapshot("failed", body)
+    db.execute("UPDATE catalog_sync_state SET last_success_at = '2026-12-01T11:00:00.123Z'")
+    assert client.get("/api/catalog/status").json()["next_at"] == "2026-12-01T17:00:00.123000Z"
+    # A refresh in another session holds the sync lock.
+    db.execute("SELECT pg_advisory_lock(7340003)")
+    try:
+        assert client.get("/api/catalog/status").json()["running"] is True
+    finally:
+        db.execute("SELECT pg_advisory_unlock(7340003)")
+    assert client.get("/api/catalog/status").json()["running"] is False
 
 
 def test_refresh_is_for_admins(client, db):

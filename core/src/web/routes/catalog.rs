@@ -397,10 +397,10 @@ async fn status_of(state: &AppState, db: &mut PgConnection) -> sqlx::Result<Cata
             "SELECT EXISTS (SELECT 1 FROM pg_locks \
              WHERE locktype = 'advisory' AND granted \
              AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) \
-             AND classid = $1 AND objid = $2 AND objsubid = 1)",
+             AND classid::bigint = $1 AND objid::bigint = $2 AND objsubid = 1)",
         )
-        .bind((SYNC_LOCK_ID >> 32) as u32 as i64)
-        .bind(((SYNC_LOCK_ID & 0xFFFF_FFFF)))
+        .bind(SYNC_LOCK_ID >> 32)
+        .bind(SYNC_LOCK_ID & 0xFFFF_FFFF)
         .fetch_one(&mut *db)
         .await?;
     let next_at = if configured { Some(catalog_next_run(db, &s, Utc::now()).await?) } else { None };
