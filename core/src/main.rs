@@ -13,6 +13,7 @@ mod contribution;
 mod db;
 mod error;
 mod inbox;
+mod labels;
 mod ingest;
 mod matching;
 mod models;

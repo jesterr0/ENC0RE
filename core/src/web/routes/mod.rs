@@ -1,9 +1,11 @@
 //! Route tables. One module per Python `enc0re.web.routes` module as it is ported.
 
 mod auth;
+mod blocks;
 mod catalog;
 mod claims;
 mod ingest;
+mod labels;
 pub mod me;
 mod meta;
 mod releases;
@@ -30,6 +32,8 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(requests::router())
         .merge(source_jobs::router())
         .merge(review::router())
+        .merge(labels::router())
+        .merge(blocks::router())
 }
 
 /// Bearer-token APIs (read API, ingest, source jobs): no cookie, no CSRF.

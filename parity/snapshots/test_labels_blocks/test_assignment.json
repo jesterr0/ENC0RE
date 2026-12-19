@@ -1,0 +1,557 @@
+{
+ "activity": [
+  [
+   "root",
+   "label.created",
+   "label",
+   "N5",
+   {}
+  ],
+  [
+   "root",
+   "label.created",
+   "label",
+   "N6",
+   {}
+  ],
+  [
+   "boss",
+   "member.labels_set",
+   "member",
+   "ann",
+   {
+    "changes": {
+     "labels": [
+      [],
+      [
+       "A",
+       "B"
+      ]
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "member.labels_set",
+   "member",
+   "ann",
+   {
+    "changes": {
+     "labels": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "A",
+       "Mod"
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "admin policy": [
+  200,
+  [
+   {
+    "assigned_at": "<assigned_at>",
+    "assigned_by": "boss",
+    "label_id": "<label_id>"
+   },
+   {
+    "assigned_at": "<assigned_at>",
+    "assigned_by": "root",
+    "label_id": "<label_id>"
+   }
+  ]
+ ],
+ "anon": [
+  401,
+  {
+   "detail": "Login required."
+  }
+ ],
+ "assign": [
+  200,
+  [
+   {
+    "assigned_at": "<assigned_at>",
+    "assigned_by": "boss",
+    "label_id": "<label_id>"
+   },
+   {
+    "assigned_at": "<assigned_at>",
+    "assigned_by": "boss",
+    "label_id": "<label_id>"
+   }
+  ]
+ ],
+ "list too long": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "label_ids"
+     ],
+     "msg": "List should have at most 64 items after validation, not 65",
+     "type": "too_long"
+    }
+   ]
+  }
+ ],
+ "manager list": [
+  200,
+  {
+   "icons": [
+    "award",
+    "badge-check",
+    "ban",
+    "bookmark",
+    "bot",
+    "bug",
+    "camera",
+    "captions",
+    "circle-pause",
+    "clapperboard",
+    "clock",
+    "coffee",
+    "crown",
+    "eye",
+    "film",
+    "flag",
+    "flame",
+    "gem",
+    "ghost",
+    "globe",
+    "graduation-cap",
+    "hammer",
+    "hand-heart",
+    "headphones",
+    "heart",
+    "hourglass",
+    "languages",
+    "leaf",
+    "medal",
+    "moon",
+    "palette",
+    "pen-tool",
+    "rocket",
+    "scissors",
+    "shield",
+    "shield-check",
+    "snowflake",
+    "sparkles",
+    "star",
+    "sun",
+    "trophy",
+    "tv",
+    "user-check",
+    "user-x",
+    "users",
+    "wrench",
+    "zap"
+   ],
+   "labels": [
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 1,
+     "min_points": null,
+     "name": "A",
+     "position": 1,
+     "slug": "a",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "B",
+     "position": 2,
+     "slug": "b",
+     "visible": false
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": true,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 1,
+     "min_points": null,
+     "name": "Mod",
+     "position": 3,
+     "slug": "mod",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N0",
+     "position": 4,
+     "slug": "n0",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N1",
+     "position": 5,
+     "slug": "n1",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N2",
+     "position": 6,
+     "slug": "n2",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N3",
+     "position": 7,
+     "slug": "n3",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N4",
+     "position": 8,
+     "slug": "n4",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N5",
+     "position": 9,
+     "slug": "n5",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N6",
+     "position": 10,
+     "slug": "n6",
+     "visible": true
+    }
+   ],
+   "max_labels": 32,
+   "max_per_member": 8,
+   "members": {
+    "ann": [
+     38,
+     40
+    ]
+   }
+  }
+ ],
+ "member assigns": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "member creates": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "member list": [
+  200,
+  {
+   "icons": [
+    "award",
+    "badge-check",
+    "ban",
+    "bookmark",
+    "bot",
+    "bug",
+    "camera",
+    "captions",
+    "circle-pause",
+    "clapperboard",
+    "clock",
+    "coffee",
+    "crown",
+    "eye",
+    "film",
+    "flag",
+    "flame",
+    "gem",
+    "ghost",
+    "globe",
+    "graduation-cap",
+    "hammer",
+    "hand-heart",
+    "headphones",
+    "heart",
+    "hourglass",
+    "languages",
+    "leaf",
+    "medal",
+    "moon",
+    "palette",
+    "pen-tool",
+    "rocket",
+    "scissors",
+    "shield",
+    "shield-check",
+    "snowflake",
+    "sparkles",
+    "star",
+    "sun",
+    "trophy",
+    "tv",
+    "user-check",
+    "user-x",
+    "users",
+    "wrench",
+    "zap"
+   ],
+   "labels": [
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "A",
+     "position": 1,
+     "slug": "a",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": true,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "Mod",
+     "position": 3,
+     "slug": "mod",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N0",
+     "position": 4,
+     "slug": "n0",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N1",
+     "position": 5,
+     "slug": "n1",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N2",
+     "position": 6,
+     "slug": "n2",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N3",
+     "position": 7,
+     "slug": "n3",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N4",
+     "position": 8,
+     "slug": "n4",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N5",
+     "position": 9,
+     "slug": "n5",
+     "visible": true
+    },
+    {
+     "color": "#111111",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "N6",
+     "position": 10,
+     "slug": "n6",
+     "visible": true
+    }
+   ],
+   "max_labels": 32,
+   "max_per_member": 8,
+   "members": {
+    "ann": [
+     38,
+     40
+    ]
+   }
+  }
+ ],
+ "no member": [
+  404,
+  {
+   "detail": "Member not found."
+  }
+ ],
+ "policy by manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "same again": [
+  200,
+  [
+   {
+    "assigned_at": "<assigned_at>",
+    "assigned_by": "boss",
+    "label_id": "<label_id>"
+   },
+   {
+    "assigned_at": "<assigned_at>",
+    "assigned_by": "boss",
+    "label_id": "<label_id>"
+   }
+  ]
+ ],
+ "staff by manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "too many": [
+  422,
+  {
+   "detail": "A member has at most 8 labels."
+  }
+ ],
+ "unknown": [
+  422,
+  {
+   "detail": "Unknown label."
+  }
+ ]
+}

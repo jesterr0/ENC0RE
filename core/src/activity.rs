@@ -227,6 +227,17 @@ pub fn work_label(title: Option<&str>, media_type: &str, tmdb_id: i64, season: O
     }
 }
 
+/// A catalog title (target type = its media type), with the season in the label.
+pub async fn title_target(db: &mut PgConnection, media_type: &str, tmdb_id: i64, season: Option<i32>) -> sqlx::Result<Target> {
+    let name: Option<String> = sqlx::query_scalar("SELECT title FROM catalog_title WHERE media_type = $1 AND tmdb_id = $2")
+        .bind(media_type)
+        .bind(tmdb_id)
+        .fetch_optional(db)
+        .await?;
+    let kind = if media_type == "movie" { "movie" } else { "tv" };
+    Ok(Target::new(kind, Some(tmdb_id), work_label(name.as_deref(), media_type, tmdb_id, season)))
+}
+
 /// A claim as an entry's target: its work's name.
 pub fn claim_target(claim: &Claim) -> Target {
     Target::new(

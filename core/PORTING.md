@@ -81,7 +81,7 @@ Each step ends with its endpoints passing the parity suite.
 3. Catalog: search, browse, genres, variants, qualifiers, catalog status and refresh. **Done** (63 parity tests). The variant profile module (`variants.rs`) is ported with its unit tests. The TMDB-Service projection copy itself runs in the worker (step 9).
 4. Variants and claims: claim, edit, renew, extend, cancel, delete, completion requests, history, title page. **Done** (94 parity tests). Expiry and reminders are written (`claiming::expire_due_claims`, `remind_expiring_claims`) and get their parity tests with the worker (step 9); completion comes with matching (step 5); editing the profile with the group settings (step 6).
 5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching done (`matching/requests.rs`; 5 parity tests in `test_request_matching.py`: the decision table, manager-set titles, layered values, fulfilment marks, `request.opened` announcements). Sources, releases, requests, source-jobs and review routes done (`test_sources_releases.py`, `test_requests_jobs.py`, `test_review.py`). **Done** apart from `POST /api/ingest/v1/logs` (step 7) and `enc0re reparse` (step 10). `GET /api/consumers` lists consumers recorded in the database; none is enabled, since the Rust core loads none in process.
-6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks.
+6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks. Labels (`labels.rs`) and blocks done (`test_labels_blocks.py`).
 7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops.
 8. Read API v1 (read and write).
 9. Worker: every job in `enc0re.worker.main`. `worker --task <key>` runs one task once (claim-expiry, release-matching, request-matching so far); the loop, heartbeat and the other tasks are still to do.
@@ -267,17 +267,17 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [ ] `POST /api/contribution/members/{member_id}/recompute`
 
 ### labels (6)
-- [ ] `GET /api/labels`
-- [ ] `POST /api/labels`
-- [ ] `PATCH /api/labels/{label_id}`
-- [ ] `DELETE /api/labels/{label_id}`
-- [ ] `PUT /api/labels/order`
-- [ ] `PUT /api/members/{user_id}/labels`
+- [x] `GET /api/labels`
+- [x] `POST /api/labels`
+- [x] `PATCH /api/labels/{label_id}`
+- [x] `DELETE /api/labels/{label_id}`
+- [x] `PUT /api/labels/order`
+- [x] `PUT /api/members/{user_id}/labels`
 
 ### blocks (3)
-- [ ] `GET /api/blocks`
-- [ ] `PUT /api/blocks`
-- [ ] `DELETE /api/blocks/{block_id}`
+- [x] `GET /api/blocks`
+- [x] `PUT /api/blocks`
+- [x] `DELETE /api/blocks/{block_id}`
 
 ### tools (13)
 - [ ] `GET /api/tools/settings`
