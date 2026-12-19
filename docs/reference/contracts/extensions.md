@@ -2,6 +2,8 @@
 
 An extension is a Python package installed next to the core that provides one or more capabilities: a **release source** (`release-source.md`) or a **completion consumer** (`completion-event.md`). Extensions are trusted server software: install only ones you trust, and keep their credentials in deployment secrets.
 
+From completion consumer contract 2.0 a consumer is its own process and doesn't register here: an admin adds it under **Releases → Deliveries** ([completion-event.md](completion-event.md#registering)). The `completion_consumer` capability below is for contract 1.x, which the Python core called in process.
+
 ## Registering
 
 An extension declares itself through **one entry point** in the group `enc0re.extensions`. The entry point's name is the extension's **stable ID**; its value is a plain dict (or a function with no arguments that returns one). Nothing needs to be imported from the core.

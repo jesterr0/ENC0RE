@@ -1,49 +1,85 @@
-# Completion consumer contract 1.2
+# Completion consumer contract 2.0
 
-Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy. Check a consumer with `ConsumerChecks` from the [adapter test kit](../../extensions/testing.md).
+Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) policy. Check a consumer with `PollingConsumerChecks` and `ConsumerChecks` from the [adapter test kit](../../extensions/testing.md).
 
-A completion consumer (an "event consumer") is trusted server software installed next to the core. It reacts to what happens to claims: completed (posting to a tracker, updating a credit sheet), created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). It can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version), `forum.topic_published` from the forum (announcing News) and `request.opened` for a new tracker request (announcing it to chat). From 1.1 it can also receive **operator events** meant for the group's staff (errors, sightings waiting for a person, a weekly points report). It never changes claims.
+A completion consumer (an "event consumer") is a program that runs next to the core, on its own, and acts on what happens to claims: completed (posting to a tracker, updating a credit sheet), created, canceled, expired and renewed (marking a tracker request as being worked on, announcing work to a chat room). It can also receive events that aren't about a claim: `tool.released` from the Tools module (announcing a new tool version), `forum.topic_published` from the forum (announcing News) and `request.opened` for a new tracker request (announcing it to chat), and **operator events** meant for the group's staff (errors, sightings waiting for a person, a weekly points report). It never changes claims.
 
 | Version | Change |
 | --- | --- |
-| 1.0 | First version. |
-| 1.1 | Operator events for staff: `ops.error`, `ops.claim_review`, `ops.points_report`. A consumer that names one registers `"contract": "1.1"`. |
-| 1.2 | `ops.review_summary`: one event when many sightings go to review at once. `ops.claim_review` is sent once per sighting and reason, not on every re-match. A consumer that names `ops.review_summary` registers `"contract": "1.2"`. |
+| 1.0 | First version: a Python function the worker called in process. |
+| 1.1 | Operator events for staff: `ops.error`, `ops.claim_review`, `ops.points_report`. |
+| 1.2 | `ops.review_summary`: one event when many sightings go to review at once. `ops.claim_review` is sent once per sighting and reason, not on every re-match. |
+| 2.0 | A consumer is its own process that asks the core for its events over HTTP with a token, and acknowledges each one. An admin registers it in the app with the event types it wants. The event payloads are unchanged. Core 2.0 supports this version only. |
 
-## Registration
+## Registering
 
-A consumer is an extension with the `completion_consumer` capability, registered through the `enc0re.extensions` entry point (`extensions.md`), which names its `deliver` function:
+An admin adds the consumer under **Releases → Deliveries**: an ID (lowercase letters, digits and dashes, at most 32 characters; it never changes), a name for people, and the event types it receives. The app shows its token once; **New token** replaces it (the old one stops working at once). An admin can also change its name and event types, pause it, or delete it.
 
-```python
-"capabilities": {"completion_consumer": {"contract": "1.0", "deliver": "my_package.consumer:deliver"}}
-```
-
-The operator enables it explicitly by extension ID, `ENC0RE_EXTENSIONS=my-consumer,other`. Installed but unlisted extensions are not loaded. The consumer's name is its extension ID. An enabled consumer that is not installed, is incompatible or lacks a required setting is not loaded; `enc0re check` fails, and managers see it as failing on **Releases → Deliveries**.
-
-The callable signature is `deliver(event: dict) -> None`. Returning means delivered. Raising means failed; the worker retries later.
+Give the token to the consumer's process, for example as `ENC0RE_CONSUMER_TOKEN`, and keep it in a deployment secret. Consumer tokens start with `cc_`.
 
 ### Choosing events
 
-A consumer receives only the event types it names:
+A consumer receives only the event types it is registered for, at least one:
 
-```python
-"capabilities": {"completion_consumer": {
-    "contract": "1.0",
-    "deliver": "my_package.consumer:deliver",
-    "events": ["claim.completed", "claim.created", "claim.canceled"],
-}}
+`claim.completed`, `claim.created`, `claim.canceled`, `claim.expired`, `claim.renewed`, `tool.released`, `forum.topic_published`, `request.opened`, and the [operator events](#operator-events) `ops.error`, `ops.claim_review`, `ops.review_summary`, `ops.points_report`.
+
+- A type's stream starts when it is chosen: the consumer receives events of that type written from then on, not earlier ones.
+- Removing a type stops new deliveries of it (ones already queued still go out); choosing it again later starts a fresh stream, without the events in between.
+
+## The API
+
+All routes take the consumer's token as `Authorization: Bearer cc_…` and answer JSON. Errors are `{"detail": {"code", "message"}}`:
+
+| Status | Code | When |
+| --- | --- | --- |
+| 401 | `bad_token` | The token is missing or unknown (also after **New token** or a delete). |
+| 403 | `consumer_disabled` | An admin paused the consumer. Its events wait; they go out once it is enabled again. |
+| 413 | `body_too_large` | An acknowledgement over 256 KB. |
+| 422 | `invalid_query` | `limit` is not a whole number from 1 to 100. |
+| 422 | `invalid_ack` | The acknowledgement is not valid. `errors` lists `{field, message}` for every problem (`field` is a dotted path such as `failed.0.error`); a body that is not JSON gets this code with an empty `errors`. |
+
+### `GET /api/consumer/v2/consumer`
+
+Who the token belongs to, also while paused:
+
+```js
+{"name": "chat", "label": "Chat room", "enabled": true,
+ "events": ["claim.completed", "claim.created"], "contracts": ["2.0"], "lease_seconds": 300}
 ```
 
-- Without `events`, a consumer receives `claim.completed` only.
-- An unknown type, an empty list, or a type named twice is refused at startup (`enc0re check`).
-- A consumer's stream of each type starts when the worker first sees it named. Removing a type stops new deliveries of it (ones already queued still go out); naming it again later starts a fresh stream, without the events in between.
+### `GET /api/consumer/v2/events?limit=50`
+
+Up to `limit` (1–100, default 50) events that are due for this consumer, oldest first, each the full event document described below:
+
+```js
+{"events": [{"event_id": "5b0c2f9e-…", "type": "claim.completed", "version": 1, "...": "..."}],
+ "lease_seconds": 300}
+```
+
+Each event handed out is **leased** to the consumer for `lease_seconds`: it is not handed out again in that time. Acknowledge it before the lease runs out; an event whose lease runs out without an answer is handed out again. An empty list means nothing is due now: wait before asking again (the reference consumer waits 30 seconds).
+
+### `POST /api/consumer/v2/acks`
+
+What happened to events it was given, up to 500 in one request:
+
+```js
+{"delivered": ["5b0c2f9e-…"],
+ "failed": [{"event_id": "0c7e3d6a-…", "error": "The tracker answered 503."}]}
+```
+
+Answer: `{"delivered": 1, "failed": 1, "ignored": []}`.
+
+- `delivered`: the consumer has acted on the event. It is not handed out again. An event that had already failed for good is accepted too: the consumer did deliver it.
+- `failed`: it could not. `error` is a short sentence for managers (at most 500 characters are kept), shown on **Releases → Deliveries**; don't put secrets in it. The event is handed out again after a delay.
+- `ignored` lists event ids that are not waiting for this consumer (unknown, already delivered, or a failure for an event no longer pending). It is not an error, so sending an acknowledgement twice is safe.
+- Either list may be left out.
 
 ## Delivery guarantees
 
-- **At least once.** A consumer may receive the same event more than once (a crash between delivery and recording it). Deduplicate on `event_id`.
-- **Not ordered** across claims. Events are handed out oldest first, so events of one claim are delivered in creation order (`claim.created` before its `claim.canceled` or `claim.completed`).
-- **Starting point.** A consumer receives events of a type created after the worker first saw it enabled with that type. It does not get history from before.
-- **Retries.** Exponential backoff from 30 seconds, doubling, capped at 6 hours, for up to 20 attempts. After that the delivery is `failed` and stays visible to managers, who can retry it.
+- **At least once.** A consumer may receive the same event more than once (a lease that ran out, an acknowledgement that was lost). Deduplicate on `event_id`.
+- **Oldest first, not ordered** across claims. Events are handed out by when they were written, so events of one claim go out in creation order (`claim.created` before its `claim.canceled` or `claim.completed`) unless one of them failed and waits for a retry.
+- **Starting point.** A consumer receives events of a type written after the type was chosen for it. It does not get history from before.
+- **Retries.** Each hand-out is an attempt. After a failure the event waits 30 seconds, then twice as long after each further failure, capped at 6 hours. After 20 attempts (failed, or leased and never answered) the delivery is `failed` and stays visible to managers, who can retry it. A consumer that is offline uses no attempts: its events wait.
 - A failed delivery never changes the claim. The claim was completed when the event was written, in the same transaction.
 
 ## Event: `claim.completed`, version 1
@@ -324,9 +360,9 @@ A tracker request is open: first seen open on a release source ([Requests module
 - `request.url`, `claimed_on_tracker` and `reward` may be `null`. `reward.amount` is a JSON number.
 - Not sent for a request already filled (a release of the group was found before the worker got to it), or for one first seen more than 3 days after `requested_at` (a tracker's first sweep of its request list would otherwise flood a chat). Those are skipped for good.
 
-## Operator events (1.1)
+## Operator events
 
-Operator events are for the group's staff, never members: send them to a staff chat room, a mailbox or a ticket queue. Naming one needs `"contract": "1.1"`. They have no `claim` section unless the table says so. Nothing is written when no enabled consumer names the type.
+Operator events are for the group's staff, never members: send them to a staff chat room, a mailbox or a ticket queue. They have no `claim` section unless the table says so. Nothing is written when no consumer is registered for the type.
 
 ### Event: `ops.error`, version 1
 
@@ -374,7 +410,7 @@ The worker sends review alerts once release matching has caught up, at most once
 
 ### Event: `ops.review_summary`, version 1
 
-Added in 1.2. More than 5 sightings went to review at once: a profile or settings change matched the queue again, a source caught up on a backlog. One event for the lot, in place of an `ops.claim_review` for each.
+More than 5 sightings went to review at once: a profile or settings change matched the queue again, a source caught up on a backlog. One event for the lot, in place of an `ops.claim_review` for each.
 
 ```json
 {

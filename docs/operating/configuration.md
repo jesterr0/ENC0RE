@@ -158,7 +158,7 @@ Admins change these in the app under **Settings**. The configuration tabs are **
 | `contribution.minimum` | `null` | **Settings → Contribution**, "Minimum active points" | `null`: no minimum, everyone is on track. |
 | `contribution.grace_days` | `42` | **Settings → Contribution**, "New members' grace (days)" | Members who joined this recently show as "new" instead of at risk or below. |
 | `contribution.warning_days` | `14` | **Settings → Contribution**, "Warn this many days ahead" | "At risk": on track now, below once the points falling off within this many days are gone. |
-| `ops.points_report` | `null` | **Settings → Contribution**, "Weekly points report" | `null`: off. Otherwise `{"weekday": 0-6, "hour": 0-23}` in UTC (Monday is 0): the day and hour the `ops.points_report` event is sent to consumers that name it ([Completion events](../reference/contracts/completion-event.md#operator-events-11)). |
+| `ops.points_report` | `null` | **Settings → Contribution**, "Weekly points report" | `null`: off. Otherwise `{"weekday": 0-6, "hour": 0-23}` in UTC (Monday is 0): the day and hour the `ops.points_report` event is sent to consumers that name it ([Completion events](../reference/contracts/completion-event.md#operator-events)). |
 | `ops.points_report_last` | `null` | (kept by the worker) | When the last report was sent, or when the schedule was last changed. |
 | `logs.retention_days` | `14` | **Settings → Logs**, "Keep entries for" | Log entries older than this many days are deleted by the worker's `log-retention` task. |
 | `logs.max_rows` | `50000` | **Settings → Logs**, "Keep at most" | When more entries are stored, the oldest are deleted. Whichever limit is reached first applies. |

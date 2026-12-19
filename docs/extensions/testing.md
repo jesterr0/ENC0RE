@@ -3,7 +3,7 @@
 The [adapter test kit](https://github.com/jesterr0/ENC0RE/tree/main/adapters/testkit) checks that a release source or completion consumer follows the Enc0re contracts, without installing the core:
 
 - [Release source 1.0](../reference/contracts/release-source.md) (covering batch and item routes)
-- [Completion consumer 1.0](../reference/contracts/completion-event.md)
+- [Completion consumer 2.0](../reference/contracts/completion-event.md)
 - [Registration 1.0](../reference/contracts/extensions.md)
 
 It needs Python 3.12+ and pytest, and imports nothing from the core. It carries its own copy of the contract rules; the core's test suite fails when the two disagree.
@@ -54,18 +54,45 @@ What the checks cover:
 
 ## Checking a completion consumer
 
+Contract 2.0 has two parts to check: the loop that asks for events and acknowledges them, and the handler that acts on each event.
+
 ```python
-from enc0re_testkit import ConsumerChecks
+import pytest
+from enc0re_testkit import ConsumerChecks, PollingConsumerChecks, sample_event
+
+from my_consumer import handle, poll_once
 
 
-class TestMyConsumer(ConsumerChecks):
+class TestMyLoop(PollingConsumerChecks):
+    @pytest.fixture
+    def poll(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("MY_CONSUMER_OUTPUT", str(tmp_path / "out"))
+        return lambda url, token: poll_once(url, token)
+
+    @pytest.fixture
+    def events(self):
+        return ["claim.completed", "claim.created"]  # the types it is registered for
+
+
+class TestMyHandler(ConsumerChecks):
     @pytest.fixture
     def deliver(self, tmp_path, monkeypatch):
         monkeypatch.setenv("MY_CONSUMER_OUTPUT", str(tmp_path / "out"))
-        return my_consumer.deliver
+        return handle
 ```
 
-It sends `claim.completed` version 1 events: an automatic and a manual completion, the same event twice (delivery is at least once), and an event with fields from a later minor version. If your registration names `events`, add an `events` fixture returning the same list; the checks then send a sample of each type, with both the member's and a manager's version of `claim.canceled` and `claim.renewed`, both an announced and an unannounced `tool.released` (it has no `claim` section), `forum.topic_published` from a category with and without Announce, and `request.opened` for a request with and without a title yet. `sample_event(event_type=...)` builds any of them for your own tests (the claim events' `claim.year` is 2011 in the sample; it is `null` in a real event when the catalog has no date). `deliver` must not raise for any of them. Add your own assertions after the `yield` if you use one, as the [reference adapter's contract test](https://github.com/jesterr0/ENC0RE/blob/main/adapters/reference/tests/test_contract.py) does.
+`poll(core_url, token)` is one pass: ask for events until none are left, handle and acknowledge each, return. It runs against `FakeConsumerCore`, a fake core on a free local port that answers the consumer API with the core's rules (token, paused consumer, `limit`, leases, acknowledgements).
+
+| Check | Passes when |
+| --- | --- |
+| `test_acknowledges_every_event` | Every event it was given is acknowledged as delivered, and every request was valid. |
+| `test_reads_more_than_one_page` | With more events than one page holds, it keeps asking until none are left. |
+| `test_copes_with_getting_an_event_again` | An event handed out a second time (a lease that ran out) is acknowledged again without error. |
+| `test_ignores_unknown_fields` | An event with fields from a later minor version is delivered. |
+| `test_reports_a_failure` | With a `failing_event` fixture (an event your handler refuses), that event is acknowledged as failed and the others as delivered. Skipped without the fixture. |
+| `test_reports_refusals` | A bad token or a paused consumer makes the pass raise. |
+
+`ConsumerChecks` calls the handler directly with `claim.completed` version 1 events: an automatic and a manual completion, the same event twice (delivery is at least once), and an event with fields from a later minor version. With an `events` fixture it also sends a sample of each type, with both the member's and a manager's version of `claim.canceled` and `claim.renewed`, both an announced and an unannounced `tool.released` (it has no `claim` section), `forum.topic_published` from a category with and without Announce, and `request.opened` for a request with and without a title yet. `sample_event(event_type=...)` builds any of them for your own tests (the claim events' `claim.year` is 2011 in the sample; it is `null` in a real event when the catalog has no date). The handler must not raise for any of them. Add your own assertions after the `yield` if you use one, as the [reference adapter's contract test](https://github.com/jesterr0/ENC0RE/blob/main/adapters/reference/tests/test_contract.py) does.
 
 ## Other helpers
 
@@ -74,6 +101,8 @@ It sends `claim.completed` version 1 events: an automatic and a manual completio
 - `check_withdrawal(payload)`: the same for a withdrawal body; returns `(source_item_ids, force)`.
 - `check_registration(ext_id, registration)`: the list of problems with a registration dict.
 - `sample_event(manual=False)`: a `claim.completed` event.
+- `FakeConsumerCore`: the consumer API on its own (`with FakeConsumerCore(events=(...)) as core: core.queue(event)`; `core.url`, `core.token`, `core.delivered()`, `core.failures()`, `core.unacknowledged()`, `core.expire_leases()`, `core.rejected()`; set `core.enabled = False` to pause it).
+- `check_ack(payload)`: validates an acknowledgement body and returns `(delivered_ids, [(event_id, error)])`, or raises `ConsumerContractError` with the core's `code` and `errors`.
 
 ## Running the reference adapter's checks
 
