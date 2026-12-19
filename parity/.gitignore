@@ -1,3 +1,4 @@
 .server-*.log
 .venv/
 .media-*/
+.bench-*.log

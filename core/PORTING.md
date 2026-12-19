@@ -87,6 +87,34 @@ Each step ends with its endpoints passing the parity suite.
 9. Worker: every job in `enc0re.worker.main`. `worker --task <key>` runs one task once (claim-expiry, release-matching, request-matching so far); the loop, heartbeat and the other tasks are still to do.
 10. CLI: every command in `enc0re.cli` (consumer-related ones dropped).
 
+## Benchmark
+
+`parity/bench.py` seeds 20,000 titles with releases and claims, then measures
+one core (Rust: the release build). Run each core with the other stopped:
+`cd parity && uv run python bench.py rust --concurrency 4`.
+
+After step 6 (2026-12-19, 16 cores, WSL2, Postgres 18 local), concurrency 4,
+1,000 requests per scenario (login 50, ingest 20 batches):
+
+| Scenario | Python req/s | Rust req/s | Python p95 | Rust p95 |
+|---|---|---|---|---|
+| browse | 140 | 182 | 80 ms | 72 ms |
+| search | 203 | 497 | 23 ms | 9 ms |
+| claim check | 87 | 386 | 52 ms | 11 ms |
+| login (Argon2) | 42 | 37 | 123 ms | 143 ms |
+| ingest, 500 per batch | 41 | 61 | 154 ms | 75 ms |
+
+Memory: Python 139 MiB idle and 162 MiB after; Rust 10 MiB and 26 MiB.
+
+- At concurrency 16 the Python client itself is the limit for Rust (100% CPU),
+  so those runs understate Rust: search 440 req/s against Python's 176, claim
+  check 376 against 75. Python is one uvicorn process; its latency grows with
+  queueing (claim check p50 207 ms at concurrency 16, Rust 21 ms).
+- Browse is bound by its SQL in both cores (same p95). It is the place to
+  optimize, after parity.
+- Login is Argon2: Rust's `argon2` crate is slower than argon2-cffi (see the
+  handoff). It only affects sign-in.
+
 ## CLI commands
 
 - [x] `migrate`
