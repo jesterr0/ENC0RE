@@ -6,8 +6,8 @@
 
 use std::sync::LazyLock;
 
-use argon2::password_hash::rand_core::OsRng;
-use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
+use argon2::password_hash::phc::PasswordHash;
+use argon2::password_hash::{PasswordHasher, PasswordVerifier};
 use argon2::{Algorithm, Argon2, Params, Version};
 
 pub const MIN_PASSWORD_LENGTH: usize = 10;
@@ -29,8 +29,8 @@ static DUMMY_HASH: LazyLock<String> =
     LazyLock::new(|| hash_password("timing-equalizer-not-a-password"));
 
 pub fn hash_password(password: &str) -> String {
-    let salt = SaltString::generate(&mut OsRng);
-    hasher().hash_password(password.as_bytes(), &salt).expect("argon2 hashing").to_string()
+    // A random 16-byte salt, as argon2-cffi makes.
+    hasher().hash_password(password.as_bytes()).expect("argon2 hashing").to_string()
 }
 
 /// Argon2 is deliberately slow: call from `spawn_blocking` on request paths.
@@ -109,7 +109,7 @@ mod tests {
             Version::V0x13,
             Params::new(19456, 2, 1, Some(32)).unwrap(),
         )
-        .hash_password(b"some password", &SaltString::generate(&mut OsRng))
+        .hash_password(b"some password")
         .unwrap()
         .to_string();
         assert!(needs_rehash(&weak));
@@ -121,5 +121,19 @@ mod tests {
         assert!(password_problem("short").is_some());
         assert!(password_problem("éééééééééé").is_none());
         assert!(password_problem(&"x".repeat(1025)).is_some());
+    }
+}
+
+#[cfg(test)]
+mod timing {
+    #[test]
+    #[ignore]
+    fn time_verify() {
+        let hash = "$argon2id$v=19$m=65536,t=3,p=4$MhmSNSI2PYRBaKaA1fcOjg$Qja2YNwW7r8AdvWyqW7i70dc8lbBUOUs8qcJKtYC8r8";
+        let start = std::time::Instant::now();
+        for _ in 0..5 {
+            assert!(super::verify_password(Some(hash), "correct horse battery"));
+        }
+        eprintln!("verify: {:?} each", start.elapsed() / 5);
     }
 }
