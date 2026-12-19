@@ -249,6 +249,17 @@ pub async fn list_requests(
     Ok((total, out))
 }
 
+/// (name, label) of the sources that have listed requests, for the filter.
+pub async fn request_sources(db: &mut PgConnection) -> sqlx::Result<Vec<(String, String)>> {
+    sqlx::query_as(&format!(
+        "SELECT rs.name, rs.label FROM release_source rs \
+         WHERE EXISTS (SELECT 1 FROM tracker_request q WHERE q.source_id = rs.id AND {}) ORDER BY rs.label",
+        listed_sql("q")
+    ))
+    .fetch_all(db)
+    .await
+}
+
 /// An open request a claim of some work would answer.
 #[derive(Clone, Debug, Serialize, FromRow)]
 pub struct OpenRequest {

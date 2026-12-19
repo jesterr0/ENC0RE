@@ -105,6 +105,11 @@ impl ValidationErrors {
         }
     }
 
+    /// Append another list's entries, in order.
+    pub fn extend(&mut self, other: ValidationErrors) {
+        self.0.extend(other.0);
+    }
+
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }

@@ -7,6 +7,8 @@ mod ingest;
 pub mod me;
 mod meta;
 mod releases;
+mod requests;
+mod source_jobs;
 mod sources;
 mod tokens;
 mod two_factor;
@@ -24,9 +26,11 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(claims::router())
         .merge(sources::router())
         .merge(releases::router())
+        .merge(requests::router())
+        .merge(source_jobs::router())
 }
 
 /// Bearer-token APIs (read API, ingest, source jobs): no cookie, no CSRF.
 pub fn token_api() -> Router<AppState> {
-    Router::new().merge(ingest::router())
+    Router::new().merge(ingest::router()).merge(source_jobs::adapter_router())
 }
