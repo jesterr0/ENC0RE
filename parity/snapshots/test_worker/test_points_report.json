@@ -35,7 +35,7 @@
       "falling": 0.0,
       "last_completion": null,
       "member": "ann",
-      "minimum": 5,
+      "minimum": 5.0,
       "needs_value": 0,
       "status": "on_track"
      },
@@ -68,12 +68,12 @@
       "falling": 6.0,
       "last_completion": null,
       "member": "dee",
-      "minimum": 5,
+      "minimum": 5.0,
       "needs_value": 0,
       "status": "at_risk"
      }
     ],
-    "minimum": 5,
+    "minimum": 5.0,
     "window_days": 30
    },
    "type": "ops.points_report",

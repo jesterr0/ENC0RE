@@ -34,10 +34,22 @@ wheels = [
 ]
 
 [[package]]
+name = "enc0re-adapter-testkit"
+version = "0.1.0"
+source = { editable = "../adapters/testkit" }
+dependencies = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pytest", specifier = ">=8" }]
+
+[[package]]
 name = "enc0re-parity"
 version = "0"
 source = { virtual = "." }
 dependencies = [
+    { name = "enc0re-adapter-testkit" },
     { name = "httpx" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pytest" },
@@ -45,6 +57,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "enc0re-adapter-testkit", editable = "../adapters/testkit" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "pytest", specifier = ">=9.0" },

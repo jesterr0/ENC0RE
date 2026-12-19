@@ -260,8 +260,11 @@ async fn points_report_payload(db: &mut PgConnection, now: chrono::DateTime<chro
     use crate::outbox::iso;
     use serde_json::{Map, json};
     let members = crate::contribution::summaries(&mut *db, None, crate::time::Ts(now)).await?;
-    // A member without a label's minimum carries the setting as stored (5, not 5.0).
-    let site_minimum = crate::settings::get(&mut *db, "contribution.minimum").await?;
+    // A JSON number as the contract documents it (10.0), however it was stored.
+    let site_minimum = match crate::settings::get(&mut *db, "contribution.minimum").await? {
+        Value::Number(n) => n.as_f64().map_or(Value::Null, |v| json!(v)),
+        other => other,
+    };
     let minimum = |m: &crate::contribution::Summary| match m.minimum {
         None => Value::Null,
         Some(_) if !m.label_minimum => site_minimum.clone(),

@@ -342,3 +342,85 @@ def answer(r: httpx.Response) -> list:
             {k: v for k, v in e.items() if k in ("type", "loc", "msg")} if isinstance(e, dict) else e
             for e in body["detail"]]}
     return [r.status_code, body]
+
+
+# ------------------------------------------------- documented event shapes
+#
+# Every event a test makes the core write is checked against
+# docs/reference/contracts/completion-event.md and the adapter test kit's
+# sample_event, so the contract page, the kit and the core cannot drift apart.
+
+EVENT_DOC = ROOT / "docs" / "reference" / "contracts" / "completion-event.md"
+# The envelope alone: events a test inserted itself (test_consumers.py).
+ENVELOPE = {"event_id", "type", "version", "occurred_at"}
+EVENT_TYPES_SEEN: set[str] = set()
+
+
+def documented_examples() -> dict[str, list[dict]]:
+    """The page's ```json blocks by event type (API examples there are ```js)."""
+    out: dict[str, list[dict]] = {}
+    for block in re.findall(r"```json\n(.*?)```", EVENT_DOC.read_text("utf-8"), re.S):
+        example = json.loads(block)
+        out.setdefault(example["type"], []).append(example)
+    return out
+
+
+# Objects keyed by data (a reason, a source, a status), not by field names.
+FREE_MAPS = {"reasons", "sources", "counts"}
+
+
+def same_shape(real, other, key: str | None = None) -> bool:
+    """Same keys at every level; null matches any type (fields that may be null)."""
+    if real is None or other is None:
+        return True
+    if isinstance(real, dict) or isinstance(other, dict):
+        if not (isinstance(real, dict) and isinstance(other, dict)):
+            return False
+        if key in FREE_MAPS:
+            return all(type(v) is int for v in [*real.values(), *other.values()])
+        return real.keys() == other.keys() and all(same_shape(real[k], other[k], k) for k in real)
+    return type(real) is type(other)
+
+
+def shape_problem(payload: dict, examples: dict[str, list[dict]]) -> str | None:
+    """Why a real event differs from the page and the kit, or None."""
+    from enc0re_testkit import sample_event
+
+    kind = payload["type"]
+    if kind not in examples:
+        return f"{kind}: no example in {EVENT_DOC.name}"
+    if not any(same_shape(payload, ex) for ex in examples[kind]):
+        # The kit's manual variant covers documented optional parts (no
+        # `claim` in an ops.claim_review the matcher found no claim for).
+        if not same_shape(payload, sample_event(event_type=kind, manual=True)):
+            return f"{kind}: differs from the documented example: {json.dumps(payload)}"
+    if not any(same_shape(payload, sample_event(event_type=kind, manual=m)) for m in (False, True)):
+        return f"{kind}: differs from the test kit's sample_event: {json.dumps(payload)}"
+    return None
+
+
+@pytest.fixture(autouse=True)
+def _documented_events(_clean) -> Iterator[None]:
+    yield
+    with psycopg.connect(db_url(DB_NAME)) as conn:
+        payloads = [p for (p,) in conn.execute("SELECT payload FROM outbox_event")]
+    examples = documented_examples()
+    for payload in payloads:
+        if set(payload) <= ENVELOPE:
+            continue
+        EVENT_TYPES_SEEN.add(payload["type"])
+        assert (problem := shape_problem(payload, examples)) is None, problem
+
+
+def pytest_sessionfinish(session, exitstatus) -> None:
+    """A whole-suite run must have produced every documented type at least once."""
+    config = session.config
+    whole = not config.option.keyword and not config.option.markexpr and config.args in (
+        [], [str(ROOT / "parity" / "tests")], ["tests"]
+    )
+    if not whole or config.option.collectonly or exitstatus != 0 or session.testsfailed:
+        return
+    missing = set(documented_examples()) - EVENT_TYPES_SEEN
+    if missing:
+        print(f"\nNo test produced these documented event types: {sorted(missing)}")
+        session.exitstatus = 1

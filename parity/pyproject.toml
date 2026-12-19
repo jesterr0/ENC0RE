@@ -7,10 +7,14 @@ dependencies = [
     "httpx>=0.28",
     "psycopg[binary]>=3.2",
     "pytest>=9.0",
+    "enc0re-adapter-testkit",
 ]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+enc0re-adapter-testkit = { path = "../adapters/testkit", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
