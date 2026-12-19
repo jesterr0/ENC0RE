@@ -39,10 +39,16 @@ fn days_in_month(year: i32, month: u32) -> u32 {
     }
 }
 
-/// `Ok(None)`: a valid time without an offset.
 fn parse(text: &str) -> Result<Option<DateTime<FixedOffset>>, String> {
+    Ok(match parse_any(text)? {
+        Naive::Aware(dt) => Some(dt),
+        Naive::Local(_) => None,
+    })
+}
+
+fn parse_any(text: &str) -> Result<Naive, String> {
     if let Some(dt) = unix(text) {
-        return Ok(Some(dt));
+        return Ok(Naive::Aware(dt));
     }
     let b = text.as_bytes();
     if b.len() < 10 {
@@ -71,11 +77,26 @@ fn parse(text: &str) -> Result<Option<DateTime<FixedOffset>>, String> {
     if year == 0 {
         return Err("Input should be a valid datetime, year 0 is out of range".into());
     }
-    let Some(offset) = offset else { return Ok(None) };
     let date = NaiveDate::from_ymd_opt(year, month, day).ok_or_else(extra)?;
     let naive = date.and_hms_micro_opt(time.0, time.1, time.2, time.3).ok_or_else(extra)?;
+    let Some(offset) = offset else { return Ok(Naive::Local(naive)) };
     let tz = FixedOffset::east_opt(offset).ok_or_else(extra)?;
-    Ok(tz.from_local_datetime(&naive).single())
+    Ok(tz.from_local_datetime(&naive).single().map_or(Naive::Local(naive), Naive::Aware))
+}
+
+/// A parsed time: with an offset, or without one.
+enum Naive {
+    Aware(DateTime<FixedOffset>),
+    Local(chrono::NaiveDateTime),
+}
+
+/// pydantic's lax `datetime`: a time without an offset is kept, here as UTC
+/// (the database session's zone).
+pub fn parse_lax(text: &str) -> Result<DateTime<chrono::Utc>, String> {
+    match parse_any(text)? {
+        Naive::Aware(dt) => Ok(dt.with_timezone(&chrono::Utc)),
+        Naive::Local(naive) => Ok(naive.and_utc()),
+    }
 }
 
 type Time = (u32, u32, u32, u32);

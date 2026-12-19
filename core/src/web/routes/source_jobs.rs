@@ -210,9 +210,7 @@ fn parse_heartbeat(body: &Bytes) -> ApiResult<Heartbeat> {
     let mut errors = ValidationErrors::default();
     let value: Value = match serde_json::from_slice(body) {
         Ok(v) => v,
-        Err(_) => {
-            return Err(errors.field(&["body"], "json_invalid", "JSON decode error").into_error());
-        }
+        Err(_) => return Err(crate::web::pyval::json_error(body)),
     };
     let Value::Object(obj) = value else {
         return Err(errors

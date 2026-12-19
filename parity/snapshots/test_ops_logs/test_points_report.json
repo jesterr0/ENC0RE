@@ -1,0 +1,285 @@
+{
+ "activity": [
+  [
+   "root",
+   "settings.points_report",
+   "site",
+   {
+    "enabled": true
+   }
+  ],
+  [
+   "root",
+   "settings.points_report",
+   "site",
+   {
+    "enabled": true
+   }
+  ],
+  [
+   "root",
+   "settings.points_report",
+   "site",
+   {
+    "enabled": false
+   }
+  ],
+  [
+   "root",
+   "settings.points_report",
+   "site",
+   {
+    "enabled": true
+   }
+  ]
+ ],
+ "after": [
+  200,
+  {
+   "enabled": true,
+   "hour": 3,
+   "weekday": 2
+  }
+ ],
+ "bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "enabled"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "weekday"
+     ],
+     "msg": "Input should be less than or equal to 6",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "hour"
+     ],
+     "msg": "Input should be greater than or equal to 0",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "broken json": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      1
+     ],
+     "msg": "JSON decode error",
+     "type": "json_invalid"
+    }
+   ]
+  }
+ ],
+ "default": [
+  200,
+  {
+   "enabled": false,
+   "hour": 9,
+   "weekday": 0
+  }
+ ],
+ "defaults": [
+  200,
+  {
+   "enabled": true,
+   "hour": 9,
+   "weekday": 0
+  }
+ ],
+ "defaults stored": [
+  [
+   "ops.points_report",
+   {
+    "hour": 9,
+    "weekday": 0
+   }
+  ],
+  [
+   "ops.points_report_last",
+   null
+  ]
+ ],
+ "disable": [
+  200,
+  {
+   "enabled": false,
+   "hour": 23,
+   "weekday": 6
+  }
+ ],
+ "disable stored": [
+  [
+   "ops.points_report",
+   null
+  ],
+  [
+   "ops.points_report_last",
+   null
+  ]
+ ],
+ "enable": [
+  200,
+  {
+   "enabled": true,
+   "hour": 18,
+   "weekday": 4
+  }
+ ],
+ "enable stored": [
+  [
+   "ops.points_report",
+   {
+    "hour": 18,
+    "weekday": 4
+   }
+  ],
+  [
+   "ops.points_report_last",
+   null
+  ]
+ ],
+ "fraction": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "hour"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part",
+     "type": "int_from_float"
+    }
+   ]
+  }
+ ],
+ "lax ints": [
+  200,
+  {
+   "enabled": true,
+   "hour": 3,
+   "weekday": 2
+  }
+ ],
+ "lax ints stored": [
+  [
+   "ops.points_report",
+   {
+    "hour": 3,
+    "weekday": 2
+   }
+  ],
+  [
+   "ops.points_report_last",
+   null
+  ]
+ ],
+ "manager put": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "enabled"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "not an object": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "stored 'x'": [
+  200,
+  {
+   "enabled": false,
+   "hour": 9,
+   "weekday": 0
+  }
+ ],
+ "stored [1]": [
+  200,
+  {
+   "enabled": false,
+   "hour": 9,
+   "weekday": 0
+  }
+ ],
+ "stored {'weekday': 1.0, 'hour': 1}": [
+  200,
+  {
+   "enabled": false,
+   "hour": 9,
+   "weekday": 0
+  }
+ ],
+ "stored {'weekday': 2}": [
+  200,
+  {
+   "enabled": false,
+   "hour": 9,
+   "weekday": 0
+  }
+ ],
+ "stored {'weekday': 3, 'hour': 7}": [
+  200,
+  {
+   "enabled": true,
+   "hour": 7,
+   "weekday": 3
+  }
+ ],
+ "stored {'weekday': 7, 'hour': 1}": [
+  200,
+  {
+   "enabled": false,
+   "hour": 9,
+   "weekday": 0
+  }
+ ],
+ "stored {'weekday': True, 'hour': 0}": [
+  200,
+  {
+   "enabled": true,
+   "hour": 0,
+   "weekday": 1
+  }
+ ]
+}

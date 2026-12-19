@@ -16,6 +16,7 @@ mod db;
 mod error;
 mod inbox;
 mod labels;
+mod logs;
 mod ingest;
 mod matching;
 mod models;

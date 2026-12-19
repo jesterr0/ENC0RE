@@ -1,0 +1,406 @@
+{
+ "all": [
+  200,
+  {
+   "items": [
+    {
+     "at": "<at>",
+     "component": "alpha",
+     "id": "<id>",
+     "last_at": "<last_at>",
+     "level": "error",
+     "logger": "adapter",
+     "message": "Feed 500 error",
+     "repeat_count": 3,
+     "traceback": null
+    },
+    {
+     "at": "<at>",
+     "component": "web",
+     "id": "<id>",
+     "last_at": "<last_at>",
+     "level": "info",
+     "logger": "enc0re.web",
+     "message": "Info line",
+     "repeat_count": 1,
+     "traceback": null
+    },
+    {
+     "at": "<at>",
+     "component": "worker",
+     "id": "<id>",
+     "last_at": "<last_at>",
+     "level": "critical",
+     "logger": "enc0re.worker",
+     "message": "Database down",
+     "repeat_count": 1,
+     "traceback": null
+    },
+    {
+     "at": "<at>",
+     "component": "worker",
+     "id": "<id>",
+     "last_at": "<last_at>",
+     "level": "error",
+     "logger": "enc0re.worker",
+     "message": "Task failed",
+     "repeat_count": 1,
+     "traceback": "Traceback: boom_here"
+    },
+    {
+     "at": "<at>",
+     "component": "web",
+     "id": "<id>",
+     "last_at": "<last_at>",
+     "level": "warning",
+     "logger": "enc0re.web",
+     "message": "Slow request 100%",
+     "repeat_count": 1,
+     "traceback": null
+    }
+   ],
+   "next_before_id": null
+  }
+ ],
+ "bad level": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "level"
+     ],
+     "msg": "String should match pattern '^(warning|error|critical)$'",
+     "type": "string_pattern_mismatch"
+    }
+   ]
+  }
+ ],
+ "bad since": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "since"
+     ],
+     "msg": "Input should be a valid datetime or date, input is too short",
+     "type": "datetime_from_date_parsing"
+    }
+   ]
+  }
+ ],
+ "bad until": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "until"
+     ],
+     "msg": "Input should be a valid datetime or date, month value is outside expected range of 1-12",
+     "type": "datetime_from_date_parsing"
+    }
+   ]
+  }
+ ],
+ "before zero": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "before_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "component": [
+  [
+   [
+    "Database down",
+    "critical"
+   ],
+   [
+    "Task failed",
+    "error"
+   ]
+  ],
+  false
+ ],
+ "components": [
+  200,
+  [
+   "alpha",
+   "web",
+   "worker"
+  ]
+ ],
+ "critical": [
+  [
+   [
+    "Database down",
+    "critical"
+   ]
+  ],
+  false
+ ],
+ "empty filters": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "level"
+     ],
+     "msg": "String should match pattern '^(warning|error|critical)$'",
+     "type": "string_pattern_mismatch"
+    }
+   ]
+  }
+ ],
+ "error and up": [
+  [
+   [
+    "Feed 500 error",
+    "error"
+   ],
+   [
+    "Database down",
+    "critical"
+   ],
+   [
+    "Task failed",
+    "error"
+   ]
+  ],
+  false
+ ],
+ "limit 2": [
+  [
+   [
+    "Feed 500 error",
+    "error"
+   ],
+   [
+    "Info line",
+    "info"
+   ]
+  ],
+  true
+ ],
+ "limit big": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "limit"
+     ],
+     "msg": "Input should be less than or equal to 200",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "limit zero": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "limit"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "long component": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "component"
+     ],
+     "msg": "String should have at most 64 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "long q": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "q"
+     ],
+     "msg": "String should have at most 100 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "older": [
+  "Database down",
+  "Task failed"
+ ],
+ "q message": [
+  [
+   [
+    "Task failed",
+    "error"
+   ]
+  ],
+  false
+ ],
+ "q percent": [
+  [
+   [
+    "Slow request 100%",
+    "warning"
+   ]
+  ],
+  false
+ ],
+ "q traceback": [
+  [
+   [
+    "Task failed",
+    "error"
+   ]
+  ],
+  false
+ ],
+ "q underscore": [
+  [
+   [
+    "Task failed",
+    "error"
+   ]
+  ],
+  false
+ ],
+ "several": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "level"
+     ],
+     "msg": "String should match pattern '^(warning|error|critical)$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "query",
+      "since"
+     ],
+     "msg": "Input should be a valid datetime or date, unexpected extra characters at the end of the input",
+     "type": "datetime_from_date_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "since": [
+  [
+   [
+    "Feed 500 error",
+    "error"
+   ],
+   [
+    "Info line",
+    "info"
+   ],
+   [
+    "Database down",
+    "critical"
+   ]
+  ],
+  false
+ ],
+ "since date": [
+  [
+   [
+    "Feed 500 error",
+    "error"
+   ]
+  ],
+  false
+ ],
+ "since naive": [
+  [
+   [
+    "Feed 500 error",
+    "error"
+   ],
+   [
+    "Info line",
+    "info"
+   ],
+   [
+    "Database down",
+    "critical"
+   ]
+  ],
+  false
+ ],
+ "until": [
+  [
+   [
+    "Task failed",
+    "error"
+   ],
+   [
+    "Slow request 100%",
+    "warning"
+   ]
+  ],
+  false
+ ],
+ "until unix": [
+  [
+   [
+    "Task failed",
+    "error"
+   ],
+   [
+    "Slow request 100%",
+    "warning"
+   ]
+  ],
+  false
+ ]
+}

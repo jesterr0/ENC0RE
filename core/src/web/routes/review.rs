@@ -78,7 +78,7 @@ fn object_body(body: &Bytes) -> ApiResult<Map<String, Value>> {
         Err(_) if body.is_empty() => {
             Err(ValidationErrors::default().field(&["body"], "missing", "Field required").into_error())
         }
-        Err(_) => Err(ValidationErrors::default().field(&["body"], "json_invalid", "JSON decode error").into_error()),
+        Err(_) => Err(crate::web::pyval::json_error(body)),
     }
 }
 

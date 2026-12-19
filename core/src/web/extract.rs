@@ -1,14 +1,15 @@
 //! Request helpers: JSON bodies with FastAPI-style 422 errors, the client's
 //! address, and running blocking work (Argon2) off the async threads.
 
-use axum::extract::rejection::JsonRejection;
 use axum::extract::{FromRequest, FromRequestParts, Request};
 use axum::http::request::Parts;
-use axum::Json;
+use axum::body::Bytes;
+use serde_json::Value;
 use serde::de::DeserializeOwned;
 
 use super::client::client_address;
 use super::AppState;
+use super::pyval::json_error;
 use crate::error::{ApiError, ValidationErrors};
 
 /// A JSON request body. Bad JSON or wrong fields answer 422 with a pydantic-style
@@ -23,32 +24,24 @@ where
     type Rejection = ApiError;
 
     async fn from_request(request: Request, state: &S) -> Result<Self, ApiError> {
-        match Json::<T>::from_request(request, state).await {
-            Ok(Json(value)) => Ok(Body(value)),
-            Err(rejection) => Err(body_error(&rejection)),
+        let bytes = Bytes::from_request(request, state).await.map_err(|e| ApiError::bad_request(e.body_text()))?;
+        if bytes.is_empty() {
+            return Err(ValidationErrors::default().field(&["body"], "missing", "Field required").into_error());
         }
+        let value: Value = serde_json::from_slice(&bytes).map_err(|_| json_error(&bytes))?;
+        serde_json::from_value(value).map(Body).map_err(|e| data_error(&e.to_string()))
     }
 }
 
-fn body_error(rejection: &JsonRejection) -> ApiError {
-    let text = rejection.body_text();
+/// serde's refusal of a well-formed body, in pydantic's terms where it can.
+fn data_error(text: &str) -> ApiError {
     let mut errors = ValidationErrors::default();
-    match rejection {
-        JsonRejection::JsonDataError(_) => {
-            // serde: "...: missing field `name` at line 1 column 2"
-            if let Some(field) = between(&text, "missing field `", "`") {
-                errors.push(&["body", field], "missing", "Field required");
-            } else if let Some(field) = between(&text, "unknown field `", "`") {
-                errors.push(&["body", field], "extra_forbidden", "Extra inputs are not permitted");
-            } else {
-                let message = text.rsplit_once(": ").map_or(text.as_str(), |(_, m)| m);
-                errors.push(&["body"], "value_error", message);
-            }
-        }
-        JsonRejection::JsonSyntaxError(_) => {
-            errors.push(&["body"], "json_invalid", "JSON decode error");
-        }
-        _ => errors.push(&["body"], "missing", "Field required"),
+    if let Some(field) = between(text, "missing field `", "`") {
+        errors.push(&["body", field], "missing", "Field required");
+    } else if let Some(field) = between(text, "unknown field `", "`") {
+        errors.push(&["body", field], "extra_forbidden", "Extra inputs are not permitted");
+    } else {
+        errors.push(&["body"], "value_error", text);
     }
     errors.into_error()
 }

@@ -21,6 +21,7 @@ use crate::ingest::store::{
     self, Failure, IngestResult, Items, ItemsPage, MAX_BODY_BYTES, MAX_ITEMS_PAGE, RequestResult, Source,
     WithdrawalResult, bad_token,
 };
+use crate::logs;
 use crate::ops::{self, StatusError};
 use crate::web::AppState;
 use crate::web::extract::{QueryParams, query_int};
@@ -35,6 +36,7 @@ pub fn router() -> Router<AppState> {
         .route("/api/ingest/v1/request-withdrawals", post(post_request_withdrawals))
         .route("/api/ingest/v1/request-items", get(get_request_items))
         .route("/api/ingest/v1/status", post(post_status))
+        .route("/api/ingest/v1/logs", post(post_logs))
 }
 
 impl From<IngestError> for ApiError {
@@ -210,6 +212,30 @@ async fn post_status(
                 Err(IngestError::new(422, "invalid_status", message).with("errors", json!([])).into())
             }
             Err(StatusError::Db(e)) => Err(e.into()),
+        }
+    })
+    .await
+}
+
+#[derive(Serialize)]
+struct LogsAck {
+    stored: usize,
+    dropped: usize,
+}
+
+/// An extension sends its warnings and errors for Settings → Logs (log reports).
+async fn post_logs(
+    State(state): State<AppState>,
+    AuthedSource(source): AuthedSource,
+    body: Bytes,
+) -> ApiResult<Json<LogsAck>> {
+    write(&state, &source, &body, logs::MAX_INGEST_BYTES, async |db, s, p| {
+        match logs::record_ingested(db, s.id, &s.name, p).await {
+            Ok((stored, dropped)) => Ok(LogsAck { stored, dropped }),
+            Err(logs::LogsError::Invalid(message)) => {
+                Err(IngestError::new(422, "invalid_logs", message).with("errors", json!([])).into())
+            }
+            Err(logs::LogsError::Db(e)) => Err(e.into()),
         }
     })
     .await

@@ -5,7 +5,9 @@
 use axum::body::Bytes;
 use serde_json::{Map, Value};
 
-use crate::error::{ApiResult, ValidationErrors};
+use axum::http::StatusCode;
+
+use crate::error::{ApiError, ApiResult, ValidationErrors};
 
 /// A location: field names and list indexes.
 pub type Loc = Vec<Value>;
@@ -27,7 +29,7 @@ pub fn json_body(body: &Bytes) -> ApiResult<Value> {
         Err(_) if body.is_empty() => {
             Err(ValidationErrors::default().field(&["body"], "missing", "Field required").into_error())
         }
-        Err(_) => Err(ValidationErrors::default().field(&["body"], "json_invalid", "JSON decode error").into_error()),
+        Err(_) => Err(json_error(body)),
     }
 }
 
@@ -260,9 +262,225 @@ pub fn py_int(text: &str) -> Option<i64> {
     t.replace('_', "").parse().ok()
 }
 
+/// FastAPI's answer to a body that isn't JSON: 422 `json_invalid` at
+/// `["body", <char offset>]`, the offset where Python's `json` module stopped;
+/// 400 when the bytes aren't UTF-8.
+pub fn json_error(body: &[u8]) -> ApiError {
+    let Ok(text) = std::str::from_utf8(body.strip_prefix(b"\xef\xbb\xbf").unwrap_or(body)) else {
+        return ApiError::new(StatusCode::BAD_REQUEST, "There was an error parsing the body");
+    };
+    let chars: Vec<char> = text.chars().collect();
+    let pos = python_json_error(&chars).unwrap_or(0);
+    let mut errors = ValidationErrors::default();
+    errors.push_at(vec![Value::from("body"), Value::from(pos)], "json_invalid", "JSON decode error");
+    errors.into_error()
+}
+
+/// Where CPython's json scanner (its C speedups) reports an error: None when
+/// it would accept the text.
+fn python_json_error(s: &[char]) -> Option<usize> {
+    let ws = |mut i: usize| {
+        while i < s.len() && matches!(s[i], ' ' | '\t' | '\n' | '\r') {
+            i += 1;
+        }
+        i
+    };
+    let start = ws(0);
+    match scan_once(s, start, &ws) {
+        Ok(end) => {
+            let end = ws(end);
+            (end != s.len()).then_some(end)
+        }
+        Err(pos) => Some(pos),
+    }
+}
+
+fn scan_once(s: &[char], idx: usize, ws: &dyn Fn(usize) -> usize) -> Result<usize, usize> {
+    let word = |w: &str| {
+        let w: Vec<char> = w.chars().collect();
+        s.get(idx..idx + w.len()) == Some(&w[..])
+    };
+    let Some(&c) = s.get(idx) else { return Err(idx) };
+    match c {
+        '"' => return scan_string(s, idx + 1),
+        '{' => return scan_object(s, idx + 1, ws),
+        '[' => return scan_array(s, idx + 1, ws),
+        'n' if word("null") => return Ok(idx + 4),
+        't' if word("true") => return Ok(idx + 4),
+        'f' if word("false") => return Ok(idx + 5),
+        'N' if word("NaN") => return Ok(idx + 3),
+        'I' if word("Infinity") => return Ok(idx + 8),
+        '-' if word("-Infinity") => return Ok(idx + 9),
+        _ => {}
+    }
+    let digit = |i: usize| s.get(i).is_some_and(char::is_ascii_digit);
+    let mut i = idx;
+    if s[i] == '-' {
+        i += 1;
+        if i >= s.len() {
+            return Err(idx);
+        }
+    }
+    if matches!(s[i], '1'..='9') {
+        i += 1;
+        while digit(i) {
+            i += 1;
+        }
+    } else if s[i] == '0' {
+        i += 1;
+    } else {
+        return Err(idx);
+    }
+    if i + 1 < s.len() && s[i] == '.' && digit(i + 1) {
+        i += 2;
+        while digit(i) {
+            i += 1;
+        }
+    }
+    if i + 1 < s.len() && matches!(s[i], 'e' | 'E') {
+        let e_start = i;
+        i += 1;
+        if i + 1 < s.len() && matches!(s[i], '-' | '+') {
+            i += 1;
+        }
+        while digit(i) {
+            i += 1;
+        }
+        if !digit(i - 1) {
+            i = e_start;
+        }
+    }
+    Ok(i)
+}
+
+/// From just after the opening quote; the index after the closing one.
+fn scan_string(s: &[char], mut end: usize) -> Result<usize, usize> {
+    let begin = end - 1;
+    let hex = |c: char| c.is_ascii_hexdigit();
+    loop {
+        let mut next = end;
+        let mut c = '\0';
+        while next < s.len() {
+            c = s[next];
+            if c == '"' || c == '\\' {
+                break;
+            }
+            if (c as u32) <= 0x1f {
+                return Err(next);
+            }
+            next += 1;
+        }
+        if next >= s.len() {
+            return Err(begin);
+        }
+        next += 1;
+        if c == '"' {
+            return Ok(next);
+        }
+        if next == s.len() {
+            return Err(begin);
+        }
+        if s[next] != 'u' {
+            end = next + 1;
+            if !matches!(s[next], '"' | '\\' | '/' | 'b' | 'f' | 'n' | 'r' | 't') {
+                return Err(end - 2);
+            }
+            continue;
+        }
+        next += 1;
+        end = next + 4;
+        if end >= s.len() {
+            return Err(next - 1);
+        }
+        let mut value = 0u32;
+        while next < end {
+            if !hex(s[next]) {
+                return Err(end - 5);
+            }
+            value = value * 16 + s[next].to_digit(16).unwrap_or(0);
+            next += 1;
+        }
+        // A high surrogate may be followed by its low half.
+        if (0xd800..=0xdbff).contains(&value) && end + 6 < s.len() && s[next] == '\\' && s[next + 1] == 'u' {
+            next += 2;
+            end += 6;
+            while next < end {
+                if !hex(s[next]) {
+                    return Err(end - 5);
+                }
+                next += 1;
+            }
+        }
+    }
+}
+
+fn scan_object(s: &[char], mut idx: usize, ws: &dyn Fn(usize) -> usize) -> Result<usize, usize> {
+    idx = ws(idx);
+    if s.get(idx) == Some(&'}') {
+        return Ok(idx + 1);
+    }
+    loop {
+        if s.get(idx) != Some(&'"') {
+            return Err(idx);
+        }
+        idx = ws(scan_string(s, idx + 1)?);
+        if s.get(idx) != Some(&':') {
+            return Err(idx);
+        }
+        idx = ws(scan_once(s, ws(idx + 1), ws)?);
+        if s.get(idx) == Some(&'}') {
+            return Ok(idx + 1);
+        }
+        if s.get(idx) != Some(&',') {
+            return Err(idx);
+        }
+        let comma = idx;
+        idx = ws(idx + 1);
+        if s.get(idx) == Some(&'}') {
+            return Err(comma);
+        }
+    }
+}
+
+fn scan_array(s: &[char], mut idx: usize, ws: &dyn Fn(usize) -> usize) -> Result<usize, usize> {
+    idx = ws(idx);
+    if s.get(idx) == Some(&']') {
+        return Ok(idx + 1);
+    }
+    loop {
+        idx = ws(scan_once(s, idx, ws)?);
+        if s.get(idx) == Some(&']') {
+            return Ok(idx + 1);
+        }
+        if s.get(idx) != Some(&',') {
+            return Err(idx);
+        }
+        let comma = idx;
+        idx = ws(idx + 1);
+        if s.get(idx) == Some(&']') {
+            return Err(comma);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn json_errors_where_python_reports_them() {
+        let pos = |t: &str| python_json_error(&t.chars().collect::<Vec<_>>());
+        let cases: &[(&str, Option<usize>)] = &[
+            ("{", Some(1)), ("{\"a\": }", Some(6)), ("[1,", Some(3)), ("x", Some(0)), ("{\"a\":1}x", Some(7)),
+            ("{\"é\": tru}", Some(6)), ("{\"a\":1,}", Some(6)), ("\n\n  {\"a\" 1}", Some(9)), ("\"abc", Some(0)),
+            (r#"{"a":"\q"}"#, Some(6)), ("[1 2]", Some(3)), ("  ", Some(2)), ("{\"a\":01}", Some(6)), ("nul", Some(0)),
+            ("{\"a\":-}", Some(5)), (r#"["\u12"]"#, Some(3)), ("[1.]", Some(2)), ("[1e]", Some(2)),
+            ("{\"a\":\"x\ty\"}", Some(7)), ("{\"ééé\":", Some(7)), ("[NaN]", None), ("{\"a\":1} ", None),
+        ];
+        for (text, want) in cases {
+            assert_eq!(pos(text), *want, "{text:?}");
+        }
+    }
     use serde_json::json;
 
     #[test]

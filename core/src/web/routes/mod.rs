@@ -9,11 +9,13 @@ mod catalog;
 mod claims;
 mod ingest;
 mod labels;
+mod logs;
 mod inbox;
 mod members;
 mod profile_body;
 pub mod me;
 mod meta;
+mod ops;
 mod overview;
 mod releases;
 mod requests;
@@ -54,6 +56,8 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(inbox::router())
         .merge(overview::router())
         .merge(worker_status::router())
+        .merge(ops::router())
+        .merge(logs::router())
         .merge(members::router())
         .merge(group::router())
         .merge(branding::router())

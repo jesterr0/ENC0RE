@@ -1,0 +1,37 @@
+{
+ "status": [
+  200,
+  [
+   {
+    "detail": "Slow",
+    "key": "api",
+    "label": "API",
+    "reported_at": "<reported_at>",
+    "source": "alpha",
+    "source_label": "Alpha",
+    "stale": true,
+    "state": "down"
+   },
+   {
+    "detail": null,
+    "key": "disk",
+    "label": "Disk space",
+    "reported_at": "<reported_at>",
+    "source": "alpha",
+    "source_label": "Alpha",
+    "stale": false,
+    "state": "ok"
+   },
+   {
+    "detail": "xxxxxxxxxx",
+    "key": "feed",
+    "label": "Feed",
+    "reported_at": "<reported_at>",
+    "source": "beta",
+    "source_label": "Beta",
+    "stale": false,
+    "state": "down"
+   }
+  ]
+ ]
+}
