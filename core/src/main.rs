@@ -12,6 +12,7 @@ mod config;
 mod db;
 mod error;
 mod inbox;
+mod matching;
 mod models;
 mod outbox;
 mod releases;
