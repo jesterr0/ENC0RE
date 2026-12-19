@@ -176,27 +176,28 @@ fn parse_group_patch(body: &Bytes) -> ApiResult<GroupPatch> {
         Value::Null => Some(None),
         v => pyval::int(e, &field(name), v, Some(min), Some(max)).map(Some),
     };
-    let mut p = GroupPatch::default();
-    p.name = given("name").and_then(|v| pyval::string(e, &field("name"), v, 1, Some(100)));
-    p.scopes = given("scopes").and_then(|v| list(e, &field("scopes"), v, 1, None, |e, l, i| literal(e, l, i, SCOPES)));
-    p.active_limit = nullable_int(e, "active_limit", 1, 1000);
-    p.existing_release_rule =
-        given("existing_release_rule").and_then(|v| literal(e, &field("existing_release_rule"), v, &["warn", "block"]));
-    p.lifetime_days = nullable_int(e, "lifetime_days", 1, 3650);
-    p.reminder_days = given("reminder_days").and_then(|v| pyval::int(e, &field("reminder_days"), v, Some(0), Some(365)));
-    p.group_tags = given("group_tags")
-        .and_then(|v| list(e, &field("group_tags"), v, 0, Some(32), |e, l, i| pyval::string(e, l, i, 1, Some(64))));
-    p.untagged = given("untagged").and_then(|v| literal(e, &field("untagged"), v, &["review", "ignore"]));
-    p.tolerance_hours =
-        given("tolerance_hours").and_then(|v| pyval::float(e, &field("tolerance_hours"), v, Some(0), Some(168)));
-    p.manual_completion_role =
-        given("manual_completion_role").and_then(|v| literal(e, &field("manual_completion_role"), v, &["manager", "admin"]));
-    p.catalog_refresh_hours =
-        given("catalog_refresh_hours").and_then(|v| pyval::int(e, &field("catalog_refresh_hours"), v, Some(1), Some(168)));
-    p.require_two_factor = given("require_two_factor")
-        .and_then(|v| literal(e, &field("require_two_factor"), v, &["off", "managers", "everyone"]));
-    p.nav_hidden =
-        given("nav_hidden").and_then(|v| list(e, &field("nav_hidden"), v, 0, None, |e, l, i| literal(e, l, i, NAV_ITEMS)));
+    let p = GroupPatch {
+        name: given("name").and_then(|v| pyval::string(e, &field("name"), v, 1, Some(100))),
+        scopes: given("scopes").and_then(|v| list(e, &field("scopes"), v, 1, None, |e, l, i| literal(e, l, i, SCOPES))),
+        active_limit: nullable_int(e, "active_limit", 1, 1000),
+        existing_release_rule:
+            given("existing_release_rule").and_then(|v| literal(e, &field("existing_release_rule"), v, &["warn", "block"])),
+        lifetime_days: nullable_int(e, "lifetime_days", 1, 3650),
+        reminder_days: given("reminder_days").and_then(|v| pyval::int(e, &field("reminder_days"), v, Some(0), Some(365))),
+        group_tags: given("group_tags")
+            .and_then(|v| list(e, &field("group_tags"), v, 0, Some(32), |e, l, i| pyval::string(e, l, i, 1, Some(64)))),
+        untagged: given("untagged").and_then(|v| literal(e, &field("untagged"), v, &["review", "ignore"])),
+        tolerance_hours:
+            given("tolerance_hours").and_then(|v| pyval::float(e, &field("tolerance_hours"), v, Some(0), Some(168))),
+        manual_completion_role:
+            given("manual_completion_role").and_then(|v| literal(e, &field("manual_completion_role"), v, &["manager", "admin"])),
+        catalog_refresh_hours:
+            given("catalog_refresh_hours").and_then(|v| pyval::int(e, &field("catalog_refresh_hours"), v, Some(1), Some(168))),
+        require_two_factor: given("require_two_factor")
+            .and_then(|v| literal(e, &field("require_two_factor"), v, &["off", "managers", "everyone"])),
+        nav_hidden:
+            given("nav_hidden").and_then(|v| list(e, &field("nav_hidden"), v, 0, None, |e, l, i| literal(e, l, i, NAV_ITEMS))),
+    };
     errors.finish()?;
     Ok(p)
 }
