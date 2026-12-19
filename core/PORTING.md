@@ -81,7 +81,7 @@ Each step ends with its endpoints passing the parity suite.
 3. Catalog: search, browse, genres, variants, qualifiers, catalog status and refresh. **Done** (63 parity tests). The variant profile module (`variants.rs`) is ported with its unit tests. The TMDB-Service projection copy itself runs in the worker (step 9).
 4. Variants and claims: claim, edit, renew, extend, cancel, delete, completion requests, history, title page. **Done** (94 parity tests). Expiry and reminders are written (`claiming::expire_due_claims`, `remind_expiring_claims`) and get their parity tests with the worker (step 9); completion comes with matching (step 5); editing the profile with the group settings (step 6).
 5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching done (`matching/requests.rs`; 5 parity tests in `test_request_matching.py`: the decision table, manager-set titles, layered values, fulfilment marks, `request.opened` announcements). Sources, releases, requests, source-jobs and review routes done (`test_sources_releases.py`, `test_requests_jobs.py`, `test_review.py`). **Done** apart from `POST /api/ingest/v1/logs` (step 7) and `enc0re reparse` (step 10). `GET /api/consumers` lists consumers recorded in the database; none is enabled, since the Rust core loads none in process.
-6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks. Labels (`labels.rs`) and blocks done (`test_labels_blocks.py`).
+6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks. Labels (`labels.rs`), blocks, members, invites, reset links and avatars done (`test_labels_blocks.py`, `test_members.py`). Parity servers write uploads to `parity/.media-<core>`.
 7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops.
 8. Read API v1 (read and write).
 9. Worker: every job in `enc0re.worker.main`. `worker --task <key>` runs one task once (claim-expiry, release-matching, request-matching so far); the loop, heartbeat and the other tasks are still to do.
@@ -147,17 +147,17 @@ Generated from the Python app's OpenAPI schema (221 operations).
 - [ ] `DELETE /api/lists/{list_id}/members/{user_id}`
 
 ### members (11)
-- [ ] `GET /api/members`
-- [ ] `PATCH /api/members/{user_id}`
-- [ ] `DELETE /api/members/{user_id}/avatar`
-- [ ] `GET /api/avatars`
-- [ ] `PUT /api/account/avatar`
-- [ ] `DELETE /api/account/avatar`
-- [ ] `POST /api/members/{user_id}/password-reset`
-- [ ] `DELETE /api/members/{user_id}/reset-request`
-- [ ] `GET /api/invites`
-- [ ] `POST /api/invites`
-- [ ] `POST /api/invites/{invite_id}/revoke`
+- [x] `GET /api/members`
+- [x] `PATCH /api/members/{user_id}`
+- [x] `DELETE /api/members/{user_id}/avatar`
+- [x] `GET /api/avatars`
+- [x] `PUT /api/account/avatar`
+- [x] `DELETE /api/account/avatar`
+- [x] `POST /api/members/{user_id}/password-reset`
+- [x] `DELETE /api/members/{user_id}/reset-request`
+- [x] `GET /api/invites`
+- [x] `POST /api/invites`
+- [x] `POST /api/invites/{invite_id}/revoke`
 
 ### group (6)
 - [ ] `GET /api/group`

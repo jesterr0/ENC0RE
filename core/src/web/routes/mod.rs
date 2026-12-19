@@ -6,6 +6,7 @@ mod catalog;
 mod claims;
 mod ingest;
 mod labels;
+mod members;
 pub mod me;
 mod meta;
 mod releases;
@@ -34,6 +35,7 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(review::router())
         .merge(labels::router())
         .merge(blocks::router())
+        .merge(members::router())
 }
 
 /// Bearer-token APIs (read API, ingest, source jobs): no cookie, no CSRF.

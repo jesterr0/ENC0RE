@@ -17,6 +17,7 @@ import itertools
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import time
@@ -33,6 +34,8 @@ ADMIN_URL = os.environ.get(
     "ENC0RE_TEST_ADMIN_URL", "postgresql://postgres:postgres@localhost:5432/postgres"
 )
 DB_NAME = f"enc0re_parity_{SERVER}"
+# Uploaded avatars and branding images; emptied when the server starts.
+MEDIA_DIR = ROOT / "parity" / f".media-{SERVER}"
 SETUP_TOKEN = "parity-setup-token"
 
 PASSWORD = "correct horse battery"
@@ -74,6 +77,7 @@ def server_env(port: int) -> dict[str, str]:
         "ENC0RE_DOCS_PATH": "",
         "ENC0RE_LOG_LEVEL": "WARNING",
         "ENC0RE_FORWARDED_ALLOW_IPS": "127.0.0.1",
+        "ENC0RE_MEDIA_DIR": str(MEDIA_DIR),
     }
 
 
@@ -93,6 +97,7 @@ def base_url() -> Iterator[str]:
     with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
         conn.execute(f"DROP DATABASE IF EXISTS {DB_NAME} WITH (FORCE)")
         conn.execute(f"CREATE DATABASE {DB_NAME}")
+    shutil.rmtree(MEDIA_DIR, ignore_errors=True)
     port = free_port()
     env = server_env(port)
     # The cwd has no .env, so only the variables above apply.

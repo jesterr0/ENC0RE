@@ -1,0 +1,463 @@
+{
+ "activity": [
+  [
+   "boss",
+   "member.deactivated",
+   "member",
+   "ann",
+   {}
+  ],
+  [
+   "boss",
+   "member.reactivated",
+   "member",
+   "ann",
+   {}
+  ],
+  [
+   "root",
+   "member.username_changed",
+   "member",
+   "ann",
+   {
+    "changes": {
+     "username": [
+      "ann",
+      "Anne"
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "member.email_changed",
+   "member",
+   "Anne",
+   {}
+  ],
+  [
+   "root",
+   "member.email_changed",
+   "member",
+   "Anne",
+   {}
+  ],
+  [
+   "root",
+   "member.role_changed",
+   "member",
+   "Anne",
+   {
+    "changes": {
+     "role": [
+      "member",
+      "manager"
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "member.role_changed",
+   "member",
+   "boss",
+   {
+    "changes": {
+     "role": [
+      "manager",
+      "member"
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "member.deactivated",
+   "member",
+   "boss",
+   {}
+  ]
+ ],
+ "admin demote boss": [
+  200,
+  {
+   "active_claims": 0,
+   "api_tokens": 0,
+   "avatar_url": null,
+   "created_at": "<created_at>",
+   "email": null,
+   "id": "<id>",
+   "is_active": false,
+   "labels": [],
+   "last_login_at": "<last_login_at>",
+   "last_seen_at": "<last_seen_at>",
+   "reset_requested_at": null,
+   "role": "member",
+   "two_factor_enabled": false,
+   "two_factor_required": false,
+   "username": "boss"
+  }
+ ],
+ "admin email": [
+  200,
+  {
+   "active_claims": 0,
+   "api_tokens": 0,
+   "avatar_url": null,
+   "created_at": "<created_at>",
+   "email": "anne@example.com",
+   "id": "<id>",
+   "is_active": true,
+   "labels": [],
+   "last_login_at": null,
+   "last_seen_at": null,
+   "reset_requested_at": null,
+   "role": "member",
+   "two_factor_enabled": false,
+   "two_factor_required": false,
+   "username": "Anne"
+  }
+ ],
+ "admin email cleared": [
+  200,
+  {
+   "active_claims": 0,
+   "api_tokens": 0,
+   "avatar_url": null,
+   "created_at": "<created_at>",
+   "email": null,
+   "id": "<id>",
+   "is_active": true,
+   "labels": [],
+   "last_login_at": null,
+   "last_seen_at": null,
+   "reset_requested_at": null,
+   "role": "member",
+   "two_factor_enabled": false,
+   "two_factor_required": false,
+   "username": "Anne"
+  }
+ ],
+ "admin last admin": [
+  409,
+  {
+   "detail": "The group must keep at least one active Admin."
+  }
+ ],
+ "admin list": [
+  200,
+  [
+   {
+    "active_claims": 0,
+    "api_tokens": 0,
+    "avatar_url": null,
+    "created_at": "<created_at>",
+    "email": "ann@example.com",
+    "id": "<id>",
+    "is_active": true,
+    "labels": [],
+    "last_login_at": null,
+    "last_seen_at": null,
+    "reset_requested_at": null,
+    "role": "member",
+    "two_factor_enabled": false,
+    "two_factor_required": false,
+    "username": "ann"
+   },
+   {
+    "active_claims": 0,
+    "api_tokens": 0,
+    "avatar_url": null,
+    "created_at": "<created_at>",
+    "email": null,
+    "id": "<id>",
+    "is_active": true,
+    "labels": [],
+    "last_login_at": null,
+    "last_seen_at": null,
+    "reset_requested_at": null,
+    "role": "member",
+    "two_factor_enabled": false,
+    "two_factor_required": false,
+    "username": "bob"
+   },
+   {
+    "active_claims": 0,
+    "api_tokens": 0,
+    "avatar_url": null,
+    "created_at": "<created_at>",
+    "email": null,
+    "id": "<id>",
+    "is_active": true,
+    "labels": [],
+    "last_login_at": "<last_login_at>",
+    "last_seen_at": "<last_seen_at>",
+    "reset_requested_at": null,
+    "role": "manager",
+    "two_factor_enabled": false,
+    "two_factor_required": false,
+    "username": "boss"
+   },
+   {
+    "active_claims": 0,
+    "api_tokens": 0,
+    "avatar_url": null,
+    "created_at": "<created_at>",
+    "email": null,
+    "id": "<id>",
+    "is_active": true,
+    "labels": [],
+    "last_login_at": "<last_login_at>",
+    "last_seen_at": "<last_seen_at>",
+    "reset_requested_at": null,
+    "role": "admin",
+    "two_factor_enabled": false,
+    "two_factor_required": false,
+    "username": "root"
+   }
+  ]
+ ],
+ "admin promote": [
+  200,
+  {
+   "active_claims": 0,
+   "api_tokens": 0,
+   "avatar_url": null,
+   "created_at": "<created_at>",
+   "email": null,
+   "id": "<id>",
+   "is_active": true,
+   "labels": [],
+   "last_login_at": null,
+   "last_seen_at": null,
+   "reset_requested_at": null,
+   "role": "manager",
+   "two_factor_enabled": false,
+   "two_factor_required": false,
+   "username": "Anne"
+  }
+ ],
+ "admin rename": [
+  200,
+  {
+   "active_claims": 0,
+   "api_tokens": 0,
+   "avatar_url": null,
+   "created_at": "<created_at>",
+   "email": "ann@example.com",
+   "id": "<id>",
+   "is_active": true,
+   "labels": [],
+   "last_login_at": null,
+   "last_seen_at": null,
+   "reset_requested_at": null,
+   "role": "member",
+   "two_factor_enabled": false,
+   "two_factor_required": false,
+   "username": "Anne"
+  }
+ ],
+ "admin rename same": [
+  200,
+  {
+   "active_claims": 0,
+   "api_tokens": 0,
+   "avatar_url": null,
+   "created_at": "<created_at>",
+   "email": "ann@example.com",
+   "id": "<id>",
+   "is_active": true,
+   "labels": [],
+   "last_login_at": null,
+   "last_seen_at": null,
+   "reset_requested_at": null,
+   "role": "member",
+   "two_factor_enabled": false,
+   "two_factor_required": false,
+   "username": "Anne"
+  }
+ ],
+ "admin rename taken": [
+  409,
+  {
+   "detail": "That username is taken."
+  }
+ ],
+ "manager deactivate member": [
+  200,
+  {
+   "active_claims": 0,
+   "api_tokens": 0,
+   "avatar_url": null,
+   "created_at": "<created_at>",
+   "id": "<id>",
+   "is_active": false,
+   "labels": [],
+   "last_login_at": null,
+   "last_seen_at": null,
+   "role": "member",
+   "two_factor_enabled": false,
+   "two_factor_required": false,
+   "username": "ann"
+  }
+ ],
+ "manager email": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager invalid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should match pattern '^[A-Za-z0-9_.-]{2,64}$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "email"
+     ],
+     "msg": "String should match pattern '^[^\\s@\\x00]+@[^\\s@\\x00]+\\.[^\\s@\\x00]+$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "role"
+     ],
+     "msg": "Input should be 'admin', 'manager' or 'member'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "manager list": [
+  200,
+  [
+   {
+    "active_claims": 0,
+    "api_tokens": 0,
+    "avatar_url": null,
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "is_active": true,
+    "labels": [],
+    "last_login_at": null,
+    "last_seen_at": null,
+    "role": "member",
+    "two_factor_enabled": false,
+    "two_factor_required": false,
+    "username": "ann"
+   },
+   {
+    "active_claims": 0,
+    "api_tokens": 0,
+    "avatar_url": null,
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "is_active": true,
+    "labels": [],
+    "last_login_at": null,
+    "last_seen_at": null,
+    "role": "member",
+    "two_factor_enabled": false,
+    "two_factor_required": false,
+    "username": "bob"
+   },
+   {
+    "active_claims": 0,
+    "api_tokens": 0,
+    "avatar_url": null,
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "is_active": true,
+    "labels": [],
+    "last_login_at": "<last_login_at>",
+    "last_seen_at": "<last_seen_at>",
+    "role": "manager",
+    "two_factor_enabled": false,
+    "two_factor_required": false,
+    "username": "boss"
+   },
+   {
+    "active_claims": 0,
+    "api_tokens": 0,
+    "avatar_url": null,
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "is_active": true,
+    "labels": [],
+    "last_login_at": null,
+    "last_seen_at": null,
+    "role": "admin",
+    "two_factor_enabled": false,
+    "two_factor_required": false,
+    "username": "root"
+   }
+  ]
+ ],
+ "manager long email": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "email"
+     ],
+     "msg": "String should have at most 254 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "manager missing": [
+  404,
+  {
+   "detail": "Member not found."
+  }
+ ],
+ "manager reactivate member": [
+  200,
+  {
+   "active_claims": 0,
+   "api_tokens": 0,
+   "avatar_url": null,
+   "created_at": "<created_at>",
+   "id": "<id>",
+   "is_active": true,
+   "labels": [],
+   "last_login_at": null,
+   "last_seen_at": null,
+   "role": "member",
+   "two_factor_enabled": false,
+   "two_factor_required": false,
+   "username": "ann"
+  }
+ ],
+ "manager rename": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager role": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager staff": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ]
+}

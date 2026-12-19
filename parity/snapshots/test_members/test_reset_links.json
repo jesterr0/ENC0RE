@@ -1,0 +1,111 @@
+{
+ "activity": [
+  [
+   "root",
+   "member.reset_link",
+   "member",
+   "ann",
+   {
+    "hours": 2
+   }
+  ],
+  [
+   "root",
+   "member.reset_request_dismissed",
+   "member",
+   "ann",
+   {}
+  ],
+  [
+   "root",
+   "member.deactivated",
+   "member",
+   "ann",
+   {}
+  ]
+ ],
+ "dismiss": [
+  204,
+  null
+ ],
+ "dismiss again": [
+  204,
+  null
+ ],
+ "dismiss missing": [
+  404,
+  {
+   "detail": "Member not found."
+  }
+ ],
+ "hours 0": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "hours"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "hours 73": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "hours"
+     ],
+     "msg": "Input should be less than or equal to 72",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "inactive": [
+  409,
+  {
+   "detail": "Reactivate the member first."
+  }
+ ],
+ "issued": [
+  201,
+  {
+   "expires_at": "<expires_at>",
+   "id": "<id>",
+   "path": "/reset/<token>"
+  }
+ ],
+ "links": [
+  [
+   "password_reset",
+   true,
+   7200
+  ]
+ ],
+ "manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager dismiss": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "missing": [
+  404,
+  {
+   "detail": "Member not found."
+  }
+ ],
+ "request answered": true
+}

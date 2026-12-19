@@ -1,0 +1,122 @@
+{
+ "activity": [
+  [
+   "boss",
+   "member.avatar_removed",
+   "member",
+   "bob",
+   {}
+  ]
+ ],
+ "anon list": [
+  401,
+  {
+   "detail": "Login required."
+  }
+ ],
+ "delete own": [
+  200,
+  {
+   "avatar_url": null
+  }
+ ],
+ "empty": [
+  422,
+  {
+   "detail": "The upload is empty."
+  }
+ ],
+ "gif": [
+  200,
+  {
+   "avatar_url": "/media/avatar-3e4ad7c561f2ff80.gif"
+  }
+ ],
+ "gif reclaimed": true,
+ "ico": [
+  422,
+  {
+   "detail": "Use a PNG, JPEG, WebP, or GIF image."
+  }
+ ],
+ "list": [
+  200,
+  {
+   "ann": "/media/avatar-8c6806d8d6093084.png",
+   "bob": "/media/avatar-8c6806d8d6093084.png"
+  }
+ ],
+ "manager removes": [
+  200,
+  {
+   "active_claims": 0,
+   "api_tokens": 0,
+   "avatar_url": null,
+   "created_at": "<created_at>",
+   "id": "<id>",
+   "is_active": true,
+   "labels": [],
+   "last_login_at": "<last_login_at>",
+   "last_seen_at": "<last_seen_at>",
+   "role": "member",
+   "two_factor_enabled": false,
+   "two_factor_required": false,
+   "username": "bob"
+  }
+ ],
+ "manager removes staff": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "member removes": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "missing": [
+  404,
+  {
+   "detail": "Member not found."
+  }
+ ],
+ "not an image": [
+  422,
+  {
+   "detail": "Use a PNG, JPEG, WebP, or GIF image."
+  }
+ ],
+ "png": [
+  200,
+  {
+   "avatar_url": "/media/avatar-8c6806d8d6093084.png"
+  }
+ ],
+ "png kept for bob": true,
+ "png reclaimed": true,
+ "same file": [
+  200,
+  {
+   "avatar_url": "/media/avatar-8c6806d8d6093084.png"
+  }
+ ],
+ "served": [
+  200,
+  "image/gif",
+  true
+ ],
+ "svg": [
+  422,
+  {
+   "detail": "Use a PNG, JPEG, WebP, or GIF image."
+  }
+ ],
+ "too large": [
+  413,
+  {
+   "detail": "An avatar must be at most 2 MB."
+  }
+ ]
+}

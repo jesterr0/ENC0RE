@@ -6,6 +6,7 @@
 mod activity;
 mod auth;
 mod blocks;
+mod branding;
 mod catalog;
 mod claiming;
 mod config;
