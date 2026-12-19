@@ -1,0 +1,1791 @@
+{
+ "activity": [
+  [
+   "forum.category_created",
+   "forum_category",
+   "General",
+   {}
+  ],
+  [
+   "forum.category_created",
+   "forum_category",
+   "Staff",
+   {}
+  ],
+  [
+   "forum.category_created",
+   "forum_category",
+   "News",
+   {}
+  ],
+  [
+   "forum.category_created",
+   "forum_category",
+   "Quiet",
+   {}
+  ],
+  [
+   "forum.post_removed",
+   "forum_topic",
+   "Hello again",
+   {
+    "post": "<post>"
+   }
+  ],
+  [
+   "forum.post_removed",
+   "forum_topic",
+   "Hello again",
+   {
+    "post": "<post>"
+   }
+  ],
+  [
+   "forum.post_edited",
+   "forum_topic",
+   "Hello again",
+   {
+    "changes": {
+     "body": null
+    },
+    "post": "<post>"
+   }
+  ],
+  [
+   "forum.topic_moderated",
+   "forum_topic",
+   "Hello again",
+   {
+    "changes": {
+     "category": [
+      "General",
+      "Quiet"
+     ],
+     "locked": [
+      false,
+      true
+     ],
+     "pinned": [
+      false,
+      true
+     ]
+    }
+   }
+  ],
+  [
+   "forum.topic_deleted",
+   "forum_topic",
+   "Hello again",
+   {}
+  ]
+ ],
+ "ann deletes with replies": [
+  403,
+  {
+   "detail": {
+    "code": "not_allowed",
+    "message": "Only moderators delete a topic that has replies."
+   }
+  }
+ ],
+ "ann edits bob's post": [
+  403,
+  {
+   "detail": {
+    "code": "not_allowed",
+    "message": "You can only edit your own posts."
+   }
+  }
+ ],
+ "ann edits own": [
+  200,
+  {
+   "id": "<id>",
+   "page": 1,
+   "topic_id": "<topic_id>"
+  }
+ ],
+ "ann publishes": [
+  200,
+  {
+   "author": "ann",
+   "category": {
+    "id": "<id>",
+    "name": "General",
+    "slug": "general"
+   },
+   "created_at": "<created_at>",
+   "id": "<id>",
+   "last_author": "ann",
+   "last_post_at": "<last_post_at>",
+   "last_post_id": "<last_post_id>",
+   "link": null,
+   "locked": false,
+   "pinned": false,
+   "published_at": "<published_at>",
+   "reply_count": 0,
+   "state": "published",
+   "title": "My draft",
+   "unread": false
+  }
+ ],
+ "ann publishes again": [
+  409,
+  {
+   "detail": {
+    "code": "already_published",
+    "message": "This topic is already published."
+   }
+  }
+ ],
+ "ann removes bob's": [
+  403,
+  {
+   "detail": {
+    "code": "not_allowed",
+    "message": "You can only remove your own posts."
+   }
+  }
+ ],
+ "ann removes first": [
+  409,
+  {
+   "detail": {
+    "code": "first_post",
+    "message": "Delete the topic to remove its first post."
+   }
+  }
+ ],
+ "ann renames": [
+  200,
+  {
+   "author": "ann",
+   "category": {
+    "id": "<id>",
+    "name": "General",
+    "slug": "general"
+   },
+   "created_at": "<created_at>",
+   "id": "<id>",
+   "last_author": "bob",
+   "last_post_at": "<last_post_at>",
+   "last_post_id": "<last_post_id>",
+   "link": null,
+   "locked": false,
+   "pinned": false,
+   "published_at": "<published_at>",
+   "reply_count": 3,
+   "state": "published",
+   "title": "Hello again",
+   "unread": true
+  }
+ ],
+ "ann restores": [
+  403,
+  {
+   "detail": {
+    "code": "not_allowed",
+    "message": "Only moderators restore posts."
+   }
+  }
+ ],
+ "ann topic": [
+  200,
+  {
+   "category": {
+    "announce": false,
+    "can_start": true,
+    "description": "",
+    "id": "<id>",
+    "is_news": false,
+    "name": "General",
+    "replies_enabled": true,
+    "slug": "general",
+    "topic_policy": "members",
+    "visibility": "members"
+   },
+   "first_unread_post_id": "<first_unread_post_id>",
+   "page": 1,
+   "pages": 1,
+   "posts": [
+    {
+     "author": "ann",
+     "body": "First **post** with apples",
+     "body_html": "<p>First <strong>post</strong> with apples</p>\n",
+     "can_edit": true,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": true,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 0 apples",
+     "body_html": "<p>reply 0 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 1 apples",
+     "body_html": "<p>reply 1 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 2 apples",
+     "body_html": "<p>reply 2 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    }
+   ],
+   "rights": {
+    "delete": false,
+    "edit": true,
+    "moderate": false,
+    "publish": false,
+    "reply": true
+   },
+   "topic": {
+    "author": "ann",
+    "category": {
+     "id": "<id>",
+     "name": "General",
+     "slug": "general"
+    },
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "last_author": "bob",
+    "last_post_at": "<last_post_at>",
+    "last_post_id": "<last_post_id>",
+    "link": {
+     "media_type": "tv",
+     "season": 2,
+     "title": "Show",
+     "tmdb_id": 20,
+     "year": null
+    },
+    "locked": false,
+    "pinned": false,
+    "published_at": "<published_at>",
+    "reply_count": 3,
+    "state": "published",
+    "title": "Hello world",
+    "unread": true
+   },
+   "total": 4
+  }
+ ],
+ "ann topic bad query": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "topic_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "post"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "unread"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "ann topic other post": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such post."
+   }
+  }
+ ],
+ "ann topic page 0": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "ann topic page 9": [
+  200,
+  {
+   "category": {
+    "announce": false,
+    "can_start": true,
+    "description": "",
+    "id": "<id>",
+    "is_news": false,
+    "name": "General",
+    "replies_enabled": true,
+    "slug": "general",
+    "topic_policy": "members",
+    "visibility": "members"
+   },
+   "first_unread_post_id": "<first_unread_post_id>",
+   "page": 1,
+   "pages": 1,
+   "posts": [
+    {
+     "author": "ann",
+     "body": "First **post** with apples",
+     "body_html": "<p>First <strong>post</strong> with apples</p>\n",
+     "can_edit": true,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": true,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 0 apples",
+     "body_html": "<p>reply 0 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 1 apples",
+     "body_html": "<p>reply 1 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 2 apples",
+     "body_html": "<p>reply 2 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    }
+   ],
+   "rights": {
+    "delete": false,
+    "edit": true,
+    "moderate": false,
+    "publish": false,
+    "reply": true
+   },
+   "topic": {
+    "author": "ann",
+    "category": {
+     "id": "<id>",
+     "name": "General",
+     "slug": "general"
+    },
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "last_author": "bob",
+    "last_post_at": "<last_post_at>",
+    "last_post_id": "<last_post_id>",
+    "link": {
+     "media_type": "tv",
+     "season": 2,
+     "title": "Show",
+     "tmdb_id": 20,
+     "year": null
+    },
+    "locked": false,
+    "pinned": false,
+    "published_at": "<published_at>",
+    "reply_count": 3,
+    "state": "published",
+    "title": "Hello world",
+    "unread": true
+   },
+   "total": 4
+  }
+ ],
+ "ann topic post": [
+  200,
+  {
+   "category": {
+    "announce": false,
+    "can_start": true,
+    "description": "",
+    "id": "<id>",
+    "is_news": false,
+    "name": "General",
+    "replies_enabled": true,
+    "slug": "general",
+    "topic_policy": "members",
+    "visibility": "members"
+   },
+   "first_unread_post_id": "<first_unread_post_id>",
+   "page": 1,
+   "pages": 1,
+   "posts": [
+    {
+     "author": "ann",
+     "body": "First **post** with apples",
+     "body_html": "<p>First <strong>post</strong> with apples</p>\n",
+     "can_edit": true,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": true,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 0 apples",
+     "body_html": "<p>reply 0 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 1 apples",
+     "body_html": "<p>reply 1 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 2 apples",
+     "body_html": "<p>reply 2 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    }
+   ],
+   "rights": {
+    "delete": false,
+    "edit": true,
+    "moderate": false,
+    "publish": false,
+    "reply": true
+   },
+   "topic": {
+    "author": "ann",
+    "category": {
+     "id": "<id>",
+     "name": "General",
+     "slug": "general"
+    },
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "last_author": "bob",
+    "last_post_at": "<last_post_at>",
+    "last_post_id": "<last_post_id>",
+    "link": {
+     "media_type": "tv",
+     "season": 2,
+     "title": "Show",
+     "tmdb_id": 20,
+     "year": null
+    },
+    "locked": false,
+    "pinned": false,
+    "published_at": "<published_at>",
+    "reply_count": 3,
+    "state": "published",
+    "title": "Hello world",
+    "unread": true
+   },
+   "total": 4
+  }
+ ],
+ "ann topic unread": [
+  200,
+  {
+   "category": {
+    "announce": false,
+    "can_start": true,
+    "description": "",
+    "id": "<id>",
+    "is_news": false,
+    "name": "General",
+    "replies_enabled": true,
+    "slug": "general",
+    "topic_policy": "members",
+    "visibility": "members"
+   },
+   "first_unread_post_id": "<first_unread_post_id>",
+   "page": 1,
+   "pages": 1,
+   "posts": [
+    {
+     "author": "ann",
+     "body": "First **post** with apples",
+     "body_html": "<p>First <strong>post</strong> with apples</p>\n",
+     "can_edit": true,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": true,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 0 apples",
+     "body_html": "<p>reply 0 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 1 apples",
+     "body_html": "<p>reply 1 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 2 apples",
+     "body_html": "<p>reply 2 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    }
+   ],
+   "rights": {
+    "delete": false,
+    "edit": true,
+    "moderate": false,
+    "publish": false,
+    "reply": true
+   },
+   "topic": {
+    "author": "ann",
+    "category": {
+     "id": "<id>",
+     "name": "General",
+     "slug": "general"
+    },
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "last_author": "bob",
+    "last_post_at": "<last_post_at>",
+    "last_post_id": "<last_post_id>",
+    "link": {
+     "media_type": "tv",
+     "season": 2,
+     "title": "Show",
+     "tmdb_id": 20,
+     "year": null
+    },
+    "locked": false,
+    "pinned": false,
+    "published_at": "<published_at>",
+    "reply_count": 3,
+    "state": "published",
+    "title": "Hello world",
+    "unread": true
+   },
+   "total": 4
+  }
+ ],
+ "bob categories": [
+  200,
+  {
+   "categories": [
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": {
+      "at": "<at>",
+      "author": "ann",
+      "topic_id": "<topic_id>",
+      "topic_title": "My draft"
+     },
+     "name": "General",
+     "position": 1,
+     "post_count": 1,
+     "replies_enabled": true,
+     "slug": "general",
+     "topic_count": 1,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": true,
+     "can_start": false,
+     "description": "",
+     "id": "<id>",
+     "is_news": true,
+     "last": {
+      "at": "<at>",
+      "author": "mod",
+      "topic_id": "<topic_id>",
+      "topic_title": "Big news"
+     },
+     "name": "News",
+     "position": 3,
+     "post_count": 1,
+     "replies_enabled": true,
+     "slug": "news",
+     "topic_count": 1,
+     "topic_policy": "moderators",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": {
+      "at": "<at>",
+      "author": "bob",
+      "topic_id": "<topic_id>",
+      "topic_title": "Hello again"
+     },
+     "name": "Quiet",
+     "position": 4,
+     "post_count": 4,
+     "replies_enabled": false,
+     "slug": "quiet",
+     "topic_count": 1,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    }
+   ],
+   "limits": {
+    "body": 20000,
+    "categories": 50,
+    "category_description": 300,
+    "category_name": 60,
+    "posts_per_page": 25,
+    "title": 150,
+    "topics_per_page": 30
+   },
+   "moderator": false,
+   "unread": 0
+  }
+ ],
+ "bob deletes": [
+  403,
+  {
+   "detail": {
+    "code": "not_allowed",
+    "message": "Only moderators delete a topic that has replies."
+   }
+  }
+ ],
+ "bob dismisses": [
+  204,
+  null
+ ],
+ "bob edits ann's topic": [
+  403,
+  {
+   "detail": {
+    "code": "not_allowed",
+    "message": "You can only edit your own topics."
+   }
+  }
+ ],
+ "bob edits in locked": [
+  409,
+  {
+   "detail": {
+    "code": "topic_locked",
+    "message": "This topic is locked."
+   }
+  }
+ ],
+ "bob news": [
+  200,
+  {
+   "items": [
+    {
+     "author": "mod",
+     "category": {
+      "id": "<id>",
+      "name": "News",
+      "slug": "news"
+     },
+     "excerpt_html": "<p>First paragraph with <strong>bold</strong>.</p>\n",
+     "published_at": "<published_at>",
+     "title": "Big news",
+     "topic_id": "<topic_id>"
+    }
+   ]
+  }
+ ],
+ "bob news after": [
+  200,
+  {
+   "items": []
+  }
+ ],
+ "bob pins": [
+  403,
+  {
+   "detail": {
+    "code": "not_allowed",
+    "message": "Only moderators pin, lock or move topics."
+   }
+  }
+ ],
+ "bob preview": [
+  200,
+  {
+   "html": "<p><em>hi</em> &lt;b&gt;x&lt;/b&gt;</p>\n"
+  }
+ ],
+ "bob read-all": [
+  200,
+  {
+   "unread": 0
+  }
+ ],
+ "bob read-all category": [
+  200,
+  {
+   "unread": 1
+  }
+ ],
+ "bob read-all staff": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such category."
+   }
+  }
+ ],
+ "bob replies to locked": [
+  409,
+  {
+   "detail": {
+    "code": "topic_locked",
+    "message": "This topic is locked."
+   }
+  }
+ ],
+ "bob reply bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "topic_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "body"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "bob reply blank": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Post is required."
+   }
+  }
+ ],
+ "bob reply to draft": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such topic."
+   }
+  }
+ ],
+ "bob search": [
+  200,
+  {
+   "page": 1,
+   "pages": 1,
+   "results": [
+    {
+     "author": "bob",
+     "category_name": "Quiet",
+     "category_slug": "quiet",
+     "created_at": "<created_at>",
+     "post_id": "<post_id>",
+     "snippet_html": "reply 2 <mark>apples</mark>",
+     "topic_id": "<topic_id>",
+     "topic_title": "Hello again"
+    }
+   ],
+   "total": 1
+  }
+ ],
+ "bob search bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "q"
+     ],
+     "msg": "String should have at most 200 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "bob search none": [
+  200,
+  {
+   "page": 1,
+   "pages": 1,
+   "results": [],
+   "total": 0
+  }
+ ],
+ "bob search title": [
+  200,
+  {
+   "page": 1,
+   "pages": 1,
+   "results": [
+    {
+     "author": "ann",
+     "category_name": "Quiet",
+     "category_slug": "quiet",
+     "created_at": "<created_at>",
+     "post_id": "<post_id>",
+     "snippet_html": "Edited first",
+     "topic_id": "<topic_id>",
+     "topic_title": "Hello again"
+    }
+   ],
+   "total": 1
+  }
+ ],
+ "bob sees draft": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such topic."
+   }
+  }
+ ],
+ "bob sees removed": [
+  200,
+  {
+   "category": {
+    "announce": false,
+    "can_start": true,
+    "description": "",
+    "id": "<id>",
+    "is_news": false,
+    "name": "Quiet",
+    "replies_enabled": false,
+    "slug": "quiet",
+    "topic_policy": "members",
+    "visibility": "members"
+   },
+   "first_unread_post_id": null,
+   "page": 1,
+   "pages": 1,
+   "posts": [
+    {
+     "author": "ann",
+     "body": "Edited first",
+     "body_html": "<p>Edited first</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": "<edited_at>",
+     "edited_by": "ann",
+     "first": true,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "",
+     "body_html": "",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": true,
+     "removed_at": "<removed_at>",
+     "removed_by": "mod"
+    },
+    {
+     "author": "bob",
+     "body": "moderated",
+     "body_html": "<p>moderated</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": "<edited_at>",
+     "edited_by": "mod",
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 2 apples",
+     "body_html": "<p>reply 2 apples</p>\n",
+     "can_edit": false,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    }
+   ],
+   "rights": {
+    "delete": false,
+    "edit": false,
+    "moderate": false,
+    "publish": false,
+    "reply": false
+   },
+   "topic": {
+    "author": "ann",
+    "category": {
+     "id": "<id>",
+     "name": "Quiet",
+     "slug": "quiet"
+    },
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "last_author": "bob",
+    "last_post_at": "<last_post_at>",
+    "last_post_id": "<last_post_id>",
+    "link": null,
+    "locked": true,
+    "pinned": true,
+    "published_at": "<published_at>",
+    "reply_count": 3,
+    "state": "published",
+    "title": "Hello again",
+    "unread": false
+   },
+   "total": 4
+  }
+ ],
+ "bob staff topic": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such topic."
+   }
+  }
+ ],
+ "bob title bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "path",
+      "tmdb_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "bob title topics": [
+  200,
+  {
+   "topics": []
+  }
+ ],
+ "bob topics": [
+  200,
+  {
+   "category": {
+    "announce": false,
+    "can_start": true,
+    "description": "",
+    "id": "<id>",
+    "is_news": false,
+    "name": "General",
+    "replies_enabled": true,
+    "slug": "general",
+    "topic_policy": "members",
+    "visibility": "members"
+   },
+   "moderator": false,
+   "page": 1,
+   "pages": 1,
+   "topics": [
+    {
+     "author": "ann",
+     "category": {
+      "id": "<id>",
+      "name": "General",
+      "slug": "general"
+     },
+     "created_at": "<created_at>",
+     "id": "<id>",
+     "last_author": "ann",
+     "last_post_at": "<last_post_at>",
+     "last_post_id": "<last_post_id>",
+     "link": {
+      "media_type": "tv",
+      "season": 2,
+      "title": "Show",
+      "tmdb_id": 20,
+      "year": null
+     },
+     "locked": false,
+     "pinned": false,
+     "published_at": "<published_at>",
+     "reply_count": 0,
+     "state": "published",
+     "title": "Hello world",
+     "unread": true
+    }
+   ],
+   "total": 1
+  }
+ ],
+ "categories unread": [
+  200,
+  {
+   "categories": [
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": {
+      "at": "<at>",
+      "author": "bob",
+      "topic_id": "<topic_id>",
+      "topic_title": "Hello world"
+     },
+     "name": "General",
+     "position": 1,
+     "post_count": 4,
+     "replies_enabled": true,
+     "slug": "general",
+     "topic_count": 1,
+     "topic_policy": "members",
+     "unread": 1,
+     "visibility": "members"
+    },
+    {
+     "announce": true,
+     "can_start": false,
+     "description": "",
+     "id": "<id>",
+     "is_news": true,
+     "last": null,
+     "name": "News",
+     "position": 3,
+     "post_count": 0,
+     "replies_enabled": true,
+     "slug": "news",
+     "topic_count": 0,
+     "topic_policy": "moderators",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "Quiet",
+     "position": 4,
+     "post_count": 0,
+     "replies_enabled": false,
+     "slug": "quiet",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    }
+   ],
+   "limits": {
+    "body": 20000,
+    "categories": 50,
+    "category_description": 300,
+    "category_name": 60,
+    "posts_per_page": 25,
+    "title": 150,
+    "topics_per_page": 30
+   },
+   "moderator": false,
+   "unread": 1
+  }
+ ],
+ "draft": [
+  201,
+  {
+   "category_slug": "general",
+   "id": "<id>",
+   "post_id": "<post_id>",
+   "state": "draft"
+  }
+ ],
+ "events": [
+  [
+   "forum.topic_published",
+   "/forum/news/<id>",
+   {
+    "announce": true,
+    "name": "News",
+    "news": true,
+    "slug": "news",
+    "visibility": "members"
+   }
+  ],
+  [
+   "forum.topic_published",
+   "/forum/general/<id>",
+   {
+    "announce": false,
+    "name": "General",
+    "news": false,
+    "slug": "general",
+    "visibility": "members"
+   }
+  ],
+  [
+   "forum.topic_published",
+   "/forum/general/<id>",
+   {
+    "announce": false,
+    "name": "General",
+    "news": false,
+    "slug": "general",
+    "visibility": "members"
+   }
+  ],
+  [
+   "forum.topic_published",
+   "/forum/staff/<id>",
+   {
+    "announce": false,
+    "name": "Staff",
+    "news": false,
+    "slug": "staff",
+    "visibility": "moderators"
+   }
+  ]
+ ],
+ "mod deletes": [
+  204,
+  null
+ ],
+ "mod edits": [
+  200,
+  {
+   "id": "<id>",
+   "page": 1,
+   "topic_id": "<topic_id>"
+  }
+ ],
+ "mod locks and moves": [
+  200,
+  {
+   "author": "ann",
+   "category": {
+    "id": "<id>",
+    "name": "Quiet",
+    "slug": "quiet"
+   },
+   "created_at": "<created_at>",
+   "id": "<id>",
+   "last_author": "bob",
+   "last_post_at": "<last_post_at>",
+   "last_post_id": "<last_post_id>",
+   "link": null,
+   "locked": true,
+   "pinned": true,
+   "published_at": "<published_at>",
+   "reply_count": 3,
+   "state": "published",
+   "title": "Hello again",
+   "unread": true
+  }
+ ],
+ "mod moves nowhere": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such category."
+   }
+  }
+ ],
+ "mod news": [
+  201,
+  {
+   "category_slug": "news",
+   "id": "<id>",
+   "post_id": "<post_id>",
+   "state": "published"
+  }
+ ],
+ "mod removes": [
+  200,
+  {
+   "id": "<id>",
+   "page": 1,
+   "topic_id": "<topic_id>"
+  }
+ ],
+ "mod removes again": [
+  200,
+  {
+   "id": "<id>",
+   "page": 1,
+   "topic_id": "<topic_id>"
+  }
+ ],
+ "mod search": [
+  200,
+  {
+   "page": 1,
+   "pages": 1,
+   "results": [
+    {
+     "author": "mod",
+     "category_name": "Staff",
+     "category_slug": "staff",
+     "created_at": "<created_at>",
+     "post_id": "<post_id>",
+     "snippet_html": "<mark>apples</mark>",
+     "topic_id": "<topic_id>",
+     "topic_title": "Staff only"
+    },
+    {
+     "author": "bob",
+     "category_name": "Quiet",
+     "category_slug": "quiet",
+     "created_at": "<created_at>",
+     "post_id": "<post_id>",
+     "snippet_html": "reply 2 <mark>apples</mark>",
+     "topic_id": "<topic_id>",
+     "topic_title": "Hello again"
+    }
+   ],
+   "total": 2
+  }
+ ],
+ "mod staff topic": [
+  201,
+  {
+   "category_slug": "staff",
+   "id": "<id>",
+   "post_id": "<post_id>",
+   "state": "published"
+  }
+ ],
+ "mod topic": [
+  200,
+  {
+   "category": {
+    "announce": false,
+    "can_start": true,
+    "description": "",
+    "id": "<id>",
+    "is_news": false,
+    "name": "Quiet",
+    "replies_enabled": false,
+    "slug": "quiet",
+    "topic_policy": "members",
+    "visibility": "members"
+   },
+   "first_unread_post_id": "<first_unread_post_id>",
+   "page": 1,
+   "pages": 1,
+   "posts": [
+    {
+     "author": "ann",
+     "body": "Edited first",
+     "body_html": "<p>Edited first</p>\n",
+     "can_edit": true,
+     "can_remove": false,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": "<edited_at>",
+     "edited_by": "ann",
+     "first": true,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 0 apples",
+     "body_html": "<p>reply 0 apples</p>\n",
+     "can_edit": true,
+     "can_remove": false,
+     "can_restore": true,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": true,
+     "removed_at": "<removed_at>",
+     "removed_by": "mod"
+    },
+    {
+     "author": "bob",
+     "body": "moderated",
+     "body_html": "<p>moderated</p>\n",
+     "can_edit": true,
+     "can_remove": true,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": "<edited_at>",
+     "edited_by": "mod",
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    },
+    {
+     "author": "bob",
+     "body": "reply 2 apples",
+     "body_html": "<p>reply 2 apples</p>\n",
+     "can_edit": true,
+     "can_remove": true,
+     "can_restore": false,
+     "created_at": "<created_at>",
+     "edited_at": null,
+     "edited_by": null,
+     "first": false,
+     "id": "<id>",
+     "removed": false,
+     "removed_at": null,
+     "removed_by": null
+    }
+   ],
+   "rights": {
+    "delete": true,
+    "edit": true,
+    "moderate": true,
+    "publish": false,
+    "reply": true
+   },
+   "topic": {
+    "author": "ann",
+    "category": {
+     "id": "<id>",
+     "name": "Quiet",
+     "slug": "quiet"
+    },
+    "created_at": "<created_at>",
+    "id": "<id>",
+    "last_author": "bob",
+    "last_post_at": "<last_post_at>",
+    "last_post_id": "<last_post_id>",
+    "link": null,
+    "locked": true,
+    "pinned": true,
+    "published_at": "<published_at>",
+    "reply_count": 3,
+    "state": "published",
+    "title": "Hello again",
+    "unread": true
+   },
+   "total": 4
+  }
+ ],
+ "read": [
+  200,
+  {
+   "unread": 1
+  }
+ ],
+ "read missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "post_id"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "read other": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such post."
+   }
+  }
+ ],
+ "topic": [
+  201,
+  {
+   "category_slug": "general",
+   "id": "<id>",
+   "post_id": "<post_id>",
+   "state": "published"
+  }
+ ],
+ "topic blank body": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Post is required."
+   }
+  }
+ ],
+ "topic blank title": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Title is required."
+   }
+  }
+ ],
+ "topic link not object": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "link"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "topic long body": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Post is at most 20,000 characters."
+   }
+  }
+ ],
+ "topic missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "title"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "body"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "topic news": [
+  403,
+  {
+   "detail": {
+    "code": "not_allowed",
+    "message": "Only moderators start topics in this category."
+   }
+  }
+ ],
+ "topic season on movie": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "A season is only for a series, and between 0 and 9999."
+   }
+  }
+ ],
+ "topic staff room": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such category."
+   }
+  }
+ ],
+ "topic types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "title"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "body"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "draft"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "link",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "link",
+      "tmdb_id"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "topic unknown title": [
+  422,
+  {
+   "detail": {
+    "code": "unknown_title",
+    "message": "That title isn't in the catalog."
+   }
+  }
+ ]
+}

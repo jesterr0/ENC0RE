@@ -5,6 +5,7 @@ mod auth;
 mod blocks;
 mod branding;
 mod checklists;
+mod forum;
 mod contribution;
 mod group;
 mod catalog;
@@ -68,6 +69,7 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(checklists::router())
         .merge(contribution::router())
         .merge(tools::router())
+        .merge(forum::router())
         .merge(members::router())
         .merge(group::router())
         .merge(branding::router())
