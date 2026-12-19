@@ -285,3 +285,26 @@ def set_setting(db: psycopg.Connection, key: str, value) -> None:
         " ON CONFLICT (key) DO UPDATE SET value = excluded.value",
         (key, json.dumps(value)),
     )
+
+
+_PY_TASK = """
+import sys
+from enc0re.worker.main import core_tasks
+job = {key: job for key, _, job in core_tasks()}[sys.argv[1]]
+result = job()
+if isinstance(result, str):
+    sys.exit(result)
+"""
+
+
+def run_task(key: str) -> None:
+    """Run one core worker task once, as the worker's pass would.
+
+    The Python core runs the task's function; the Rust core `worker --task`."""
+    env = server_env(0)
+    if SERVER == "python":
+        args = ["uv", "run", "--project", str(ROOT / "backend"), "python", "-c", _PY_TASK, key]
+    else:
+        args = [*command("worker", "--no-migrate", "--task", key)]
+    done = subprocess.run(args, env=env, cwd=ROOT / "parity", capture_output=True, text=True)
+    assert done.returncode == 0, f"task {key} failed:\n{done.stdout}\n{done.stderr}"

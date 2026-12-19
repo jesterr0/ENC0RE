@@ -1,0 +1,100 @@
+{
+ "outcome claims": [
+  [
+   "season",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ],
+  [
+   "movie",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ]
+ ],
+ "outcome events": [],
+ "outcome outbox": [],
+ "outcome points": [],
+ "outcome releases": [
+  [
+   "the.original.1999.2160p-grp",
+   "The.Original.1999.2160p-GRP",
+   "movie",
+   603,
+   null,
+   "res=2160p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "uncut.gems.2019.1080p.bluray-grp",
+   "Uncut.Gems.2019.1080p.BluRay-GRP",
+   "movie",
+   604,
+   null,
+   "res=1080p",
+   "Uncut Gems",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ]
+ ],
+ "outcome sightings": [
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "1080p"
+     ],
+     "source": [
+      "bluray"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "no_active_claim",
+   "release": "uncut.gems.2019.1080p.bluray-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "no_active_claim",
+   "release": "the.original.1999.2160p-grp",
+   "status": "matched"
+  }
+ ]
+}

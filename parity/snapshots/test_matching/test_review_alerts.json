@@ -1,0 +1,720 @@
+{
+ "again claims": [
+  [
+   "season",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ],
+  [
+   "movie",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ]
+ ],
+ "again events": [],
+ "again outbox": [
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "tv",
+    "member": "ann",
+    "season_number": 1,
+    "title": "Snap season",
+    "tmdb_id": 1399,
+    "variant_key": "res=2160p",
+    "year": 2011
+   },
+   "occurred_at": "<occurred_at iso>",
+   "review": {
+    "detail": null,
+    "reason": "tolerance_window"
+   },
+   "sighting": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.WEB-DL-grp",
+    "source": "trusted",
+    "source_label": "Trusted Source"
+   },
+   "type": "ops.claim_review",
+   "version": 1
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "review": {
+    "detail": "Missing: Resolution.",
+    "reason": "missing_evidence"
+   },
+   "sighting": {
+    "id": "<id>",
+    "name": "Show.S01.WEB-DL-GRP",
+    "source": "trusted",
+    "source_label": "Trusted Source"
+   },
+   "type": "ops.claim_review",
+   "version": 1
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "review": {
+    "detail": null,
+    "reason": "no_group"
+   },
+   "sighting": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.WEB-DL",
+    "source": "trusted",
+    "source_label": "Trusted Source"
+   },
+   "type": "ops.claim_review",
+   "version": 1
+  }
+ ],
+ "again points": [],
+ "again releases": [
+  [
+   "show.s01.2160p.web-dl-grp",
+   "Show.S01.2160p.WEB-DL-grp",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "grp",
+   "2026-11-20 15:00:00+00"
+  ]
+ ],
+ "again sightings": [
+  {
+   "alerted": "tolerance_window",
+   "claim": "season",
+   "detail": null,
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "grp",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "tolerance_window",
+   "release": "show.s01.2160p.web-dl-grp",
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "trusted-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "no_group",
+   "claim": null,
+   "detail": null,
+   "item": "trusted-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_group",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "review-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "untrusted_source",
+   "release": null,
+   "status": "unresolved"
+  }
+ ],
+ "few claims": [
+  [
+   "season",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ],
+  [
+   "movie",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ]
+ ],
+ "few events": [],
+ "few outbox": [
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "tv",
+    "member": "ann",
+    "season_number": 1,
+    "title": "Snap season",
+    "tmdb_id": 1399,
+    "variant_key": "res=2160p",
+    "year": 2011
+   },
+   "occurred_at": "<occurred_at iso>",
+   "review": {
+    "detail": null,
+    "reason": "tolerance_window"
+   },
+   "sighting": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.WEB-DL-grp",
+    "source": "trusted",
+    "source_label": "Trusted Source"
+   },
+   "type": "ops.claim_review",
+   "version": 1
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "review": {
+    "detail": "Missing: Resolution.",
+    "reason": "missing_evidence"
+   },
+   "sighting": {
+    "id": "<id>",
+    "name": "Show.S01.WEB-DL-GRP",
+    "source": "trusted",
+    "source_label": "Trusted Source"
+   },
+   "type": "ops.claim_review",
+   "version": 1
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "review": {
+    "detail": null,
+    "reason": "no_group"
+   },
+   "sighting": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.WEB-DL",
+    "source": "trusted",
+    "source_label": "Trusted Source"
+   },
+   "type": "ops.claim_review",
+   "version": 1
+  }
+ ],
+ "few points": [],
+ "few releases": [
+  [
+   "show.s01.2160p.web-dl-grp",
+   "Show.S01.2160p.WEB-DL-grp",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "grp",
+   "2026-11-20 15:00:00+00"
+  ]
+ ],
+ "few sightings": [
+  {
+   "alerted": "tolerance_window",
+   "claim": "season",
+   "detail": null,
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "grp",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "tolerance_window",
+   "release": "show.s01.2160p.web-dl-grp",
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "trusted-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "no_group",
+   "claim": null,
+   "detail": null,
+   "item": "trusted-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_group",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "review-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "untrusted_source",
+   "release": null,
+   "status": "unresolved"
+  }
+ ],
+ "summary claims": [
+  [
+   "season",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ],
+  [
+   "movie",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ]
+ ],
+ "summary events": [],
+ "summary outbox": [
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "tv",
+    "member": "ann",
+    "season_number": 1,
+    "title": "Snap season",
+    "tmdb_id": 1399,
+    "variant_key": "res=2160p",
+    "year": 2011
+   },
+   "occurred_at": "<occurred_at iso>",
+   "review": {
+    "detail": null,
+    "reason": "tolerance_window"
+   },
+   "sighting": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.WEB-DL-grp",
+    "source": "trusted",
+    "source_label": "Trusted Source"
+   },
+   "type": "ops.claim_review",
+   "version": 1
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "review": {
+    "detail": "Missing: Resolution.",
+    "reason": "missing_evidence"
+   },
+   "sighting": {
+    "id": "<id>",
+    "name": "Show.S01.WEB-DL-GRP",
+    "source": "trusted",
+    "source_label": "Trusted Source"
+   },
+   "type": "ops.claim_review",
+   "version": 1
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "review": {
+    "detail": null,
+    "reason": "no_group"
+   },
+   "sighting": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.WEB-DL",
+    "source": "trusted",
+    "source_label": "Trusted Source"
+   },
+   "type": "ops.claim_review",
+   "version": 1
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "summary": {
+    "examples": [
+     {
+      "id": "<id>",
+      "name": "Show.S01.WEB-DL.N3-GRP",
+      "reason": "missing_evidence"
+     },
+     {
+      "id": "<id>",
+      "name": "Show.S01.WEB-DL.N5-GRP",
+      "reason": "missing_evidence"
+     },
+     {
+      "id": "<id>",
+      "name": "Show.S01.WEB-DL.N6-GRP",
+      "reason": "missing_evidence"
+     },
+     {
+      "id": "<id>",
+      "name": "Show.S01.WEB-DL.N7-GRP",
+      "reason": "missing_evidence"
+     },
+     {
+      "id": "<id>",
+      "name": "Show.S01.WEB-DL.N8-GRP",
+      "reason": "missing_evidence"
+     }
+    ],
+    "in_review": 8,
+    "new": 6,
+    "reasons": {
+     "missing_evidence": 6
+    },
+    "sources": {
+     "trusted": 6
+    }
+   },
+   "type": "ops.review_summary",
+   "version": 1
+  }
+ ],
+ "summary points": [],
+ "summary releases": [
+  [
+   "show.s01.2160p.web-dl-grp",
+   "Show.S01.2160p.WEB-DL-grp",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "grp",
+   "2026-11-20 15:00:00+00"
+  ]
+ ],
+ "summary sightings": [
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "trusted-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "trusted-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "review-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "untrusted_source",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "trusted-3",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "trusted-4",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "trusted-5",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "trusted-6",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  }
+ ]
+}

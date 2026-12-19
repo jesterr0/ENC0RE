@@ -1,0 +1,201 @@
+{
+ "outcome claims": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.WEB-DL.DV-GRP from Trusted Source.",
+   "automatic",
+   "show.s01.2160p.web-dl.dv-grp",
+   "trusted-0",
+   true,
+   null
+  ],
+  [
+   "movie",
+   "completed",
+   "Matched Movie.1999.1080p.BluRay-GRP from Trusted Source.",
+   "automatic",
+   "movie.1999.1080p.bluray-grp",
+   "trusted-1",
+   true,
+   null
+  ]
+ ],
+ "outcome events": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.WEB-DL.DV-GRP from Trusted Source."
+  ],
+  [
+   "movie",
+   "completed",
+   "Matched Movie.1999.1080p.BluRay-GRP from Trusted Source."
+  ]
+ ],
+ "outcome outbox": [
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "tv",
+    "member": "ann",
+    "season_number": 1,
+    "title": "Snap season",
+    "tmdb_id": 1399,
+    "variant_key": "res=2160p",
+    "year": 2011
+   },
+   "completion": {
+    "actor": null,
+    "episode_count": 10,
+    "mode": "automatic",
+    "reason": "Matched Show.S01.2160p.WEB-DL.DV-GRP from Trusted Source."
+   },
+   "occurred_at": "<occurred_at iso>",
+   "release": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.WEB-DL.DV-GRP"
+   },
+   "sighting": {
+    "id": "<id>",
+    "published_at": "<published_at iso>",
+    "source": "trusted",
+    "source_item_id": "<source_item_id>",
+    "url": null
+   },
+   "type": "claim.completed",
+   "version": 1
+  },
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "movie",
+    "member": "ann",
+    "season_number": null,
+    "title": "Snap movie",
+    "tmdb_id": 603,
+    "variant_key": "res=1080p",
+    "year": 1999
+   },
+   "completion": {
+    "actor": null,
+    "episode_count": null,
+    "mode": "automatic",
+    "reason": "Matched Movie.1999.1080p.BluRay-GRP from Trusted Source."
+   },
+   "occurred_at": "<occurred_at iso>",
+   "release": {
+    "id": "<id>",
+    "name": "Movie.1999.1080p.BluRay-GRP"
+   },
+   "sighting": {
+    "id": "<id>",
+    "published_at": "<published_at iso>",
+    "source": "trusted",
+    "source_item_id": "<source_item_id>",
+    "url": null
+   },
+   "type": "claim.completed",
+   "version": 1
+  }
+ ],
+ "outcome points": [
+  [
+   "claim",
+   "3.50",
+   10,
+   "UHD",
+   true
+  ],
+  [
+   "claim",
+   "1.50",
+   null,
+   "Default",
+   true
+  ]
+ ],
+ "outcome releases": [
+  [
+   "movie.1999.1080p.bluray-grp",
+   "Movie.1999.1080p.BluRay-GRP",
+   "movie",
+   603,
+   null,
+   "res=1080p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "show.s01.2160p.web-dl.dv-grp",
+   "Show.S01.2160p.WEB-DL.DV-GRP",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ]
+ ],
+ "outcome sightings": [
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "completed",
+   "release": "show.s01.2160p.web-dl.dv-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": "movie",
+   "detail": null,
+   "item": "trusted-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "1080p"
+     ],
+     "source": [
+      "bluray"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "completed",
+   "release": "movie.1999.1080p.bluray-grp",
+   "status": "matched"
+  }
+ ]
+}

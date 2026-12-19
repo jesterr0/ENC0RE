@@ -55,6 +55,7 @@ PARITY_SERVER=rust uv run pytest
 - Each client sends its own `X-Forwarded-For` address (127.0.0.1 is a trusted proxy), so per-address login limits don't carry over either.
 - Setup the API can't do yet is plain SQL. Members get `PASSWORD_HASH`, a real argon2-cffi hash both cores verify.
 - The Python core commits after it has sent the response. Database checks right after a request use `eventually(...)`.
+- Worker tasks: `run_task(key)` (conftest) runs one core task once: the Python core's function through `uv run python -c`, the Rust core's `worker --task`. Matching tests post sightings through the ingest API, run `release-matching`, and snapshot what it wrote. Outbox event ids are UUIDs, so order events by content, not id.
 - Responses too large to assert field by field (browse pages, search results) go through the `snapshot` fixture: a Python run records them in `parity/snapshots/`, a Rust run compares against them. Ids and `*_at` timestamps are reduced to whether they are set. Snapshots are committed; re-record them with a Python run when a test changes.
 - Port tests from `backend/tests/` area by area. Logic-only tests (parser, matching, variants, contribution rules) become Rust unit tests next to the code, with the same cases.
 
@@ -78,11 +79,11 @@ Each step ends with its endpoints passing the parity suite.
 2. Auth: setup, login (with two-factor), logout, session, password reset links, invites, two-factor, API tokens. **Done** (49 parity tests pass on both cores). Issuing invites and reset links lives in the members routes (step 6).
 3. Catalog: search, browse, genres, variants, qualifiers, catalog status and refresh. **Done** (63 parity tests). The variant profile module (`variants.rs`) is ported with its unit tests. The TMDB-Service projection copy itself runs in the worker (step 9).
 4. Variants and claims: claim, edit, renew, extend, cancel, delete, completion requests, history, title page. **Done** (94 parity tests). Expiry and reminders are written (`claiming::expire_due_claims`, `remind_expiring_claims`) and get their parity tests with the worker (step 9); completion comes with matching (step 5); editing the profile with the group settings (step 6).
-5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`); matching, review and the source routes next.
+5. Ingest and matching: parser, sightings, review queue, requests. Parser and the ingest API done (payload validation checked against `core/tests/fixtures/ingest_golden.json`). Release matching done (`matching/{decide,apply,complete,queue}.rs`, contribution award, review alerts; 9 parity tests run the task with `enc0re worker --task release-matching`). Request matching is written (`matching/requests.rs`) but has no parity tests yet. Next: request-matching tests, then the review, sources, source-jobs, releases and requests routes.
 6. Members, group settings, labels, blocks, branding, theming, avatars, CSS checks.
 7. Contribution, tools, forum, checklists, suggestions, inbox, stats, activity, logs, ops.
 8. Read API v1 (read and write).
-9. Worker: every job in `enc0re.worker.main`.
+9. Worker: every job in `enc0re.worker.main`. `worker --task <key>` runs one task once (claim-expiry, release-matching, request-matching so far); the loop, heartbeat and the other tasks are still to do.
 10. CLI: every command in `enc0re.cli` (consumer-related ones dropped).
 
 ## CLI commands

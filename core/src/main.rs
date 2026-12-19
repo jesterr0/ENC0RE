@@ -9,6 +9,7 @@ mod blocks;
 mod catalog;
 mod claiming;
 mod config;
+mod contribution;
 mod db;
 mod error;
 mod inbox;
@@ -25,6 +26,7 @@ mod tracker_requests;
 mod variants;
 mod version;
 mod web;
+mod worker;
 
 use std::net::SocketAddr;
 use std::process::ExitCode;
@@ -60,6 +62,9 @@ enum Command {
     Worker {
         #[arg(long)]
         no_migrate: bool,
+        /// Run one core task once and exit (claim-expiry, release-matching, ...).
+        #[arg(long)]
+        task: Option<String>,
     },
 }
 
@@ -104,12 +109,17 @@ async fn run(command: Command, config: Config) -> anyhow::Result<()> {
             let addr: SocketAddr = format!("{host}:{port}").parse()?;
             web::serve(config, pool, addr).await?;
         }
-        Command::Worker { no_migrate } => {
+        Command::Worker { no_migrate, task } => {
             let pool = db::connect(&config).await?;
             if !no_migrate {
                 db::migrate(&pool).await?;
             }
-            anyhow::bail!("the worker is not ported yet (core/PORTING.md)");
+            let Some(task) = task else {
+                anyhow::bail!("the worker loop is not ported yet; run one task with --task (core/PORTING.md)");
+            };
+            if let Some(failure) = worker::run_task(&pool, &task).await? {
+                anyhow::bail!(failure);
+            }
         }
     }
     Ok(())

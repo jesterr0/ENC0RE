@@ -1,0 +1,173 @@
+{
+ "changed claims": [
+  [
+   "season",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ],
+  [
+   "movie",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ]
+ ],
+ "changed events": [],
+ "changed outbox": [],
+ "changed points": [],
+ "changed releases": [
+  [
+   "movie.1999.1080p.bluray-grp",
+   "Movie.1999.1080p.BluRay-GRP",
+   "movie",
+   603,
+   null,
+   "res=1080p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ]
+ ],
+ "changed sightings": [
+  {
+   "alerted": "group_tags_unset",
+   "claim": null,
+   "detail": null,
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "scope_disabled",
+   "release": null,
+   "status": "ignored"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_group",
+   "release": null,
+   "status": "ignored"
+  },
+  {
+   "alerted": "tolerance_window",
+   "claim": "movie",
+   "detail": null,
+   "item": "trusted-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "1080p"
+     ],
+     "source": [
+      "bluray"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "tolerance_window",
+   "release": "movie.1999.1080p.bluray-grp",
+   "status": "unresolved"
+  }
+ ],
+ "no tags claims": [
+  [
+   "season",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ],
+  [
+   "movie",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ]
+ ],
+ "no tags events": [],
+ "no tags outbox": [],
+ "no tags points": [],
+ "no tags releases": [],
+ "no tags sightings": [
+  {
+   "alerted": "group_tags_unset",
+   "claim": null,
+   "detail": null,
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "group_tags_unset",
+   "release": null,
+   "status": "unresolved"
+  }
+ ]
+}
