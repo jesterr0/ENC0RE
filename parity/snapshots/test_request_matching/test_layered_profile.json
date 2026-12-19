@@ -1,0 +1,165 @@
+{
+ "outcome outbox": [],
+ "outcome requests": [
+  [
+   "both",
+   "open",
+   "matched",
+   "whole_unit",
+   null,
+   {
+    "attributes": {
+     "dr": [
+      "dv",
+      "hdr10"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "dv",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "dr=dv|res=2160p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "hdr",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "dr": [
+      "hdr10"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "dr=hdr10|res=2160p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "plain",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "dr=sdr|res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "sdr",
+   "open",
+   "unresolved",
+   "variant_not_claimable",
+   "The group doesn't encode this variant.",
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ]
+ ]
+}
