@@ -201,3 +201,36 @@ def test_worker_queues_events_for_enabled_consumers(admin, db):
     db.execute("UPDATE outbox_delivery SET attempts = 20, next_attempt_at = now() - interval '1 second'")
     run_task("consumers")
     assert db.execute("SELECT status FROM outbox_delivery").fetchone()[0] == "failed"
+
+
+def test_reference_consumer_against_the_core(admin, db, base_url, tmp_path, monkeypatch):
+    """The reference adapter's consumer (adapters/reference, standard library
+    only) runs its pass against this core, as the test kit's fake core runs it."""
+    import sys
+
+    from conftest import ROOT
+
+    monkeypatch.syspath_prepend(str(ROOT / "adapters" / "reference" / "src"))
+    sys.modules.pop("enc0re_reference_adapter.consumer", None)
+    from enc0re_reference_adapter.consumer import ConsumerCore, poll_once
+
+    out = tmp_path / "events.jsonl"
+    monkeypatch.setenv("ENC0RE_REFERENCE_EVENTS_FILE", str(out))
+    token = create(admin)["token"]
+    ids = [event(db, created=f"now() + interval '{n} seconds'") for n in range(1, 4)]
+    core = ConsumerCore(base_url, token)
+    assert core.consumer()["contracts"] == ["2.0"]
+    result = poll_once(core)
+    assert (result.delivered, result.failed) == (3, 0)
+    assert [json.loads(line)["event_id"] for line in out.read_text().splitlines()] == ids
+    assert [r[0] for r in db.execute("SELECT DISTINCT status FROM outbox_delivery")] == ["delivered"]
+
+    # A handler that raises: the event is acknowledged as failed, with the reason.
+    failing = event(db, created="now() + interval '5 seconds'")
+
+    def broken(e):
+        raise OSError("disk full")
+
+    assert poll_once(core, broken).failed == 1
+    assert db.execute("SELECT status, last_error FROM outbox_delivery WHERE event_id = %s", (failing,)
+                      ).fetchone() == ("pending", "OSError: disk full")

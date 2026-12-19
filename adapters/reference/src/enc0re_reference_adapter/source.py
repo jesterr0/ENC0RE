@@ -54,10 +54,10 @@ class Core:
     token: str
     timeout: float = 30.0
 
-    def _call(self, method: str, path: str, body: Any = None) -> Any:
+    def _call(self, method: str, path: str, body: Any = None, *, prefix: str = "/api/ingest/v1") -> Any:
         data = None if body is None else json.dumps(body).encode()
         req = urllib.request.Request(
-            self.base_url.rstrip("/") + "/api/ingest/v1" + path,
+            self.base_url.rstrip("/") + prefix + path,
             data=data,
             method=method,
             headers={

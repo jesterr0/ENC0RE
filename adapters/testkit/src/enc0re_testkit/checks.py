@@ -15,8 +15,9 @@ whatever is new, and return. It must raise when the core refuses a request
 it cannot recover from. Give it the same input on every pass, with at least
 one item (and more than one batch, if it batches, to exercise recovery).
 
-`ConsumerChecks` does the same for a completion consumer with a `deliver`
-fixture.
+`ConsumerChecks` does the same for a completion consumer's handler with a
+`deliver` fixture, and `PollingConsumerChecks` for its polling loop
+(contract 2.0) with a `poll` fixture.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from typing import Any
 
 import pytest
 
+from enc0re_testkit.fake_consumer_core import MAX_LIMIT, FakeConsumerCore
 from enc0re_testkit.fake_core import FakeCore, Request
 from enc0re_testkit.registration import check_registration, installed_registration
 
@@ -449,3 +451,88 @@ class ConsumerChecks:
         event["added_in_a_later_minor"] = {"x": 1}
         event["claim"]["also_new"] = True
         deliver(event)
+
+
+class PollingConsumerChecks:
+    """Contract 2.0: the consumer's polling loop against `FakeConsumerCore`.
+
+    Define `poll`: a function `poll(core_url, token)` that runs one pass (asks
+    for events until none are left, handles each, acknowledges them) and
+    returns. It must raise when the core refuses it (bad token, disabled).
+    Optionally define `events` (the types the consumer is registered for) and
+    `failing_event`: an event your handler refuses, to check that the consumer
+    reports it as failed instead of dropping it or stopping.
+    """
+
+    @pytest.fixture
+    def poll(self) -> Callable[[str, str], Any]:
+        pytest.fail("define a `poll` fixture: poll(core_url, token) runs one pass")
+
+    @pytest.fixture
+    def events(self) -> list[str]:
+        return ["claim.completed"]
+
+    @pytest.fixture
+    def failing_event(self) -> dict | None:
+        return None
+
+    @pytest.fixture
+    def consumer_core(self, events):
+        with FakeConsumerCore(events=tuple(events)) as core:
+            yield core
+
+    def _queue_samples(self, core: FakeConsumerCore, events: list[str], copies: int = 1) -> None:
+        for _ in range(copies):
+            core.queue(*(sample_event(event_type=t) for t in events))
+
+    def test_acknowledges_every_event(self, poll, consumer_core, events):
+        self._queue_samples(consumer_core, events)
+        poll(consumer_core.url, consumer_core.token)
+        assert consumer_core.rejected() == []
+        assert consumer_core.unacknowledged() == []
+        assert consumer_core.failures() == {}
+
+    def test_reads_more_than_one_page(self, poll, consumer_core, events):
+        # More events than the largest page: the pass keeps asking until none are left.
+        self._queue_samples(consumer_core, events, copies=-(-(MAX_LIMIT + 1) // len(events)))
+        poll(consumer_core.url, consumer_core.token)
+        assert consumer_core.unacknowledged() == []
+
+    def test_copes_with_getting_an_event_again(self, poll, consumer_core, events):
+        # A lease that runs out before the acknowledgement arrives hands the
+        # event out again: delivery is at least once.
+        self._queue_samples(consumer_core, events)
+        poll(consumer_core.url, consumer_core.token)
+        for d in consumer_core.deliveries.values():
+            d.status = "pending"
+        consumer_core.expire_leases()
+        poll(consumer_core.url, consumer_core.token)
+        assert consumer_core.rejected() == []
+        assert consumer_core.unacknowledged() == []
+
+    def test_ignores_unknown_fields(self, poll, consumer_core):
+        event = sample_event()
+        event["added_in_a_later_minor"] = {"x": 1}
+        consumer_core.queue(event)
+        poll(consumer_core.url, consumer_core.token)
+        assert consumer_core.delivered() == [event["event_id"]]
+
+    def test_reports_a_failure(self, poll, consumer_core, failing_event):
+        if failing_event is None:
+            pytest.skip("no `failing_event` fixture")
+        good = sample_event()
+        consumer_core.queue(failing_event, good)
+        poll(consumer_core.url, consumer_core.token)
+        assert list(consumer_core.failures()) == [failing_event["event_id"]]
+        assert consumer_core.delivered() == [good["event_id"]]
+
+    @pytest.mark.parametrize("refusal", ["bad_token", "consumer_disabled"])
+    def test_reports_refusals(self, poll, consumer_core, refusal):
+        consumer_core.queue(sample_event())
+        token = consumer_core.token
+        if refusal == "bad_token":
+            token = "cc_wrong"
+        else:
+            consumer_core.enabled = False
+        with pytest.raises(Exception):  # noqa: B017 - any error the consumer raises
+            poll(consumer_core.url, token)

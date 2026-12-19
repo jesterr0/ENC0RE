@@ -9,6 +9,7 @@ dependencies = []
 
 [project.scripts]
 enc0re-reference-adapter = "enc0re_reference_adapter.source:main"
+enc0re-reference-consumer = "enc0re_reference_adapter.consumer:main"
 
 [project.entry-points."enc0re.extensions"]
 reference = "enc0re_reference_adapter:EXTENSION"
