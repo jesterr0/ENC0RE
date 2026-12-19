@@ -353,8 +353,8 @@ async fn upload_avatar(
         return Err(rejected("Use a PNG, JPEG, WebP, or GIF image."));
     };
     let name = format!("avatar-{}.{ext}", &hex::encode(Sha256::digest(&data))[..16]);
-    let dir = media_dir(&state.config.media_dir).map_err(|e| io_error(e))?;
-    store_file(&dir, &name, &data).map_err(|e| io_error(e))?;
+    let dir = media_dir(&state.config.media_dir).map_err(io_error)?;
+    store_file(&dir, &name, &data).map_err(io_error)?;
     let previous = replace_avatar(&mut tx, &mut authed.user, Some(name)).await?;
     tx.commit().await?;
     reclaim_avatar(&state, previous).await?;
