@@ -1,0 +1,16 @@
+{
+ "error names the reason": true,
+ "failed": true,
+ "kept": 24,
+ "leftovers": 0,
+ "state": [
+  false,
+  true,
+  true,
+  true,
+  true,
+  24,
+  12,
+  true
+ ]
+}

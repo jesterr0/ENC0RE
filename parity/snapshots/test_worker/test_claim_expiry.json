@@ -1,0 +1,127 @@
+{
+ "again": [
+  [
+   "overdue",
+   "expired",
+   true,
+   "Not renewed before its expiry date.",
+   false,
+   null
+  ],
+  [
+   "soon",
+   "active",
+   false,
+   null,
+   true,
+   null
+  ],
+  [
+   "soon, reminded",
+   "active",
+   false,
+   null,
+   true,
+   null
+  ],
+  [
+   "later",
+   "active",
+   false,
+   null,
+   false,
+   null
+  ],
+  [
+   "overdue, canceled",
+   "canceled",
+   false,
+   null,
+   false,
+   null
+  ]
+ ],
+ "claim events": [
+  [
+   "overdue",
+   "expired",
+   true
+  ]
+ ],
+ "claims": [
+  [
+   "overdue",
+   "expired",
+   true,
+   "Not renewed before its expiry date.",
+   false,
+   null
+  ],
+  [
+   "soon",
+   "active",
+   false,
+   null,
+   true,
+   null
+  ],
+  [
+   "soon, reminded",
+   "active",
+   false,
+   null,
+   true,
+   null
+  ],
+  [
+   "later",
+   "active",
+   false,
+   null,
+   false,
+   null
+  ],
+  [
+   "overdue, canceled",
+   "canceled",
+   false,
+   null,
+   false,
+   null
+  ]
+ ],
+ "events": [
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": "<expires_at iso>",
+    "id": "<id>",
+    "media_type": "movie",
+    "member": "ann",
+    "season_number": null,
+    "title": "Title 1",
+    "tmdb_id": 1,
+    "variant_key": "res=1080p",
+    "year": 2020
+   },
+   "occurred_at": "<occurred_at iso>",
+   "type": "claim.expired",
+   "version": 1
+  }
+ ],
+ "notice count": 2,
+ "notices": [
+  [
+   "ann",
+   "claims.expired",
+   "Claim expired",
+   "Your claim on Title 1 · 1080p expired because it wasn't renewed in time. It is open for anyone to claim again."
+  ],
+  [
+   "bob",
+   "claims.expiring",
+   "Claim expiring soon",
+   "Your claim on Title 2 · 1080p expires <when> UTC. Renew it on My claims to keep it."
+  ]
+ ]
+}

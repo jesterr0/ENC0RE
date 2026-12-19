@@ -21,6 +21,7 @@ clap = { version = "4", features = ["derive", "env"] }
 data-encoding = "2"
 dotenvy = "0.15"
 fancy-regex = "0.14"
+futures-util = { version = "0.3", default-features = false }
 hex = "0.4"
 hmac = "0.12"
 regex = "1"

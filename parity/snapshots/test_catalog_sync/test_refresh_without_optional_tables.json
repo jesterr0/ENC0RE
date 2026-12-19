@@ -1,0 +1,418 @@
+{
+ "projection": {
+  "catalog_episode_group_part": [],
+  "catalog_genre": [
+   [
+    "movie",
+    18,
+    "Drama"
+   ],
+   [
+    "movie",
+    35,
+    "Comedy"
+   ],
+   [
+    "tv",
+    18,
+    "Drama"
+   ],
+   [
+    "tv",
+    10765,
+    "Sci-Fi & Fantasy"
+   ]
+  ],
+  "catalog_movie_availability": [],
+  "catalog_season": [
+   [
+    1,
+    0,
+    "Season 0",
+    "2010-01-01",
+    10
+   ],
+   [
+    1,
+    1,
+    "Season 1",
+    "2011-01-01",
+    10
+   ],
+   [
+    1,
+    2,
+    "Season 2",
+    "2012-01-01",
+    10
+   ],
+   [
+    2,
+    0,
+    "Season 0",
+    "2010-01-01",
+    10
+   ],
+   [
+    2,
+    1,
+    "Season 1",
+    "2011-01-01",
+    10
+   ],
+   [
+    2,
+    2,
+    "Season 2",
+    "2012-01-01",
+    10
+   ],
+   [
+    3,
+    0,
+    "Season 0",
+    "2010-01-01",
+    10
+   ],
+   [
+    3,
+    1,
+    "Season 1",
+    "2011-01-01",
+    10
+   ],
+   [
+    3,
+    2,
+    "Season 2",
+    "2012-01-01",
+    10
+   ],
+   [
+    4,
+    0,
+    "Season 0",
+    "2010-01-01",
+    10
+   ],
+   [
+    4,
+    1,
+    "Season 1",
+    "2011-01-01",
+    10
+   ],
+   [
+    4,
+    2,
+    "Season 2",
+    "2012-01-01",
+    10
+   ]
+  ],
+  "catalog_season_availability": [
+   [
+    1,
+    1,
+    "2012-01-01",
+    false
+   ],
+   [
+    2,
+    1,
+    "2012-01-01",
+    false
+   ],
+   [
+    3,
+    1,
+    "2012-01-01",
+    false
+   ],
+   [
+    4,
+    1,
+    "2012-01-01",
+    false
+   ]
+  ],
+  "catalog_title": [
+   [
+    "movie",
+    1,
+    "Movie 1",
+    "Movie 1",
+    "2001-05-01",
+    null,
+    1.0,
+    10,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "movie1|movie1"
+   ],
+   [
+    "movie",
+    2,
+    "Movie 2",
+    "Movie 2",
+    "2002-05-01",
+    null,
+    2.0,
+    10,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "movie2|movie2"
+   ],
+   [
+    "movie",
+    3,
+    "Movie 3",
+    "Movie 3",
+    "2003-05-01",
+    null,
+    3.0,
+    10,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "movie3|movie3"
+   ],
+   [
+    "movie",
+    4,
+    "Movie 4",
+    "Movie 4",
+    "2004-05-01",
+    null,
+    4.0,
+    10,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "movie4|movie4"
+   ],
+   [
+    "movie",
+    5,
+    "Movie 5",
+    "Movie 5",
+    "2005-05-01",
+    null,
+    5.0,
+    10,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "movie5|movie5"
+   ],
+   [
+    "movie",
+    6,
+    "Movie 6",
+    "Movie 6",
+    "2006-05-01",
+    null,
+    6.0,
+    10,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "movie6|movie6"
+   ],
+   [
+    "tv",
+    1,
+    "Series 1",
+    "Series 1",
+    "2010-01-01",
+    null,
+    2.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "series1|series1"
+   ],
+   [
+    "tv",
+    2,
+    "Series 2",
+    "Series 2",
+    "2010-01-01",
+    null,
+    4.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "series2|series2"
+   ],
+   [
+    "tv",
+    3,
+    "Series 3",
+    "Series 3",
+    "2010-01-01",
+    null,
+    6.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "series3|series3"
+   ],
+   [
+    "tv",
+    4,
+    "Series 4",
+    "Series 4",
+    "2010-01-01",
+    null,
+    8.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "series4|series4"
+   ]
+  ],
+  "catalog_title_genre": [
+   [
+    "movie",
+    18,
+    1
+   ],
+   [
+    "movie",
+    18,
+    3
+   ],
+   [
+    "movie",
+    18,
+    5
+   ],
+   [
+    "movie",
+    35,
+    2
+   ],
+   [
+    "movie",
+    35,
+    4
+   ],
+   [
+    "movie",
+    35,
+    6
+   ],
+   [
+    "tv",
+    18,
+    1
+   ],
+   [
+    "tv",
+    18,
+    2
+   ],
+   [
+    "tv",
+    18,
+    3
+   ],
+   [
+    "tv",
+    18,
+    4
+   ]
+  ]
+ },
+ "result": [
+  0,
+  "{'titles': 10, 'seasons': 12, 'seconds': <s>}"
+ ]
+}

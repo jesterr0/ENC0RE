@@ -1,0 +1,30 @@
+{
+ "disabled": [],
+ "enabled": [
+  [
+   "ann",
+   "on_track",
+   false,
+   true
+  ],
+  [
+   "bob",
+   "below",
+   false,
+   true
+  ],
+  [
+   "cat",
+   "new",
+   false,
+   true
+  ],
+  [
+   "dee",
+   "at_risk",
+   true,
+   true
+  ]
+ ],
+ "unchanged since kept": true
+}

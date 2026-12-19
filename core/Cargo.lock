@@ -707,6 +707,7 @@ dependencies = [
  "data-encoding",
  "dotenvy",
  "fancy-regex 0.14.0",
+ "futures-util",
  "hex",
  "hmac",
  "http-body-util",

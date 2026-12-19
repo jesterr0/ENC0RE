@@ -250,6 +250,8 @@ pub struct Summary {
     pub minimum: Option<f64>,
     /// An exempt label: always on track.
     pub exempt: bool,
+    /// The minimum came from a label (else from the site-wide setting).
+    pub label_minimum: bool,
 }
 
 pub fn status_of(active: f64, falling: f64, joined_at: Ts, minimum: Option<f64>, grace: Duration, now: Ts, exempt: bool) -> &'static str {
@@ -321,17 +323,19 @@ pub async fn summaries(db: &mut PgConnection, member_id: Option<i64>, now: Ts) -
                 status: status_of(r.active, r.falling, r.created_at, minimum, s.grace, now, r.exempt),
                 minimum,
                 exempt: r.exempt,
+                label_minimum: !r.exempt && r.min_points.is_some(),
             }
         })
         .collect())
 }
 
 /// Store each member's status; a change resets their notice. Run by the
-/// worker, and after the settings change.
-pub async fn refresh_standings(db: &mut PgConnection, now: Ts) -> sqlx::Result<()> {
+/// worker, and after the settings change. Returns how many changed.
+pub async fn refresh_standings(db: &mut PgConnection, now: Ts) -> sqlx::Result<usize> {
     if !enabled(db).await? {
-        return Ok(());
+        return Ok(0);
     }
+    let mut changed = 0;
     let stored: std::collections::HashMap<i64, String> =
         sqlx::query_as::<_, (i64, String)>("SELECT member_id, status FROM contribution_standing")
             .fetch_all(&mut *db)
@@ -342,6 +346,7 @@ pub async fn refresh_standings(db: &mut PgConnection, now: Ts) -> sqlx::Result<(
         if stored.get(&summary.member_id).map(String::as_str) == Some(summary.status) {
             continue;
         }
+        changed += 1;
         sqlx::query(
             "INSERT INTO contribution_standing (member_id, status, since, notice_dismissed) VALUES ($1, $2, $3, false) \
              ON CONFLICT (member_id) DO UPDATE SET status = excluded.status, since = excluded.since, notice_dismissed = false",
@@ -352,7 +357,7 @@ pub async fn refresh_standings(db: &mut PgConnection, now: Ts) -> sqlx::Result<(
         .execute(&mut *db)
         .await?;
     }
-    Ok(())
+    Ok(changed)
 }
 
 /// The member's undismissed notice: their stored status is at risk or below.

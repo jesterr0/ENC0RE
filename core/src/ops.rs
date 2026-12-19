@@ -177,3 +177,159 @@ pub async fn send_review_alerts(pool: &sqlx::PgPool) -> sqlx::Result<usize> {
     tx.commit().await?;
     Ok(rows.len())
 }
+
+// ---------------------------------------------------------------- task errors
+
+const MAX_TRACEBACK: usize = 4000;
+
+/// One worker task's result on this pass, as the worker reports it.
+pub struct TaskReport<'a> {
+    pub key: &'a str,
+    pub label: &'a str,
+    pub error: Option<&'a str>,
+    pub traceback: &'a str,
+}
+
+/// One `ops.error` for each worker task that started failing this pass. A task
+/// that keeps failing is reported once; again after it succeeded in between.
+/// `previous` is the stored results before this pass.
+pub async fn report_task_errors(
+    pool: &sqlx::PgPool,
+    results: &[TaskReport<'_>],
+    previous: &serde_json::Map<String, Value>,
+) -> sqlx::Result<()> {
+    use serde_json::{Map, json};
+    let failed: Vec<&TaskReport> = results
+        .iter()
+        .filter(|r| r.error.is_some_and(|e| !e.is_empty()))
+        .filter(|r| !previous.get(r.key).and_then(|p| p.get("error")).is_some_and(crate::settings::truthy))
+        .collect();
+    if failed.is_empty() {
+        return Ok(());
+    }
+    let mut tx = pool.begin().await?;
+    if !has_subscriber(&mut tx, "ops.error").await? {
+        return Ok(());
+    }
+    for r in failed {
+        // The last MAX_TRACEBACK characters, as Python's `[-n:]`.
+        let count = r.traceback.chars().count();
+        let tail: String = r.traceback.chars().skip(count.saturating_sub(MAX_TRACEBACK)).collect();
+        let mut sections = Map::new();
+        sections.insert(
+            "error".into(),
+            json!({
+                "origin": "worker",
+                "task": r.key,
+                "label": r.label,
+                "message": r.error,
+                "traceback": if tail.is_empty() { Value::Null } else { Value::String(tail) },
+            }),
+        );
+        crate::outbox::publish_event(&mut tx, "ops.error", None, sections).await?;
+    }
+    tx.commit().await
+}
+
+// ---------------------------------------------------------------- points report
+
+/// The latest weekly slot (`weekday` 0 = Monday, `hour` UTC) at or before `now`.
+fn last_slot(now: chrono::DateTime<chrono::Utc>, weekday: u32, hour: u32) -> chrono::DateTime<chrono::Utc> {
+    use chrono::{Datelike, Duration, TimeZone, Timelike};
+    let slot = now.with_hour(hour).and_then(|t| t.with_minute(0)).and_then(|t| t.with_second(0)).and_then(|t| t.with_nanosecond(0));
+    let slot = slot.unwrap_or_else(|| chrono::Utc.from_utc_datetime(&now.naive_utc()));
+    let back = (i64::from(slot.weekday().num_days_from_monday()) - i64::from(weekday)).rem_euclid(7);
+    let slot = slot - Duration::days(back);
+    if slot > now { slot - Duration::days(7) } else { slot }
+}
+
+/// The report's (weekday, hour), when the setting is valid.
+async fn report_config(db: &mut PgConnection) -> sqlx::Result<Option<(u32, u32)>> {
+    let raw = crate::settings::get(&mut *db, "ops.points_report").await?;
+    // Python's isinstance(x, int) also accepts true/false.
+    let int = |v: Option<&Value>| match v {
+        Some(Value::Number(n)) => n.as_i64(),
+        Some(Value::Bool(b)) => Some(i64::from(*b)),
+        _ => None,
+    };
+    let (Some(weekday), Some(hour)) = (int(raw.get("weekday")), int(raw.get("hour"))) else { return Ok(None) };
+    Ok(((0..=6).contains(&weekday) && (0..=23).contains(&hour)).then_some((weekday as u32, hour as u32)))
+}
+
+async fn points_report_payload(db: &mut PgConnection, now: chrono::DateTime<chrono::Utc>) -> sqlx::Result<Value> {
+    use crate::outbox::iso;
+    use serde_json::{Map, json};
+    let members = crate::contribution::summaries(&mut *db, None, crate::time::Ts(now)).await?;
+    // A member without a label's minimum carries the setting as stored (5, not 5.0).
+    let site_minimum = crate::settings::get(&mut *db, "contribution.minimum").await?;
+    let minimum = |m: &crate::contribution::Summary| match m.minimum {
+        None => Value::Null,
+        Some(_) if !m.label_minimum => site_minimum.clone(),
+        Some(v) => json!(v),
+    };
+    let mut counts = Map::new();
+    for m in &members {
+        let n = counts.get(m.status).and_then(Value::as_i64).unwrap_or(0);
+        counts.insert(m.status.to_owned(), json!(n + 1));
+    }
+    Ok(json!({
+        "generated_at": iso(Some(&now)),
+        "window_days": crate::settings::get(&mut *db, "contribution.window_days").await?,
+        "minimum": site_minimum.clone(),
+        "counts": counts,
+        "members": members.iter().map(|m| json!({
+            "member": m.username,
+            "status": m.status,
+            "active": m.active,
+            "all_time": m.all_time,
+            "falling": m.falling,
+            "minimum": minimum(m),
+            "exempt": m.exempt,
+            "last_completion": iso(m.last_completion.as_deref()),
+            "needs_value": m.needs_value,
+        })).collect::<Vec<_>>(),
+    }))
+}
+
+/// Publish the weekly `ops.points_report` once its slot has passed. Enabling
+/// the report does not send one for a slot already gone: the first check only
+/// starts the clock.
+pub async fn send_points_report(pool: &sqlx::PgPool, now: chrono::DateTime<chrono::Utc>) -> sqlx::Result<()> {
+    use crate::outbox::iso;
+    let mut tx = pool.begin().await?;
+    let Some((weekday, hour)) = report_config(&mut tx).await? else { return Ok(()) };
+    if !crate::contribution::enabled(&mut tx).await? {
+        return Ok(());
+    }
+    let last = crate::settings::get(&mut *tx, "ops.points_report_last").await?;
+    let slot = last_slot(now, weekday, hour);
+    if !last.is_null() {
+        let last = last.as_str().and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok());
+        if last.is_some_and(|l| l >= slot) {
+            return Ok(());
+        }
+        if has_subscriber(&mut tx, "ops.points_report").await? {
+            let mut sections = serde_json::Map::new();
+            sections.insert("report".into(), points_report_payload(&mut tx, now).await?);
+            crate::outbox::publish_event(&mut tx, "ops.points_report", None, sections).await?;
+        }
+    }
+    crate::settings::set(&mut *tx, "ops.points_report_last", &iso(Some(&now)), None).await?;
+    tx.commit().await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::last_slot;
+    use chrono::{TimeZone, Utc};
+
+    #[test]
+    fn last_slot_is_the_latest_weekly_slot_not_after_now() {
+        // 2026-12-19 is a Saturday (weekday 5).
+        let now = Utc.with_ymd_and_hms(2026, 12, 19, 10, 30, 0).unwrap();
+        assert_eq!(last_slot(now, 5, 9), Utc.with_ymd_and_hms(2026, 12, 19, 9, 0, 0).unwrap());
+        assert_eq!(last_slot(now, 5, 11), Utc.with_ymd_and_hms(2026, 12, 12, 11, 0, 0).unwrap());
+        assert_eq!(last_slot(now, 0, 9), Utc.with_ymd_and_hms(2026, 12, 14, 9, 0, 0).unwrap());
+        assert_eq!(last_slot(now, 6, 0), Utc.with_ymd_and_hms(2026, 12, 13, 0, 0, 0).unwrap());
+    }
+}

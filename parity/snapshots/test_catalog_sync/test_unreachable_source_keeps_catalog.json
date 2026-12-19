@@ -1,0 +1,15 @@
+{
+ "failed": true,
+ "kept": 10,
+ "state": [
+  false,
+  true,
+  true,
+  true,
+  true,
+  10,
+  12,
+  true
+ ],
+ "status": true
+}

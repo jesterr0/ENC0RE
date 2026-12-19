@@ -7,11 +7,12 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use chrono::{DateTime, Duration, Utc};
+use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, PgConnection};
 
 use crate::activity;
+use crate::catalog::sync::{next_run, SYNC_LOCK_ID};
 use crate::catalog::browse::{browse, BrowsePage, BrowseQuery, MAX_PAGE_SIZE};
 use crate::catalog::search::{search_titles, SearchHit, MAX_LIMIT};
 use crate::releases::releases_for_titles;
@@ -21,8 +22,6 @@ use crate::variants::{add_custom_value, current_profile, MAX_ALIASES};
 use crate::web::extract::{check_range, Body, PathParams, QueryParams};
 use crate::web::session::{Admin, CurrentUser};
 use crate::web::AppState;
-
-pub const SYNC_LOCK_ID: i64 = 7_340_003;
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -366,22 +365,6 @@ struct CatalogStatusOut {
     duration_seconds: Option<f64>,
 }
 
-/// When the worker refreshes the catalog next.
-async fn catalog_next_run(db: &mut PgConnection, s: &SyncState, now: DateTime<Utc>) -> sqlx::Result<DateTime<Utc>> {
-    if s.requested_at.is_some() {
-        return Ok(now);
-    }
-    let Some(last_attempt) = s.last_success_at.into_iter().chain(s.last_error_at).max() else {
-        return Ok(now);
-    };
-    let hours = settings::get(db, "catalog.refresh_interval_hours").await?.as_f64().unwrap_or(6.0);
-    let minutes = |m: f64| Duration::microseconds((m * 60_000_000.0).round() as i64);
-    if s.last_error_at == Some(last_attempt) {
-        return Ok(*last_attempt + minutes((hours * 60.0).min(30.0)));
-    }
-    Ok(*last_attempt + minutes(hours * 60.0))
-}
-
 async fn status_of(state: &AppState, db: &mut PgConnection) -> sqlx::Result<CatalogStatusOut> {
     let s: SyncState = sqlx::query_as(
         "SELECT requested_at, last_started_at, last_success_at, last_error_at, last_error, \
@@ -403,7 +386,7 @@ async fn status_of(state: &AppState, db: &mut PgConnection) -> sqlx::Result<Cata
         .bind(SYNC_LOCK_ID & 0xFFFF_FFFF)
         .fetch_one(&mut *db)
         .await?;
-    let next_at = if configured { Some(catalog_next_run(db, &s, Utc::now()).await?) } else { None };
+    let next_at = if configured { Some(next_run(db, s.requested_at.map(|t| *t), s.last_success_at.map(|t| *t), s.last_error_at.map(|t| *t), Utc::now()).await?) } else { None };
     Ok(CatalogStatusOut {
         configured,
         running,

@@ -17,6 +17,7 @@ mod db;
 mod error;
 mod inbox;
 mod labels;
+mod log_handler;
 mod logs;
 mod markdown;
 mod ingest;
@@ -56,6 +57,8 @@ enum Command {
     Migrate,
     /// Take over a database the Python core created (at Alembic 0042).
     AdoptDatabase,
+    /// Refresh the catalog projection from TMDB-Service now.
+    CatalogRefresh,
     /// Migrate, then run the web server.
     Web {
         #[arg(long, default_value = "0.0.0.0")]
@@ -109,13 +112,22 @@ async fn run(command: Command, config: Config) -> anyhow::Result<()> {
             db::migrate(&pool).await?;
             println!("database adopted and up to date");
         }
+        Command::CatalogRefresh => {
+            match catalog::sync::refresh_catalog(&config.database_url, &config.catalog_database_url).await? {
+                Some(s) => println!("{{'titles': {}, 'seasons': {}, 'seconds': {:?}}}", s.titles, s.seasons, s.seconds),
+                None => println!("another refresh is already running"),
+            }
+        }
         Command::Web { host, port, no_migrate } => {
             let pool = db::connect(&config).await?;
             if !no_migrate {
                 db::migrate(&pool).await?;
             }
             let addr: SocketAddr = format!("{host}:{port}").parse()?;
-            web::serve(config, pool, addr).await?;
+            log_handler::install(pool.clone(), "web", log_handler::parse_level(&config.log_db_level));
+            let served = web::serve(config, pool, addr).await;
+            log_handler::uninstall().await;
+            served?;
         }
         Command::Worker { no_migrate, task } => {
             let pool = db::connect(&config).await?;
@@ -123,7 +135,10 @@ async fn run(command: Command, config: Config) -> anyhow::Result<()> {
                 db::migrate(&pool).await?;
             }
             let Some(task) = task else {
-                anyhow::bail!("the worker loop is not ported yet; run one task with --task (core/PORTING.md)");
+                log_handler::install(pool.clone(), "worker", log_handler::parse_level(&config.log_db_level));
+                worker::run_forever(pool, config).await;
+                log_handler::uninstall().await;
+                return Ok(());
             };
             if let Some(failure) = worker::run_task(&pool, &task).await? {
                 anyhow::bail!(failure);
@@ -137,5 +152,11 @@ fn init_logging(config: &Config) {
     use tracing_subscriber::EnvFilter;
     let filter = EnvFilter::try_from_env("RUST_LOG")
         .unwrap_or_else(|_| EnvFilter::new(config.log_level.to_lowercase()));
-    tracing_subscriber::fmt().with_env_filter(filter).init();
+    use tracing_subscriber::layer::SubscriberExt;
+    use tracing_subscriber::util::SubscriberInitExt;
+    tracing_subscriber::registry()
+        .with(filter)
+        .with(tracing_subscriber::fmt::layer())
+        .with(log_handler::DbLogLayer)
+        .init();
 }

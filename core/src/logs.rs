@@ -124,59 +124,86 @@ impl Entry {
 /// Write entries, folding one seen again within a minute into its first row,
 /// found in this batch or in the table.
 pub async fn write_collapsed(db: &mut PgConnection, entries: Vec<Entry>) -> sqlx::Result<()> {
-    let mut recent: HashMap<EntryKey, (i64, DateTime<Utc>)> = HashMap::new();
-    for entry in entries {
-        let key = entry.key();
-        let known = match recent.get(&key) {
-            Some(known) => Some(*known),
-            None => {
-                let cutoff = entry.at - Duration::seconds(COLLAPSE_SECONDS);
-                let rows: Vec<(i64, DateTime<Utc>, String)> = sqlx::query_as(
-                    "SELECT id, last_at, message FROM log_entry \
-                     WHERE component = $1 AND logger = $2 AND level = $3 AND last_at >= $4 \
-                     ORDER BY id DESC LIMIT 50",
-                )
-                .bind(&entry.component)
-                .bind(&entry.logger)
-                .bind(entry.level)
-                .bind(cutoff)
-                .fetch_all(&mut *db)
-                .await?;
-                rows.into_iter().find(|(_, _, m)| normal(m) == key.3).map(|(id, at, _)| (id, at))
-            }
-        };
-        if let Some((id, last)) = known
-            && (entry.at - last).num_microseconds().is_some_and(|d| d.abs() <= COLLAPSE_SECONDS * 1_000_000)
-        {
-            let updated = sqlx::query(
-                "UPDATE log_entry SET repeat_count = repeat_count + 1, last_at = greatest(last_at, $2) WHERE id = $1",
-            )
-            .bind(id)
-            .bind(entry.at)
-            .execute(&mut *db)
-            .await?
-            .rows_affected();
-            if updated > 0 {
-                recent.insert(key, (id, entry.at.max(last)));
-                continue;
-            }
-        }
-        let id: i64 = sqlx::query_scalar(
-            "INSERT INTO log_entry (at, last_at, level, component, source_id, logger, message, traceback) \
-             VALUES ($1, $1, $2, $3, $4, $5, $6, $7) RETURNING id",
-        )
-        .bind(entry.at)
-        .bind(entry.level)
-        .bind(&entry.component)
-        .bind(entry.source_id)
-        .bind(&entry.logger)
-        .bind(&entry.message)
-        .bind(&entry.traceback)
-        .fetch_one(&mut *db)
-        .await?;
-        recent.insert(key, (id, entry.at));
+    Collapser::new(true).write(db, entries).await
+}
+
+/// Folds an identical entry seen again within a minute into its first row.
+/// With `from_db`, the earlier row is looked up in the table (for a short-lived
+/// collapser, as in a request); otherwise it remembers the rows it wrote.
+#[derive(Default)]
+pub struct Collapser {
+    recent: HashMap<EntryKey, (i64, DateTime<Utc>)>,
+    from_db: bool,
+}
+
+impl Collapser {
+    pub fn new(from_db: bool) -> Self {
+        Collapser { recent: HashMap::new(), from_db }
     }
-    Ok(())
+
+    async fn find(&self, db: &mut PgConnection, entry: &Entry, key: &EntryKey) -> sqlx::Result<Option<(i64, DateTime<Utc>)>> {
+        if let Some(known) = self.recent.get(key) {
+            return Ok(Some(*known));
+        }
+        if !self.from_db {
+            return Ok(None);
+        }
+        let cutoff = entry.at - Duration::seconds(COLLAPSE_SECONDS);
+        let rows: Vec<(i64, DateTime<Utc>, String)> = sqlx::query_as(
+            "SELECT id, last_at, message FROM log_entry \
+             WHERE component = $1 AND logger = $2 AND level = $3 AND last_at >= $4 \
+             ORDER BY id DESC LIMIT 50",
+        )
+        .bind(&entry.component)
+        .bind(&entry.logger)
+        .bind(entry.level)
+        .bind(cutoff)
+        .fetch_all(&mut *db)
+        .await?;
+        Ok(rows.into_iter().find(|(_, _, m)| normal(m) == key.3).map(|(id, at, _)| (id, at)))
+    }
+
+    pub async fn write(&mut self, db: &mut PgConnection, entries: Vec<Entry>) -> sqlx::Result<()> {
+        for entry in entries {
+            let key = entry.key();
+            if let Some((id, last)) = self.find(db, &entry, &key).await?
+                && (entry.at - last).num_microseconds().is_some_and(|d| d.abs() <= COLLAPSE_SECONDS * 1_000_000)
+            {
+                let updated = sqlx::query(
+                    "UPDATE log_entry SET repeat_count = repeat_count + 1, last_at = greatest(last_at, $2) WHERE id = $1",
+                )
+                .bind(id)
+                .bind(entry.at)
+                .execute(&mut *db)
+                .await?
+                .rows_affected();
+                if updated > 0 {
+                    self.recent.insert(key, (id, entry.at.max(last)));
+                    continue;
+                }
+            }
+            let id: i64 = sqlx::query_scalar(
+                "INSERT INTO log_entry (at, last_at, level, component, source_id, logger, message, traceback) \
+                 VALUES ($1, $1, $2, $3, $4, $5, $6, $7) RETURNING id",
+            )
+            .bind(entry.at)
+            .bind(entry.level)
+            .bind(&entry.component)
+            .bind(entry.source_id)
+            .bind(&entry.logger)
+            .bind(&entry.message)
+            .bind(&entry.traceback)
+            .fetch_one(&mut *db)
+            .await?;
+            self.recent.insert(key, (id, entry.at));
+        }
+        if self.recent.len() > 500
+            && let Some(newest) = self.recent.values().map(|(_, at)| *at).max()
+        {
+            self.recent.retain(|_, (_, at)| (newest - *at).num_seconds() <= COLLAPSE_SECONDS);
+        }
+        Ok(())
+    }
 }
 
 /// Delete entries past the retention days, then the oldest beyond the row limit.
