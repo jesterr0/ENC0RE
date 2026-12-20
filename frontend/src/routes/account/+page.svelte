@@ -45,6 +45,7 @@
 	let tokenScope = $state<ApiTokenScope>('read');
 	// The new token, shown once: the server keeps only its hash.
 	let created = $state<CreatedApiToken | null>(null);
+	let tokenPanel = $state<HTMLDivElement>();
 	let copied = $state(false);
 	const MAX_TOKENS = 5;
 	// Messages appear beside the control used (see feedback.svelte.ts).
@@ -204,6 +205,10 @@
 		previewLayer('user', null);
 		cssShown = false;
 	}
+
+	$effect(() => {
+		if (created) tokenPanel?.scrollIntoView({ block: 'center' });
+	});
 </script>
 
 <svelte:head><title>Account · {brand.info?.site_name ?? 'Enc0re'}</title></svelte:head>
@@ -339,7 +344,7 @@
 				<code>Authorization: Bearer …</code> to <code>/api/v1/</code>. Up to {MAX_TOKENS}; revoke one you no longer
 				use.</p>
 			{#if created}
-				<div class="issued" role="status">
+				<div class="issued" role="status" bind:this={tokenPanel}>
 					<p><strong>Token "{created.name}"</strong></p>
 					<p class="muted">Copy it now and keep it private. It is not shown again.</p>
 					<div class="actions">

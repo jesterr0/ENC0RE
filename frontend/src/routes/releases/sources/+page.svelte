@@ -19,6 +19,7 @@
 	let newMode = $state<SourceMode>('review');
 	let error = $state<string | null>(null);
 	let issued = $state<{ source: ReleaseSourceCreated; rotated: boolean } | null>(null);
+	let tokenPanel = $state<HTMLDivElement>();
 	let copyStatus = $state('');
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -78,6 +79,10 @@
 		}
 		copyTimer = setTimeout(() => (copyStatus = ''), 2500);
 	}
+
+	$effect(() => {
+		if (issued) tokenPanel?.scrollIntoView({ block: 'center' });
+	});
 </script>
 
 <main>
@@ -90,7 +95,7 @@
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
 
 		{#if admin && issued}
-			<div class="card issued stack">
+			<div class="card issued stack" bind:this={tokenPanel}>
 				<p>
 					<strong>
 						{issued.rotated ? 'New token' : 'Token'} for {issued.source.label}

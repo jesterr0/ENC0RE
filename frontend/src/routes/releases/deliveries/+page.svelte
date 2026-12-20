@@ -51,6 +51,7 @@
 	let newEvents = $state<string[]>(['claim.completed']);
 	let editing = $state<{ name: string; label: string; events: string[] } | null>(null);
 	let issued = $state<{ consumer: ConsumerCreated; rotated: boolean } | null>(null);
+	let tokenPanel = $state<HTMLDivElement>();
 	let copyStatus = $state('');
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 	let removing = $state<ConsumerInfo | null>(null);
@@ -161,6 +162,10 @@
 			(!c.last_success_at || new Date(c.last_error_at) > new Date(c.last_success_at))
 		);
 	}
+
+	$effect(() => {
+		if (issued) tokenPanel?.scrollIntoView({ block: 'center' });
+	});
 </script>
 
 {#snippet eventPicker(selected: string[], change: (next: string[]) => void, prefix: string)}
@@ -191,7 +196,7 @@
 		{#if notice}<p class="ok" role="status">{notice}</p>{/if}
 
 		{#if admin && issued}
-			<div class="card issued stack">
+			<div class="card issued stack" bind:this={tokenPanel}>
 				<p>
 					<strong>{issued.rotated ? 'New token' : 'Token'} for {issued.consumer.label}</strong>
 				</p>
