@@ -115,8 +115,12 @@ Memory: Python 139 MiB idle and 162 MiB after; Rust 10 MiB and 26 MiB.
   so those runs understate Rust: search 440 req/s against Python's 176, claim
   check 376 against 75. Python is one uvicorn process; its latency grows with
   queueing (claim check p50 207 ms at concurrency 16, Rust 21 ms).
-- Browse is bound by its SQL in both cores (same p95). It is the place to
-  optimize, after parity.
+- Browse was bound by its SQL in both cores (same p95). Postgres kept no
+  statistics for `coalesce(season_number, -1)`, so it guessed a handful of
+  active claims per variant and scanned all of them again for every title:
+  a deep movie page for the claimed variant took 78 ms. Migration 0004 adds
+  expression statistics; since then (2026-12-19, same setup) browse runs at
+  322 req/s, p50 12 ms, p95 17 ms (was 183 req/s, p95 73 ms).
 - Login is Argon2: Rust's `argon2` crate is slower than argon2-cffi (see the
   handoff). It only affects sign-in.
 
