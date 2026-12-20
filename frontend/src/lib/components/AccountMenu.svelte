@@ -46,7 +46,7 @@
 				{#snippet child({ props })}
 					<a href={brand.info?.docs_url} target="_blank" rel="noopener" data-sveltekit-reload {...props}
 						class={[props.class, 'no-underline text-inherit']}>
-						<BookOpen aria-hidden="true" /> User guide
+						<BookOpen aria-hidden="true" /> User Guide &amp; Docs
 					</a>
 				{/snippet}
 			</DropdownMenu.Item>

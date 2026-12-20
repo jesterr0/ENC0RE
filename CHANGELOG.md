@@ -8,6 +8,10 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+### Changed
+
+- When documentation is enabled, open it from **Account menu → User Guide & Docs**. This replaces the standalone **Docs** link in the top bar and mobile navigation. Its toggle has been removed from **Settings → Navigation**.
+
 ### Fixed
 
 - Page not scrolling to token element when creating tokens.
