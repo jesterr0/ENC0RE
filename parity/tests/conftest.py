@@ -1,12 +1,14 @@
-"""Black-box parity tests: the same HTTP checks against either core.
+"""Black-box tests of the core over HTTP (core/, built first).
 
-    PARITY_SERVER=python uv run pytest     # the Python core (backend/)
-    PARITY_SERVER=rust uv run pytest       # the Rust core (core/, built first)
+    uv run pytest                     # compare with the recorded snapshots
+    PARITY_RECORD=1 uv run pytest     # record them again (review the diff)
 
-Each run starts the chosen core on a fresh database and talks to it only over
-HTTP. Setup the API can't do (a member with a known password, an expired
-challenge) is done with SQL, which both cores share. Tables are emptied
-before every test.
+The suite began as the parity check between the Python core and its Rust
+rewrite; the snapshots in parity/snapshots/ were recorded from the Python core
+and are now the regression record. Each run starts the core on a fresh
+database and talks to it only over HTTP. Setup the API can't do (a member
+with a known password, an expired challenge) is done with SQL. Tables are
+emptied before every test.
 
 ENC0RE_TEST_ADMIN_URL is a superuser libpq URL (default: local postgres/postgres).
 """
@@ -30,7 +32,9 @@ import psycopg
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SERVER = os.environ.get("PARITY_SERVER", "rust")
+# The database and log names keep the old per-core suffix.
+SERVER = "rust"
+RECORD = os.environ.get("PARITY_RECORD") == "1"
 ADMIN_URL = os.environ.get(
     "ENC0RE_TEST_ADMIN_URL", "postgresql://postgres:postgres@localhost:5432/postgres"
 )
@@ -83,14 +87,10 @@ def server_env(port: int) -> dict[str, str]:
 
 
 def command(*args: str) -> list[str]:
-    if SERVER == "python":
-        return ["uv", "run", "--project", str(ROOT / "backend"), "enc0re", *args]
-    if SERVER == "rust":
-        binary = ROOT / "core" / "target" / "debug" / "enc0re"
-        if not binary.exists():
-            pytest.exit(f"build the Rust core first: {binary} is missing", returncode=2)
-        return [str(binary), *args]
-    pytest.exit(f"PARITY_SERVER must be python or rust, not {SERVER!r}", returncode=2)
+    binary = ROOT / "core" / "target" / "debug" / "enc0re"
+    if not binary.exists():
+        pytest.exit(f"build the core first (cd core && cargo build): {binary} is missing", returncode=2)
+    return [str(binary), *args]
 
 
 @contextlib.contextmanager
@@ -116,7 +116,7 @@ def serve(log_name: str = SERVER, **overrides: str) -> Iterator[str]:
             except httpx.TransportError:
                 pass
             if proc.poll() is not None or time.monotonic() > deadline:
-                pytest.fail(f"the {SERVER} server did not start; see parity/.server-{log_name}.log")
+                pytest.fail(f"the server did not start; see parity/.server-{log_name}.log")
             time.sleep(0.2)
         yield url
     finally:
@@ -217,8 +217,9 @@ def make_user(
 
 
 def eventually(check, seconds: float = 2.0) -> bool:
-    """For database checks right after a request: the Python core commits a
-    request's transaction after it has sent the response."""
+    """Wait for a condition. The Python core committed a request's transaction
+    after it had sent the response, so the ported tests check the database
+    through this; it is harmless with a core that commits first."""
     deadline = time.monotonic() + seconds
     while not check():
         if time.monotonic() > deadline:
@@ -286,10 +287,11 @@ def _type_mismatch(got, want, path="$"):
 
 @pytest.fixture
 def snapshot(request):
-    """Record a response on the Python core; compare the Rust core's to it.
+    """Compare a response with the recorded one (PARITY_RECORD=1 records it).
 
     `snapshot(label, value)`. Snapshots live in parity/snapshots/ and are
-    committed, so a Rust run needs no Python run first."""
+    committed. Most were recorded from the Python core; re-record only for a
+    deliberate change, and review the diff."""
     path = SNAPSHOTS / request.module.__name__ / f"{request.node.name}.json"
     recorded: dict = {}
     expected = json.loads(path.read_text()) if path.exists() else None
@@ -297,16 +299,16 @@ def snapshot(request):
     def check(label: str, value) -> None:
         # Through JSON, as the snapshot was: database rows' tuples become lists.
         value = _normalize(json.loads(json.dumps(value, default=str)))
-        if SERVER == "python":
+        if RECORD:
             recorded[label] = value
             return
-        assert expected is not None, f"no snapshot {path}; run PARITY_SERVER=python first"
+        assert expected is not None, f"no snapshot {path}; record it with PARITY_RECORD=1"
         assert label in expected, f"{label!r} not in {path}"
         assert value == expected[label], label
         assert (mismatch := _type_mismatch(value, expected[label])) is None, f"{label}: {mismatch}"
 
     yield check
-    if SERVER == "python" and recorded:
+    if RECORD and recorded:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(recorded, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
 
@@ -320,26 +322,10 @@ def set_setting(db: psycopg.Connection, key: str, value) -> None:
     )
 
 
-_PY_TASK = """
-import sys
-from enc0re.worker.main import core_tasks
-job = {key: job for key, _, job in core_tasks()}[sys.argv[1]]
-result = job()
-if isinstance(result, str):
-    sys.exit(result)
-"""
-
-
 def run_task(key: str) -> None:
-    """Run one core worker task once, as the worker's pass would.
-
-    The Python core runs the task's function; the Rust core `worker --task`."""
-    env = server_env(0)
-    if SERVER == "python":
-        args = ["uv", "run", "--project", str(ROOT / "backend"), "python", "-c", _PY_TASK, key]
-    else:
-        args = [*command("worker", "--no-migrate", "--task", key)]
-    done = subprocess.run(args, env=env, cwd=ROOT / "parity", capture_output=True, text=True)
+    """Run one core worker task once (`worker --task`), as the worker's pass would."""
+    done = subprocess.run(command("worker", "--no-migrate", "--task", key), env=server_env(0),
+                          cwd=ROOT / "parity", capture_output=True, text=True)
     assert done.returncode == 0, f"task {key} failed:\n{done.stdout}\n{done.stderr}"
 
 

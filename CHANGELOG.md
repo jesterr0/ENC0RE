@@ -1,10 +1,29 @@
 # Changelog
 
-Enc0re's core follows [Semantic Versioning](https://semver.org/). The version lives in `backend/pyproject.toml`; `enc0re --version` and `GET /api/version` report it, and a version tag `X.Y.Z` (a leading `v`, as in `vX.Y.Z`, is accepted too) publishes the image `ghcr.io/jesterr0/enc0re` as `X.Y.Z`, `X.Y` and `latest`. A pre-release tag (`X.Y.Z-dev.N`) publishes only `X.Y.Z-dev.N`; `enc0re --version` shows it as Python spells it (`X.Y.Z.devN`).
+Enc0re's core follows [Semantic Versioning](https://semver.org/). The version lives in `core/Cargo.toml`; `enc0re --version` and `GET /api/version` report it, and a version tag `X.Y.Z` (a leading `v`, as in `vX.Y.Z`, is accepted too) publishes the image `ghcr.io/jesterr0/enc0re` as `X.Y.Z`, `X.Y` and `latest`. A pre-release tag (`X.Y.Z-dev.N`) publishes only `X.Y.Z-dev.N`.
 
 Extensions (release sources, completion consumers) depend on the contract versions, not on the core version. `GET /api/version` lists the contract versions this core supports. The reference adapter in `adapters/reference/` is versioned on its own.
 
-What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
+What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
+
+## [Unreleased]
+
+### Changed
+
+- **The core is one Rust binary.** Web server, worker and every operator command, with the same API, pages and database. Lower memory (about 10 MiB idle against 139 MiB) and faster search and claim checks; `core/PORTING.md` has the measurements. The image no longer contains Python.
+- **Moving an install needs one step**: upgrade to 0.3.5 first, then run `enc0re adopt-database` once ([upgrading](docs/operating/upgrading.md#upgrading-enc0re)). `enc0re migrate`, `web` and `worker` refuse a Python core's database until then.
+- **Completion consumer contract 2.0: consumers poll.** A consumer is its own process: an admin adds it under **Releases → Deliveries**, which gives it a token, and it asks the core for its events and acknowledges each one. Event payloads are unchanged. Contract 1.x (a Python function the worker called in process) is no longer supported.
+- `ops.points_report` always sends `minimum` as a number with a decimal point (`5.0`), as the contract documents; it repeated the stored setting (`5`) before.
+
+### Removed
+
+- **Extensions loaded into the core**: the `enc0re.extensions` entry point group (registration 1.0), `ENC0RE_EXTENSIONS`, `enc0re check` and `enc0re extensions`. Release sources were already separate processes; run consumers the same way. An image derived from Enc0re's to install extensions can't be built on 0.4.
+- The adapter test kit's `check_registration`, `installed_registration` and `Adapter.extension_id`.
+
+### Added
+
+- `enc0re health`: the Compose health check for `web`, without Python in the image.
+- `/app/rust-third-party-licenses.html` in the image: the licenses of every crate in the binary.
 
 ## [0.3.5] - 2026-12-17
 

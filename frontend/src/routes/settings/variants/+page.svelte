@@ -43,7 +43,7 @@
 	let trial = $state<NameTrial | null>(null);
 	let trialError = $state<string | null>(null);
 
-	// Mirrors enc0re.variants.variant_key in the backend.
+	// Mirrors variants::variant_key in the core (core/src/variants.rs).
 	function variantKey(assignment: Record<string, string>) {
 		return Object.keys(assignment)
 			.sort()

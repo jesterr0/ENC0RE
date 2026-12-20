@@ -1,5 +1,5 @@
 // Built-in palette and its contrast rules. DEFAULTS mirrors the -light/-dark
-// values in src/app.css; keep both in step with backend enc0re/branding.py (Token).
+// values in src/app.css; keep both in step with the core's TOKENS (core/src/web/routes/branding.rs).
 
 import { PALETTE_TOKENS, type Palette, type PaletteToken } from './api.ts';
 
@@ -110,7 +110,7 @@ const BUTTON_FALLBACK: Partial<Record<PaletteToken, PaletteToken>> = {
 /**
  * Whether this scheme's buttons follow its accent: it was saved before buttons
  * had their own tokens (sets an accent token, no button token). Mirrors
- * palette_css in backend/src/enc0re/css.py.
+ * palette_css in core/src/css.rs.
  */
 export function buttonsFollowAccent(colors: Palette[Scheme]): boolean {
 	return (

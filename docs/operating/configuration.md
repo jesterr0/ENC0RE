@@ -2,11 +2,11 @@
 
 Enc0re has three kinds of settings:
 
-1. **Environment variables** configure the processes: database connections, cookies, which extensions to load. Put them in `.env` next to `compose.yaml`. Run `docker compose up -d` to apply changes and recreate affected containers. A plain `docker compose restart` uses the configuration already in those containers.
+1. **Environment variables** configure the processes: database connections, cookies, where files live. Put them in `.env` next to `compose.yaml`. Run `docker compose up -d` to apply changes and recreate affected containers. A plain `docker compose restart` uses the configuration already in those containers.
 2. **Instance settings** are the group's rules and look. They live in Enc0re's database and Admins change them under **Settings**. They take effect at once.
-3. **Extension settings** are environment variables that each extension declares for itself. They are not listed here: run `enc0re extensions` (`docker compose exec web enc0re extensions`) to see each installed extension's settings, which are required, and whether they are set. Secret values are never printed.
+3. **Extension settings** belong to each extension's own process (a release source or a completion consumer runs on its own and talks to Enc0re over HTTP). They are not listed here: see the extension's documentation.
 
-`backend/tests/test_configuration_doc.py` fails when a variable or setting is missing from this page or its default here is wrong.
+A core unit test (`core/src/config.rs`, module `documented`) fails when a variable or setting is missing from this page or its default here is wrong.
 
 ## Environment variables
 
@@ -36,11 +36,10 @@ Read by `web`, `worker` and the `enc0re` command.
 | `ENC0RE_SECURE_COOKIES` | `true` | Mark the session cookie `Secure`, so browsers send it over HTTPS only. Set `false` only to test over plain HTTP; logins don't work over HTTP while it is `true`. |
 | `ENC0RE_SESSION_DAYS` | `30` | Days a login lasts. Set a whole number of at least 1. |
 | `ENC0RE_SESSION_COOKIE_NAME` | `enc0re_session` | Name of the session cookie. Change it if two installations share a host name (different ports, same name: browsers would mix their cookies). |
-| `ENC0RE_EXTENSIONS` | (empty) | Comma-separated IDs of the extensions to load ([the registration contract](../reference/contracts/extensions.md)). Installed but unlisted extensions are never loaded. `enc0re check` refuses to start when a listed one is missing, incompatible or lacks a required setting. |
 | `ENC0RE_WORKER_POLL_SECONDS` | `15` | Seconds the worker waits between rounds of matching, deliveries, expiry and scheduled catalog copies. Accepts positive fractional values. |
 | `ENC0RE_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. What goes to the container's output. |
 | `ENC0RE_LOG_DB_LEVEL` | `WARNING` | The lowest level that is also stored for the [log viewer](../using/managers/logs.md): `INFO`, `WARNING` or `ERROR`. |
-| `ENC0RE_MEDIA_DIR` | `backend/media` in a checkout; `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files. A persistent volume (`enc0re_media`) in Compose. |
+| `ENC0RE_MEDIA_DIR` | `media` at the top of a checkout (`../media` from `core/`); `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files. A persistent volume (`enc0re_media`) in Compose. |
 | `ENC0RE_FRONTEND_DIR` | `frontend/build` in a checkout; `/app/frontend` in the image | The built web UI that `web` serves. Empty: serve the API only. |
 | `ENC0RE_DOCS_PATH` | (empty) | Serve this user guide at this path, such as `/docs`, and link it from the account menu. Empty: not served. It must start with `/` and can't be under `/api`, `/media` or `/_app`; pick one no page of the app uses ([serving the guide](installation.md#serving-the-user-guide)). |
 | `ENC0RE_DOCS_DIR` | `site` in a checkout; `/app/docs` in the image | The built guide (`zensical build`). The image includes it. Point it at another static build, such as your group's own guide, to serve that instead ([serving the guide](installation.md#serving-the-user-guide)). |
@@ -119,7 +118,7 @@ when using the supplied stack.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ENC0RE_TEST_ADMIN_URL` | `postgresql://postgres:postgres@localhost:5432/postgres` | Export a libpq URL to a disposable PostgreSQL server with a superuser login. The backend tests replace `enc0re_test` and `enc0re_test_catalog`. The upgrade check replaces `enc0re_upgrade` and `enc0re_upgrade_catalog` and removes them on exit unless run with `--keep`. |
+| `ENC0RE_TEST_ADMIN_URL` | `postgresql://postgres:postgres@localhost:5432/postgres` | Export a libpq URL to a disposable PostgreSQL server with a superuser login. The tests in `parity/` replace `enc0re_parity_rust` and a few `enc0re_parity_rust_*` databases. The upgrade check replaces `enc0re_upgrade` and `enc0re_upgrade_catalog` and removes them on exit unless run with `--keep`. |
 
 ## Instance settings
 

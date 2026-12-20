@@ -1,30 +1,32 @@
-"""Milestone 4 exit check: upgrade the core under a running extension.
+"""Upgrade check: move an install from the last Python core to the Rust core.
 
-PROJECT_PLAN.md: install an extension outside the core checkout, create a
-claim, upgrade the core, and complete it through the same extension; settings
-and prior history survive.
+core/PORTING.md, "Moving an install": upgrade with the last Python release
+(its database is then at Alembic 0042), then run `enc0re adopt-database` from
+the Rust core. Settings, branding and history must survive, and the group's
+release source and a completion consumer must then complete a claim through
+the new core.
 
-1. Build wheels: the old core (from a git ref), the new core (this checkout)
-   and the reference adapter. Each core goes into its own virtual environment
-   with the adapter wheel, outside the checkout, as an installer would do it.
-2. The old core migrates an empty database, copies a small catalog, and through
-   its HTTP API gets a manager, settings, a source, a logo, a theme, site CSS,
-   a canceled claim (history) and an active season claim.
-3. The new core's `enc0re web` starts on the same database and media
-   directory (it checks the extensions and migrates first), then serves the
-   same settings, branding, themes and history.
-4. The adapter (new venv's console script) feeds an episode and a season pack;
-   the worker completes the claim once and the reference consumer writes one
-   event. Replaying the feed and running the worker again changes nothing.
+1. Build the old core's wheel from a git ref and install it, with its locked
+   dependencies, into a virtual environment outside the checkout.
+2. The old core migrates an empty database, copies a small catalog, and
+   through its HTTP API gets a manager, settings, a source, a logo, a theme,
+   site CSS, a canceled claim (history) and an active season claim.
+3. The Rust core (this checkout's binary) adopts the database and starts
+   `web` on the same database and media folder, then serves the same
+   settings, branding, themes and history.
+4. A completion consumer is added; the reference adapter's source feeds an
+   episode and a season pack; the Rust worker completes the claim once and the
+   reference consumer writes one event. Replaying the feed and running the
+   worker and the consumer again changes nothing.
 
-Run from the repository root with the backend's environment (it needs psycopg
-and `uv` on PATH):
+Run from the repository root (it needs psycopg, `uv` and `git`), after
+`cargo build` in core/:
 
-    uv run --project backend python scripts/upgrade_check.py --from <git ref>
+    uv run --project parity python scripts/upgrade_check.py --from <git ref>
 
 The admin URL (a PostgreSQL superuser, libpq form) comes from
-ENC0RE_TEST_ADMIN_URL, as for the backend tests. Two databases are created and
-dropped: enc0re_upgrade and enc0re_upgrade_catalog.
+ENC0RE_TEST_ADMIN_URL. Two databases are created and dropped:
+enc0re_upgrade and enc0re_upgrade_catalog.
 """
 
 from __future__ import annotations
@@ -72,16 +74,25 @@ def check(condition: bool, msg: str) -> None:
 
 def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     print("$", " ".join(str(c) for c in cmd), flush=True)
-    return subprocess.run(cmd, check=True, **kw)
+    try:
+        return subprocess.run(cmd, check=True, **kw)
+    except subprocess.CalledProcessError as err:
+        for stream in (err.stdout, err.stderr):
+            if stream:
+                print(
+                    stream if isinstance(stream, str) else stream.decode(errors="replace"),
+                    file=sys.stderr,
+                )
+        raise
 
 
 # ---------------------------------------------------------------- building
 
 
 def extract(ref: str, dest: Path) -> Path:
-    """`git archive <ref>` of the backend and adapters into dest."""
+    """`git archive <ref>` of the Python core into dest."""
     data = subprocess.run(
-        ["git", "archive", "--format=tar", ref, "backend", "adapters"],
+        ["git", "archive", "--format=tar", ref, "backend"],
         cwd=ROOT,
         check=True,
         capture_output=True,
@@ -109,8 +120,9 @@ def venv(path: Path, backend: Path, wheels: list[Path]) -> Path:
         cwd=backend,
         stdout=subprocess.DEVNULL,
     )
+    # psycopg's own libpq build, so the machine needs no libpq of its own.
     run(
-        ["uv", "pip", "install", "--python", str(python), "-r", str(reqs)]
+        ["uv", "pip", "install", "--python", str(python), "-r", str(reqs), "psycopg[binary]"]
         + [str(w) for w in wheels]
     )
     return python.parent
@@ -138,7 +150,7 @@ def drop(admin: str, *names: str) -> None:
 
 
 def seed_catalog(url: str) -> None:
-    schema = (ROOT / "backend" / "tests" / "fixtures" / "tmdb_service_schema.sql").read_text()
+    schema = (ROOT / "parity" / "fixtures" / "tmdb_service_schema.sql").read_text()
     with psycopg.connect(url) as conn:
         conn.execute(schema)
         conn.execute("INSERT INTO series_genres VALUES (18, 'Drama')")
@@ -166,13 +178,14 @@ def seed_catalog(url: str) -> None:
 class Core:
     """One installed core version, run as its own processes."""
 
-    def __init__(self, bindir: Path, env: dict[str, str], cwd: Path):
-        self.bindir, self.env, self.cwd = bindir, env, cwd
+    def __init__(self, enc0re: Path, env: dict[str, str], cwd: Path):
+        self.enc0re, self.env, self.cwd = enc0re, env, cwd
         self.web: subprocess.Popen | None = None
         self.url = ""
 
     def exe(self, name: str) -> str:
-        return str(self.bindir / (f"{name}.exe" if os.name == "nt" else name))
+        assert name == "enc0re"
+        return str(self.enc0re)
 
     def cli(self, *args: str, **env: str) -> str:
         out = run(
@@ -373,9 +386,21 @@ def feed(path: Path, published: datetime) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--from", dest="old_ref", required=True, help="git ref of the old core")
+    parser.add_argument(
+        "--from",
+        dest="old_ref",
+        required=True,
+        help="git ref of the last Python core release (its database at Alembic 0042)",
+    )
+    parser.add_argument(
+        "--core",
+        type=Path,
+        default=ROOT / "core" / "target" / "debug" / "enc0re",
+        help="the Rust core's binary (default: the debug build)",
+    )
     parser.add_argument("--keep", action="store_true", help="keep the work folder and databases")
     args = parser.parse_args()
+    check(args.core.exists(), f"build the Rust core first: {args.core} is missing")
     admin = os.environ.get(
         "ENC0RE_TEST_ADMIN_URL",
         "postgresql://postgres:postgres@localhost:5432/postgres",
@@ -383,22 +408,25 @@ def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="enc0re-upgrade-"))
     print(f"work folder: {work}")
     try:
-        return check_upgrade(args.old_ref, admin, work)
+        return check_upgrade(args.old_ref, args.core.resolve(), admin, work)
     finally:
         if not args.keep:
             drop(admin, APP_DB, CATALOG_DB)
             shutil.rmtree(work, ignore_errors=True)
 
 
-def check_upgrade(old_ref: str, admin: str, work: Path) -> int:
-    step(f"build: old core from {old_ref}, new core and reference adapter from this checkout")
-    wheels = work / "wheels"
+def reference(*args: str, env: dict[str, str], cwd: Path) -> None:
+    """Run the reference adapter from this checkout (standard library only)."""
+    module = "enc0re_reference_adapter." + args[0]
+    src = str(ROOT / "adapters" / "reference" / "src")
+    run([sys.executable, "-m", module, *args[1:]], env={**env, "PYTHONPATH": src}, cwd=cwd)
+
+
+def check_upgrade(old_ref: str, rust: Path, admin: str, work: Path) -> int:
+    step(f"build: the Python core from {old_ref}")
     old_src = extract(old_ref, work / "old-src")
-    old_wheel = build_wheel(old_src / "backend", wheels / "old")
-    new_wheel = build_wheel(ROOT / "backend", wheels / "new")
-    adapter = build_wheel(ROOT / "adapters" / "reference", wheels / "adapter")
-    old_bin = venv(work / "venv-old", old_src / "backend", [old_wheel, adapter])
-    new_bin = venv(work / "venv-new", ROOT / "backend", [new_wheel, adapter])
+    old_wheel = build_wheel(old_src / "backend", work / "wheels")
+    old_bin = venv(work / "venv-old", old_src / "backend", [old_wheel])
 
     step("databases and media")
     recreate(admin, APP_DB, CATALOG_DB)
@@ -408,6 +436,7 @@ def check_upgrade(old_ref: str, admin: str, work: Path) -> int:
     events_file = run_dir / "completions.jsonl"
     env = {
         **{k: v for k, v in os.environ.items() if not k.startswith("ENC0RE_")},
+        # The SQLAlchemy form, as an install's .env has it; the Rust core accepts it too.
         "ENC0RE_DATABASE_URL": libpq(admin, APP_DB).replace(
             "postgresql://", "postgresql+psycopg://", 1
         ),
@@ -415,15 +444,13 @@ def check_upgrade(old_ref: str, admin: str, work: Path) -> int:
         "ENC0RE_MEDIA_DIR": str(run_dir / "media"),
         "ENC0RE_FRONTEND_DIR": "",
         "ENC0RE_SECURE_COOKIES": "false",
-        "ENC0RE_EXTENSIONS": "reference",
-        "ENC0RE_REFERENCE_EVENTS_FILE": str(events_file),
         "ENC0RE_LOG_LEVEL": "WARNING",
     }
-    old, new = Core(old_bin, env, run_dir), Core(new_bin, env, run_dir)
+    python = old_bin / ("enc0re.exe" if os.name == "nt" else "enc0re")
+    old, new = Core(python, env, run_dir), Core(rust, env, run_dir)
 
-    step("old core: install, set up the group, claim a season")
+    step("Python core: install, set up the group, claim a season")
     old_version = old.cli("--version").split()[-1]
-    old.cli("check")
     old.cli("migrate")
     old.cli("catalog-refresh")
     old.cli("create-manager", "boss", ENC0RE_NEW_PASSWORD=PASSWORD)
@@ -433,53 +460,66 @@ def check_upgrade(old_ref: str, admin: str, work: Path) -> int:
         api.login("boss")
         made = prepare(api)
         before = views(api, made["dropped"])
-        check(
-            api.get(f"/api/claims/{made['claim']}")["state"] == "active",
-            "claim is active",
-        )
+        check(api.get(f"/api/claims/{made['claim']}")["state"] == "active", "claim is active")
     finally:
         old.stop_web()
 
-    step("new core: start on the same database and media (checks and migrates first)")
+    step("Rust core: `migrate` refuses the database, `adopt-database` takes it over")
     new_version = new.cli("--version").split()[-1]
-    print(f"upgrading {old_version} -> {new_version}")
-    new.start_web()  # checks the extensions and migrates before serving
+    print(f"moving {old_version} -> {new_version}")
+    refused = subprocess.run(
+        [str(rust), "migrate"], env=env, cwd=run_dir, capture_output=True, text=True
+    )
+    check(
+        refused.returncode != 0 and "adopt-database" in refused.stdout + refused.stderr,
+        "`migrate` points a Python database at adopt-database",
+    )
+    new.cli("adopt-database")
+    new.start_web()
     try:
         new.cli("promote-admin", "boss")
         api = Api(new.url)
         api.login("boss")
-        check(
-            api.get("/api/session")["user"]["role"] == "admin",
-            "operator can select an Admin",
-        )
+        check(api.get("/api/session")["user"]["role"] == "admin", "operator can select an Admin")
         check(api.get("/api/version")["version"] == new_version, "the new core is serving")
         after = views(api, made["dropped"])
         for key in before:
-            check(kept(before[key], after[key]), f"{key} changed during the upgrade")
+            check(kept(before[key], after[key]), f"{key} changed during the move")
 
-        step("the adapter feeds an episode and a season pack; the worker completes the claim")
+        step(
+            "a consumer is added; the source feeds an episode and a season pack; the worker completes the claim"
+        )
+        consumer = api.call(
+            "POST",
+            "/api/consumers",
+            {"name": "reference", "label": "Reference", "events": ["claim.completed"]},
+            expect=201,
+        )
         time.sleep(1)  # published after the claim was made
         feed_path = run_dir / "feed.json"
         feed(feed_path, datetime.now(UTC))
-        source_env = {
+        source_env = {**env, "ENC0RE_URL": new.url, "ENC0RE_SOURCE_TOKEN": made["token"]}
+        consumer_env = {
             **env,
             "ENC0RE_URL": new.url,
-            "ENC0RE_SOURCE_TOKEN": made["token"],
+            "ENC0RE_CONSUMER_TOKEN": consumer["token"],
+            "ENC0RE_REFERENCE_EVENTS_FILE": str(events_file),
         }
-        adapter_cmd = [new.exe("enc0re-reference-adapter"), str(feed_path)]
-        run(adapter_cmd, env=source_env, cwd=run_dir)
+        reference("source", str(feed_path), env=source_env, cwd=run_dir)
 
         def completed() -> bool:
-            return api.get(f"/api/claims/{made['claim']}")["state"] == "completed" and bool(
-                lines(events_file)
-            )
+            if api.get(f"/api/claims/{made['claim']}")["state"] != "completed":
+                return False
+            reference("consumer", "--once", env=consumer_env, cwd=run_dir)
+            return bool(lines(events_file))
 
         new.worker_until(completed)
 
-        step("replay the feed and run the worker again: nothing changes")
+        step("replay the feed, run the worker and the consumer again: nothing changes")
         claim = api.get(f"/api/claims/{made['claim']}")
-        run([*adapter_cmd, "--replay"], env=source_env, cwd=run_dir)
+        reference("source", str(feed_path), "--replay", env=source_env, cwd=run_dir)
         new.worker_until(lambda: True)
+        reference("consumer", "--once", env=consumer_env, cwd=run_dir)
         check(api.get(f"/api/claims/{made['claim']}") == claim, "replay changed the claim")
 
         events = lines(events_file)
@@ -498,7 +538,7 @@ def check_upgrade(old_ref: str, admin: str, work: Path) -> int:
         new.stop_web()
 
     print(
-        f"OK: upgraded {old_version} -> {new_version}; the claim completed once through the adapter"
+        f"OK: moved {old_version} -> {new_version}; the claim completed once through the adapters"
     )
     return 0
 

@@ -1,6 +1,5 @@
-"""Throughput and latency of one core, on a seeded database.
+"""Throughput and latency of the core, on a seeded database.
 
-    uv run python bench.py python           # the Python core, as `enc0re web` runs it
     uv run python bench.py rust             # core/target/release/enc0re (build it first)
     uv run python bench.py rust --requests 2000 --concurrency 32
 
@@ -10,8 +9,8 @@ browse, search, claim check, login (one Argon2 check each), and ingest
 batches of 500 sightings. It prints one line per scenario: requests per
 second and latency percentiles.
 
-The two cores run as deployed: Python is one uvicorn process, Rust one
-multi-threaded process. Measure each with the other stopped.
+The core runs as deployed, one multi-threaded process. The Python core's
+results, measured the same way before it was removed, are in core/PORTING.md.
 """
 
 from __future__ import annotations
@@ -44,8 +43,6 @@ def db_url(name: str) -> str:
 
 
 def command(core: str, *args: str) -> list[str]:
-    if core == "python":
-        return ["uv", "run", "--project", str(ROOT / "backend"), "enc0re", *args]
     binary = ROOT / "core" / "target" / "release" / "enc0re"
     if not binary.exists():
         sys.exit(f"build the release binary first: {binary} is missing")
@@ -232,7 +229,7 @@ async def run(base: str, requests: int, concurrency: int) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("core", choices=["python", "rust"])
+    parser.add_argument("core", choices=["rust"])
     parser.add_argument("--requests", type=int, default=1000)
     parser.add_argument("--concurrency", type=int, default=16)
     args = parser.parse_args()

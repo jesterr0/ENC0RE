@@ -11,17 +11,17 @@ permissions:
   contents: read
 
 jobs:
-  audit-backend:
-    # Known-vulnerable Python packages in the locked tree. Not blocking yet:
-    # a new advisory shouldn't turn an unrelated PR red.
+  audit-core:
+    # Known-vulnerable crates in the core's Cargo.lock (RustSec). Not blocking
+    # yet: a new advisory shouldn't turn an unrelated PR red.
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-      - run: |
-          uv export --project backend --frozen --no-emit-project --no-hashes > requirements.txt
-          uvx pip-audit -r requirements.txt --no-deps --disable-pip
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit --file core/Cargo.lock
 
   audit-frontend:
     runs-on: ubuntu-latest

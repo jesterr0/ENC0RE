@@ -32,7 +32,6 @@ import pytest
 
 from enc0re_testkit.fake_consumer_core import MAX_LIMIT, FakeConsumerCore
 from enc0re_testkit.fake_core import FakeCore, Request
-from enc0re_testkit.registration import check_registration, installed_registration
 
 
 @dataclass
@@ -43,8 +42,6 @@ class Adapter:
     """Forget any state the adapter keeps outside the core (a local cursor file)."""
     uses_checkpoint: bool = True
     """The adapter resumes from the checkpoint it stores in the core."""
-    extension_id: str | None = None
-    """Its ID in the enc0re.extensions entry point group, to check the registration."""
 
 
 def _describe(requests: list[Request]) -> str:
@@ -164,16 +161,6 @@ class AdapterChecks:
         with pytest.raises(Exception):  # noqa: B017 - any exception reports the failure
             adapter.run(core.url, token)
         assert not core.sightings
-
-    # ------------------------------------------------------------ registration
-
-    def test_registration(self, adapter):
-        if adapter.extension_id is None:
-            pytest.skip("no extension_id given")
-        raw = installed_registration(adapter.extension_id)
-        assert check_registration(adapter.extension_id, raw) == []
-        reg = raw() if callable(raw) else raw
-        assert "release_source" in reg["capabilities"], "declare the release_source capability"
 
 
 def sample_event(
@@ -401,15 +388,17 @@ def sample_event(
 
 
 class ConsumerChecks:
-    """Consumer conformance (docs/reference/contracts/completion-event.md).
+    """The handler a polling consumer calls for each event
+    (docs/reference/contracts/completion-event.md): every event shape it may get.
 
-    Define `deliver`; if the registration names `events`, define an `events`
-    fixture returning the same list.
+    Define `deliver`, the function your polling loop hands each event to; if
+    the consumer is registered for more than claim.completed, define an
+    `events` fixture returning the same types.
     """
 
     @pytest.fixture
     def deliver(self) -> Callable[[dict], None]:
-        pytest.fail("define a `deliver` fixture returning the consumer's deliver function")
+        pytest.fail("define a `deliver` fixture returning the consumer's event handler")
 
     def test_accepts_an_automatic_completion(self, deliver):
         deliver(sample_event())
@@ -425,7 +414,7 @@ class ConsumerChecks:
 
     @pytest.fixture
     def events(self) -> list[str]:
-        """The event types the consumer's registration names (override to match it)."""
+        """The event types the consumer is registered for (override to match it)."""
         return ["claim.completed"]
 
     def test_accepts_each_event_type_it_subscribes_to(self, deliver, events):

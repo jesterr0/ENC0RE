@@ -9,7 +9,7 @@ A completion consumer (an "event consumer") is a program that runs next to the c
 | 1.0 | First version: a Python function the worker called in process. |
 | 1.1 | Operator events for staff: `ops.error`, `ops.claim_review`, `ops.points_report`. |
 | 1.2 | `ops.review_summary`: one event when many sightings go to review at once. `ops.claim_review` is sent once per sighting and reason, not on every re-match. |
-| 2.0 | A consumer is its own process that asks the core for its events over HTTP with a token, and acknowledges each one. An admin registers it in the app with the event types it wants. The event payloads are unchanged. Core 2.0 supports this version only. |
+| 2.0 | A consumer is its own process that asks the core for its events over HTTP with a token, and acknowledges each one. An admin registers it in the app with the event types it wants. The event payloads are unchanged. Core 0.4 and later support this version only. |
 
 ## Registering
 

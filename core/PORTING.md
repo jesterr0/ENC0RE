@@ -1,6 +1,6 @@
 # Porting the core to Rust
 
-Branch: `rust-rewrite`. The Rust core lives in `core/` next to the Python core in `backend/`. Both run against the same PostgreSQL schema until the switch. The frontend (`frontend/`) is not changed: the Rust core serves the same static build and answers the same JSON API.
+Branch: `rust-rewrite`. The Rust core lives in `core/`. The Python core (`backend/`) was removed once parity was reached; it is in the history up to the 0.3.5 tag and the commits before its removal on this branch. The frontend (`frontend/`) is not changed: the Rust core serves the same static build and answers the same JSON API.
 
 ## What "parity" means
 
@@ -44,23 +44,24 @@ cargo run -- web --port 8081  # next to the Python core on 8080
 
 ## Checking parity
 
-`parity/` is a black-box suite (pytest + httpx, its own uv project) that talks HTTP to a running server, so the same tests check both cores:
+`parity/` is a black-box suite (pytest + httpx, its own uv project) that talks HTTP to a running server. Until the Python core was removed the same tests ran against both cores (`PARITY_SERVER=python|rust`); the Python runs recorded the snapshots, which are now the regression record:
 
 ```sh
 cd core && cargo build                       # the suite runs core/target/debug/enc0re
 cd ../parity
-PARITY_SERVER=python uv run pytest           # must pass first: proves the test is right
-PARITY_SERVER=rust uv run pytest
+uv run pytest                                # compare with parity/snapshots/
+PARITY_RECORD=1 uv run pytest                # re-record after a deliberate change; review the diff
 ```
 
-- Each run creates `enc0re_parity_<server>` (from `ENC0RE_TEST_ADMIN_URL`), migrates it with that core, and starts it on a free port. Tables are emptied before each test; ids keep counting so the servers' in-memory per-account limits don't carry over.
+- Each run creates `enc0re_parity_rust` (from `ENC0RE_TEST_ADMIN_URL`; the suffix is the old per-core name), migrates it, and starts it on a free port. Tables are emptied before each test; ids keep counting so the servers' in-memory per-account limits don't carry over.
 - Each client sends its own `X-Forwarded-For` address (127.0.0.1 is a trusted proxy), so per-address login limits don't carry over either.
 - Setup the API can't do yet is plain SQL. Members get `PASSWORD_HASH`, a real argon2-cffi hash both cores verify.
 - The Python core commits after it has sent the response. Database checks right after a request use `eventually(...)`.
-- Worker tasks: `run_task(key)` (conftest) runs one core task once: the Python core's function through `uv run python -c`, the Rust core's `worker --task`. Matching tests post sightings through the ingest API, run `release-matching`, and snapshot what it wrote. Outbox event ids are UUIDs, so order events by content, not id.
-- Responses too large to assert field by field (browse pages, search results) go through the `snapshot` fixture: a Python run records them in `parity/snapshots/`, a Rust run compares against them. Ids and `*_at` timestamps are reduced to whether they are set. Snapshots are committed; re-record them with a Python run when a test changes.
+- Worker tasks: `run_task(key)` (conftest) runs one core task once (`worker --task`). Matching tests post sightings through the ingest API, run `release-matching`, and snapshot what it wrote. Outbox event ids are UUIDs, so order events by content, not id.
+- Responses too large to assert field by field (browse pages, search results) go through the `snapshot` fixture: the Python runs recorded them in `parity/snapshots/`, and a run compares against them. Ids and `*_at` timestamps are reduced to whether they are set. Snapshots are committed; `PARITY_RECORD=1` records them again from the Rust core. Hand-edited since the Python core went: `test_worker/test_points_report.json` (`minimum` as a float) and `test_branding_theming/test_themes_and_site_css.json` (the default theme by name).
 - FastAPI's 422 entries also carry `ctx` and `input`. Browser routes compare only `type`, `loc` and `msg` (`answer(r)` in conftest); the ingest API matches pydantic exactly, and so does the job heartbeat (`PUT /api/ingest/v1/jobs`). Known gap: a browser-route body with a wrong JSON type or several missing fields gets the generic serde reader's single error, not pydantic's list; tests check those by status only.
-- Port tests from `backend/tests/` area by area. Logic-only tests (parser, matching, variants, contribution rules) become Rust unit tests next to the code, with the same cases.
+- Tests were ported from `backend/tests/` area by area; logic-only tests (parser, matching, variants, contribution rules) became Rust unit tests next to the code. The golden files of Python's answers are described in `core/tests/fixtures/README.md`.
+- Servers with other settings (the user guide, a frontend build, another database) come from conftest's `serve(...)`.
 
 ## Moving an install
 
@@ -74,7 +75,7 @@ A database at another revision is refused, and `enc0re migrate` refuses any Pyth
 - ~~Completion consumers as small containers that poll the core, with a token, like release sources. Contract 2.0.~~ **Done** (2026-12-19). `consumers.rs` (fan-out, leases, acknowledgements), `routes/consumer_api.rs` (`/api/consumer/v2/{consumer,events,acks}`), `routes/consumers.rs` (admins add, edit, pause, rotate, delete under `/api/consumers`), migration `0002_polling_consumers.sql`, Releases → Deliveries in the frontend. Each event gets one `outbox_delivery` row per consumer (no cursor, so a late-committing transaction is never skipped); `GET .../events` leases due rows oldest first for 300 s and counts an attempt; an acknowledgement marks each delivered or failed (backoff 30 s doubling to 6 h, `failed` after 20 attempts, or when the 20th lease runs out unanswered). A paused consumer's events wait. The worker's `event-delivery` task fans out for every enabled consumer and `consumers` fails unanswered last attempts. Tests: `parity/tests/test_consumers.py` (Rust only, plain assertions; it also runs the reference consumer against the core), the test kit's `FakeConsumerCore` and `PollingConsumerChecks`. Not yet: consumers can't send status or log reports (`extension_status`/`log_entry` are keyed by source id).
 - Every event a parity test makes the core write is checked against `completion-event.md`'s examples and the test kit's `sample_event` (conftest `_documented_events`); a whole-suite run fails if a documented type was never produced.
 - The backend's checks that aren't endpoint parity moved before the deletion: the user guide (`test_docs_site.py`), the frontend build and media headers (`test_static_files.py`), the test kit's rules against the ingest API (`test_testkit.py`), the documented backup and restore (`test_backup.py`; needs `pg_dump`/`pg_restore` on PATH or `PARITY_PG_CONTAINER`), the configuration page (`config.rs` test module `documented`) and the component style layers (`frontend/scripts/check-style-layers.mjs`, run by `pnpm run check`). Porting the guide test found that a symlink inside the guide or frontend folder served a file outside it; both now refuse it (`static_files::contained`).
-- Delete `backend/`, `adapters/testkit`'s in-process parts, and the Python CI jobs; switch the Dockerfile to the Rust binary.
+- ~~Delete `backend/`, the in-process adapter parts and the Python CI jobs; switch the Dockerfile to the Rust binary.~~ **Done** (2026-12-19). The image is `debian:trixie-slim` with the binary (153 MB, no Python); crate licenses go to `/app/rust-third-party-licenses.html` (cargo-about, `core/about.toml`). `enc0re health` replaced the compose health check's Python one-liner; `check`/`extensions` and `ENC0RE_EXTENSIONS` are gone, as are the reference adapter's `EXTENSION` entry point and the kit's `registration.py`. CI: `core` (cargo test, clippy with dead code allowed, ruff on adapters/scripts, the parity suite), `adapters`, `upgrade` (`scripts/upgrade_check.py`: 0.3.5 sets up a group, the Rust core adopts its database, the reference source and consumer complete a claim), `frontend`, `image`. Found on the way: `ENC0RE_LOG_LEVEL=WARNING` silenced all logging (tracing reads "warning" as a module name; now mapped to `warn`).
 
 ## Order of work
 

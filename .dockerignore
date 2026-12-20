@@ -12,3 +12,8 @@ frontend/build
 spike
 # The docs build inside the image (Dockerfile, stage docs); a local build is not sent.
 site
+# The image compiles the core itself; local builds and test leftovers stay out.
+core/target
+parity
+media
+backend

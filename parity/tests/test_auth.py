@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from conftest import ANON, PASSWORD, SERVER, SETUP_TOKEN, Browser, eventually, login, make_user
+from conftest import ANON, PASSWORD, SETUP_TOKEN, Browser, eventually, login, make_user
 
 LOGIN_FAILURES = 10
 
@@ -279,6 +279,6 @@ def test_version_lists_contracts_and_events(client):
     assert body["name"] == "Enc0re"
     assert body["contracts"]["release_source"] == ["1.0"]
     # Contract 2.0 (consumers poll over HTTP) is the Rust core's.
-    assert body["contracts"]["completion_consumer"] == (["2.0"] if SERVER == "rust" else ["1.0", "1.1", "1.2"])
+    assert body["contracts"]["completion_consumer"] == ["2.0"]
     assert body["events"]["claim.completed"] == [1]
     assert body["events"]["ops.review_summary"] == [1]

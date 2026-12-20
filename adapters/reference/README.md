@@ -40,11 +40,11 @@ It maps each tracker item onto a sighting, posts batches (`--batch-size`, defaul
 
 It asks the core for its events every 30 seconds (`--interval`; `--once` runs one pass and exits), appends each to the file and acknowledges it. It skips event ids it already wrote, because delivery is at least once, and acknowledges an event it cannot write as failed, with the reason, so the core offers it again later. It stops when the core refuses its token or the consumer is paused.
 
-`enc0re_reference_adapter.consumer:deliver` is the handler on its own. The `EXTENSION` registration still declares it for the Python core, which called it in process (contract 1.x).
+`enc0re_reference_adapter.consumer:deliver` is the handler on its own.
 
 ## Tests
 
-`tests/test_contract.py` runs the adapter test kit (`adapters/testkit`) against both halves, and `parity/tests/test_consumers.py` runs the consumer against the Rust core. It is the worked example for your own adapter. From the repository root:
+`tests/test_contract.py` runs the adapter test kit (`adapters/testkit`) against both halves, and `parity/tests/test_consumers.py` and `test_milestone3.py` run both against the core. It is the worked example for your own adapter. From the repository root:
 
 ```sh
 uv run --no-project --python 3.13 --with ./adapters/reference --with ./adapters/testkit   pytest adapters/reference/tests

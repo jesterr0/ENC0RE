@@ -1,5 +1,5 @@
-// Thin client for the backend JSON API (/api). Unsafe requests carry the
-// session's CSRF token, or a placeholder before login (see backend web/deps.py).
+// Thin client for the core's JSON API (/api). Unsafe requests carry the
+// session's CSRF token, or a placeholder before login (see core/src/web/session.rs).
 
 export interface User {
 	id: number;

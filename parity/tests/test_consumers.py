@@ -13,9 +13,7 @@ import uuid
 import httpx
 import pytest
 
-from conftest import SERVER, login, make_user, run_task
-
-pytestmark = pytest.mark.skipif(SERVER != "rust", reason="consumer contract 2.0 is the Rust core's")
+from conftest import login, make_user, run_task
 
 
 def event(db, event_type="claim.completed", created="now()"):

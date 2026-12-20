@@ -17,15 +17,15 @@ A release source is a separately installed adapter that reads a tracker and tell
 
 ## Transport
 
-Two entry points share one implementation (`enc0re.ingest.submit`):
+Adapters talk to the core over HTTP, from anywhere:
 
-1. **HTTP** (adapters running anywhere):
-   - `POST /api/ingest/v1/sightings`: submit a batch.
-   - `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint. Answers `{"name", "label", "mode", "trusted", "enabled", "checkpoint", "contracts"}`; a disabled source still gets `200` here, with `"enabled": false`.
-   - `POST /api/ingest/v1/withdrawals` and `GET /api/ingest/v1/items`: see "Withdrawing items".
-   - `POST /api/ingest/v1/requests`, `POST /api/ingest/v1/request-withdrawals` and `GET /api/ingest/v1/request-items`: see "Requests".
-   - Auth: `Authorization: Bearer <token>`. A manager creates the source and is shown the token once. The core stores only its SHA-256. Rotating it invalidates the old token immediately. These endpoints use no cookie, so they need no CSRF header.
-2. **Python** (code running inside the core's process): `source = enc0re.ingest.find_source(db, token)`, then `enc0re.ingest.submit(db, source, batch)` (also `withdraw(db, source, body)` and `live_items(db, source, cursor)`, and `submit_requests`, `withdraw_requests` and `live_request_items` with the same arguments). Same validation, same result, same `IngestError` codes. The caller owns the transaction and commits. Prefer HTTP: it is the only transport the test kit checks, and it keeps the adapter out of the core's process.
+- `POST /api/ingest/v1/sightings`: submit a batch.
+- `GET /api/ingest/v1/source`: who am I, is the token valid, what is my checkpoint. Answers `{"name", "label", "mode", "trusted", "enabled", "checkpoint", "contracts"}`; a disabled source still gets `200` here, with `"enabled": false`.
+- `POST /api/ingest/v1/withdrawals` and `GET /api/ingest/v1/items`: see "Withdrawing items".
+- `POST /api/ingest/v1/requests`, `POST /api/ingest/v1/request-withdrawals` and `GET /api/ingest/v1/request-items`: see "Requests".
+- Auth: `Authorization: Bearer <token>`. A manager creates the source and is shown the token once. The core stores only its SHA-256. Rotating it invalidates the old token immediately. These endpoints use no cookie, so they need no CSRF header.
+
+Until core 0.4 the Python core also offered the same calls in process (`enc0re.ingest.submit` and friends); the Rust core has HTTP only.
 
 ## Batch
 

@@ -13,7 +13,13 @@ import pytest
 from enc0re_reference_adapter import consumer
 from enc0re_reference_adapter.consumer import ConsumerCore, poll_once
 from enc0re_reference_adapter.source import Core, run
-from enc0re_testkit import Adapter, AdapterChecks, ConsumerChecks, PollingConsumerChecks, sample_event
+from enc0re_testkit import (
+    Adapter,
+    AdapterChecks,
+    ConsumerChecks,
+    PollingConsumerChecks,
+    sample_event,
+)
 
 FEED = json.loads((Path(__file__).parents[1] / "examples" / "feed.json").read_text("utf-8"))
 
@@ -22,10 +28,7 @@ class TestReleaseSource(AdapterChecks):
     @pytest.fixture
     def adapter(self) -> Adapter:
         # Batches of two, so the three-item feed takes two requests.
-        return Adapter(
-            run=lambda url, token: run(Core(url, token), FEED, batch_size=2),
-            extension_id="reference",
-        )
+        return Adapter(run=lambda url, token: run(Core(url, token), FEED, batch_size=2))
 
 
 class TestConsumer(ConsumerChecks):

@@ -17,53 +17,42 @@ COPY zensical.toml ./
 COPY docs/ ./docs/
 RUN zensical build --clean
 
-# --- backend ----------------------------------------------------------------
-FROM python:3.15.3-slim-trixie AS runtime
+# --- core -------------------------------------------------------------------
+FROM rust:1.100-slim-trixie AS core
+# The licenses of every crate in the binary (THIRD_PARTY_NOTICES.md).
+RUN cargo install --locked --features cli cargo-about@0.9.3
+WORKDIR /src/core
+# Dependencies first, so a source change doesn't rebuild them.
+COPY core/Cargo.toml core/Cargo.lock ./
+RUN mkdir src && echo "fn main() {}" > src/main.rs \
+    && cargo build --release --locked \
+    && rm -rf src
+COPY core/ ./
+# The migrations are embedded at compile time; touch so cargo rebuilds the crate.
+RUN touch src/main.rs \
+    && cargo build --release --locked \
+    && cargo about generate --locked about.hbs -o /src/rust-third-party-licenses.html
+
+FROM debian:trixie-slim AS app
+# tzdata: the group settings list the system's time zones.
 RUN apt-get update \
     && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends ca-certificates libpq5 tzdata \
-    && rm -rf /var/lib/apt/lists/* \
-        /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.13 \
-        /usr/local/lib/python3.13/ensurepip \
-        /usr/local/lib/python3.13/site-packages/pip \
-        /usr/local/lib/python3.13/site-packages/pip-*.dist-info
-COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
+    && apt-get install -y --no-install-recommends ca-certificates tzdata \
+    && rm -rf /var/lib/apt/lists/*
 
-ENV UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy \
-    UV_PROJECT_ENVIRONMENT=/opt/venv \
-    PATH="/opt/venv/bin:$PATH" \
-    ENC0RE_FRONTEND_DIR=/app/frontend \
+ENV ENC0RE_FRONTEND_DIR=/app/frontend \
     ENC0RE_DOCS_DIR=/app/docs \
     ENC0RE_MEDIA_DIR=/data/media
 
-ENV UV_PYTHON_DOWNLOADS=never UV_PYTHON=/usr/local/bin/python3
-WORKDIR /app/backend
-
-FROM runtime AS backend-build
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc libc6-dev libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
-COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
-RUN uv sync --frozen --no-dev --extra native --no-install-project
-COPY backend/src/ ./src/
-RUN uv sync --frozen --no-dev --extra native
-
-FROM runtime AS app
-COPY --from=backend-build /opt/venv /opt/venv
-COPY --from=backend-build /app/backend /app/backend
+COPY --from=core /src/core/target/release/enc0re /usr/local/bin/enc0re
 COPY --from=frontend /src/frontend/build /app/frontend
 COPY --from=docs /src/site /app/docs
 COPY LICENSE THIRD_PARTY_NOTICES.md /app/
-COPY scripts/third_party_notices.py /tmp/third_party_notices.py
-RUN python /tmp/third_party_notices.py > /app/python-third-party-notices.md
-COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-# /data/ext: a writable place for extensions' own files; mount a volume there
-# (docs/extensions/deploying.md).
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && useradd --system --uid 10001 enc0re \
-    && mkdir -p /data/media /data/ext && chown enc0re /data/media /data/ext
+COPY --from=core /src/rust-third-party-licenses.html /app/
+RUN useradd --system --uid 10001 enc0re \
+    && mkdir -p /data/media && chown enc0re /data/media
 USER enc0re
+WORKDIR /app
 
 ARG ENC0RE_BUILD_REVISION
 ARG ENC0RE_BUILD_MODIFIED=0
@@ -71,5 +60,7 @@ ENV ENC0RE_BUILD_REVISION=${ENC0RE_BUILD_REVISION} \
     ENC0RE_BUILD_MODIFIED=${ENC0RE_BUILD_MODIFIED}
 
 EXPOSE 8080
-ENTRYPOINT ["docker-entrypoint.sh"]
+# `enc0re web` and `enc0re worker` apply migrations before starting
+# (serialized by an advisory lock, so both can start together).
+ENTRYPOINT ["enc0re"]
 CMD ["web"]

@@ -56,8 +56,12 @@ def check_ack(body: Any) -> tuple[list[str], list[tuple[str, str]]]:
         errors.append({"field": where, "message": message})
 
     if not isinstance(body, dict):
-        raise ConsumerContractError(422, "invalid_ack", "The acknowledgement is not valid.",
-                                    [{"field": "", "message": "The body must be an object."}])
+        raise ConsumerContractError(
+            422,
+            "invalid_ack",
+            "The acknowledgement is not valid.",
+            [{"field": "", "message": "The body must be an object."}],
+        )
     for key in body:
         if key not in ("delivered", "failed"):
             err(key, "Unknown field.")
@@ -105,7 +109,10 @@ def check_ack(body: Any) -> tuple[list[str], list[tuple[str, str]]]:
             parsed = event_id(f"failed.{i}.event_id", item.get("event_id"))
             text = item.get("error")
             if not isinstance(text, str) or not text.strip():
-                err(f"failed.{i}.error", "Must be a non-empty string: what went wrong, for managers.")
+                err(
+                    f"failed.{i}.error",
+                    "Must be a non-empty string: what went wrong, for managers.",
+                )
             elif parsed is not None:
                 failed.append((parsed, text.strip()[:MAX_ERROR_CHARS]))
     if errors:
@@ -197,9 +204,14 @@ class FakeConsumerCore:
     # ------------------------------------------------------------- the contract
 
     def info(self) -> dict:
-        return {"name": self.name, "label": self.label, "enabled": self.enabled,
-                "events": list(self.events), "contracts": list(CONTRACTS),
-                "lease_seconds": LEASE_SECONDS}
+        return {
+            "name": self.name,
+            "label": self.label,
+            "enabled": self.enabled,
+            "events": list(self.events),
+            "contracts": list(CONTRACTS),
+            "lease_seconds": LEASE_SECONDS,
+        }
 
     def lease(self, limit: int) -> dict:
         out = []
@@ -279,10 +291,15 @@ class _Handler(BaseHTTPRequestHandler):
                 try:
                     limit = int(raw.strip())
                 except ValueError:
-                    return self._error(ConsumerContractError(422, "invalid_query", "limit must be a whole number."))
+                    return self._error(
+                        ConsumerContractError(422, "invalid_query", "limit must be a whole number.")
+                    )
                 if not 1 <= limit <= MAX_LIMIT:
-                    return self._error(ConsumerContractError(
-                        422, "invalid_query", f"limit must be between 1 and {MAX_LIMIT}."))
+                    return self._error(
+                        ConsumerContractError(
+                            422, "invalid_query", f"limit must be between 1 and {MAX_LIMIT}."
+                        )
+                    )
             if disabled := self._disabled():
                 return self._error(disabled)
             self._send(200, self.fake.lease(limit))
@@ -296,11 +313,15 @@ class _Handler(BaseHTTPRequestHandler):
             if refusal := self._refusal():
                 return self._error(refusal)
             if length > MAX_ACK_BYTES:
-                return self._error(ConsumerContractError(413, "body_too_large", "The body must be at most 256 KB."))
+                return self._error(
+                    ConsumerContractError(413, "body_too_large", "The body must be at most 256 KB.")
+                )
             try:
                 body = json.loads(raw)
             except ValueError:
-                return self._error(ConsumerContractError(422, "invalid_ack", "The body is not JSON.", []))
+                return self._error(
+                    ConsumerContractError(422, "invalid_ack", "The body is not JSON.", [])
+                )
             try:
                 check_ack(body)  # validated before the consumer's state, as the core does
             except ConsumerContractError as exc:

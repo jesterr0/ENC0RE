@@ -405,6 +405,9 @@ def test_migrate_refuses_bad_branding(db, env):
     assert settings(db) == {}
 
 
-def test_check_and_extensions_succeed():
-    assert cli("check")[0] == 0
-    assert cli("extensions")[0] == 0
+def test_health(base_url):
+    port = base_url.rsplit(":", 1)[1]
+    assert cli("health", "--port", port)[0] == 0
+    from conftest import free_port
+    code, _, err = cli("health", "--port", str(free_port()))
+    assert code == 1 and err.startswith("unhealthy:")

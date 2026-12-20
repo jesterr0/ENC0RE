@@ -90,7 +90,7 @@ impl Config {
             docs_path: docs_path(&string("ENC0RE_DOCS_PATH", ""))?,
             docs_dir: PathBuf::from(string("ENC0RE_DOCS_DIR", "../site")),
             docs_access,
-            media_dir: PathBuf::from(string("ENC0RE_MEDIA_DIR", "../backend/media")),
+            media_dir: PathBuf::from(string("ENC0RE_MEDIA_DIR", "../media")),
             branding_site_name: string("ENC0RE_BRANDING_SITE_NAME", ""),
             branding_palette: string("ENC0RE_BRANDING_PALETTE", ""),
             branding_logo_file: string("ENC0RE_BRANDING_LOGO_FILE", ""),

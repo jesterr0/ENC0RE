@@ -398,4 +398,17 @@ mod tests {
         assert!(check_min_points(Some(1e8)).is_err());
         assert!(check_min_points(Some(-0.01)).is_err());
     }
+
+    /// frontend/src/lib/labelIcons.ts draws exactly the icons the core accepts.
+    #[test]
+    fn frontend_icon_map_matches() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../frontend/src/lib/labelIcons.ts");
+        let text = std::fs::read_to_string(path).unwrap();
+        let entry = regex::Regex::new(r"(?m)^\t'([a-z0-9-]+)':").unwrap();
+        let mut frontend: Vec<&str> = entry.captures_iter(&text).map(|c| c.get(1).unwrap().as_str()).collect();
+        let mut core = ICONS.to_vec();
+        frontend.sort_unstable();
+        core.sort_unstable();
+        assert_eq!(frontend, core);
+    }
 }

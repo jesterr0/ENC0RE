@@ -1,6 +1,6 @@
 """The catalog projection refresh (from backend/tests/test_catalog_sync.py), run
 through `enc0re catalog-refresh` and the worker against a fake TMDB-Service
-database built from backend/tests/fixtures/tmdb_service_schema.sql."""
+database built from parity/fixtures/tmdb_service_schema.sql."""
 
 import re
 import subprocess
@@ -11,7 +11,7 @@ import pytest
 from conftest import ADMIN_URL, DB_NAME, ROOT, command, db_url, eventually, server_env
 
 SOURCE_DB = f"{DB_NAME}_tmdb"
-SCHEMA = ROOT / "backend" / "tests" / "fixtures" / "tmdb_service_schema.sql"
+SCHEMA = ROOT / "parity" / "fixtures" / "tmdb_service_schema.sql"
 PROJECTION = {
     "catalog_title": "media_type, tmdb_id",
     "catalog_genre": "media_type, id",

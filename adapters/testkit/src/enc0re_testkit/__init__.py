@@ -22,7 +22,6 @@ from enc0re_testkit.contract import (
 )
 from enc0re_testkit.fake_consumer_core import ConsumerContractError, FakeConsumerCore, check_ack
 from enc0re_testkit.fake_core import FakeCore, Request
-from enc0re_testkit.registration import check_registration, installed_registration
 
 __all__ = [
     "SUPPORTED_CONTRACTS",
@@ -38,11 +37,9 @@ __all__ = [
     "check_ack",
     "check_batch",
     "check_log_batch",
-    "check_registration",
     "check_request",
     "check_request_batch",
     "check_withdrawal",
     "clean_pass",
-    "installed_registration",
     "sample_event",
 ]

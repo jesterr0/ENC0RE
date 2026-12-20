@@ -87,7 +87,9 @@ def poll_once(core: ConsumerCore, handle: Callable[[dict], None] = deliver) -> P
             try:
                 handle(event)
             except Exception as exc:  # noqa: BLE001 - any failure is reported, not fatal
-                failed.append({"event_id": event["event_id"], "error": f"{type(exc).__name__}: {exc}"})
+                failed.append(
+                    {"event_id": event["event_id"], "error": f"{type(exc).__name__}: {exc}"}
+                )
                 retry_later.add(event["event_id"])
             else:
                 delivered.append(event["event_id"])

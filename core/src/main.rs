@@ -1,7 +1,7 @@
 //! Command line entry point: `enc0re <command>`.
 //!
-//! Mirrors the Python core's `enc0re.cli`. Commands are ported one at a time;
-//! see `core/PORTING.md` for what is done.
+//! The operator commands of the Python core's `enc0re.cli`, plus
+//! `adopt-database` and `health`.
 
 mod activity;
 mod auth;
@@ -56,10 +56,12 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Kept for scripts: this core loads no extensions in process.
-    Check,
-    /// Kept for scripts: this core loads no extensions in process.
-    Extensions,
+    /// Exit 0 when the web server on this machine answers GET /api/health
+    /// (the image's health check).
+    Health {
+        #[arg(long, default_value_t = 8080)]
+        port: u16,
+    },
     /// Apply database migrations, then seed branding from ENC0RE_BRANDING_*.
     Migrate,
     /// Take over a database the Python core created (at Alembic 0042).
@@ -125,6 +127,9 @@ enum Command {
 #[tokio::main]
 async fn main() -> ExitCode {
     let cli = Cli::parse();
+    if let Command::Health { port } = cli.command {
+        return health(port);
+    }
     let config = match Config::from_env() {
         Ok(config) => config,
         Err(err) => {
@@ -137,6 +142,32 @@ async fn main() -> ExitCode {
         Ok(code) => ExitCode::from(code),
         Err(err) => {
             tracing::error!("{err:#}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// `health`: one plain HTTP request to the local server, standard library only.
+fn health(port: u16) -> ExitCode {
+    use std::io::{Read, Write};
+    use std::time::Duration;
+    let check = || -> std::io::Result<bool> {
+        let addr = SocketAddr::from(([127, 0, 0, 1], port));
+        let mut stream = std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(3))?;
+        stream.set_read_timeout(Some(Duration::from_secs(3)))?;
+        stream.write_all(b"GET /api/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")?;
+        let mut head = [0u8; 12];
+        stream.read_exact(&mut head)?;
+        Ok(head.starts_with(b"HTTP/1.1 200") || head.starts_with(b"HTTP/1.0 200"))
+    };
+    match check() {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => {
+            eprintln!("unhealthy: /api/health did not answer 200");
+            ExitCode::FAILURE
+        }
+        Err(err) => {
+            eprintln!("unhealthy: {err}");
             ExitCode::FAILURE
         }
     }
@@ -155,12 +186,7 @@ async fn migrate(pool: &sqlx::PgPool, config: &Config) -> anyhow::Result<()> {
 
 async fn run(command: Command, config: Config) -> anyhow::Result<u8> {
     match command {
-        Command::Check => {
-            println!("enc0re {}: this core loads no extensions in process", version::CORE_VERSION);
-        }
-        Command::Extensions => {
-            println!("No extensions installed: this core loads none in process (sources and consumers connect over HTTP).");
-        }
+        Command::Health { .. } => unreachable!("answered before the configuration is read"),
         Command::Migrate => {
             let pool = db::connect(&config).await?;
             migrate(&pool, &config).await?;
@@ -221,15 +247,31 @@ async fn run(command: Command, config: Config) -> anyhow::Result<u8> {
     Ok(0)
 }
 
+/// ENC0RE_LOG_LEVEL uses Python's names; tracing calls WARNING `warn` (and
+/// would read "warning" as a module name, filtering everything out).
+fn tracing_level(level: &str) -> &'static str {
+    match level.trim().to_ascii_uppercase().as_str() {
+        "DEBUG" => "debug",
+        "WARNING" | "WARN" => "warn",
+        "ERROR" | "CRITICAL" => "error",
+        _ => "info",
+    }
+}
+
 fn init_logging(config: &Config) {
     use tracing_subscriber::EnvFilter;
     let filter = EnvFilter::try_from_env("RUST_LOG")
-        .unwrap_or_else(|_| EnvFilter::new(config.log_level.to_lowercase()));
+        .unwrap_or_else(|_| EnvFilter::new(tracing_level(&config.log_level)));
     use tracing_subscriber::layer::SubscriberExt;
     use tracing_subscriber::util::SubscriberInitExt;
     tracing_subscriber::registry()
         .with(filter)
-        .with(tracing_subscriber::fmt::layer().with_writer(std::io::stderr))
+        // Colours only on a terminal: `docker logs` and log files get plain text.
+        .with(
+            tracing_subscriber::fmt::layer()
+                .with_writer(std::io::stderr)
+                .with_ansi(std::io::IsTerminal::is_terminal(&std::io::stderr())),
+        )
         .with(log_handler::DbLogLayer)
         .init();
 }

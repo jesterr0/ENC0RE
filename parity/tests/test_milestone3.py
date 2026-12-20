@@ -21,9 +21,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from conftest import ROOT, SERVER, login, make_user, run_task, set_setting
-
-pytestmark = pytest.mark.skipif(SERVER != "rust", reason="consumer contract 2.0 is the Rust core's")
+from conftest import ROOT, login, make_user, run_task, set_setting
 
 CLAIMED_AT = datetime.now(UTC) - timedelta(days=2)
 PACK = "Show.S01.2160p.WEB-DL.DV-GRP"

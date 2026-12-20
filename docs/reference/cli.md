@@ -6,17 +6,17 @@
 
 | Command | What it does |
 | --- | --- |
-| `enc0re web [--host H] [--port P]` | Check extensions, apply migrations, run the web server (default `0.0.0.0:8080`). |
-| `enc0re worker` | Check extensions, apply migrations, run the background worker (matching, claim expiry and reminders, event delivery, catalog refresh). |
-| `--no-migrate` | Flag on both: start without checking extensions or applying migrations, for operators who run those separately. Migrations are serialized by an advisory lock, so `web` and `worker` can start together. |
+| `enc0re web [--host H] [--port P]` | Apply migrations, run the web server (default `0.0.0.0:8080`). |
+| `enc0re worker` | Apply migrations, run the background worker (matching, claim expiry and reminders, event delivery, catalog refresh). |
+| `--no-migrate` | Flag on both: start without applying migrations, for operators who run them separately. Migrations are serialized by an advisory lock, so `web` and `worker` can start together. |
 
-## Extensions and health
+## Database and health
 
 | Command | What it does |
 | --- | --- |
-| `enc0re check` | Refuse to start when an enabled extension is missing, incompatible or lacks a required setting. Prints the supported contract versions. Exits non-zero on problems. |
-| `enc0re extensions` | List every installed extension (enabled or not) with its version, capabilities and settings — secret settings show set/not set, never the value. |
-| `enc0re migrate` | Apply database migrations, then seed branding from the environment if set. Also what `web` and `worker` run on startup. |
+| `enc0re migrate` | Apply database migrations, then seed branding from the environment if set. Also what `web` and `worker` run on startup. Refuses a database the Python core created: see `adopt-database`. |
+| `enc0re adopt-database` | Take over the database of an install that ran the Python core (0.3.x): it must be at the last Python release's schema. Run once when moving to core 0.4 ([upgrading](../operating/upgrading.md)). |
+| `enc0re health [--port P]` | Exit 0 when the web server on this machine answers `GET /api/health` (default port 8080). The Compose file's health check for `web`. |
 | `enc0re --version` | Print the core version. `GET /api/version` on a running core reports the same, plus the contract versions it supports. |
 
 ## Accounts
@@ -53,5 +53,5 @@ Both read a CSV file, or `-` for standard input (`docker compose exec -T web enc
 ## Where things live
 
 - Environment variables and instance settings: [configuration](../operating/configuration.md).
-- Extensions: [the extension guides](../extensions/index.md); the registration format: [registration contract](contracts/extensions.md).
+- Extensions: [the extension guides](../extensions/index.md); versions: [compatibility and deprecation](contracts/extensions.md).
 - Backups before any of the above: [backups](../operating/backups.md).

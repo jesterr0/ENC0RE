@@ -4,7 +4,6 @@ The [adapter test kit](https://github.com/jesterr0/ENC0RE/tree/main/adapters/tes
 
 - [Release source 1.0](../reference/contracts/release-source.md) (covering batch and item routes)
 - [Completion consumer 2.0](../reference/contracts/completion-event.md)
-- [Registration 1.0](../reference/contracts/extensions.md)
 
 It needs Python 3.12+ and pytest, and imports nothing from the core. It carries its own copy of the contract rules; the core's test suite fails when the two disagree.
 
@@ -24,10 +23,7 @@ from my_adapter import poll_once
 class TestMySource(AdapterChecks):
     @pytest.fixture
     def adapter(self, tmp_path):
-        return Adapter(
-            run=lambda url, token: poll_once(url, token, input=FIXTURE),
-            extension_id="my-tracker",  # optional: also check the registration
-        )
+        return Adapter(run=lambda url, token: poll_once(url, token, input=FIXTURE))
 ```
 
 `run(core_url, token)` is one pass: read the input, submit whatever is new, return. Give it the same input every time, with at least one item, and enough items for two batches if your adapter batches. It must raise when the core refuses a request (any non-`200` it can't recover from).
@@ -38,7 +34,6 @@ Optional fields of `Adapter`:
 | --- | --- | --- |
 | `reset` | `None` | A function that forgets state the adapter keeps outside the core (a local cursor file). |
 | `uses_checkpoint` | `True` | Set `False` if the adapter does not resume from the checkpoint it stores in the core. |
-| `extension_id` | `None` | Its ID in the `enc0re.extensions` entry point group. |
 
 What the checks cover:
 
@@ -50,7 +45,6 @@ What the checks cover:
 | `test_replay_from_scratch_changes_nothing` | Without a checkpoint it resends everything, and the sightings are identical (built from the input, not the clock). |
 | `test_recovers_from_a_failed_request` | After a `503` before anything was stored, or a dropped connection after the batch was stored, the next pass leaves the core with exactly what a clean run gives. |
 | `test_reports_refusals` | A bad token, a disabled source, or an unsupported contract makes the pass raise. |
-| `test_registration` | The installed registration is valid and declares `release_source`. |
 
 ## Checking a completion consumer
 
@@ -99,7 +93,6 @@ class TestMyHandler(ConsumerChecks):
 - `FakeCore`: use it directly in your own tests (`with FakeCore() as core: ...`; `core.url`, `core.token`, `core.snapshot()` (a withdrawn item carries `"withdrawn": true`), `core.live_ids()`, `core.withdrawn`, `core.rejected()`, `core.fail_post(n, mode)`). `FakeCore(contracts=(...))` limits the versions it accepts.
 - `check_batch(payload)`: validates one request body and returns the normalized sightings, or raises `ContractError` with the same `code` and `errors` the core would send.
 - `check_withdrawal(payload)`: the same for a withdrawal body; returns `(source_item_ids, force)`.
-- `check_registration(ext_id, registration)`: the list of problems with a registration dict.
 - `sample_event(manual=False)`: a `claim.completed` event.
 - `FakeConsumerCore`: the consumer API on its own (`with FakeConsumerCore(events=(...)) as core: core.queue(event)`; `core.url`, `core.token`, `core.delivered()`, `core.failures()`, `core.unacknowledged()`, `core.expire_leases()`, `core.rejected()`; set `core.enabled = False` to pause it).
 - `check_ack(payload)`: validates an acknowledgement body and returns `(delivered_ids, [(event_id, error)])`, or raises `ConsumerContractError` with the core's `code` and `errors`.
