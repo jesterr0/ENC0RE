@@ -8,12 +8,14 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
 ### Changed
 
 - **The core is one Rust binary.** Web server, worker and every operator command, with the same API, pages and database. Lower memory (about 10 MiB idle against 139 MiB) and faster search, browse and claim checks; `core/PORTING.md` has the measurements. The image no longer contains Python.
 - **Browse is faster on deep pages** when many claims share a variant: the database now keeps statistics on how claims and releases name their season, and plans the "needs" filter accordingly (a page 20 levels deep: 78 ms to 14 ms).
 - **Moving an install needs one step**: upgrade to 0.3.5 first, then run `enc0re adopt-database` once ([upgrading](docs/operating/upgrading.md#upgrading-enc0re)). `enc0re migrate`, `web` and `worker` refuse a Python core's database until then.
-- **Completion consumer contract 2.0: consumers poll.** A consumer is its own process: an admin adds it under **Releases → Deliveries**, which gives it a token, and it asks the core for its events and acknowledges each one. Event payloads are unchanged. Contract 1.x (a Python function the worker called in process) is no longer supported.
+- **Completion consumer contract 2.0: consumers poll.** A consumer is its own process: an admin adds it under **Releases → Deliveries**, which gives it a token, and it asks the core for its events and acknowledges each one. Event payloads are unchanged. Contract 1.x (a Python function the worker called in process) is no longer supported: it is dropped without the deprecation period, which binds from 1.0.0 ([compatibility](docs/reference/contracts/extensions.md#deprecation-policy)). A consumer registered by 0.3 keeps its event types and waiting events; give it a token with **New token**.
 - `ops.points_report` always sends `minimum` as a number with a decimal point (`5.0`), as the contract documents; it repeated the stored setting (`5`) before.
 
 ### Removed

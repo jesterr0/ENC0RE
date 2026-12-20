@@ -18,6 +18,7 @@ Contract versions are `MAJOR.MINOR` and are separate from the core's own version
 - During that time the old major is listed as deprecated in `CHANGELOG.md`.
 - Dropping a contract major is a breaking change of the core and only happens in a core major release.
 - Event payloads follow the same rule: a new payload `version` ships under a new completion consumer contract major, and the old payload keeps being delivered to extensions on the old major while it is supported.
+- These rules bind from core 1.0.0. Before that the core tries to keep them, but core 0.4 dropped completion consumer contract 1.x and registration 1.0 at once, without the 12 months: a consumer called in process can't exist in a core that loads no Python. Release source contract 1.x and read API v1 were not affected.
 
 ## What belongs to whom
 
