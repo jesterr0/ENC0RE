@@ -59,7 +59,7 @@ enum Command {
     /// Exit 0 when the web server on this machine answers GET /api/health
     /// (the image's health check).
     Health {
-        #[arg(long, default_value_t = 8080)]
+        #[arg(long, default_value_t = 8417)]
         port: u16,
     },
     /// Apply database migrations, then seed branding from ENC0RE_BRANDING_*.
@@ -70,7 +70,7 @@ enum Command {
     Web {
         #[arg(long, default_value = "0.0.0.0")]
         host: String,
-        #[arg(long, default_value_t = 8080)]
+        #[arg(long, default_value_t = 8417)]
         port: u16,
         /// Start without applying migrations (for operators who run them separately).
         #[arg(long)]

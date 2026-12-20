@@ -4,7 +4,7 @@ Contract 2.0: the consumer is its own process. An admin adds it under
 Releases -> Deliveries and gives it the token; it asks the core for its events,
 writes each one, and acknowledges it:
 
-    ENC0RE_URL=http://localhost:8080 ENC0RE_CONSUMER_TOKEN=cc_... \\
+    ENC0RE_URL=http://localhost:8417 ENC0RE_CONSUMER_TOKEN=cc_... \\
     ENC0RE_REFERENCE_EVENTS_FILE=./completions.jsonl enc0re-reference-consumer
 
 Delivery is at least once, so `deliver` skips an event_id it already wrote.
@@ -100,7 +100,7 @@ def poll_once(core: ConsumerCore, handle: Callable[[dict], None] = deliver) -> P
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="enc0re-reference-consumer")
-    parser.add_argument("--url", default=os.environ.get("ENC0RE_URL", "http://localhost:8080"))
+    parser.add_argument("--url", default=os.environ.get("ENC0RE_URL", "http://localhost:8417"))
     parser.add_argument("--interval", type=float, default=30.0, help="seconds between passes")
     parser.add_argument("--once", action="store_true", help="run one pass and exit")
     args = parser.parse_args(argv)

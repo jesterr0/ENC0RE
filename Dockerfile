@@ -59,7 +59,7 @@ ARG ENC0RE_BUILD_MODIFIED=0
 ENV ENC0RE_BUILD_REVISION=${ENC0RE_BUILD_REVISION} \
     ENC0RE_BUILD_MODIFIED=${ENC0RE_BUILD_MODIFIED}
 
-EXPOSE 8080
+EXPOSE 8417
 # `enc0re web` and `enc0re worker` apply migrations before starting
 # (serialized by an advisory lock, so both can start together).
 ENTRYPOINT ["enc0re"]

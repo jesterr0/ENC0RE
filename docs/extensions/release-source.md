@@ -57,7 +57,7 @@ The [reference source](https://github.com/jesterr0/ENC0RE/blob/main/adapters/ref
 
 ```sh
 uv tool install ./adapters/reference      # or: pip install ./adapters/reference
-ENC0RE_URL=http://localhost:8080 ENC0RE_SOURCE_TOKEN=cs_... \
+ENC0RE_URL=http://localhost:8417 ENC0RE_SOURCE_TOKEN=cs_... \
   enc0re-reference-adapter adapters/reference/examples/feed.json
 ```
 

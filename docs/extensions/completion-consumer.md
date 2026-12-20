@@ -80,7 +80,7 @@ The [reference consumer](https://github.com/jesterr0/ENC0RE/blob/main/adapters/r
 
 ```sh
 uv tool install ./adapters/reference
-ENC0RE_URL=http://localhost:8080 ENC0RE_CONSUMER_TOKEN=cc_... \
+ENC0RE_URL=http://localhost:8417 ENC0RE_CONSUMER_TOKEN=cc_... \
 ENC0RE_REFERENCE_EVENTS_FILE=./completions.jsonl \
   enc0re-reference-consumer            # --once for a single pass, --interval 30
 ```

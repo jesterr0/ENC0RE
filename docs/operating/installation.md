@@ -56,7 +56,7 @@ Set at least:
 | Variable | Value |
 | --- | --- |
 | `ENC0RE_DB_PASSWORD` | A long, URL-safe random password, e.g. from `openssl rand -hex 24`. Compose embeds it in the database URL. Set it before the first start. |
-| `ENC0RE_PORT` | `127.0.0.1:8080` when a reverse proxy on this machine serves the site (step 5). A different port per installation. |
+| `ENC0RE_PORT` | `127.0.0.1:8417` when a reverse proxy on this machine serves the site (step 5). A different port per installation. |
 | `ENC0RE_SECURE_COOKIES` | `true` (the default). Only `false` to try it out over plain HTTP on a LAN. |
 | `ENC0RE_CATALOG_DATABASE_URL` | The worker’s read-only catalog connection string. Choose one setup in step 4. |
 | `ENC0RE_IMAGE` | The published image tag from step 2. Leave unset for a source build. |
@@ -133,13 +133,13 @@ The first sweep takes hours. Until it finishes, Browse has no titles.
 
 ## 5. HTTPS with a reverse proxy
 
-Run the proxy on the host and point it at the published port. Compose defaults to `ENC0RE_PORT=127.0.0.1:8080`, which limits direct access to the host. If an existing `.env` sets `ENC0RE_PORT=8080`, change it to the loopback binding for a host proxy.
+Run the proxy on the host and point it at the published port. Compose defaults to `ENC0RE_PORT=127.0.0.1:8417`, which limits direct access to the host. If an existing `.env` sets `ENC0RE_PORT=8417`, change it to the loopback binding for a host proxy.
 
 Caddy (gets a certificate by itself):
 
 ```
 claims.example.org {
-    reverse_proxy 127.0.0.1:8080
+    reverse_proxy 127.0.0.1:8417
 }
 ```
 
@@ -149,7 +149,7 @@ nginx (inside a `server` block that already has `listen 443 ssl` and a certifica
 access_log off;  # invite and reset URLs contain bearer tokens
 client_max_body_size 4m;  # supports the largest upload, the sign-in background
 location / {
-    proxy_pass http://127.0.0.1:8080;
+    proxy_pass http://127.0.0.1:8417;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -199,7 +199,7 @@ networks:
     external: true
 ```
 
-Point the proxy at `http://<project>-web-1:8080`. Set
+Point the proxy at `http://<project>-web-1:8417`. Set
 `ENC0RE_FORWARDED_ALLOW_IPS` to the proxy's address or a subnet dedicated
 to trusted proxies. Find the subnet with
 `docker network inspect <network> -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}'`.

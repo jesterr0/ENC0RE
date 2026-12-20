@@ -14,7 +14,7 @@ It uses the Python standard library only and imports nothing from the core. Use 
 
    ```sh
    uv tool install ./adapters/reference      # or: pip install ./adapters/reference
-   ENC0RE_URL=http://localhost:8080 ENC0RE_SOURCE_TOKEN=cs_... \
+   ENC0RE_URL=http://localhost:8417 ENC0RE_SOURCE_TOKEN=cs_... \
      enc0re-reference-adapter adapters/reference/examples/feed.json
    ```
 
@@ -22,7 +22,7 @@ It maps each tracker item onto a sighting, posts batches (`--batch-size`, defaul
 
 | Environment variable | Default | Used by |
 | --- | --- | --- |
-| `ENC0RE_URL` | `http://localhost:8080` | Both CLIs. Override it with `--url`. |
+| `ENC0RE_URL` | `http://localhost:8417` | Both CLIs. Override it with `--url`. |
 | `ENC0RE_SOURCE_TOKEN` | Required | Source CLI. Use the token for the registered release source. |
 | `ENC0RE_CONSUMER_TOKEN` | Required | Consumer CLI. Use the token for the registered consumer. |
 | `ENC0RE_REFERENCE_EVENTS_FILE` | Required | Consumer CLI. The JSON Lines file it appends events to; keep it on a volume that survives the consumer's container. |
@@ -34,7 +34,7 @@ It maps each tracker item onto a sighting, posts batches (`--batch-size`, defaul
 
    ```sh
    uv tool install ./adapters/reference
-   ENC0RE_URL=http://localhost:8080 ENC0RE_CONSUMER_TOKEN=cc_... \
+   ENC0RE_URL=http://localhost:8417 ENC0RE_CONSUMER_TOKEN=cc_... \
    ENC0RE_REFERENCE_EVENTS_FILE=./completions.jsonl enc0re-reference-consumer
    ```
 

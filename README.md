@@ -57,7 +57,7 @@ from the repository root in its own terminal:
 cd core
 cargo run -- migrate
 cargo run -- create-admin admin
-cargo run -- web --host 127.0.0.1 --port 8080
+cargo run -- web --host 127.0.0.1 --port 8417
 ```
 
 ```sh
@@ -72,7 +72,7 @@ pnpm dev
 ```
 
 Open the URL printed by Vite. It proxies `/api` and `/media` to the core
-on port 8080. Uploads go to `media/` at the top of the checkout. For optional
+on port 8417. Uploads go to `media/` at the top of the checkout. For optional
 browser setup, see [the install guide](docs/operating/installation.md#7-first-run-setup).
 With a catalog connection configured, the worker copies it on its first
 due round. Use `cargo run -- catalog-refresh` from `core/` to copy it

@@ -4,14 +4,14 @@ How an extension gets into a running Enc0re installation. Both kinds only need t
 
 ## A completion consumer
 
-Run the consumer as a service of its own, in the same Compose project, so it reaches Enc0re at `http://web:8080`:
+Run the consumer as a service of its own, in the same Compose project, so it reaches Enc0re at `http://web:8417`:
 
 ```yaml
   my-tracker-consumer:
     image: my-tracker:1.2.0                # the consumer's own image
     command: ["my-tracker-consumer"]       # it loops: ask, act, acknowledge, wait
     environment:
-      ENC0RE_URL: http://web:8080
+      ENC0RE_URL: http://web:8417
     env_file: my-tracker-consumer.env      # ENC0RE_CONSUMER_TOKEN and tracker credentials
     volumes:
       - my_tracker_state:/state            # what it has already delivered
@@ -29,14 +29,14 @@ While the consumer is stopped, its events wait in Enc0re; it catches up when it 
 
 ## A release source
 
-A release source only needs to reach Enc0re's web address; it doesn't have to be installed in the image. Run it the way you schedule anything: a systemd timer or cron job, a container of its own, or a service in the same Compose project that reaches `http://web:8080`:
+A release source only needs to reach Enc0re's web address; it doesn't have to be installed in the image. Run it the way you schedule anything: a systemd timer or cron job, a container of its own, or a service in the same Compose project that reaches `http://web:8417`:
 
 ```yaml
   my-tracker-source:
     image: my-tracker:1.2.0               # the extension's own image
     entrypoint: ["sh", "-c", "while true; do my-tracker-source; sleep 600; done"]
     environment:
-      MY_TRACKER_CORE_URL: http://web:8080
+      MY_TRACKER_CORE_URL: http://web:8417
     env_file: my-tracker.env              # its token and tracker credentials (below)
     depends_on:
       web: {condition: service_healthy}   # web answers once its migrations ran

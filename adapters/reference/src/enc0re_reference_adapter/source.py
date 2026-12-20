@@ -150,7 +150,7 @@ def run(core: Core, feed: dict, *, batch_size: int = 100, replay: bool = False) 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="enc0re-reference-adapter")
     parser.add_argument("feed", help="path to the synthetic tracker feed (JSON)")
-    parser.add_argument("--url", default=os.environ.get("ENC0RE_URL", "http://localhost:8080"))
+    parser.add_argument("--url", default=os.environ.get("ENC0RE_URL", "http://localhost:8417"))
     parser.add_argument("--batch-size", type=int, default=100)
     parser.add_argument("--replay", action="store_true", help="ignore the checkpoint")
     args = parser.parse_args(argv)
