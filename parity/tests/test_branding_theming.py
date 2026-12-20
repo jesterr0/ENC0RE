@@ -169,7 +169,9 @@ def test_themes_and_site_css(client, db, people, snapshot):
     client.patch("/api/theming", json={"default_theme_id": ids["Plain"], "site_css": "a{}"})
     with client.browser(same_address=False) as anon:
         public = anon.get("/api/branding").json()
-        snapshot("public themes", [public["themes"], public["default_theme_id"], public["site_css_url"]])
+        # The default by name: theme ids depend on what earlier tests created.
+        default = [t["name"] for t in public["themes"] if t["id"] == public["default_theme_id"]]
+        snapshot("public themes", [public["themes"], default, public["site_css_url"]])
         for theme in public["themes"]:
             if theme["css_url"]:
                 r = anon.get(theme["css_url"])

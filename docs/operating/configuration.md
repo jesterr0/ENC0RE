@@ -30,7 +30,7 @@ Read by `web`, `worker` and the `enc0re` command.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ENC0RE_DATABASE_URL` | `postgresql+psycopg://postgres:postgres@localhost:5432/enc0re` | Enc0re's own PostgreSQL database. Compose sets it from `ENC0RE_DB_PASSWORD`; don't set it in `.env` there. |
+| `ENC0RE_DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/enc0re` | Enc0re's own PostgreSQL database. The SQLAlchemy form (`postgresql+psycopg://`) is accepted too. Compose sets it from `ENC0RE_DB_PASSWORD`; don't set it in `.env` there. |
 | `ENC0RE_CATALOG_DATABASE_URL` | (empty) | Read-only PostgreSQL URL for TMDB-Service, used by the worker and `enc0re catalog-refresh`. The web process reads Enc0re's local copy. An empty URL disables catalog copies. |
 | `ENC0RE_SETUP_TOKEN` | (empty) | Operator secret required for browser setup of the first Admin. Empty disables browser setup. |
 | `ENC0RE_SECURE_COOKIES` | `true` | Mark the session cookie `Secure`, so browsers send it over HTTPS only. Set `false` only to test over plain HTTP; logins don't work over HTTP while it is `true`. |

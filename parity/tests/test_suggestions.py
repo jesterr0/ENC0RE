@@ -1,7 +1,7 @@
 """Suggestions: ranking, readiness, hides and staff removals (from
 backend/tests/test_suggestions.py and test_suggestion_removals.py)."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -101,7 +101,7 @@ def shown(r):
     if r.status_code != 200:
         return answer(r)
     body = r.json()
-    today = date.today()
+    today = datetime.now(UTC).date()  # the core counts days in UTC
     for item in body["items"]:
         if item.get("available_on"):
             item["available_on"] = (date.fromisoformat(item["available_on"]) - today).days

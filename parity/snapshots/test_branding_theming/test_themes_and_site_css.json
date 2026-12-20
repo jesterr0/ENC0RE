@@ -434,7 +434,9 @@
     "name": "Plain"
    }
   ],
-  2,
+  [
+   "Plain"
+  ],
   "/media/css/site-default-5f546eb4606b5c2b.css"
  ],
  "site css": [

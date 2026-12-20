@@ -93,7 +93,7 @@ pub async fn frontend(State(state): State<AppState>, request: Request) -> Respon
     if !index.is_file() {
         return (StatusCode::NOT_FOUND, Json(json!({"detail": "Not Found"}))).into_response();
     }
-    let (file, cache) = match safe_join(root, &path).filter(|p| !path.is_empty() && p.is_file()) {
+    let (file, cache) = match safe_join(root, &path).filter(|p| !path.is_empty() && p.is_file() && contained(root, p)) {
         // Hashed build assets never change; everything else must revalidate.
         Some(file) if path.contains("_app/immutable/") => (file, IMMUTABLE),
         Some(file) => (file, "no-cache"),
@@ -174,7 +174,7 @@ async fn docs_file(
             }
             candidate = candidate.join("index.html");
         }
-        if candidate.is_file() {
+        if candidate.is_file() && contained(root, &candidate) {
             let cache = if hashed_asset(&path) {
                 if members_only {
                     "private, max-age=31536000, immutable".to_owned()
@@ -219,6 +219,16 @@ fn safe_join(root: &Path, path: &str) -> Option<PathBuf> {
         }
     }
     Some(out)
+}
+
+/// Whether `file`, symlinks resolved, is still inside `root`: a link in the
+/// folder must not serve a file from elsewhere (Starlette's StaticFiles
+/// refuses those too).
+fn contained(root: &Path, file: &Path) -> bool {
+    match (root.canonicalize(), file.canonicalize()) {
+        (Ok(root), Ok(file)) => file.starts_with(root),
+        _ => false,
+    }
 }
 
 async fn serve_file(path: &Path, request: Request) -> Response {

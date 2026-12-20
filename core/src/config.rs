@@ -199,3 +199,131 @@ mod tests {
         assert!(docs_path("/a b").is_err());
     }
 }
+
+/// docs/operating/configuration.md lists every environment variable and
+/// instance setting, with the defaults the code uses.
+#[cfg(test)]
+mod documented {
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
+    use regex::Regex;
+
+    fn root() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
+    }
+
+    fn read(path: &str) -> String {
+        fs::read_to_string(root().join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+    }
+
+    fn files(dir: &Path, ext: &str, out: &mut Vec<PathBuf>) {
+        for entry in fs::read_dir(dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                files(&path, ext, out);
+            } else if path.extension().is_some_and(|e| e == ext) {
+                out.push(path);
+            }
+        }
+    }
+
+    fn section(doc: &str, heading: &str) -> String {
+        let start = doc.find(&format!("\n## {heading}\n")).unwrap_or_else(|| panic!("no section {heading}"));
+        let rest = &doc[start + 1..];
+        let end = rest.find("\n## ").unwrap_or(rest.len());
+        rest[..end].to_owned()
+    }
+
+    /// First backticked name of each table row -> its second cell (the default).
+    fn rows(text: &str) -> BTreeMap<String, String> {
+        let row = Regex::new(r"(?m)^\| `([^`]+)` \| (.*?) \|").unwrap();
+        row.captures_iter(text).map(|c| (c[1].to_owned(), c[2].to_owned())).collect()
+    }
+
+    fn used_variables() -> BTreeSet<String> {
+        let mut names = BTreeSet::new();
+        let literal = Regex::new(r#""(ENC0RE_[A-Z0-9_]+)""#).unwrap();
+        let mut rust = Vec::new();
+        files(&root().join("core/src"), "rs", &mut rust);
+        for path in rust {
+            names.extend(literal.captures_iter(&fs::read_to_string(path).unwrap()).map(|c| c[1].to_owned()));
+        }
+        let env_read = Regex::new(r#"(?:environ(?:\.get\(|\[)|getenv\()\s*["'](ENC0RE_[A-Z0-9_]+)"#).unwrap();
+        for dir in ["scripts", "parity/tests"] {
+            let mut py = Vec::new();
+            files(&root().join(dir), "py", &mut py);
+            for path in py {
+                names.extend(env_read.captures_iter(&fs::read_to_string(path).unwrap()).map(|c| c[1].to_owned()));
+            }
+        }
+        let compose = Regex::new(r"\$\{([A-Z][A-Z0-9_]*)").unwrap();
+        for file in ["compose.yaml", "deploy/compose.shared-catalog.yaml"] {
+            names.extend(compose.captures_iter(&read(file)).map(|c| c[1].to_owned()));
+        }
+        let script = Regex::new(r"\$\{?(ENC0RE_[A-Z0-9_]+)").unwrap();
+        names.extend(script.captures_iter(&read("deploy/tmdb-readonly-role.sh")).map(|c| c[1].to_owned()));
+        let arg = Regex::new(r"(?m)^ARG (ENC0RE_[A-Z0-9_]+)").unwrap();
+        names.extend(arg.captures_iter(&read("Dockerfile")).map(|c| c[1].to_owned()));
+        let example = Regex::new(r"(?m)^#?\s*([A-Z][A-Z0-9_]*)=").unwrap();
+        names.extend(example.captures_iter(&read(".env.example")).map(|c| c[1].to_owned()));
+        names
+    }
+
+    fn env_rows() -> BTreeMap<String, String> {
+        rows(&section(&read("docs/operating/configuration.md"), "Environment variables"))
+    }
+
+    #[test]
+    fn every_variable_is_documented_and_every_documented_one_is_used() {
+        let documented: BTreeSet<String> = env_rows().into_keys().collect();
+        let used = used_variables();
+        let missing: Vec<_> = used.difference(&documented).collect();
+        assert!(missing.is_empty(), "add to docs/operating/configuration.md: {missing:?}");
+        let stale: Vec<_> = documented.difference(&used).collect();
+        assert!(stale.is_empty(), "documented but not used: {stale:?}");
+    }
+
+    #[test]
+    fn variable_defaults_match_the_code() {
+        // Defaults that depend on where the code runs; the doc explains them in words.
+        let paths = ["ENC0RE_FRONTEND_DIR", "ENC0RE_MEDIA_DIR", "ENC0RE_DOCS_DIR"];
+        let read_default = Regex::new(
+            r#"(?:string|int|float|boolean|path_or_none)\(\s*"(ENC0RE_[A-Z0-9_]+)",\s*([^)]*?),?\s*\)"#,
+        )
+        .unwrap();
+        let rows = env_rows();
+        let source = read("core/src/config.rs");
+        let mut seen = 0;
+        for c in read_default.captures_iter(&source) {
+            let (name, raw) = (&c[1], c[2].trim());
+            if paths.contains(&name) {
+                continue;
+            }
+            let value = raw.trim_matches('"');
+            let want = match value {
+                "" => "(empty)".to_owned(),
+                v => format!("`{}`", v.strip_suffix(".0").unwrap_or(v)),
+            };
+            assert_eq!(rows.get(name), Some(&want), "{name}");
+            seen += 1;
+        }
+        assert!(seen >= 10, "found only {seen} defaults; is the pattern right?");
+    }
+
+    #[test]
+    fn every_setting_is_documented_with_its_default() {
+        let rows = rows(&section(&read("docs/operating/configuration.md"), "Instance settings"));
+        let key = Regex::new(r#"(?m)^\s*"([a-z_]+\.[a-z_]+)" =>"#).unwrap();
+        let keys: BTreeSet<String> =
+            key.captures_iter(&read("core/src/settings.rs")).map(|c| c[1].to_owned()).collect();
+        assert_eq!(rows.keys().cloned().collect::<BTreeSet<_>>(), keys);
+        for (key, cell) in &rows {
+            let default = crate::settings::default(key).unwrap();
+            let documented: serde_json::Value =
+                serde_json::from_str(cell.trim_matches('`')).unwrap_or_else(|e| panic!("{key}: {cell}: {e}"));
+            assert_eq!(default, documented, "{key}");
+        }
+    }
+}

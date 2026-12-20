@@ -13,6 +13,7 @@ ENC0RE_TEST_ADMIN_URL is a superuser libpq URL (default: local postgres/postgres
 
 from __future__ import annotations
 
+import contextlib
 import itertools
 import json
 import os
@@ -92,41 +93,51 @@ def command(*args: str) -> list[str]:
     pytest.exit(f"PARITY_SERVER must be python or rust, not {SERVER!r}", returncode=2)
 
 
-@pytest.fixture(scope="session")
-def base_url() -> Iterator[str]:
-    with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
-        conn.execute(f"DROP DATABASE IF EXISTS {DB_NAME} WITH (FORCE)")
-        conn.execute(f"CREATE DATABASE {DB_NAME}")
-    shutil.rmtree(MEDIA_DIR, ignore_errors=True)
+@contextlib.contextmanager
+def serve(log_name: str = SERVER, **overrides: str) -> Iterator[str]:
+    """Run `web` on the parity database with `server_env` plus `overrides`;
+    yields its base URL. The session server is one; tests that need other
+    configuration (the user guide) start their own next to it."""
     port = free_port()
-    env = server_env(port)
+    env = {**server_env(port), **overrides}
+    log = open(ROOT / "parity" / f".server-{log_name}.log", "w")
     # The cwd has no .env, so only the variables above apply.
-    subprocess.run(command("migrate"), env=env, cwd=ROOT / "parity", check=True,
-                   capture_output=True)
-    log = open(ROOT / "parity" / f".server-{SERVER}.log", "w")
     proc = subprocess.Popen(
         command("web", "--host", "127.0.0.1", "--port", str(port), "--no-migrate"),
         env=env, cwd=ROOT / "parity", stdout=log, stderr=subprocess.STDOUT,
     )
     url = f"http://127.0.0.1:{port}"
     deadline = time.monotonic() + 60
-    while True:
-        try:
-            if httpx.get(f"{url}/api/health", timeout=1).status_code == 200:
-                break
-        except httpx.TransportError:
-            pass
-        if proc.poll() is not None or time.monotonic() > deadline:
-            proc.kill()
-            pytest.exit(f"the {SERVER} server did not start; see parity/.server-{SERVER}.log")
-        time.sleep(0.2)
-    yield url
-    proc.terminate()
     try:
-        proc.wait(timeout=10)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-    log.close()
+        while True:
+            try:
+                if httpx.get(f"{url}/api/health", timeout=1).status_code == 200:
+                    break
+            except httpx.TransportError:
+                pass
+            if proc.poll() is not None or time.monotonic() > deadline:
+                pytest.fail(f"the {SERVER} server did not start; see parity/.server-{log_name}.log")
+            time.sleep(0.2)
+        yield url
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        log.close()
+
+
+@pytest.fixture(scope="session")
+def base_url() -> Iterator[str]:
+    with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
+        conn.execute(f"DROP DATABASE IF EXISTS {DB_NAME} WITH (FORCE)")
+        conn.execute(f"CREATE DATABASE {DB_NAME}")
+    shutil.rmtree(MEDIA_DIR, ignore_errors=True)
+    subprocess.run(command("migrate"), env=server_env(0), cwd=ROOT / "parity", check=True,
+                   capture_output=True)
+    with serve() as url:
+        yield url
 
 
 @pytest.fixture(scope="session")
