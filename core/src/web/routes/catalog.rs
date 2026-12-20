@@ -339,6 +339,7 @@ async fn add_qualifier_value(
 
 #[derive(FromRow)]
 struct SyncState {
+    worker_checked_in: bool,
     requested_at: Option<Ts>,
     last_started_at: Option<Ts>,
     last_success_at: Option<Ts>,
@@ -353,6 +354,7 @@ struct SyncState {
 struct CatalogStatusOut {
     configured: bool,
     running: bool,
+    worker_checked_in: bool,
     next_at: Option<Ts>,
     requested_at: Option<Ts>,
     last_started_at: Option<Ts>,
@@ -366,7 +368,8 @@ struct CatalogStatusOut {
 
 async fn status_of(state: &AppState, db: &mut PgConnection) -> sqlx::Result<CatalogStatusOut> {
     let s: SyncState = sqlx::query_as(
-        "SELECT requested_at, last_started_at, last_success_at, last_error_at, last_error, \
+        "SELECT EXISTS (SELECT 1 FROM worker_status WHERE id = 1 AND heartbeat_at IS NOT NULL) AS worker_checked_in, \
+         requested_at, last_started_at, last_success_at, last_error_at, last_error, \
          title_count, season_count, duration_seconds FROM catalog_sync_state WHERE id = 1",
     )
     .fetch_one(&mut *db)
@@ -389,6 +392,7 @@ async fn status_of(state: &AppState, db: &mut PgConnection) -> sqlx::Result<Cata
     Ok(CatalogStatusOut {
         configured,
         running,
+        worker_checked_in: s.worker_checked_in,
         next_at: next_at.map(Ts),
         requested_at: s.requested_at,
         last_started_at: s.last_started_at,

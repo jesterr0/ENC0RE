@@ -11,6 +11,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 ### Fixed
 
 - Page not scrolling to token element when creating tokens.
+- **Browse** prompts you to start the worker when the catalog is waiting for its first sync and no worker has checked in.
 
 ## [0.4.0] - 2026-12-19
 

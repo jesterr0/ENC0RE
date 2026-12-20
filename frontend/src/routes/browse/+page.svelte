@@ -128,6 +128,8 @@
 				worker.
 			{:else if status.last_error}
 				The first catalog sync failed: {status.last_error}
+			{:else if !status.running && !status.worker_checked_in}
+				No worker running. Start the worker to sync the catalog.
 			{:else}
 				Catalog syncing. Titles appear when the first sync finishes.
 			{/if}

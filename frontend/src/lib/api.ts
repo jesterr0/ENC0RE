@@ -568,6 +568,7 @@ export interface CatalogStatus {
 	next_at: string | null;
 	configured: boolean;
 	running: boolean;
+	worker_checked_in: boolean;
 	requested_at: string | null;
 	last_started_at: string | null;
 	last_success_at: string | null;

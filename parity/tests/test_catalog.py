@@ -172,6 +172,14 @@ def test_catalog_status(client, db, snapshot):
     assert client.get("/api/catalog/status").json()["running"] is False
 
 
+def test_catalog_status_worker_check_in(client, db):
+    member(client, db)
+    db.execute("INSERT INTO worker_status (id) VALUES (1)")
+    assert client.get("/api/catalog/status").json()["worker_checked_in"] is False
+    db.execute("UPDATE worker_status SET heartbeat_at = now() - interval '2 minutes' WHERE id = 1")
+    assert client.get("/api/catalog/status").json()["worker_checked_in"] is True
+
+
 def test_refresh_is_for_admins(client, db):
     make_user(db, "boss", role="manager")
     make_user(db, "root", role="admin")

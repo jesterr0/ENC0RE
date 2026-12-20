@@ -10,7 +10,8 @@
   "requested_at": null,
   "running": false,
   "season_count": 7,
-  "title_count": 5
+  "title_count": 5,
+  "worker_checked_in": false
  },
  "fresh": {
   "configured": true,
@@ -23,6 +24,7 @@
   "requested_at": null,
   "running": false,
   "season_count": null,
-  "title_count": null
+  "title_count": null,
+  "worker_checked_in": false
  }
 }
