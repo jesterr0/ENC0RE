@@ -80,10 +80,9 @@ pub async fn csrf_protect(request: Request, next: Next) -> Response {
     if sent.is_empty() {
         return ApiError::forbidden("Missing CSRF token.").into_response();
     }
-    if let Some(MaybeSession(Some(authed))) = request.extensions().get::<MaybeSession>() {
-        if !same_secret(&sent, &authed.session.csrf_token) {
-            return ApiError::forbidden("Invalid CSRF token.").into_response();
-        }
+    if let Some(MaybeSession(Some(authed))) = request.extensions().get::<MaybeSession>()
+        && !same_secret(&sent, &authed.session.csrf_token) {
+        return ApiError::forbidden("Invalid CSRF token.").into_response();
     }
     next.run(request).await
 }

@@ -66,15 +66,14 @@ async fn events(
 ) -> ApiResult<Json<Value>> {
     let mut errors = ValidationErrors::default();
     let limit = query_int(&mut errors, "limit", query.limit.as_deref());
-    if let Some(n) = limit {
-        if !(1..=consumers::MAX_LIMIT).contains(&n) {
-            return Err(IngestError::new(
-                422,
-                "invalid_query",
-                format!("limit must be between 1 and {}.", consumers::MAX_LIMIT),
-            )
-            .into());
-        }
+    if let Some(n) = limit
+        && !(1..=consumers::MAX_LIMIT).contains(&n) {
+        return Err(IngestError::new(
+            422,
+            "invalid_query",
+            format!("limit must be between 1 and {}.", consumers::MAX_LIMIT),
+        )
+        .into());
     }
     if !errors.is_empty() {
         return Err(IngestError::new(422, "invalid_query", "limit must be a whole number.").into());

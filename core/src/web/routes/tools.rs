@@ -132,10 +132,9 @@ async fn patch_settings(State(state): State<AppState>, Admin(authed): Admin, bod
     let Some(obj) = pyval::model(&mut errors, &base, &value) else { return Err(errors.into_error()) };
     let mut values = Vec::new();
     for name in ["enabled", "acknowledgments"] {
-        if let Some(v) = obj.get(name).filter(|v| !v.is_null()) {
-            if let Some(b) = pyval::boolean(&mut errors, &at(&base, name), v) {
-                values.push((name, b));
-            }
+        if let Some(v) = obj.get(name).filter(|v| !v.is_null())
+            && let Some(b) = pyval::boolean(&mut errors, &at(&base, name), v) {
+            values.push((name, b));
         }
     }
     errors.finish()?;

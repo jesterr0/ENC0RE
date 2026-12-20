@@ -64,14 +64,13 @@ struct BrowseParams {
 }
 
 fn literal_error(errors: &mut ValidationErrors, field: &str, value: Option<&str>, allowed: &[&str]) {
-    if let Some(v) = value {
-        if !allowed.contains(&v) {
-            let expected = match allowed {
-                [a, b] => format!("'{a}' or '{b}'"),
-                _ => allowed.iter().map(|a| format!("'{a}'")).collect::<Vec<_>>().join(", "),
-            };
-            errors.push(&["query", field], "literal_error", format!("Input should be {expected}"));
-        }
+    if let Some(v) = value
+        && !allowed.contains(&v) {
+        let expected = match allowed {
+            [a, b] => format!("'{a}' or '{b}'"),
+            _ => allowed.iter().map(|a| format!("'{a}'")).collect::<Vec<_>>().join(", "),
+        };
+        errors.push(&["query", field], "literal_error", format!("Input should be {expected}"));
     }
 }
 

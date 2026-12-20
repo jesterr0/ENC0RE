@@ -43,12 +43,11 @@ pub fn version_info() -> Value {
         "contracts": contracts(),
         "events": events,
     });
-    if let Ok(revision) = std::env::var("ENC0RE_BUILD_REVISION") {
-        if !revision.is_empty() {
-            info["revision"] = revision.into();
-            info["modified"] =
-                (std::env::var("ENC0RE_BUILD_MODIFIED").as_deref() == Ok("1")).into();
-        }
+    if let Ok(revision) = std::env::var("ENC0RE_BUILD_REVISION")
+        && !revision.is_empty() {
+        info["revision"] = revision.into();
+        info["modified"] =
+            (std::env::var("ENC0RE_BUILD_MODIFIED").as_deref() == Ok("1")).into();
     }
     info
 }

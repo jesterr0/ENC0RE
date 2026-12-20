@@ -124,11 +124,10 @@ fn lookup_sql(p: &ParsedQuery, params: &mut Vec<(&'static str, Param)>) -> Strin
         params.push(("id", Param::I64(p.tmdb_id.unwrap_or_default())));
         "t.tmdb_id = :id".to_owned()
     };
-    if p.imdb_id.is_none() {
-        if let Some(mt) = &p.media_type {
-            wh.push_str(" AND t.media_type = :mt");
-            params.push(("mt", Param::Text(mt.clone())));
-        }
+    if p.imdb_id.is_none()
+        && let Some(mt) = &p.media_type {
+        wh.push_str(" AND t.media_type = :mt");
+        params.push(("mt", Param::Text(mt.clone())));
     }
     format!(
         "SELECT {COLUMNS}, {} FROM catalog_title t

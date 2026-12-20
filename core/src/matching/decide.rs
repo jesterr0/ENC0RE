@@ -450,10 +450,9 @@ const SAME_SEASON: &str = "season_number IS NOT DISTINCT FROM $3";
 /// fits `keys`: the variant a release of this name already has, else the one an
 /// active claim waits for (exactly one), else the carried value.
 async fn prefer(db: &mut PgConnection, unit: &Unit, keys: &[String], existing: Option<&ExistingRelease>) -> sqlx::Result<String> {
-    if let Some(e) = existing {
-        if e.same_work(unit) && keys.contains(&e.variant_key) {
-            return Ok(e.variant_key.clone());
-        }
+    if let Some(e) = existing
+        && e.same_work(unit) && keys.contains(&e.variant_key) {
+        return Ok(e.variant_key.clone());
     }
     let claimed: Vec<String> = sqlx::query_scalar(&format!(
         "SELECT variant_key FROM claim WHERE state = 'active' AND media_type = $1 AND tmdb_id = $2 \
@@ -573,10 +572,9 @@ async fn decide_inner(db: &mut PgConnection, facts: &Facts, profile: &Profile) -
     .fetch_optional(&mut *db)
     .await?;
     // Layers settled the variant; the evidence fits the carrying values too.
-    if let Projection::Ambiguous(wider) = project_evidence(profile, &evidence, false) {
-        if wider.contains(&unit.variant_key) {
-            unit.variant_key = prefer(db, &unit, &wider, existing.as_ref()).await?;
-        }
+    if let Projection::Ambiguous(wider) = project_evidence(profile, &evidence, false)
+        && wider.contains(&unit.variant_key) {
+        unit.variant_key = prefer(db, &unit, &wider, existing.as_ref()).await?;
     }
     let mut move_release = false;
     if let Some(e) = existing.as_ref().filter(|e| e.same_work(&unit)) {
@@ -595,16 +593,15 @@ async fn decide_inner(db: &mut PgConnection, facts: &Facts, profile: &Profile) -
             move_release = true;
         }
     }
-    if let Some(e) = &existing {
-        if e.unit() != unit && !move_release {
-            if release_settled(db, e.id, &facts.mode).await? {
-                let mut d = Decision::new("unresolved", "release_conflict", &evidence);
-                d.unit = Some(unit);
-                d.name_key = Some(nkey);
-                return Ok(d);
-            }
-            move_release = true;
+    if let Some(e) = &existing
+        && e.unit() != unit && !move_release {
+        if release_settled(db, e.id, &facts.mode).await? {
+            let mut d = Decision::new("unresolved", "release_conflict", &evidence);
+            d.unit = Some(unit);
+            d.name_key = Some(nkey);
+            return Ok(d);
         }
+        move_release = true;
     }
 
     let claim: Option<(i64, DateTime<Utc>, String)> = sqlx::query_as(&format!(

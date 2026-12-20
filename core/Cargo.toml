@@ -2,7 +2,7 @@
 name = "enc0re"
 version = "0.4.0-dev"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 description = "Enc0re: self-hosted release claims for encoding groups"
 license = "MIT"
 publish = false

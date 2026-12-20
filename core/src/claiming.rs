@@ -124,17 +124,16 @@ impl Eligibility {
                     .with_field("owner_since", outbox::iso(self.owner_since.as_ref())),
             );
         }
-        if let Some(limit) = self.claim_limit {
-            if self.active_claims >= limit {
-                return Some(
-                    claim_error(
-                        409,
-                        "limit_reached",
-                        format!("You already have {} active claims, the group's limit.", self.active_claims),
-                    )
-                    .with_field("limit", limit),
-                );
-            }
+        if let Some(limit) = self.claim_limit
+            && self.active_claims >= limit {
+            return Some(
+                claim_error(
+                    409,
+                    "limit_reached",
+                    format!("You already have {} active claims, the group's limit.", self.active_claims),
+                )
+                .with_field("limit", limit),
+            );
         }
         if !self.releases.is_empty() && self.release_rule == "block" {
             return Some(
@@ -186,10 +185,9 @@ async fn validate(db: &mut PgConnection, work: &Work) -> Result<(String, String,
     let Some(scope) = scope.filter(|_| work.season_number.is_none() == (work.media_type == "movie")) else {
         return Err(claim_error(422, "bad_scope", "Movies have no season; seasons need one."));
     };
-    if let Some(season) = work.season_number {
-        if !(0..=MAX_SEASON).contains(&season) {
-            return Err(claim_error(422, "bad_scope", format!("Season numbers run from 0 to {MAX_SEASON}.")));
-        }
+    if let Some(season) = work.season_number
+        && !(0..=MAX_SEASON).contains(&season) {
+        return Err(claim_error(422, "bad_scope", format!("Season numbers run from 0 to {MAX_SEASON}.")));
     }
     if !settings::enabled_scopes(&mut *db).await?.iter().any(|s| s == scope) {
         let what = if scope == "movie" { "movies" } else { "seasons" };

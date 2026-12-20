@@ -217,10 +217,9 @@ impl AttributeDef {
             }
         }
         carried(&self.values)?;
-        if let Some(default) = &self.default {
-            if !keys.contains(default.as_str()) {
-                return Err(format!("default of {:?} must be one of its values", self.key));
-            }
+        if let Some(default) = &self.default
+            && !keys.contains(default.as_str()) {
+            return Err(format!("default of {:?} must be one of its values", self.key));
         }
         Ok(())
     }
@@ -608,11 +607,10 @@ impl Profile {
         let (base, qualifiers) = self.split(key)?;
         let mut label = self.variants.iter().find(|v| v.key == base)?.label.clone();
         for q in &self.definition.qualifiers {
-            if let Some(value) = qualifiers.get(&q.key) {
-                if let Some(v) = q.values.iter().find(|v| v.key == *value) {
-                    label.push_str(" · ");
-                    label.push_str(&v.label);
-                }
+            if let Some(value) = qualifiers.get(&q.key)
+                && let Some(v) = q.values.iter().find(|v| v.key == *value) {
+                label.push_str(" · ");
+                label.push_str(&v.label);
             }
         }
         Some(label)
