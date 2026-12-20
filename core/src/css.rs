@@ -14,6 +14,8 @@
 
 use serde_json::Value;
 
+use crate::web::pyval::py_repr;
+
 pub const MAX_CSS_BYTES: usize = 100 * 1024;
 const BLOCKED_AT_RULES: &[&str] = &["import", "namespace"];
 const URL_FUNCTIONS: &[&str] = &["url", "src"];
@@ -574,29 +576,6 @@ fn local_url(value: &str) -> bool {
 /// Python's `str.isspace()` for `strip()`.
 fn py_space(c: char) -> bool {
     c.is_whitespace() || matches!(c, '\u{1c}'..='\u{1f}')
-}
-
-/// Python's `repr()` of a string.
-pub fn py_repr(s: &str) -> String {
-    let quote = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
-    let mut out = String::new();
-    out.push(quote);
-    for c in s.chars() {
-        match c {
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            c if c == quote => {
-                out.push('\\');
-                out.push(c);
-            }
-            c if (c as u32) < 0x20 || (0x7F..0xA0).contains(&(c as u32)) => out.push_str(&format!("\\x{:02x}", c as u32)),
-            c => out.push(c),
-        }
-    }
-    out.push(quote);
-    out
 }
 
 fn check_url(value: &str, node: &Node) -> Result<(), CssRejected> {

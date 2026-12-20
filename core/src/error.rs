@@ -72,11 +72,6 @@ impl ApiError {
     pub fn conflict(message: impl Into<String>) -> Self {
         Self::new(StatusCode::CONFLICT, message)
     }
-
-    /// One invalid field, as pydantic reports it.
-    pub fn invalid(loc: &[&str], msg: impl Into<String>) -> Self {
-        ValidationErrors::default().field(loc, "value_error", msg).into_error()
-    }
 }
 
 /// Collects invalid fields of one request body.

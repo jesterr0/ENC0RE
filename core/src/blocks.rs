@@ -9,17 +9,13 @@ use crate::time::Ts;
 #[derive(Clone, Debug, Serialize, FromRow)]
 pub struct TitleBlock {
     pub id: i64,
-    #[serde(skip)]
-    pub media_type: String,
-    #[serde(skip)]
-    pub tmdb_id: i64,
     /// None: the whole title is blocked.
     pub season_number: Option<i32>,
     pub reason: String,
     pub blocked_at: Ts,
 }
 
-const COLUMNS: &str = "id, media_type, tmdb_id, season_number, reason, blocked_at";
+const COLUMNS: &str = "id, season_number, reason, blocked_at";
 
 /// The block that stops a claim on this unit, whole-title block first.
 pub async fn covering(

@@ -23,7 +23,7 @@ use crate::theming::{
     AssetRejected, DEFAULT_THEME_NAME, MAX_ASSET_BYTES, MAX_ASSETS, THEME_COLUMNS, Theme, asset_label, asset_list,
     available_timezones, default_theme_id, personal_enabled, site_text, sniff_asset, stylesheet, theme_by_id, themes,
 };
-use crate::variants::py_repr;
+use crate::web::pyval::py_repr;
 use crate::web::AppState;
 use crate::web::extract::PathParams;
 use crate::web::pyval::{self, Loc, at, json_body, literal, loc, model};

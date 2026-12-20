@@ -31,7 +31,6 @@ pub const RECOVERY_LOW: i64 = 3;
 pub const CHALLENGE_MINUTES: i32 = 5;
 pub const CHALLENGE_ATTEMPTS: i32 = 5;
 
-pub const REQUIRE_LEVELS: &[&str] = &["off", "managers", "everyone"];
 
 // ---------------------------------------------------------------- TOTP
 

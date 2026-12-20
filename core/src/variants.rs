@@ -17,6 +17,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::{FromRow, PgConnection};
 
+use crate::web::pyval::py_repr;
+
 /// Profile changes take this lock exclusively; claim creation takes it shared.
 pub const PROFILE_LOCK_ID: i64 = 7_340_004;
 pub const MAX_ATTRIBUTES: usize = 8;
@@ -801,15 +803,6 @@ pub async fn add_custom_value(
             Ok(Err((409, "Pick a different name; that one is too close.".into())))
         }
         Err(e) => Err(e),
-    }
-}
-
-/// Python's `repr()` of a string, as the Python core's messages show it.
-pub fn py_repr(s: &str) -> String {
-    if s.contains('\'') && !s.contains('"') {
-        format!("\"{s}\"")
-    } else {
-        format!("'{}'", s.replace('\\', "\\\\").replace('\'', "\\'"))
     }
 }
 

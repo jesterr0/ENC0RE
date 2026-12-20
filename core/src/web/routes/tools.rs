@@ -22,7 +22,7 @@ use crate::markdown::render;
 use crate::outbox;
 use crate::settings;
 use crate::time::Ts;
-use crate::variants::py_repr;
+use crate::web::pyval::py_repr;
 use crate::web::AppState;
 use crate::web::pyval::{self, Loc, at, json_body, loc, py_strip};
 use crate::web::routes::branding::{record_settings, settings_before};

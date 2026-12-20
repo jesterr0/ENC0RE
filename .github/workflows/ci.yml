@@ -47,7 +47,7 @@ jobs:
         run: cargo test --locked
       - working-directory: core
         # Dead code is reported but allowed while ported helpers settle.
-        run: cargo clippy --locked --all-targets -- -D warnings -A dead_code
+        run: cargo clippy --locked --all-targets -- -D warnings
       - run: uvx ruff check adapters scripts && uvx ruff format --check adapters scripts
       - working-directory: parity
         run: uv run --frozen pytest

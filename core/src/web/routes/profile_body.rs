@@ -9,9 +9,9 @@ use serde_json::{Map, Value};
 use crate::error::ValidationErrors;
 use crate::variants::{
     AttributeDef, MAX_ALIASES, MAX_ATTRIBUTES, MAX_QUALIFIER_VALUES, MAX_QUALIFIERS, MAX_VARIANTS, ProfileDef,
-    QualifierDef, ValueDef, alias_words, carried, is_slug, py_repr, variant_key,
+    QualifierDef, ValueDef, alias_words, carried, is_slug, variant_key,
 };
-use crate::web::pyval::{Loc, at, list, model, patterned, required, string, value_error};
+use crate::web::pyval::{Loc, at, list, model, patterned, py_repr, required, string, value_error};
 
 const SLUG: &str = "^[a-z0-9][a-z0-9-]{0,31}$";
 

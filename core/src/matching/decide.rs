@@ -57,10 +57,6 @@ pub const REASONS: &[(&str, &str)] = &[
     ("withdrawn", "The source withdrew this item before it was matched."),
 ];
 
-pub fn reason_text(code: &str) -> Option<&'static str> {
-    REASONS.iter().find(|(c, _)| *c == code).map(|(_, t)| *t)
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unit {
     pub media_type: String,

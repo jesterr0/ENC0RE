@@ -16,7 +16,7 @@ use sqlx::PgConnection;
 
 use crate::releases::counts_sql;
 use crate::time::Ts;
-use crate::variants::py_repr;
+use crate::web::pyval::py_repr;
 use crate::web::pyval::py_int;
 
 /// A month as (year, month).

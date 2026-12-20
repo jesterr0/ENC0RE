@@ -15,7 +15,7 @@ use sqlx::{FromRow, PgConnection};
 use unicode_normalization::UnicodeNormalization;
 
 use crate::time::Ts;
-use crate::variants::py_repr;
+use crate::web::pyval::py_repr;
 
 pub const MAX_LABELS: i64 = 32;
 pub const MAX_PER_MEMBER: usize = 8;

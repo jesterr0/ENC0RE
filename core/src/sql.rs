@@ -12,7 +12,6 @@ use sqlx::{Arguments, Postgres};
 pub enum Param {
     I32(i32),
     I64(i64),
-    Bool(bool),
     Text(String),
     TextArray(Vec<String>),
 }
@@ -68,7 +67,6 @@ impl Named {
             let added = match p {
                 Param::I32(v) => args.add(*v),
                 Param::I64(v) => args.add(*v),
-                Param::Bool(v) => args.add(*v),
                 Param::Text(v) => args.add(v.clone()),
                 Param::TextArray(v) => args.add(v.clone()),
             };

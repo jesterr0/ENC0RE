@@ -17,7 +17,7 @@ use crate::activity::{self, Target};
 use crate::auth::access::lock_member_access;
 use crate::auth::passwords::hash_password;
 use crate::auth::token_urlsafe;
-use crate::css::py_repr;
+use crate::web::pyval::py_repr;
 use crate::models::{valid_email, valid_username};
 use crate::web::pyval::py_strip;
 

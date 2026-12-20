@@ -17,16 +17,13 @@ pub struct AccessLink {
     pub role: Option<String>,
     pub user_id: Option<i64>,
     pub note: Option<String>,
-    pub created_by_id: Option<i64>,
     pub created_at: Ts,
     pub expires_at: Ts,
     pub used_at: Option<Ts>,
-    pub used_by_id: Option<i64>,
     pub revoked_at: Option<Ts>,
 }
 
-const COLUMNS: &str = "id, kind, role, user_id, note, created_by_id, created_at, expires_at, \
-                       used_at, used_by_id, revoked_at";
+const COLUMNS: &str = "id, kind, role, user_id, note, created_at, expires_at, used_at, revoked_at";
 
 impl AccessLink {
     /// pending, used, revoked or expired.

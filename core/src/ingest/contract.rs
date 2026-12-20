@@ -14,7 +14,7 @@ use rust_decimal::{Decimal, RoundingStrategy};
 use serde_json::{Map, Value, json};
 
 use super::timestamp;
-use crate::variants::py_repr;
+use crate::web::pyval::py_repr;
 
 pub const SUPPORTED_CONTRACTS: [&str; 1] = ["1.0"];
 pub const MAX_BATCH: usize = 500;
@@ -100,10 +100,6 @@ fn chars(s: &str) -> usize {
 
 fn s_char(n: usize) -> &'static str {
     if n == 1 { "character" } else { "characters" }
-}
-
-fn s_item(n: usize) -> &'static str {
-    if n == 1 { "item" } else { "items" }
 }
 
 /// A string field. `Ok(None)`: absent or null where that is allowed.

@@ -35,11 +35,6 @@ pub async fn requeue(db: &mut PgConnection, statuses: &[&str]) -> sqlx::Result<u
     Ok(done.rows_affected())
 }
 
-/// 30 s, 1 min, 2 min, ... after the 1st, 2nd, 3rd failure.
-pub fn retry_delay_seconds(attempts: i32) -> i64 {
-    BASE_DELAY_SECONDS * 2i64.pow((attempts - 1).max(0) as u32)
-}
-
 #[derive(Debug, Default)]
 pub struct QueueStats {
     pub processed: usize,

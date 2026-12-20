@@ -254,6 +254,31 @@ pub fn py_strip(s: &str) -> &str {
     s.trim_matches(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
 }
 
+/// Python's `repr()` of a string: single quotes unless the text holds a
+/// single quote and no double quote; backslashes, the quote and control
+/// characters escaped.
+pub fn py_repr(s: &str) -> String {
+    let quote = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
+    let mut out = String::new();
+    out.push(quote);
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c == quote => {
+                out.push('\\');
+                out.push(c);
+            }
+            c if (c as u32) < 0x20 || (0x7F..0xA0).contains(&(c as u32)) => out.push_str(&format!("\\x{:02x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push(quote);
+    out
+}
+
 /// Python's `int()` of a string: surrounding whitespace, a sign, and
 /// underscores between digits.
 pub fn py_int(text: &str) -> Option<i64> {
@@ -472,6 +497,18 @@ fn scan_array(s: &[char], mut idx: usize, ws: &dyn Fn(usize) -> usize) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn repr_as_python_writes_it() {
+        // Checked against CPython 3.13's repr().
+        assert_eq!(py_repr("redux"), "'redux'");
+        assert_eq!(py_repr("director's cut"), "\"director's cut\"");
+        assert_eq!(py_repr("a'b\\c"), "\"a'b\\\\c\"");
+        assert_eq!(py_repr("both ' and \""), "'both \\' and \"'");
+        assert_eq!(py_repr("line\nbreak\ttab"), "'line\\nbreak\\ttab'");
+        assert_eq!(py_repr("bell\u{7}del\u{7f}"), "'bell\\x07del\\x7f'");
+        assert_eq!(py_repr("café"), "'café'");
+    }
 
     #[test]
     fn json_errors_where_python_reports_them() {

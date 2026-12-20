@@ -24,39 +24,13 @@ fn listed_sql(alias: &str) -> String {
     format!("{alias}.withdrawn_at IS NULL AND {alias}.match_status <> 'dismissed'")
 }
 
-/// Why matching decided as it did (the Python core's `matching.match.REASONS`
-/// and `matching.requests.REASONS_MATCHED`).
+/// Why matching decided as it did: a release's reasons, then a request's.
 pub fn reason_text(reason: &str) -> Option<&'static str> {
-    Some(match reason {
-        "completed" => "Completed the active claim.",
-        "no_active_claim" => "Recorded the release; nobody had claimed it.",
-        "predates_claim" => "Recorded the release; it was published before the claim.",
-        "claim_closed" => "Recorded the release; the claim was closed before it could complete.",
-        "observed_only" => "Recorded the release; the source only observes, so the claim stays open.",
-        "group_tags_unset" => "The group's release tags are not set (Settings → Releases → Release matching).",
-        "no_group" => "The release name has no group tag.",
-        "no_external_ids" => "The source sent no TMDb or IMDb ID.",
-        "unknown_title" => "The IMDb ID is not in the catalog.",
-        "conflicting_ids" => "The TMDb and IMDb IDs point at different titles.",
-        "unknown_scope" => "Can't tell whether this is a season pack or an episode.",
-        "scope_conflict" => "The scope doesn't fit the title's media type.",
-        "multi_season" => "The release covers several seasons.",
-        "missing_evidence" => "The release doesn't say which variant it is.",
-        "ambiguous_variant" => "Several claimable variants fit this release.",
-        "stale_resolution" => "A manager resolved this release to a value the variant profile no longer has.",
-        "release_conflict" => "A release with this name was already matched to other work.",
-        "tolerance_window" => "Published too close to the claim's creation to be sure.",
-        "untrusted_source" => "Seen on a source in review mode. Confirm it to record the release.",
-        "error" => "Matching failed repeatedly; see the error.",
-        "not_our_group" => "Released by another group.",
-        "episode" => "A single episode never completes a season.",
-        "scope_disabled" => "The group doesn't claim this scope.",
-        "variant_not_claimable" => "Not a claimable variant.",
-        "withdrawn" => "The source withdrew this item before it was matched.",
-        "variant" => "Asks for one variant.",
-        "whole_unit" => "The name doesn't pick one variant; asks for the whole title or season.",
-        _ => return None,
-    })
+    crate::matching::decide::REASONS
+        .iter()
+        .chain(crate::matching::requests::REASONS_MATCHED)
+        .find(|(code, _)| *code == reason)
+        .map(|(_, text)| *text)
 }
 
 /// A request as the Requests page, the title page and managers see it.

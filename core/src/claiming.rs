@@ -13,7 +13,7 @@
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Utc};
-use serde_json::{Map, Value, json};
+use serde_json::{Map, json};
 use sqlx::{FromRow, PgConnection};
 
 use crate::blocks;
@@ -23,7 +23,6 @@ use crate::models::User;
 use crate::outbox::{self, publish};
 use crate::releases::counts_sql;
 use crate::settings;
-use crate::time::{Ts, isoformat};
 use crate::variants::{PROFILE_LOCK_ID, current_profile};
 
 pub const ACTIVE_WORK_INDEX: &str = "uq_claim_active_work";
@@ -45,29 +44,22 @@ pub struct Claim {
     pub tmdb_id: i64,
     pub season_number: Option<i32>,
     pub variant_key: String,
-    pub profile_version: i32,
     pub title_snapshot: String,
     pub state: String,
     pub created_at: DateTime<Utc>,
     pub renewed_at: Option<DateTime<Utc>>,
     pub expires_at: Option<DateTime<Utc>>,
     pub closed_at: Option<DateTime<Utc>>,
-    pub closed_by_id: Option<i64>,
     pub close_reason: Option<String>,
     pub completion_mode: Option<String>,
-    pub completed_release_id: Option<i64>,
-    pub completed_sighting_id: Option<i64>,
     pub notes: Option<String>,
-    pub reminded_at: Option<DateTime<Utc>>,
     pub completion_requested_at: Option<DateTime<Utc>>,
     pub completion_request_reason: Option<String>,
-    pub completion_request_url: Option<String>,
 }
 
 pub const CLAIM_COLUMNS: &str = "id, member_id, media_type, tmdb_id, season_number, variant_key, \
-    profile_version, title_snapshot, state, created_at, renewed_at, expires_at, closed_at, closed_by_id, \
-    close_reason, completion_mode, completed_release_id, completed_sighting_id, notes, reminded_at, \
-    completion_requested_at, completion_request_reason, completion_request_url";
+    title_snapshot, state, created_at, renewed_at, expires_at, closed_at, close_reason, completion_mode, \
+    notes, completion_requested_at, completion_request_reason";
 
 impl Claim {
     pub async fn by_id(db: &mut PgConnection, id: i64) -> sqlx::Result<Option<Claim>> {
@@ -754,16 +746,6 @@ pub async fn remind_expiring_claims(db: &mut PgConnection) -> sqlx::Result<Vec<i
         notify_owner(db, claim, None, "expiring", "Claim expiring soon", &message).await?;
     }
     Ok(claims.iter().map(|c| c.id).collect())
-}
-
-/// Python's `isoformat()` of an optional time (for error details).
-pub fn iso_value(value: Option<&DateTime<Utc>>) -> Value {
-    value.map_or(Value::Null, |v| Value::String(isoformat(v)))
-}
-
-/// A response time.
-pub fn ts(value: Option<DateTime<Utc>>) -> Option<Ts> {
-    value.map(Ts)
 }
 
 #[cfg(test)]
