@@ -6,8 +6,6 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
-## [Unreleased]
-
 ## [0.4.0] - 2026-12-19
 
 ### Changed
