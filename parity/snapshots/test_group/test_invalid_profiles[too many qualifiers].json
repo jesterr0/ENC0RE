@@ -1,0 +1,48 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "qualifiers"
+     ],
+     "msg": "List should have at most 4 items after validation, not 5",
+     "type": "too_long"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "qualifiers"
+     ],
+     "msg": "List should have at most 4 items after validation, not 5",
+     "type": "too_long"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition",
+      "qualifiers"
+     ],
+     "msg": "List should have at most 4 items after validation, not 5",
+     "type": "too_long"
+    }
+   ]
+  }
+ ]
+}

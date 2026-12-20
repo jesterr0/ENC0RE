@@ -127,7 +127,7 @@
 			{/if}
 		</div>
 		<div class="card stack">
-			<h4><a href="/releases/deliveries">Extension deliveries</a></h4>
+			<h4><a href="/releases/deliveries">Consumer deliveries</a></h4>
 			{#if deliveries?.status === 'fulfilled'}
 				{@const enabled = deliveries.value.filter((consumer) => consumer.enabled)}
 				{@const failed = enabled.reduce((count, consumer) => count + consumer.failed, 0)}

@@ -9,7 +9,9 @@ on:
   pull_request:
 
 jobs:
-  backend:
+  core:
+    # Unit tests (no database), lint, then the black-box suite in parity/
+    # against the debug build, on PostgreSQL 18.
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -20,31 +22,40 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 3s --health-retries 20
-    defaults:
-      run:
-        working-directory: backend
     env:
       ENC0RE_TEST_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
       - uses: astral-sh/setup-uv@v7
-      # pg_dump and pg_restore matching the service's major, for tests/test_backup.py.
+      # pg_dump and pg_restore matching the service's major, for parity/tests/test_backup.py.
       - name: PostgreSQL 18 client
         run: |
           sudo apt-get install -y postgresql-common
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y postgresql-client-18
           echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
-      - run: uv sync --frozen
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run ruff check ../adapters ../scripts && uv run ruff format --check ../adapters ../scripts
-      - run: uv run pytest
+      - working-directory: core
+        run: cargo build --locked
+      - working-directory: core
+        run: cargo test --locked
+      - working-directory: core
+        # Dead code is reported but allowed while ported helpers settle.
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - run: uvx ruff check adapters scripts && uvx ruff format --check adapters scripts
+      - working-directory: parity
+        run: uv run --frozen pytest
 
   adapters:
     # The adapter test kit against the reference adapter, without the core
-    # installed (what an adapter author runs). The kit's rules are checked
-    # against the core's in backend/tests/test_testkit.py.
+    # (what an adapter author runs). The kit's rules are checked against the
+    # core's in parity/tests/test_testkit.py.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -55,9 +66,9 @@ jobs:
           pytest adapters/testkit/tests adapters/reference/tests
 
   upgrade:
-    # Milestone 4 exit check (scripts/upgrade_check.py): the old core from
-    # UPGRADE_FROM and this commit's core, each installed from its wheel with
-    # the reference adapter's wheel, on one database and media folder.
+    # Moving an install (core/PORTING.md): the last Python core release from
+    # UPGRADE_FROM sets up a group, this commit's core adopts its database,
+    # and the reference adapters complete a claim through it.
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -70,17 +81,20 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       ENC0RE_TEST_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
-      # The previous release tag: each release must upgrade from the one before.
-      UPGRADE_FROM: "0.1.0"
+      # The last Python core release; its database is at Alembic 0042.
+      UPGRADE_FROM: "0.3.5"
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
       - uses: astral-sh/setup-uv@v7
-      - if: env.UPGRADE_FROM == ''
-        run: echo "No earlier release to upgrade from yet; skipping the upgrade check."
-      - if: env.UPGRADE_FROM != ''
-        run: uv run --project backend python scripts/upgrade_check.py --from "$UPGRADE_FROM"
+      - working-directory: core
+        run: cargo build --locked
+      - run: uv run --project parity python scripts/upgrade_check.py --from "$UPGRADE_FROM"
 
   frontend:
     runs-on: ubuntu-latest
@@ -107,7 +121,7 @@ jobs:
     # pushed on a release tag. Pushes to main skip it: the PR already built it.
     if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
-    needs: [backend, adapters, upgrade, frontend]
+    needs: [core, adapters, upgrade, frontend]
     permissions:
       contents: read
       packages: write
@@ -116,12 +130,12 @@ jobs:
       RELEASE: ${{ startsWith(github.ref, 'refs/tags/') }}
     steps:
       - uses: actions/checkout@v7
-      - name: Tag matches backend/pyproject.toml
+      - name: Tag matches core/Cargo.toml
         if: env.RELEASE == 'true'
         run: |
-          version=$(grep -m1 '^version = ' backend/pyproject.toml | cut -d'"' -f2)
+          version=$(grep -m1 '^version = ' core/Cargo.toml | cut -d'"' -f2)
           # The tag is the version, with or without a leading "v".
-          test "$version" = "${GITHUB_REF_NAME#v}" || { echo "tag $GITHUB_REF_NAME, pyproject $version"; exit 1; }
+          test "$version" = "${GITHUB_REF_NAME#v}" || { echo "tag $GITHUB_REF_NAME, Cargo.toml $version"; exit 1; }
       - uses: docker/setup-buildx-action@v4
       - id: meta
         uses: docker/metadata-action@v6

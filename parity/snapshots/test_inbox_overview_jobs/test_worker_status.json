@@ -1,0 +1,209 @@
+{
+ "activity": [
+  [
+   "root",
+   "settings.core_task_requested",
+   "site",
+   {
+    "task": "Remove old log entries"
+   }
+  ]
+ ],
+ "already requested": [
+  202,
+  {
+   "requested_at": "<requested_at>"
+  }
+ ],
+ "manager request": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "no row": [
+  200,
+  {
+   "heartbeat_at": null,
+   "last_pass_at": null,
+   "online": false,
+   "tasks": [
+    {
+     "key": "consumers",
+     "label": "Sync event consumers",
+     "last_run": null,
+     "requested_at": null
+    },
+    {
+     "key": "claim-expiry",
+     "label": "Expire claims and send reminders",
+     "last_run": null,
+     "requested_at": null
+    },
+    {
+     "key": "release-matching",
+     "label": "Match release sightings",
+     "last_run": null,
+     "requested_at": null
+    },
+    {
+     "key": "request-matching",
+     "label": "Match and update tracker requests",
+     "last_run": null,
+     "requested_at": null
+    },
+    {
+     "key": "event-delivery",
+     "label": "Deliver events",
+     "last_run": null,
+     "requested_at": null
+    },
+    {
+     "key": "contribution",
+     "label": "Refresh contribution standings",
+     "last_run": null,
+     "requested_at": null
+    },
+    {
+     "key": "points-report",
+     "label": "Send the weekly points report",
+     "last_run": null,
+     "requested_at": null
+    },
+    {
+     "key": "log-retention",
+     "label": "Remove old log entries",
+     "last_run": null,
+     "requested_at": null
+    }
+   ]
+  }
+ ],
+ "offline": {
+  "heartbeat_at": "<heartbeat_at>",
+  "last_pass_at": "<last_pass_at>",
+  "online": false,
+  "tasks": [
+   {
+    "key": "consumers",
+    "label": "Sync event consumers",
+    "last_run": null,
+    "requested_at": null
+   },
+   {
+    "key": "claim-expiry",
+    "label": "Expire claims and send reminders",
+    "last_run": {
+     "error": null,
+     "finished_at": "<finished_at>"
+    },
+    "requested_at": null
+   },
+   {
+    "key": "release-matching",
+    "label": "Match release sightings",
+    "last_run": {
+     "error": "Boom. See the worker log.",
+     "finished_at": "<finished_at>"
+    },
+    "requested_at": null
+   },
+   {
+    "key": "request-matching",
+    "label": "Match and update tracker requests",
+    "last_run": null,
+    "requested_at": null
+   },
+   {
+    "key": "event-delivery",
+    "label": "Deliver events",
+    "last_run": null,
+    "requested_at": null
+   },
+   {
+    "key": "contribution",
+    "label": "Refresh contribution standings",
+    "last_run": null,
+    "requested_at": "<requested_at>"
+   },
+   {
+    "key": "points-report",
+    "label": "Send the weekly points report",
+    "last_run": null,
+    "requested_at": null
+   },
+   {
+    "key": "log-retention",
+    "label": "Remove old log entries",
+    "last_run": null,
+    "requested_at": null
+   }
+  ]
+ },
+ "offline request": [
+  409,
+  {
+   "detail": "Core worker is offline."
+  }
+ ],
+ "offline times": [
+  [
+   "consumers",
+   null,
+   null
+  ],
+  [
+   "claim-expiry",
+   {
+    "error": null,
+    "finished_at": "<finished_at>"
+   },
+   null
+  ],
+  [
+   "release-matching",
+   {
+    "error": "Boom. See the worker log.",
+    "finished_at": "<finished_at>"
+   },
+   null
+  ],
+  [
+   "request-matching",
+   null,
+   null
+  ],
+  [
+   "event-delivery",
+   null,
+   null
+  ],
+  [
+   "contribution",
+   null,
+   "2026-01-02T03:04:07.500000Z"
+  ],
+  [
+   "points-report",
+   null,
+   null
+  ],
+  [
+   "log-retention",
+   null,
+   null
+  ]
+ ],
+ "online": true,
+ "stored format": [
+  "2026",
+  "+00:00",
+  true
+ ],
+ "unknown task": [
+  404,
+  {
+   "detail": "No such core worker task."
+  }
+ ]
+}

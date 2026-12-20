@@ -1,0 +1,509 @@
+{
+ "again": [
+  204,
+  null
+ ],
+ "hidden": [
+  200,
+  [
+   {
+    "media_type": "movie",
+    "season_number": null,
+    "title": "Physical First",
+    "tmdb_id": 10,
+    "variant_key": null
+   },
+   {
+    "media_type": "tv",
+    "season_number": 3,
+    "title": "Show A",
+    "tmdb_id": 100,
+    "variant_key": null
+   },
+   {
+    "media_type": "tv",
+    "season_number": 2,
+    "title": "Show A",
+    "tmdb_id": 100,
+    "variant_key": null
+   },
+   {
+    "media_type": "movie",
+    "season_number": null,
+    "title": "Old Classic",
+    "tmdb_id": 2,
+    "variant_key": "res=1080p"
+   },
+   {
+    "media_type": "movie",
+    "season_number": null,
+    "title": "Recent Hit",
+    "tmdb_id": 1,
+    "variant_key": null
+   }
+  ]
+ ],
+ "hidden after": [
+  200,
+  [
+   {
+    "media_type": "movie",
+    "season_number": null,
+    "title": "Physical First",
+    "tmdb_id": 10,
+    "variant_key": null
+   },
+   {
+    "media_type": "tv",
+    "season_number": 2,
+    "title": "Show A",
+    "tmdb_id": 100,
+    "variant_key": null
+   },
+   {
+    "media_type": "movie",
+    "season_number": null,
+    "title": "Old Classic",
+    "tmdb_id": 2,
+    "variant_key": "res=1080p"
+   }
+  ]
+ ],
+ "lax": [
+  204,
+  null
+ ],
+ "movie": [
+  204,
+  null
+ ],
+ "movie variant": [
+  204,
+  null
+ ],
+ "ranked without hidden": [
+  200,
+  {
+   "has_more": false,
+   "items": [
+    {
+     "air_date": null,
+     "available_on": -2000,
+     "blocked_reason": null,
+     "claimed_by": null,
+     "episode_count": null,
+     "evidence": "digital",
+     "listed": null,
+     "media_type": "movie",
+     "popularity": 1.0,
+     "poster_path": null,
+     "reason": "requested",
+     "release_date": "2006-01-01",
+     "request": {
+      "count": 2,
+      "reward_amount": 10.0,
+      "reward_unit": "BP",
+      "source": "Tracker"
+     },
+     "requested_variant": null,
+     "season_name": null,
+     "season_number": null,
+     "state": "open",
+     "title": "Requested Old",
+     "tmdb_id": 6
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "readiness_available": true,
+   "total": 1
+  }
+ ],
+ "refused bad fields": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]",
+      "tmdb_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]"
+     ],
+     "msg": "Input should be a valid list",
+     "type": "list_type"
+    }
+   ]
+  }
+ ],
+ "refused empty list": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    }
+   ]
+  }
+ ],
+ "refused empty variant": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]",
+      "variant_key"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]"
+     ],
+     "msg": "Input should be a valid list",
+     "type": "list_type"
+    }
+   ]
+  }
+ ],
+ "refused list of empties": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]",
+      0,
+      "media_type"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]",
+      0,
+      "tmdb_id"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]",
+      1,
+      "media_type"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]",
+      1,
+      "tmdb_id"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "refused list with junk": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]",
+      1
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "refused movie with season": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]"
+     ],
+     "msg": "Value error, Movies must omit the season. TV suggestions require a season.",
+     "type": "value_error"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]"
+     ],
+     "msg": "Input should be a valid list",
+     "type": "list_type"
+    }
+   ]
+  }
+ ],
+ "refused null": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "refused number": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]"
+     ],
+     "msg": "Input should be a valid list",
+     "type": "list_type"
+    }
+   ]
+  }
+ ],
+ "refused season too big": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]",
+      "season_number"
+     ],
+     "msg": "Input should be less than or equal to 9999",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]"
+     ],
+     "msg": "Input should be a valid list",
+     "type": "list_type"
+    }
+   ]
+  }
+ ],
+ "refused tv without season": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]",
+      0
+     ],
+     "msg": "Value error, Movies must omit the season. TV suggestions require a season.",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "seasons without hidden": [
+  200,
+  {
+   "has_more": false,
+   "items": [
+    {
+     "air_date": "2011-01-01",
+     "available_on": -1000,
+     "blocked_reason": null,
+     "claimed_by": null,
+     "episode_count": 10,
+     "evidence": "season",
+     "listed": true,
+     "media_type": "tv",
+     "popularity": 5.0,
+     "poster_path": "/s.jpg",
+     "reason": "requested",
+     "release_date": "2010-01-01",
+     "request": {
+      "count": 1,
+      "reward_amount": null,
+      "reward_unit": "BP",
+      "source": "Tracker"
+     },
+     "requested_variant": "res=1080p",
+     "season_name": "Season 1",
+     "season_number": 1,
+     "state": "open",
+     "title": "Show C",
+     "tmdb_id": 102
+    },
+    {
+     "air_date": "2011-01-01",
+     "available_on": -20,
+     "blocked_reason": null,
+     "claimed_by": null,
+     "episode_count": 10,
+     "evidence": "season",
+     "listed": true,
+     "media_type": "tv",
+     "popularity": 90.0,
+     "poster_path": "/s.jpg",
+     "reason": "recent",
+     "release_date": "2010-01-01",
+     "request": null,
+     "requested_variant": null,
+     "season_name": "Season 1",
+     "season_number": 1,
+     "state": "open",
+     "title": "Show B",
+     "tmdb_id": 101
+    },
+    {
+     "air_date": "2011-01-01",
+     "available_on": -400,
+     "blocked_reason": null,
+     "claimed_by": null,
+     "episode_count": 10,
+     "evidence": "season",
+     "listed": true,
+     "media_type": "tv",
+     "popularity": 40.0,
+     "poster_path": "/s.jpg",
+     "reason": "missing",
+     "release_date": "2010-01-01",
+     "request": null,
+     "requested_variant": null,
+     "season_name": "Season 1",
+     "season_number": 1,
+     "state": "open",
+     "title": "Show A",
+     "tmdb_id": 100
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "readiness_available": true,
+   "total": 3
+  }
+ ],
+ "series card": [
+  204,
+  null
+ ],
+ "someone else's": [
+  200,
+  []
+ ],
+ "unhide": [
+  204,
+  null
+ ],
+ "unhide refused": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "function-after[validate_season(), HideIn]",
+      "tmdb_id"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "list[function-after[validate_season(), HideIn]]"
+     ],
+     "msg": "Input should be a valid list",
+     "type": "list_type"
+    }
+   ]
+  }
+ ],
+ "unhide wrong variant": [
+  204,
+  null
+ ]
+}

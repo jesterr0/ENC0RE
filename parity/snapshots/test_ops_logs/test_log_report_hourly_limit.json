@@ -1,0 +1,68 @@
+{
+ "full": [
+  200,
+  {
+   "dropped": 0,
+   "stored": 1
+  }
+ ],
+ "partly": [
+  200,
+  {
+   "dropped": 3,
+   "stored": 2
+  }
+ ],
+ "stored": [
+  [
+   40,
+   "alpha",
+   "adapter",
+   "Old",
+   null,
+   598,
+   true,
+   true
+  ],
+  [
+   30,
+   "alpha",
+   "enc0re.ingest",
+   "Dropped before",
+   null,
+   50,
+   true,
+   true
+  ],
+  [
+   40,
+   "alpha",
+   "adapter",
+   "Distinct a",
+   null,
+   2,
+   true,
+   true
+  ],
+  [
+   40,
+   "alpha",
+   "adapter",
+   "Distinct b",
+   null,
+   1,
+   true,
+   true
+  ],
+  [
+   30,
+   "alpha",
+   "enc0re.ingest",
+   "3 log entries dropped: more than 600 per hour",
+   null,
+   1,
+   true,
+   true
+  ]
+ ]
+}

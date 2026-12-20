@@ -1,0 +1,192 @@
+{
+ "mine": [
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "completion_request_pending": false,
+   "created_at": "<created_at>",
+   "expires_at": null,
+   "expiring_soon": false,
+   "id": "<id>",
+   "media_type": "movie",
+   "member": "ann",
+   "notes": null,
+   "poster_path": "/m.jpg",
+   "renewed_at": null,
+   "season_number": null,
+   "state": "active",
+   "title": "The Movie",
+   "tmdb_id": 100,
+   "variant_key": "res=2160p",
+   "variant_label": "2160p"
+  },
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "completion_request_pending": false,
+   "created_at": "<created_at>",
+   "expires_at": null,
+   "expiring_soon": false,
+   "id": "<id>",
+   "media_type": "tv",
+   "member": "ann",
+   "notes": null,
+   "poster_path": null,
+   "renewed_at": null,
+   "season_number": 2,
+   "state": "active",
+   "title": "The Show",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  },
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "completion_request_pending": false,
+   "created_at": "<created_at>",
+   "expires_at": null,
+   "expiring_soon": false,
+   "id": "<id>",
+   "media_type": "movie",
+   "member": "ann",
+   "notes": null,
+   "poster_path": "/m.jpg",
+   "renewed_at": null,
+   "season_number": null,
+   "state": "active",
+   "title": "The Movie",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  }
+ ],
+ "movie": {
+  "close_reason": null,
+  "closed_at": null,
+  "completion": null,
+  "completion_request_pending": false,
+  "created_at": "<created_at>",
+  "expires_at": null,
+  "expiring_soon": false,
+  "id": "<id>",
+  "media_type": "movie",
+  "member": "ann",
+  "notes": null,
+  "poster_path": "/m.jpg",
+  "renewed_at": null,
+  "season_number": null,
+  "state": "active",
+  "title": "The Movie",
+  "tmdb_id": 100,
+  "variant_key": "res=1080p",
+  "variant_label": "1080p"
+ },
+ "season": {
+  "close_reason": null,
+  "closed_at": null,
+  "completion": null,
+  "completion_request_pending": false,
+  "created_at": "<created_at>",
+  "expires_at": null,
+  "expiring_soon": false,
+  "id": "<id>",
+  "media_type": "tv",
+  "member": "ann",
+  "notes": null,
+  "poster_path": null,
+  "renewed_at": null,
+  "season_number": 2,
+  "state": "active",
+  "title": "The Show",
+  "tmdb_id": 100,
+  "variant_key": "res=1080p",
+  "variant_label": "1080p"
+ },
+ "side effects": {
+  "activity": [],
+  "events": [
+   {
+    "claim": {
+     "created_at": "<created_at iso>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "movie",
+     "member": "ann",
+     "season_number": null,
+     "title": "The Movie",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "year": 1999
+    },
+    "event_id": "<event_id>",
+    "occurred_at": "<occurred_at iso>",
+    "type": "claim.created",
+    "version": 1
+   },
+   {
+    "claim": {
+     "created_at": "<created_at iso>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "tv",
+     "member": "ann",
+     "season_number": 2,
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "year": null
+    },
+    "event_id": "<event_id>",
+    "occurred_at": "<occurred_at iso>",
+    "type": "claim.created",
+    "version": 1
+   },
+   {
+    "claim": {
+     "created_at": "<created_at iso>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "movie",
+     "member": "ann",
+     "season_number": null,
+     "title": "The Movie",
+     "tmdb_id": 100,
+     "variant_key": "res=2160p",
+     "year": 1999
+    },
+    "event_id": "<event_id>",
+    "occurred_at": "<occurred_at iso>",
+    "type": "claim.created",
+    "version": 1
+   }
+  ],
+  "history": [
+   {
+    "actor": "ann",
+    "claim": "The Movie",
+    "expires": false,
+    "kind": "created",
+    "reason": null
+   },
+   {
+    "actor": "ann",
+    "claim": "The Show",
+    "expires": false,
+    "kind": "created",
+    "reason": null
+   },
+   {
+    "actor": "ann",
+    "claim": "The Movie",
+    "expires": false,
+    "kind": "created",
+    "reason": null
+   }
+  ],
+  "notices": []
+ }
+}

@@ -1,0 +1,419 @@
+{
+ "activity": [
+  [
+   "boss",
+   "block.set",
+   "tv",
+   "Show season 1",
+   {
+    "reason": "Licensing"
+   }
+  ],
+  [
+   "boss",
+   "block.edited",
+   "tv",
+   "Show season 1",
+   {
+    "changes": {
+     "reason": [
+      "Licensing",
+      "Rights"
+     ]
+    }
+   }
+  ],
+  [
+   "boss",
+   "block.set",
+   "tv",
+   "Show",
+   {
+    "reason": "Everything"
+   }
+  ],
+  [
+   "boss",
+   "block.set",
+   "movie",
+   "Movie",
+   {
+    "reason": "No"
+   }
+  ],
+  [
+   "boss",
+   "block.removed",
+   "movie",
+   "Movie",
+   {
+    "reason": "No"
+   }
+  ]
+ ],
+ "bad page": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be less than or equal to 100",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "claim blocked": [
+  409,
+  {
+   "detail": {
+    "code": "title_blocked",
+    "message": "Everything"
+   }
+  }
+ ],
+ "delete": [
+  204,
+  null
+ ],
+ "delete again": [
+  404,
+  {
+   "detail": "No such block."
+  }
+ ],
+ "list": [
+  200,
+  {
+   "items": [
+    {
+     "active_claims": 0,
+     "blocked_at": "<blocked_at>",
+     "blocked_by": "boss",
+     "id": "<id>",
+     "media_type": "movie",
+     "reason": "No",
+     "season_number": null,
+     "title": "Movie",
+     "tmdb_id": 603,
+     "updated_at": "<updated_at>"
+    },
+    {
+     "active_claims": 2,
+     "blocked_at": "<blocked_at>",
+     "blocked_by": "boss",
+     "id": "<id>",
+     "media_type": "tv",
+     "reason": "Everything",
+     "season_number": null,
+     "title": "Show",
+     "tmdb_id": 1399,
+     "updated_at": "<updated_at>"
+    },
+    {
+     "active_claims": 1,
+     "blocked_at": "<blocked_at>",
+     "blocked_by": "boss",
+     "id": "<id>",
+     "media_type": "tv",
+     "reason": "Rights",
+     "season_number": 1,
+     "title": "Show",
+     "tmdb_id": 1399,
+     "updated_at": "<updated_at>"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 3
+  }
+ ],
+ "member list": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "member put": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "page": [
+  200,
+  {
+   "items": [
+    {
+     "active_claims": 1,
+     "blocked_at": "<blocked_at>",
+     "blocked_by": "boss",
+     "id": "<id>",
+     "media_type": "tv",
+     "reason": "Rights",
+     "season_number": 1,
+     "title": "Show",
+     "tmdb_id": 1399,
+     "updated_at": "<updated_at>"
+    }
+   ],
+   "page": 2,
+   "page_size": 2,
+   "total": 3
+  }
+ ],
+ "put again new reason": [
+  200,
+  {
+   "active_claims": 1,
+   "block": {
+    "blocked_at": "<blocked_at>",
+    "id": "<id>",
+    "media_type": "tv",
+    "reason": "Rights",
+    "season_number": 1,
+    "tmdb_id": 1399,
+    "updated_at": "<updated_at>"
+   }
+  }
+ ],
+ "put again same": [
+  200,
+  {
+   "active_claims": 1,
+   "block": {
+    "blocked_at": "<blocked_at>",
+    "id": "<id>",
+    "media_type": "tv",
+    "reason": "Licensing",
+    "season_number": 1,
+    "tmdb_id": 1399,
+    "updated_at": "<updated_at>"
+   }
+  }
+ ],
+ "put blank": [
+  422,
+  {
+   "detail": "Give a reason."
+  }
+ ],
+ "put invalid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "tmdb_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "season_number"
+     ],
+     "msg": "Input should be less than or equal to 9999",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "String should have at most 2000 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "put long": [
+  422,
+  {
+   "detail": "Keep the reason under 500 characters."
+  }
+ ],
+ "put movie": [
+  200,
+  {
+   "active_claims": 0,
+   "block": {
+    "blocked_at": "<blocked_at>",
+    "id": "<id>",
+    "media_type": "movie",
+    "reason": "No",
+    "season_number": null,
+    "tmdb_id": 603,
+    "updated_at": "<updated_at>"
+   }
+  }
+ ],
+ "put movie season": [
+  422,
+  {
+   "detail": "Movies have no season."
+  }
+ ],
+ "put not in catalog": [
+  404,
+  {
+   "detail": "That title is not in the catalog."
+  }
+ ],
+ "put season": [
+  200,
+  {
+   "active_claims": 1,
+   "block": {
+    "blocked_at": "<blocked_at>",
+    "id": "<id>",
+    "media_type": "tv",
+    "reason": "Licensing",
+    "season_number": 1,
+    "tmdb_id": 1399,
+    "updated_at": "<updated_at>"
+   }
+  }
+ ],
+ "put whole": [
+  200,
+  {
+   "active_claims": 2,
+   "block": {
+    "blocked_at": "<blocked_at>",
+    "id": "<id>",
+    "media_type": "tv",
+    "reason": "Everything",
+    "season_number": null,
+    "tmdb_id": 1399,
+    "updated_at": "<updated_at>"
+   }
+  }
+ ],
+ "title history": [
+  200,
+  {
+   "blocks": [
+    {
+     "blocked_at": "<blocked_at>",
+     "id": "<id>",
+     "reason": "Everything",
+     "season_number": null
+    },
+    {
+     "blocked_at": "<blocked_at>",
+     "id": "<id>",
+     "reason": "Rights",
+     "season_number": 1
+    }
+   ],
+   "claims": [
+    {
+     "close_reason": null,
+     "closed_at": null,
+     "completion": null,
+     "completion_request_pending": false,
+     "created_at": "<created_at>",
+     "events": [],
+     "expires_at": null,
+     "expiring_soon": false,
+     "id": "<id>",
+     "media_type": "tv",
+     "member": "ann",
+     "notes": null,
+     "poster_path": null,
+     "renewed_at": null,
+     "season_number": 1,
+     "state": "active",
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "close_reason": null,
+     "closed_at": null,
+     "completion": null,
+     "completion_request_pending": false,
+     "created_at": "<created_at>",
+     "events": [],
+     "expires_at": null,
+     "expiring_soon": false,
+     "id": "<id>",
+     "media_type": "tv",
+     "member": "ann",
+     "notes": null,
+     "poster_path": null,
+     "renewed_at": null,
+     "season_number": 2,
+     "state": "active",
+     "title": "Show",
+     "tmdb_id": 1399,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    }
+   ],
+   "episode_count": null,
+   "episode_groups": [],
+   "genres": [],
+   "imdb_id": null,
+   "in_catalog": true,
+   "last_air_date": null,
+   "media_type": "tv",
+   "origin_countries": [],
+   "original_language": null,
+   "original_title": null,
+   "overview": null,
+   "popularity": null,
+   "poster_path": null,
+   "release_date": null,
+   "releases": [],
+   "requests": [],
+   "runtime": null,
+   "seasons": [
+    {
+     "air_date": null,
+     "episode_count": null,
+     "listed": false,
+     "name": null,
+     "season_number": 1
+    },
+    {
+     "air_date": null,
+     "episode_count": null,
+     "listed": false,
+     "name": null,
+     "season_number": 2
+    }
+   ],
+   "series_type": null,
+   "status": null,
+   "tagline": null,
+   "title": "Show",
+   "tmdb_id": 1399,
+   "vote_average": null,
+   "vote_count": null
+  }
+ ]
+}

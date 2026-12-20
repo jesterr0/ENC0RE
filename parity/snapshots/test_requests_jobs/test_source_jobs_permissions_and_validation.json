@@ -1,0 +1,314 @@
+{
+ "anon list": [
+  401,
+  {
+   "detail": "Login required."
+  }
+ ],
+ "bad key": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "Bad",
+      "[key]"
+     ],
+     "msg": "String should match pattern '^[a-z][a-z0-9-]{0,31}$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "1x",
+      "[key]"
+     ],
+     "msg": "String should match pattern '^[a-z][a-z0-9-]{0,31}$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "1x",
+      "label"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "bad uuid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "instance"
+     ],
+     "msg": "Input should be a valid UUID, invalid character: found `x` at 0",
+     "type": "uuid_parsing"
+    }
+   ]
+  }
+ ],
+ "empty": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "instance"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "forms": [
+  200,
+  {
+   "pending": []
+  }
+ ],
+ "int uuid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "instance"
+     ],
+     "msg": "UUID input should be a string, bytes or UUID object",
+     "type": "uuid_type"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs"
+     ],
+     "msg": "Input should be a valid dictionary",
+     "type": "dict_type"
+    }
+   ]
+  }
+ ],
+ "manager list": [
+  200,
+  []
+ ],
+ "manager queue": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "no token": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ],
+ "not an object": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "report": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "next_at"
+     ],
+     "msg": "Input should have timezone info",
+     "type": "timezone_aware"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "run_id"
+     ],
+     "msg": "Input should be a valid UUID, invalid character: found `n` at 0",
+     "type": "uuid_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "started_at"
+     ],
+     "msg": "Input should be a valid datetime or date, input is too short",
+     "type": "datetime_from_date_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "result"
+     ],
+     "msg": "Input should be 'running', 'succeeded' or 'failed'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "duration"
+     ],
+     "msg": "Input should be greater than or equal to 0",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "error"
+     ],
+     "msg": "String should have at most 160 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "report types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "label"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "finished_at"
+     ],
+     "msg": "Input should be a valid datetime",
+     "type": "datetime_type"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "a",
+      "duration"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number",
+     "type": "float_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "jobs",
+      "b"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "short uuid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "instance"
+     ],
+     "msg": "Input should be a valid UUID, invalid length: found 4",
+     "type": "uuid_parsing"
+    }
+   ]
+  }
+ ],
+ "state": [
+  {
+   "a": {
+    "duration": 1.5,
+    "error": null,
+    "finished_at": "<finished_at>",
+    "label": "A",
+    "next_at": null,
+    "queued": null,
+    "request_id": null,
+    "result": null,
+    "run_id": "<run_id>",
+    "started_at": "<started_at>"
+   }
+  }
+ ],
+ "too many": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "jobs"
+     ],
+     "msg": "Dictionary should have at most 32 items after validation, not more",
+     "type": "too_long"
+    }
+   ]
+  }
+ ]
+}

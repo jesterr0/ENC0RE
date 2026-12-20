@@ -1,0 +1,500 @@
+{
+ "bad action": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "action"
+     ],
+     "msg": "Input should be 'dismiss', 'rematch' or 'resolve'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "status",
+      "literal['pending','matched','unresolved','ignored','dismissed']"
+     ],
+     "msg": "Input should be 'pending', 'matched', 'unresolved', 'ignored' or 'dismissed'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "status",
+      "literal['all']"
+     ],
+     "msg": "Input should be 'all'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "bad fields": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "q"
+     ],
+     "msg": "String should have at most 100 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "String should have at most 64 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "note"
+     ],
+     "msg": "String should have at most 500 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "dry_run"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "expected"
+     ],
+     "msg": "Input should be greater than or equal to 0",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "dismissed": [
+  200,
+  {
+   "count": 1
+  }
+ ],
+ "dry run": [
+  200,
+  {
+   "count": 1
+  }
+ ],
+ "effects": {
+  "activity": [
+   [
+    "boss",
+    "sighting.bulk_dismissed",
+    "site",
+    "1 sightings",
+    {
+     "count": 1,
+     "filters": {
+      "q": "dvd5",
+      "reason": "no_group",
+      "status": "unresolved"
+     },
+     "note": "not ours"
+    }
+   ],
+   [
+    "boss",
+    "sighting.bulk_dismissed",
+    "site",
+    "1 sightings",
+    {
+     "count": 1,
+     "filters": {
+      "reason": "no_group",
+      "status": "unresolved"
+     }
+    }
+   ]
+  ],
+  "claims": [
+   [
+    "active",
+    null,
+    null,
+    false,
+    false,
+    false
+   ]
+  ],
+  "events": [],
+  "inbox": [],
+  "outbox": [],
+  "sightings": [
+   [
+    "1",
+    "dismissed",
+    "no_group",
+    "Dismissed by boss: not ours",
+    null,
+    false,
+    false
+   ],
+   [
+    "2",
+    "dismissed",
+    "no_group",
+    "Dismissed by boss.",
+    null,
+    false,
+    false
+   ],
+   [
+    "3",
+    "unresolved",
+    "tolerance_window",
+    null,
+    null,
+    false,
+    true
+   ]
+  ]
+ },
+ "narrowed": [
+  200,
+  {
+   "items": [
+    {
+     "attempts": 0,
+     "claim": null,
+     "confirmed_at": null,
+     "confirmed_by": null,
+     "detail": null,
+     "evidence": {},
+     "external_ids": {
+      "tmdb": {
+       "id": "<id>",
+       "media_type": "tv"
+      }
+     },
+     "id": "<id>",
+     "ingested_at": "<ingested_at>",
+     "last_error": null,
+     "message": "The release name has no group tag.",
+     "parsed": {
+      "attributes": {
+       "res": [
+        "2160p"
+       ],
+       "source": [
+        "bluray"
+       ]
+      },
+      "episode": null,
+      "group": null,
+      "parser_version": 3,
+      "scope": null,
+      "season": null
+     },
+     "published_at": "<published_at>",
+     "raw_name": "Other.Show.2160p.UHD.BluRay",
+     "reason": "no_group",
+     "release_id": null,
+     "release_name": null,
+     "resolved": null,
+     "resolved_by": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "source_mode": "trusted",
+     "status": "unresolved",
+     "updated_at": "<updated_at>",
+     "url": null,
+     "withdrawn_at": null
+    },
+    {
+     "attempts": 0,
+     "claim": null,
+     "confirmed_at": null,
+     "confirmed_by": null,
+     "detail": null,
+     "evidence": {},
+     "external_ids": {
+      "tmdb": {
+       "id": "<id>",
+       "media_type": "tv"
+      }
+     },
+     "id": "<id>",
+     "ingested_at": "<ingested_at>",
+     "last_error": null,
+     "message": "The release name has no group tag.",
+     "parsed": {
+      "attributes": {
+       "source": [
+        "dvd"
+       ]
+      },
+      "episode": null,
+      "group": null,
+      "parser_version": 3,
+      "scope": null,
+      "season": null
+     },
+     "published_at": "<published_at>",
+     "raw_name": "Other.Show.1997.NTSC.DVD5",
+     "reason": "no_group",
+     "release_id": null,
+     "release_name": null,
+     "resolved": null,
+     "resolved_by": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "source_mode": "trusted",
+     "status": "unresolved",
+     "updated_at": "<updated_at>",
+     "url": null,
+     "withdrawn_at": null
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "reasons": [
+    {
+     "code": "no_group",
+     "count": 2,
+     "label": "The release name has no group tag."
+    },
+    {
+     "code": "tolerance_window",
+     "count": 1,
+     "label": "Published too close to the claim's creation to be sure."
+    }
+   ],
+   "total": 2,
+   "unresolved": 3
+  }
+ ],
+ "no action": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "action"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "no count": [
+  409,
+  {
+   "detail": {
+    "code": "selection_changed",
+    "message": "The selection changed (1 now). Check it again."
+   }
+  }
+ ],
+ "nothing": [
+  200,
+  {
+   "count": 0
+  }
+ ],
+ "page": [
+  200,
+  {
+   "items": [
+    {
+     "attempts": 0,
+     "claim": {
+      "id": "<id>",
+      "member": "ann",
+      "season_number": 1,
+      "state": "active",
+      "title": "Show",
+      "variant_key": "res=2160p"
+     },
+     "confirmed_at": null,
+     "confirmed_by": null,
+     "detail": null,
+     "evidence": {},
+     "external_ids": {
+      "tmdb": {
+       "id": "<id>",
+       "media_type": "tv"
+      }
+     },
+     "id": "<id>",
+     "ingested_at": "<ingested_at>",
+     "last_error": null,
+     "message": "Published too close to the claim's creation to be sure.",
+     "parsed": {
+      "attributes": {
+       "res": [
+        "2160p"
+       ],
+       "source": [
+        "webdl"
+       ]
+      },
+      "episode": null,
+      "group": "GRP",
+      "parser_version": 3,
+      "scope": "season",
+      "season": 1
+     },
+     "published_at": "<published_at>",
+     "raw_name": "Show.S01.2160p.WEB-DL-GRP",
+     "reason": "tolerance_window",
+     "release_id": "<release_id>",
+     "release_name": "Show.S01.2160p.WEB-DL-GRP",
+     "resolved": null,
+     "resolved_by": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "source_mode": "trusted",
+     "status": "unresolved",
+     "updated_at": "<updated_at>",
+     "url": null,
+     "withdrawn_at": null
+    },
+    {
+     "attempts": 0,
+     "claim": null,
+     "confirmed_at": null,
+     "confirmed_by": null,
+     "detail": null,
+     "evidence": {},
+     "external_ids": {
+      "tmdb": {
+       "id": "<id>",
+       "media_type": "tv"
+      }
+     },
+     "id": "<id>",
+     "ingested_at": "<ingested_at>",
+     "last_error": null,
+     "message": "The release name has no group tag.",
+     "parsed": {
+      "attributes": {
+       "res": [
+        "2160p"
+       ],
+       "source": [
+        "bluray"
+       ]
+      },
+      "episode": null,
+      "group": null,
+      "parser_version": 3,
+      "scope": null,
+      "season": null
+     },
+     "published_at": "<published_at>",
+     "raw_name": "Other.Show.2160p.UHD.BluRay",
+     "reason": "no_group",
+     "release_id": null,
+     "release_name": null,
+     "resolved": null,
+     "resolved_by": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "source_mode": "trusted",
+     "status": "unresolved",
+     "updated_at": "<updated_at>",
+     "url": null,
+     "withdrawn_at": null
+    },
+    {
+     "attempts": 0,
+     "claim": null,
+     "confirmed_at": null,
+     "confirmed_by": null,
+     "detail": null,
+     "evidence": {},
+     "external_ids": {
+      "tmdb": {
+       "id": "<id>",
+       "media_type": "tv"
+      }
+     },
+     "id": "<id>",
+     "ingested_at": "<ingested_at>",
+     "last_error": null,
+     "message": "The release name has no group tag.",
+     "parsed": {
+      "attributes": {
+       "source": [
+        "dvd"
+       ]
+      },
+      "episode": null,
+      "group": null,
+      "parser_version": 3,
+      "scope": null,
+      "season": null
+     },
+     "published_at": "<published_at>",
+     "raw_name": "Other.Show.1997.NTSC.DVD5",
+     "reason": "no_group",
+     "release_id": null,
+     "release_name": null,
+     "resolved": null,
+     "resolved_by": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "source_mode": "trusted",
+     "status": "unresolved",
+     "updated_at": "<updated_at>",
+     "url": null,
+     "withdrawn_at": null
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "reasons": [
+    {
+     "code": "no_group",
+     "count": 2,
+     "label": "The release name has no group tag."
+    },
+    {
+     "code": "tolerance_window",
+     "count": 1,
+     "label": "Published too close to the claim's creation to be sure."
+    }
+   ],
+   "total": 3,
+   "unresolved": 3
+  }
+ ],
+ "rest": [
+  200,
+  {
+   "count": 1
+  }
+ ],
+ "stale count": [
+  409,
+  {
+   "detail": {
+    "code": "selection_changed",
+    "message": "The selection changed (1 now). Check it again."
+   }
+  }
+ ]
+}

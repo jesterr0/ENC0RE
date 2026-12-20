@@ -1,0 +1,21 @@
+# cargo-about: the licenses of the crates compiled into the enc0re binary.
+# The image build writes them to /app/rust-third-party-licenses.html
+# (THIRD_PARTY_NOTICES.md). A crate under a license not listed here fails the
+# build until the license is reviewed and added.
+accepted = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unlicense",
+    "BSL-1.0",
+    "0BSD",
+    "CDLA-Permissive-2.0",
+    "MPL-2.0",
+]
+ignore-dev-dependencies = true
+ignore-build-dependencies = true
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]

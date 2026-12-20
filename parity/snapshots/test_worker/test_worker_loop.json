@@ -1,0 +1,58 @@
+{
+ "exit code": 0,
+ "requests": {},
+ "stored log lines": [
+  [
+   30,
+   "worker",
+   "enc0re.worker",
+   "ENC0RE_CATALOG_DATABASE_URL is not set; catalog refresh disabled",
+   1,
+   null
+  ]
+ ],
+ "task order": [
+  "consumers",
+  "claim-expiry",
+  "contribution",
+  "log-retention",
+  "points-report",
+  "event-delivery",
+  "release-matching",
+  "request-matching"
+ ],
+ "tasks": {
+  "claim-expiry": {
+   "error": null,
+   "finished_at": true
+  },
+  "consumers": {
+   "error": null,
+   "finished_at": true
+  },
+  "contribution": {
+   "error": null,
+   "finished_at": true
+  },
+  "event-delivery": {
+   "error": null,
+   "finished_at": true
+  },
+  "log-retention": {
+   "error": null,
+   "finished_at": true
+  },
+  "points-report": {
+   "error": null,
+   "finished_at": true
+  },
+  "release-matching": {
+   "error": null,
+   "finished_at": true
+  },
+  "request-matching": {
+   "error": null,
+   "finished_at": true
+  }
+ }
+}

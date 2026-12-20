@@ -1,0 +1,73 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "variants"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "variants"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "definition",
+      "variants"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    }
+   ]
+  }
+ ]
+}

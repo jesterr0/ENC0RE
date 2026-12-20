@@ -1,0 +1,662 @@
+{
+ "confirmed claims": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.WEB-DL.DV-GRP from Review Source, confirmed by mod.",
+   "automatic",
+   "show.s01.2160p.web-dl.dv-grp",
+   "review-0",
+   true,
+   null
+  ],
+  [
+   "movie",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ]
+ ],
+ "confirmed events": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.WEB-DL.DV-GRP from Review Source, confirmed by mod."
+  ]
+ ],
+ "confirmed outbox": [
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "tv",
+    "member": "ann",
+    "season_number": 1,
+    "title": "Snap season",
+    "tmdb_id": 1399,
+    "variant_key": "res=2160p",
+    "year": 2011
+   },
+   "completion": {
+    "actor": null,
+    "episode_count": 10,
+    "mode": "automatic",
+    "reason": "Matched Show.S01.2160p.WEB-DL.DV-GRP from Review Source, confirmed by mod."
+   },
+   "occurred_at": "<occurred_at iso>",
+   "release": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.WEB-DL.DV-GRP"
+   },
+   "sighting": {
+    "id": "<id>",
+    "published_at": "<published_at iso>",
+    "source": "review",
+    "source_item_id": "<source_item_id>",
+    "url": null
+   },
+   "type": "claim.completed",
+   "version": 1
+  }
+ ],
+ "confirmed points": [],
+ "confirmed releases": [
+  [
+   "show.s01.2160p.early-grp",
+   "Show.S01.2160p.Early-GRP",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-20 05:00:00+00"
+  ],
+  [
+   "show.s01.2160p.web-dl.dv-grp",
+   "Show.S01.2160p.WEB-DL.DV-GRP",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "show.s01.2160p.window-grp",
+   "Show.S01.2160p.Window-GRP",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-20 15:00:00+00"
+  ],
+  [
+   "show.s02.2160p.web-dl.obs-grp",
+   "Show.S02.2160p.WEB-DL.obs-GRP",
+   "tv",
+   1399,
+   2,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ]
+ ],
+ "confirmed sightings": [
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "review-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "completed",
+   "release": "show.s01.2160p.web-dl.dv-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "review-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "reason": "untrusted_source",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "review-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_group",
+   "release": null,
+   "status": "ignored"
+  },
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "observe-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "observed_only",
+   "release": "show.s01.2160p.window-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "predates_claim",
+   "release": "show.s01.2160p.early-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-3",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "reason": "no_active_claim",
+   "release": "show.s02.2160p.web-dl.obs-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-4",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_group",
+   "release": null,
+   "status": "ignored"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-5",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_group",
+   "release": null,
+   "status": "ignored"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": "Could be: 1080p, 2160p.",
+   "item": "observe-6",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "1080p",
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "ambiguous_variant",
+   "release": null,
+   "status": "ignored"
+  }
+ ],
+ "outcome claims": [
+  [
+   "season",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ],
+  [
+   "movie",
+   "active",
+   null,
+   null,
+   null,
+   null,
+   false,
+   null
+  ]
+ ],
+ "outcome events": [],
+ "outcome outbox": [],
+ "outcome points": [],
+ "outcome releases": [
+  [
+   "show.s01.2160p.early-grp",
+   "Show.S01.2160p.Early-GRP",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-20 05:00:00+00"
+  ],
+  [
+   "show.s01.2160p.window-grp",
+   "Show.S01.2160p.Window-GRP",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-20 15:00:00+00"
+  ],
+  [
+   "show.s02.2160p.web-dl.obs-grp",
+   "Show.S02.2160p.WEB-DL.obs-GRP",
+   "tv",
+   1399,
+   2,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ]
+ ],
+ "outcome sightings": [
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "review-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "untrusted_source",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "review-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "reason": "untrusted_source",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": "Missing: Resolution.",
+   "item": "review-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "missing_evidence",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_group",
+   "release": null,
+   "status": "ignored"
+  },
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "observe-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "observed_only",
+   "release": "show.s01.2160p.window-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "predates_claim",
+   "release": "show.s01.2160p.early-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-3",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "reason": "no_active_claim",
+   "release": "show.s02.2160p.web-dl.obs-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-4",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_group",
+   "release": null,
+   "status": "ignored"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-5",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_group",
+   "release": null,
+   "status": "ignored"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": "Could be: 1080p, 2160p.",
+   "item": "observe-6",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "1080p",
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "ambiguous_variant",
+   "release": null,
+   "status": "ignored"
+  }
+ ]
+}

@@ -27,7 +27,7 @@ A sighting that completed a claim is never touched; **Resolve all** skips observ
 
 ## Staff alerts
 
-With a staff chat consumer ([operator events](../../reference/contracts/completion-event.md#operator-events-11)), the worker announces each sighting that newly needs review, once matching has caught up. A sighting is announced once per reason: a re-match that leaves it in review for the same reason (after a profile or settings change) is quiet. When more than 5 arrive at once, staff get one summary with counts by reason and source instead of a message each.
+With a staff chat consumer ([operator events](../../reference/contracts/completion-event.md#operator-events)), the worker announces each sighting that newly needs review, once matching has caught up. A sighting is announced once per reason: a re-match that leaves it in review for the same reason (after a profile or settings change) is quiet. When more than 5 arrive at once, staff get one summary with counts by reason and source instead of a message each.
 
 What lands in review, and why:
 

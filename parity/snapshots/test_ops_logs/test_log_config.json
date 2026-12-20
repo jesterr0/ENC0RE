@@ -1,0 +1,155 @@
+{
+ "activity": [
+  [
+   "root",
+   "settings.logs_config",
+   "site",
+   {
+    "max_rows": [
+     50000,
+     2000
+    ],
+    "retention_days": [
+     14,
+     30
+    ]
+   }
+  ],
+  [
+   "root",
+   "settings.logs_config",
+   "site",
+   {
+    "retention_days": [
+     30,
+     7
+    ]
+   }
+  ]
+ ],
+ "after": [
+  200,
+  {
+   "max_rows": 2000,
+   "retention_days": 7
+  }
+ ],
+ "change": [
+  200,
+  {
+   "max_rows": 2000,
+   "retention_days": 30
+  }
+ ],
+ "default": [
+  200,
+  {
+   "max_rows": 50000,
+   "retention_days": 14
+  }
+ ],
+ "high": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "retention_days"
+     ],
+     "msg": "Input should be less than or equal to 3650",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "max_rows"
+     ],
+     "msg": "Input should be less than or equal to 1000000",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "low": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "retention_days"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "max_rows"
+     ],
+     "msg": "Input should be greater than or equal to 1000",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "retention_days"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "one field": [
+  200,
+  {
+   "max_rows": 2000,
+   "retention_days": 7
+  }
+ ],
+ "same": [
+  200,
+  {
+   "max_rows": 2000,
+   "retention_days": 30
+  }
+ ],
+ "types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "retention_days"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "max_rows"
+     ],
+     "msg": "Input should be a valid integer",
+     "type": "int_type"
+    }
+   ]
+  }
+ ]
+}

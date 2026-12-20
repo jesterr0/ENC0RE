@@ -1,0 +1,216 @@
+{
+ "outcome claims": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.Stale-GRP from Trusted Source.",
+   "automatic",
+   "show.s01.2160p.stale-grp",
+   "trusted-2",
+   true,
+   null
+  ],
+  [
+   "movie",
+   "completed",
+   "Matched Something.Weird.WEB-DL-GRP from Trusted Source, resolved by boss.",
+   "automatic",
+   "something.weird.web-dl-grp",
+   "trusted-0",
+   true,
+   null
+  ]
+ ],
+ "outcome events": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.Stale-GRP from Trusted Source."
+  ],
+  [
+   "movie",
+   "completed",
+   "Matched Something.Weird.WEB-DL-GRP from Trusted Source, resolved by boss."
+  ]
+ ],
+ "outcome outbox": [
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "tv",
+    "member": "ann",
+    "season_number": 1,
+    "title": "Snap season",
+    "tmdb_id": 1399,
+    "variant_key": "res=2160p",
+    "year": 2011
+   },
+   "completion": {
+    "actor": null,
+    "episode_count": 10,
+    "mode": "automatic",
+    "reason": "Matched Show.S01.2160p.Stale-GRP from Trusted Source."
+   },
+   "occurred_at": "<occurred_at iso>",
+   "release": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.Stale-GRP"
+   },
+   "sighting": {
+    "id": "<id>",
+    "published_at": "<published_at iso>",
+    "source": "trusted",
+    "source_item_id": "<source_item_id>",
+    "url": null
+   },
+   "type": "claim.completed",
+   "version": 1
+  },
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "movie",
+    "member": "ann",
+    "season_number": null,
+    "title": "Snap movie",
+    "tmdb_id": 603,
+    "variant_key": "res=1080p",
+    "year": 1999
+   },
+   "completion": {
+    "actor": null,
+    "episode_count": null,
+    "mode": "automatic",
+    "reason": "Matched Something.Weird.WEB-DL-GRP from Trusted Source, resolved by boss."
+   },
+   "occurred_at": "<occurred_at iso>",
+   "release": {
+    "id": "<id>",
+    "name": "Something.Weird.WEB-DL-GRP"
+   },
+   "sighting": {
+    "id": "<id>",
+    "published_at": "<published_at iso>",
+    "source": "trusted",
+    "source_item_id": "<source_item_id>",
+    "url": null
+   },
+   "type": "claim.completed",
+   "version": 1
+  }
+ ],
+ "outcome points": [],
+ "outcome releases": [
+  [
+   "show.s01.2160p.stale-grp",
+   "Show.S01.2160p.Stale-GRP",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "show.s01.web-dl-grp",
+   "Show.S01.WEB-DL-GRP",
+   "tv",
+   1399,
+   1,
+   "res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "something.weird.web-dl-grp",
+   "Something.Weird.WEB-DL-GRP",
+   "movie",
+   603,
+   null,
+   "res=1080p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ]
+ ],
+ "outcome sightings": [
+  {
+   "alerted": "no_external_ids",
+   "claim": "movie",
+   "detail": null,
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "1080p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "movie",
+    "season": null
+   },
+   "reason": "completed",
+   "release": "something.weird.web-dl-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": "missing_evidence",
+   "claim": null,
+   "detail": null,
+   "item": "trusted-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ],
+     "source": [
+      "webdl"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_active_claim",
+   "release": "show.s01.web-dl-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": "stale_resolution",
+   "claim": null,
+   "detail": "No longer in the profile: Resolution: 720p.",
+   "item": "trusted-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "720p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "stale_resolution",
+   "release": null,
+   "status": "unresolved"
+  }
+ ]
+}

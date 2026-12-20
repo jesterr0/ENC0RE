@@ -1,0 +1,77 @@
+{
+ "activity": [
+  [
+   "root",
+   "settings.requests",
+   "site",
+   {
+    "changes": {
+     "requests.strip": [
+      true,
+      false
+     ]
+    }
+   }
+  ]
+ ],
+ "bob get": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "bob patch": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "boss get": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "boss patch": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "get": [
+  200,
+  {
+   "strip": true
+  }
+ ],
+ "patch again": [
+  200,
+  {
+   "strip": true
+  }
+ ],
+ "patch nothing": [
+  200,
+  {
+   "strip": true
+  }
+ ],
+ "patch null": [
+  200,
+  {
+   "strip": true
+  }
+ ],
+ "patch off": [
+  200,
+  {
+   "strip": false
+  }
+ ],
+ "patch on": [
+  200,
+  {
+   "strip": true
+  }
+ ]
+}

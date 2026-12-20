@@ -65,4 +65,4 @@ The same steps restore into a new installation (another machine, or after `docke
 
 ### Without Docker
 
-Use the same commands without the `docker compose exec` prefixes: `pg_dump --dbname=…` and `pg_restore --dbname=…` with `ENC0RE_DATABASE_URL` minus its `+psycopg`, and `tar -C "$ENC0RE_MEDIA_DIR"`. Run the credential cleanup with `psql --dbname=…` while the app is stopped. `pg_dump` must be the same major version as the database server or newer.
+Use the same commands without the `docker compose exec` prefixes: `pg_dump --dbname=…` and `pg_restore --dbname=…` with `ENC0RE_DATABASE_URL` (minus `+psycopg`, if it has the older SQLAlchemy form), and `tar -C "$ENC0RE_MEDIA_DIR"`. Run the credential cleanup with `psql --dbname=…` while the app is stopped. `pg_dump` must be the same major version as the database server or newer.

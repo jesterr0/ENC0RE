@@ -1,5 +1,5 @@
-// Thin client for the backend JSON API (/api). Unsafe requests carry the
-// session's CSRF token, or a placeholder before login (see backend web/deps.py).
+// Thin client for the core's JSON API (/api). Unsafe requests carry the
+// session's CSRF token, or a placeholder before login (see core/src/web/session.rs).
 
 export interface User {
 	id: number;
@@ -591,8 +591,10 @@ export interface WorkerStatus {
 }
 
 export interface ExtensionStatusReport {
+	/** The release source's or completion consumer's name and label. */
 	source: string;
 	source_label: string;
+	kind: 'source' | 'consumer';
 	key: string;
 	label: string;
 	state: 'ok' | 'degraded' | 'down';
@@ -1396,16 +1398,29 @@ export interface SightingBulk {
 	attributes?: Record<string, string | null>;
 }
 
+/** A completion consumer (contract 2.0): a program that polls for events with its token. */
 export interface ConsumerInfo {
 	name: string;
+	label: string;
+	/** A disabled consumer is refused; its events wait until it is enabled again. */
 	enabled: boolean;
+	/** False for a consumer carried over from an older install, until a new token is made. */
+	has_token: boolean;
+	events: string[];
 	first_seen_at: string | null;
+	last_poll_at: string | null;
 	last_success_at: string | null;
 	last_error_at: string | null;
+	/** The consumer's own words about its last failed delivery. */
 	last_error: string | null;
 	pending: number;
 	failed: number;
 	delivered: number;
+}
+
+export interface ConsumerCreated extends ConsumerInfo {
+	/** Shown once. */
+	token: string;
 }
 
 export interface Delivery {
@@ -1417,7 +1432,7 @@ export interface Delivery {
 	next_attempt_at: string;
 	last_error: string | null;
 	delivered_at: string | null;
-	/** claim.completed, claim.created, claim.canceled, claim.expired or claim.renewed. */
+	/** One of the event types in docs/reference/contracts/completion-event.md. */
 	event_type: string;
 	claim_id: number | null;
 	title: string | null;
@@ -1973,6 +1988,13 @@ export const api = {
 			sighting_updated_at: sighting?.updated_at ?? null
 		}),
 	consumers: () => request<ConsumerInfo[]>('GET', '/consumers'),
+	createConsumer: (name: string, label: string, events: string[]) =>
+		request<ConsumerCreated>('POST', '/consumers', { name, label, events }),
+	updateConsumer: (name: string, patch: { label?: string; events?: string[]; enabled?: boolean }) =>
+		request<ConsumerInfo>('PATCH', `/consumers/${encodeURIComponent(name)}`, patch),
+	rotateConsumerToken: (name: string) =>
+		request<ConsumerCreated>('POST', `/consumers/${encodeURIComponent(name)}/rotate-token`),
+	deleteConsumer: (name: string) => request<void>('DELETE', `/consumers/${encodeURIComponent(name)}`),
 	deliveries: (status: Delivery['status'] = 'failed') =>
 		request<Delivery[]>('GET', `/deliveries?status=${status}`),
 	retryDelivery: (id: number) => request<void>('POST', `/deliveries/${id}/retry`),

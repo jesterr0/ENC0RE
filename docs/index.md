@@ -26,10 +26,10 @@ Installation and operations:
 
 Adapters connect Enc0re to your trackers — written outside the core, against versioned contracts:
 
-- [Writing and installing extensions](extensions/index.md) — the overview and the registration format.
+- [Writing and running extensions](extensions/index.md) — release sources and completion consumers.
 - [Build a release source](extensions/release-source.md) · [Build a completion consumer](extensions/completion-consumer.md)
 - [Testing](extensions/testing.md) with the adapter test kit · [Deploying](extensions/deploying.md)
-- Reference contracts: [release source](reference/contracts/release-source.md) · [completion events](reference/contracts/completion-event.md) · [registration](reference/contracts/extensions.md) · [read API](reference/contracts/read-api.md)
+- Reference contracts: [release source](reference/contracts/release-source.md) · [completion events](reference/contracts/completion-event.md) · [compatibility](reference/contracts/extensions.md) · [read API](reference/contracts/read-api.md)
 
 ## Reference
 

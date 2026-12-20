@@ -1,0 +1,480 @@
+{
+ "   ": [],
+ "!!!": [],
+ "Dune (1984)": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Dune",
+   "poster_path": null,
+   "release_date": "1984-12-14",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Dune",
+   "tmdb_id": 841
+  }
+ ],
+ "SPIDERMAN": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Spider-Man",
+   "poster_path": null,
+   "release_date": "2002-05-01",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Spider-Man",
+   "tmdb_id": 557
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2021-12-15",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Spider-Man: No Way Home",
+   "tmdb_id": 634649
+  }
+ ],
+ "Spider–Man": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Spider-Man",
+   "poster_path": null,
+   "release_date": "2002-05-01",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Spider-Man",
+   "tmdb_id": 557
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2021-12-15",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Spider-Man: No Way Home",
+   "tmdb_id": 634649
+  }
+ ],
+ "amelie": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Le Fabuleux Destin d'Amélie Poulain",
+   "poster_path": null,
+   "release_date": "2001-04-25",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Amélie",
+   "tmdb_id": 194
+  }
+ ],
+ "blade runner 2049": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2017-10-04",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Blade Runner 2049",
+   "tmdb_id": 78
+  }
+ ],
+ "dune": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Dune",
+   "poster_path": null,
+   "release_date": "2021-09-15",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Dune",
+   "tmdb_id": 438631
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2024-02-27",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Dune: Part Two",
+   "tmdb_id": 693134
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Dune",
+   "poster_path": null,
+   "release_date": "1984-12-14",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Dune",
+   "tmdb_id": 841
+  }
+ ],
+ "fabuleux destin": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Le Fabuleux Destin d'Amélie Poulain",
+   "poster_path": null,
+   "release_date": "2001-04-25",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Amélie",
+   "tmdb_id": 194
+  }
+ ],
+ "fast and furious": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2009-04-02",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Fast & Furious",
+   "tmdb_id": 13804
+  }
+ ],
+ "https://www.imdb.com/title/tt1826940/": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "2011-09-20",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 2,
+   "title": "New Girl",
+   "tmdb_id": 1420
+  }
+ ],
+ "https://www.themoviedb.org/tv/1420-new-girl": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "2011-09-20",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 2,
+   "title": "New Girl",
+   "tmdb_id": 1420
+  }
+ ],
+ "it": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "It",
+   "poster_path": null,
+   "release_date": "2017-09-06",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "It",
+   "tmdb_id": 346364
+  }
+ ],
+ "limit": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Dune",
+   "poster_path": null,
+   "release_date": "2021-09-15",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Dune",
+   "tmdb_id": 438631
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2024-02-27",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Dune: Part Two",
+   "tmdb_id": 693134
+  }
+ ],
+ "lord": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2025-06-28",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 0,
+   "title": "Lord of Mysteries",
+   "tmdb_id": 9301
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2018-11-01",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Overlord",
+   "tmdb_id": 9300
+  }
+ ],
+ "movie/1420": [],
+ "ne": [],
+ "new girl": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "2011-09-20",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 2,
+   "title": "New Girl",
+   "tmdb_id": 1420
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "1969-04-07",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "New Girl",
+   "tmdb_id": 9001
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2015-09-01",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "New Girls 24 Hours",
+   "tmdb_id": 9002
+  }
+ ],
+ "new girl 2011": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "2011-09-20",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 2,
+   "title": "New Girl",
+   "tmdb_id": 1420
+  }
+ ],
+ "spider man": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Spider-Man",
+   "poster_path": null,
+   "release_date": "2002-05-01",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Spider-Man",
+   "tmdb_id": 557
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2021-12-15",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Spider-Man: No Way Home",
+   "tmdb_id": 634649
+  }
+ ],
+ "spider-man": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": "Spider-Man",
+   "poster_path": null,
+   "release_date": "2002-05-01",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Spider-Man",
+   "tmdb_id": 557
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2021-12-15",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "Spider-Man: No Way Home",
+   "tmdb_id": 634649
+  }
+ ],
+ "the": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2002-06-02",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 0,
+   "title": "The Wire",
+   "tmdb_id": 9200
+  },
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": "2021-01-16",
+   "release_list": [],
+   "releases": 0,
+   "season_count": null,
+   "title": "The",
+   "tmdb_id": 9201
+  }
+ ],
+ "tmdb:1420": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "2011-09-20",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 2,
+   "title": "New Girl",
+   "tmdb_id": 1420
+  }
+ ],
+ "tt1826940": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "2011-09-20",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 2,
+   "title": "New Girl",
+   "tmdb_id": 1420
+  }
+ ],
+ "tv/1420": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": "New Girl",
+   "poster_path": null,
+   "release_date": "2011-09-20",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 2,
+   "title": "New Girl",
+   "tmdb_id": 1420
+  }
+ ],
+ "x": [],
+ "進撃の巨人": [
+  {
+   "active_claims": 0,
+   "blocked": false,
+   "media_type": "tv",
+   "original_title": "進撃の巨人",
+   "poster_path": null,
+   "release_date": "2013-04-07",
+   "release_list": [],
+   "releases": 0,
+   "season_count": 0,
+   "title": "Attack on Titan",
+   "tmdb_id": 1429
+  }
+ ]
+}

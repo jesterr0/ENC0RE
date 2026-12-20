@@ -1,0 +1,15 @@
+# cargo audit config for the core (security.yml runs `cargo audit` from core/).
+# Each ignore says why it does not apply; drop it when the upstream fix lands.
+[advisories]
+ignore = [
+    # rsa (Marvin attack) and libsqlite3-sys (bundled SQLite CVE) are in
+    # Cargo.lock only because sqlx-macros-core lists every driver there; we
+    # build sqlx with postgres alone and neither crate is compiled
+    # (`cargo tree -i rsa --target all -e all` prints nothing).
+    "RUSTSEC-2023-0071",
+    "RUSTSEC-2026-0459",
+    # idna 0.3 comes in through markdown-it -> mdurl, which only uses it to
+    # normalize link text for display. The advisory is about hostname
+    # comparisons for security decisions; ammonia cleans the rendered HTML.
+    "RUSTSEC-2024-0421",
+]

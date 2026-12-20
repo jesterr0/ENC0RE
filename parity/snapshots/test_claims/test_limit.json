@@ -1,0 +1,29 @@
+{
+ "check": {
+  "active_claims": 1,
+  "blocked": "limit_reached",
+  "blocked_message": "You already have 1 active claims, the group's limit.",
+  "claim_limit": 1,
+  "existing_release_rule": "warn",
+  "listed_seasons": [
+   1,
+   2
+  ],
+  "needs_confirmation": false,
+  "owner": null,
+  "owner_since": null,
+  "releases": [],
+  "requested_on": [],
+  "season_listed": true,
+  "title": "The Show",
+  "unlisted_message": null,
+  "variant_label": "1080p"
+ },
+ "limit": {
+  "detail": {
+   "code": "limit_reached",
+   "limit": 1,
+   "message": "You already have 1 active claims, the group's limit."
+  }
+ }
+}

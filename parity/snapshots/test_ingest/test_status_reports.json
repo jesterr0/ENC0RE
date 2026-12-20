@@ -1,0 +1,141 @@
+{
+ "again": [
+  200,
+  {
+   "key": "poll",
+   "state": "ok"
+  }
+ ],
+ "array": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "The body must be a JSON object."
+   }
+  }
+ ],
+ "blank detail": [
+  200,
+  {
+   "key": "other",
+   "state": "down"
+  }
+ ],
+ "blank label": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "'label' must be a string of 1 to 80 characters."
+   }
+  }
+ ],
+ "detail": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "'detail' must be a string."
+   }
+  }
+ ],
+ "long key": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "'key' must be a string of 1 to 64 ASCII characters."
+   }
+  }
+ ],
+ "no key": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "'key' must be a string of 1 to 64 ASCII characters."
+   }
+  }
+ ],
+ "non-ascii key": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "'key' must be a string of 1 to 64 ASCII characters."
+   }
+  }
+ ],
+ "ok": [
+  200,
+  {
+   "key": "poll",
+   "state": "degraded"
+  }
+ ],
+ "rows": [
+  [
+   "other",
+   "Other",
+   "down",
+   null,
+   true,
+   300
+  ],
+  [
+   "poll",
+   "Polling",
+   "ok",
+   null,
+   true,
+   300
+  ]
+ ],
+ "state": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "'state' must be one of ok, degraded, down."
+   }
+  }
+ ],
+ "ttl": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "'ttl_seconds' must be a whole number from 30 to 86400."
+   }
+  }
+ ],
+ "ttl bool": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "'ttl_seconds' must be a whole number from 30 to 86400."
+   }
+  }
+ ],
+ "ttl float": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_status",
+    "errors": [],
+    "message": "'ttl_seconds' must be a whole number from 30 to 86400."
+   }
+  }
+ ]
+}

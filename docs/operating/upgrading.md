@@ -3,7 +3,7 @@
 1. Read the [CHANGELOG](https://github.com/jesterr0/ENC0RE/blob/main/CHANGELOG.md) from your version up to the new one.
 2. Make a backup (see [Backups](backups.md)).
 3. Fetch tags with `git fetch --tags` and check out the exact release tag as shown on GitHub. Set `ENC0RE_IMAGE` in `.env` to the corresponding versioned GHCR image.
-4. Run `docker compose pull` to download the images ahead of the upgrade. For a source build, run `docker compose build`. If you install extensions in a derived image, update its base image and build the derived image ([Deploying extensions](../extensions/deploying.md)).
+4. Run `docker compose pull` to download the images ahead of the upgrade. For a source build, run `docker compose build`.
 5. Run `docker compose config --quiet` and then `docker compose up -d --no-build --wait`. Migrations run on startup. Verify the new version at `/api/version`, then check web and worker logs.
 
 If you deploy from a source archive, extract the new release to a temporary
@@ -12,6 +12,21 @@ into the existing installation, preserving `.env`, any local Compose
 overrides and extension environment files. Compare the new `.env.example`
 with your existing configuration and add any required settings. Keep the
 Compose project name the same so the existing data volumes are reused.
+
+**Moving to core 0.4 (the Rust core).** From 0.4 the core is one Rust binary; the database stays, but the Python core's migration history is replaced, and nothing is loaded into the core any more.
+
+1. Upgrade to the last Python release, 0.3.5, first (as above), so the database is at its final schema. Start it once and check it works.
+2. Move every extension out of the image. A release source already talks to Enc0re over HTTP: run it as its own service ([Deploying extensions](../extensions/deploying.md)). A completion consumer must speak contract 2.0 (it asks Enc0re for its events): add it under **Releases → Deliveries**, give it the token, and run it as its own service. A derived image that installed extensions into Enc0re's image can't be built on 0.4.
+3. Make a backup, then stop `web` and `worker` (`docker compose stop web worker`).
+4. Switch `ENC0RE_IMAGE` to the 0.4 image, then take the database over once:
+
+    ```sh
+    docker compose run --rm --no-deps web adopt-database
+    ```
+
+    It checks that the database is at 0.3.5's schema, records the Rust core's baseline without running it, drops `alembic_version`, and applies later migrations. Any other database is refused and left as it was; `enc0re migrate` (and so `web` and `worker`) refuses a database the Python core created until it has been adopted.
+
+5. Start as usual with `docker compose up -d --wait`. Remove `ENC0RE_EXTENSIONS` from `.env`: nothing reads it any more.
 
 **Upgrading from the two-role version.** Existing accounts keep their roles. After starting the new version, promote the account that will administer the instance.
 

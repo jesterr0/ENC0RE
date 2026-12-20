@@ -1,0 +1,57 @@
+{
+ "contract": [
+  422,
+  {
+   "detail": {
+    "code": "unsupported_contract",
+    "message": "Contract '2' has no withdrawals.",
+    "supported": [
+     "1.0"
+    ]
+   }
+  }
+ ],
+ "live": [
+  200,
+  {
+   "contract": "1.0",
+   "next_cursor": null,
+   "source_item_ids": [
+    "r20",
+    "r21",
+    "r22",
+    "r23",
+    "r24"
+   ]
+  }
+ ],
+ "mass": [
+  409,
+  {
+   "detail": {
+    "code": "mass_withdrawal",
+    "live": 25,
+    "message": "This would withdraw 8 of the source's 25 live items (30% or more). Send \"force\": true if that is right.",
+    "requested": 8
+   }
+  }
+ ],
+ "small list": [
+  200,
+  {
+   "already_withdrawn": 0,
+   "contract": "1.0",
+   "unknown": 0,
+   "withdrawn": 13
+  }
+ ],
+ "withdrawn": [
+  200,
+  {
+   "already_withdrawn": 0,
+   "contract": "1.0",
+   "unknown": 1,
+   "withdrawn": 7
+  }
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "bad type": 422,
+ "movie": {
+  "blocks": [],
+  "claims": [],
+  "episode_count": null,
+  "episode_groups": [],
+  "genres": [],
+  "imdb_id": null,
+  "in_catalog": true,
+  "last_air_date": null,
+  "media_type": "movie",
+  "origin_countries": [],
+  "original_language": null,
+  "original_title": null,
+  "overview": null,
+  "popularity": null,
+  "poster_path": "/m.jpg",
+  "release_date": "1999-03-31",
+  "releases": [],
+  "requests": [],
+  "runtime": null,
+  "seasons": [],
+  "series_type": null,
+  "status": null,
+  "tagline": null,
+  "title": "The Movie",
+  "tmdb_id": 100,
+  "vote_average": null,
+  "vote_count": null
+ },
+ "removed": {
+  "detail": "Unknown title."
+ },
+ "tv": {
+  "blocks": [
+   {
+    "blocked_at": "<blocked_at>",
+    "id": "<id>",
+    "reason": "Whole show",
+    "season_number": null
+   },
+   {
+    "blocked_at": "<blocked_at>",
+    "id": "<id>",
+    "reason": "S1",
+    "season_number": 1
+   }
+  ],
+  "claims": [],
+  "episode_count": 20,
+  "episode_groups": [
+   {
+    "id": "<id>",
+    "name": "DVD",
+    "parts": [
+     {
+      "air_date": null,
+      "episode_count": 10,
+      "first_episode_number": 1,
+      "first_season_number": 1,
+      "last_episode_number": 10,
+      "last_season_number": 1,
+      "name": "Volume 1",
+      "part_order": 1.0
+     },
+     {
+      "air_date": "2005-01-01",
+      "episode_count": 10,
+      "first_episode_number": 11,
+      "first_season_number": 1,
+      "last_episode_number": 5,
+      "last_season_number": 2,
+      "name": "Volume 2",
+      "part_order": 2.0
+     }
+    ],
+    "type": 3
+   },
+   {
+    "id": "<id>",
+    "name": "Story",
+    "parts": [
+     {
+      "air_date": null,
+      "episode_count": null,
+      "first_episode_number": null,
+      "first_season_number": null,
+      "last_episode_number": null,
+      "last_season_number": null,
+      "name": "Arc",
+      "part_order": 1.5
+     }
+    ],
+    "type": null
+   }
+  ],
+  "genres": [
+   "Comedy",
+   "Drama"
+  ],
+  "imdb_id": "<imdb_id>",
+  "in_catalog": true,
+  "last_air_date": "2010-01-01",
+  "media_type": "tv",
+  "origin_countries": [
+   "US",
+   "GB"
+  ],
+  "original_language": "en",
+  "original_title": "Le Show",
+  "overview": "About it",
+  "popularity": 3.5,
+  "poster_path": null,
+  "release_date": null,
+  "releases": [
+   {
+    "first_seen_at": "<first_seen_at>",
+    "id": "<id>",
+    "name": "The.Show.S01",
+    "season_number": 1,
+    "seen_on": [
+     {
+      "source": "trk",
+      "source_label": "Tracker",
+      "url": "https://t/1",
+      "withdrawn": false
+     }
+    ],
+    "title": "The Show",
+    "variant_key": "res=2160p",
+    "variant_label": "2160p"
+   }
+  ],
+  "requests": [
+   {
+    "claimed_by": null,
+    "claimed_on_tracker": null,
+    "episode_number": null,
+    "fulfilled": false,
+    "id": "<id>",
+    "match_reason": "whole_unit",
+    "match_status": "matched",
+    "media_type": "tv",
+    "message": "The name doesn't pick one variant; asks for the whole title or season.",
+    "name": "The Show S03",
+    "requested_at": "<requested_at>",
+    "reward_amount": "100.00",
+    "reward_unit": null,
+    "season_number": 3,
+    "source": "trk",
+    "source_item_id": "<source_item_id>",
+    "source_label": "Tracker",
+    "state": "open",
+    "title": "The Show",
+    "tmdb_id": 100,
+    "url": null,
+    "variant_key": null,
+    "variant_label": null
+   },
+   {
+    "claimed_by": null,
+    "claimed_on_tracker": null,
+    "episode_number": null,
+    "fulfilled": false,
+    "id": "<id>",
+    "match_reason": "variant",
+    "match_status": "matched",
+    "media_type": "tv",
+    "message": "Asks for one variant. extra",
+    "name": "The Show S02",
+    "requested_at": "<requested_at>",
+    "reward_amount": null,
+    "reward_unit": null,
+    "season_number": 2,
+    "source": "trk",
+    "source_item_id": "<source_item_id>",
+    "source_label": "Tracker",
+    "state": "pending",
+    "title": "The Show",
+    "tmdb_id": 100,
+    "url": null,
+    "variant_key": null,
+    "variant_label": null
+   }
+  ],
+  "runtime": null,
+  "seasons": [
+   {
+    "air_date": null,
+    "episode_count": null,
+    "listed": true,
+    "name": "Season 1",
+    "season_number": 1
+   },
+   {
+    "air_date": null,
+    "episode_count": null,
+    "listed": true,
+    "name": "Season 2",
+    "season_number": 2
+   }
+  ],
+  "series_type": "Scripted",
+  "status": "Ended",
+  "tagline": "Tag",
+  "title": "The Show",
+  "tmdb_id": 100,
+  "vote_average": 7.5,
+  "vote_count": 42
+ },
+ "unknown": {
+  "detail": "Unknown title."
+ }
+}

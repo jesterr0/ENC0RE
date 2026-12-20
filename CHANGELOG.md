@@ -1,10 +1,34 @@
 # Changelog
 
-Enc0re's core follows [Semantic Versioning](https://semver.org/). The version lives in `backend/pyproject.toml`; `enc0re --version` and `GET /api/version` report it, and a version tag `X.Y.Z` (a leading `v`, as in `vX.Y.Z`, is accepted too) publishes the image `ghcr.io/jesterr0/enc0re` as `X.Y.Z`, `X.Y` and `latest`. A pre-release tag (`X.Y.Z-dev.N`) publishes only `X.Y.Z-dev.N`; `enc0re --version` shows it as Python spells it (`X.Y.Z.devN`).
+Enc0re's core follows [Semantic Versioning](https://semver.org/). The version lives in `core/Cargo.toml`; `enc0re --version` and `GET /api/version` report it, and a version tag `X.Y.Z` (a leading `v`, as in `vX.Y.Z`, is accepted too) publishes the image `ghcr.io/jesterr0/enc0re` as `X.Y.Z`, `X.Y` and `latest`. A pre-release tag (`X.Y.Z-dev.N`) publishes only `X.Y.Z-dev.N`.
 
 Extensions (release sources, completion consumers) depend on the contract versions, not on the core version. `GET /api/version` lists the contract versions this core supports. The reference adapter in `adapters/reference/` is versioned on its own.
 
-What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command, entry-point group or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
+What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
+
+## [Unreleased]
+
+## [0.4.0] - 2026-12-19
+
+### Changed
+
+- **The core is one Rust binary.** Web server, worker and every operator command, with the same API, pages and database. Lower memory (about 10 MiB idle against 139 MiB) and faster search, browse and claim checks; `core/PORTING.md` has the measurements. The image no longer contains Python.
+- **Browse is faster on deep pages** when many claims share a variant: the database now keeps statistics on how claims and releases name their season, and plans the "needs" filter accordingly (a page 20 levels deep: 78 ms to 14 ms).
+- **Moving an install needs one step**: upgrade to 0.3.5 first, then run `enc0re adopt-database` once ([upgrading](docs/operating/upgrading.md#upgrading-enc0re)). `enc0re migrate`, `web` and `worker` refuse a Python core's database until then.
+- **Completion consumer contract 2.0: consumers poll.** A consumer is its own process: an admin adds it under **Releases → Deliveries**, which gives it a token, and it asks the core for its events and acknowledges each one. Event payloads are unchanged. Contract 1.x (a Python function the worker called in process) is no longer supported: it is dropped without the deprecation period, which binds from 1.0.0 ([compatibility](docs/reference/contracts/extensions.md#deprecation-policy)). A consumer registered by 0.3 keeps its event types and waiting events; give it a token with **New token**.
+- **The web server listens on port 8417**, not 8080, which other software often holds. Inside Compose, point consumers, sources and container proxies at `http://web:8417` (or `<project>-web-1:8417`). A host proxy is unaffected when `.env` sets `ENC0RE_PORT` (it picks the host side); with the default, point it at `127.0.0.1:8417`, or set `ENC0RE_PORT=127.0.0.1:8080` to keep the old address. `enc0re web --port` and `enc0re health --port` override it.
+- `ops.points_report` always sends `minimum` as a number with a decimal point (`5.0`), as the contract documents; it repeated the stored setting (`5`) before.
+
+### Removed
+
+- **Extensions loaded into the core**: the `enc0re.extensions` entry point group (registration 1.0), `ENC0RE_EXTENSIONS`, `enc0re check` and `enc0re extensions`. Release sources were already separate processes; run consumers the same way. An image derived from Enc0re's to install extensions can't be built on 0.4.
+- The adapter test kit's `check_registration`, `installed_registration` and `Adapter.extension_id`.
+
+### Added
+
+- **Completion consumers report their own health and logs**, as release sources do: `POST /api/consumer/v2/status` (shown under the consumer's label on **Settings → Overview**) and `POST /api/consumer/v2/logs` (under its ID on **Settings → Logs**), with the same bodies and limits. The test kit's `FakeConsumerCore` takes both. API: `kind` (`source` or `consumer`) on `GET /api/settings/overview/extension-status`.
+- `enc0re health`: the Compose health check for `web`, without Python in the image.
+- `/app/rust-third-party-licenses.html` in the image: the licenses of every crate in the binary.
 
 ## [0.3.5] - 2026-12-17
 

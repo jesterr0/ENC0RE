@@ -1,0 +1,4360 @@
+{
+ "bad from": [
+  422,
+  {
+   "detail": "Not a month (YYYY-MM): '2026-13'."
+  }
+ ],
+ "bad to": [
+  422,
+  {
+   "detail": "Not a month (YYYY-MM): '26-01'."
+  }
+ ],
+ "both bad": [
+  422,
+  {
+   "detail": "Not a month (YYYY-MM): 'x'."
+  }
+ ],
+ "letters": [
+  422,
+  {
+   "detail": "Not a month (YYYY-MM): 'abcd-ef'."
+  }
+ ],
+ "max": [
+  200,
+  {
+   "end": "2026-12",
+   "members": [
+    {
+     "active": true,
+     "episodes": 6,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 2,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 1,
+     "username": "ann"
+    },
+    {
+     "active": true,
+     "episodes": 12,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 2,
+     "username": "Bob"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 1,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "boss"
+    },
+    {
+     "active": false,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": "<last_completed_at>",
+     "movies": 1,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "old"
+    },
+    {
+     "active": true,
+     "episodes": 0,
+     "id": "<id>",
+     "last_completed_at": null,
+     "movies": 0,
+     "points": null,
+     "points_all_time": null,
+     "seasons": 0,
+     "username": "zed"
+    }
+   ],
+   "months": [
+    {
+     "episodes": 0,
+     "month": "1977-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1977-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1978-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1979-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1980-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1981-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1982-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1983-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1984-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1985-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1986-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1987-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1988-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1989-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1990-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1991-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1992-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1993-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1994-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1995-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1996-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1997-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1998-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "1999-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2000-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2001-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2002-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2003-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2004-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2005-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2006-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2007-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2008-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2009-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2010-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2011-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2012-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2013-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2014-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2015-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2016-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2017-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2018-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2019-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2020-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2021-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2022-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2023-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-07",
+     "movies": 0,
+     "releases": 1,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2024-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-01",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-02",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2025-12",
+     "movies": 1,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-01",
+     "movies": 2,
+     "releases": 1,
+     "seasons": 0
+    },
+    {
+     "episodes": 6,
+     "month": "2026-02",
+     "movies": 1,
+     "releases": 3,
+     "seasons": 2
+    },
+    {
+     "episodes": 12,
+     "month": "2026-03",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 1
+    },
+    {
+     "episodes": 0,
+     "month": "2026-04",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-05",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-06",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-07",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-08",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-09",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-10",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-11",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    },
+    {
+     "episodes": 0,
+     "month": "2026-12",
+     "movies": 0,
+     "releases": 0,
+     "seasons": 0
+    }
+   ],
+   "points": false,
+   "start": "1977-01",
+   "totals": {
+    "active_claims": 1,
+    "active_members": 4,
+    "episodes": 18,
+    "members_completed": 4,
+    "movies": 4,
+    "releases": 5,
+    "seasons": 3
+   },
+   "years": [
+    2026,
+    2025,
+    2024
+   ]
+  }
+ ],
+ "over length": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "String should have at most 7 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "query",
+      "to"
+     ],
+     "msg": "String should have at most 7 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "quote": [
+  422,
+  {
+   "detail": "Not a month (YYYY-MM): \"2026'01\"."
+  }
+ ],
+ "reversed": [
+  422,
+  {
+   "detail": "The range starts after it ends."
+  }
+ ],
+ "three parts": [
+  422,
+  {
+   "detail": "Not a month (YYYY-MM): '20-6-01'."
+  }
+ ],
+ "too long": [
+  422,
+  {
+   "detail": "The range is longer than 600 months."
+  }
+ ],
+ "year zero": [
+  422,
+  {
+   "detail": "Not a month (YYYY-MM): '0000-01'."
+  }
+ ]
+}

@@ -37,15 +37,15 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      ENC0RE_DATABASE_URL: postgresql+psycopg://enc0re:${ENC0RE_DB_PASSWORD}@db:5432/enc0re
+      ENC0RE_DATABASE_URL: postgresql://enc0re:${ENC0RE_DB_PASSWORD}@db:5432/enc0re
     ports:
-      - "${ENC0RE_PORT:-127.0.0.1:8080}:8080"
+      - "${ENC0RE_PORT:-127.0.0.1:8417}:8417"
     volumes:
       - enc0re_media:/data/media
     # Healthy once it serves requests (after its migrations); a release source
     # in this project can wait for it with `depends_on: {web: {condition: service_healthy}}`.
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/version', timeout=3)"]
+      test: ["CMD", "enc0re", "health"]
       interval: 10s
       timeout: 5s
       start_period: 60s
@@ -63,8 +63,8 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      ENC0RE_DATABASE_URL: postgresql+psycopg://enc0re:${ENC0RE_DB_PASSWORD}@db:5432/enc0re
-    # The entrypoint runs `enc0re migrate`, which may seed branding images.
+      ENC0RE_DATABASE_URL: postgresql://enc0re:${ENC0RE_DB_PASSWORD}@db:5432/enc0re
+    # `enc0re worker` migrates on start, which may seed branding images.
     volumes:
       - enc0re_media:/data/media
     # Only the worker reads TMDB-Service (it copies the catalog on a schedule).

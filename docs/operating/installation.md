@@ -56,7 +56,7 @@ Set at least:
 | Variable | Value |
 | --- | --- |
 | `ENC0RE_DB_PASSWORD` | A long, URL-safe random password, e.g. from `openssl rand -hex 24`. Compose embeds it in the database URL. Set it before the first start. |
-| `ENC0RE_PORT` | `127.0.0.1:8080` when a reverse proxy on this machine serves the site (step 5). A different port per installation. |
+| `ENC0RE_PORT` | `127.0.0.1:8417` when a reverse proxy on this machine serves the site (step 5). A different port per installation. |
 | `ENC0RE_SECURE_COOKIES` | `true` (the default). Only `false` to try it out over plain HTTP on a LAN. |
 | `ENC0RE_CATALOG_DATABASE_URL` | The worker’s read-only catalog connection string. Choose one setup in step 4. |
 | `ENC0RE_IMAGE` | The published image tag from step 2. Leave unset for a source build. |
@@ -88,7 +88,7 @@ Several installations on one machine share one TMDB-Service this way. Taking one
    ```sh
    COMPOSE_FILE=compose.yaml:deploy/compose.shared-catalog.yaml
    ENC0RE_CATALOG_NETWORK=<the network from step 1>
-   ENC0RE_CATALOG_DATABASE_URL=postgresql+psycopg://enc0re_reader:<password>@tmdb_postgres:5432/tmdb
+   ENC0RE_CATALOG_DATABASE_URL=postgresql://enc0re_reader:<password>@tmdb_postgres:5432/tmdb
    ```
 
 The worker joins that network; the web container does not. Keep
@@ -101,7 +101,7 @@ The worker joins that network; the web container does not. Keep
 Publish its PostgreSQL port on that machine, allow only this machine to reach it (firewall), and create the role as in A.2 there. Then in `.env`:
 
 ```sh
-ENC0RE_CATALOG_DATABASE_URL=postgresql+psycopg://enc0re_reader:<password>@<tmdb host>:5432/tmdb
+ENC0RE_CATALOG_DATABASE_URL=postgresql://enc0re_reader:<password>@<tmdb host>:5432/tmdb
 ```
 
 ### C. Bundled TMDB-Service (one installation only)
@@ -112,7 +112,7 @@ Compose runs TMDB-Service next to Enc0re with the `bundled-catalog` profile. In 
 TMDB_READ_ACCESS_TOKEN=<your TMDB API read access token>
 TMDB_DB_PASSWORD=<random hex password>
 ENC0RE_READER_PASSWORD=<different random hex password>
-ENC0RE_CATALOG_DATABASE_URL=postgresql+psycopg://enc0re_reader:<the same reader password>@tmdb_postgres:5432/tmdb
+ENC0RE_CATALOG_DATABASE_URL=postgresql://enc0re_reader:<the same reader password>@tmdb_postgres:5432/tmdb
 COMPOSE_PROFILES=bundled-catalog
 ```
 
@@ -133,13 +133,13 @@ The first sweep takes hours. Until it finishes, Browse has no titles.
 
 ## 5. HTTPS with a reverse proxy
 
-Run the proxy on the host and point it at the published port. Compose defaults to `ENC0RE_PORT=127.0.0.1:8080`, which limits direct access to the host. If an existing `.env` sets `ENC0RE_PORT=8080`, change it to the loopback binding for a host proxy.
+Run the proxy on the host and point it at the published port. Compose defaults to `ENC0RE_PORT=127.0.0.1:8417`, which limits direct access to the host. If an existing `.env` sets `ENC0RE_PORT=8417`, change it to the loopback binding for a host proxy.
 
 Caddy (gets a certificate by itself):
 
 ```
 claims.example.org {
-    reverse_proxy 127.0.0.1:8080
+    reverse_proxy 127.0.0.1:8417
 }
 ```
 
@@ -149,7 +149,7 @@ nginx (inside a `server` block that already has `listen 443 ssl` and a certifica
 access_log off;  # invite and reset URLs contain bearer tokens
 client_max_body_size 4m;  # supports the largest upload, the sign-in background
 location / {
-    proxy_pass http://127.0.0.1:8080;
+    proxy_pass http://127.0.0.1:8417;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -199,7 +199,7 @@ networks:
     external: true
 ```
 
-Point the proxy at `http://<project>-web-1:8080`. Set
+Point the proxy at `http://<project>-web-1:8417`. Set
 `ENC0RE_FORWARDED_ALLOW_IPS` to the proxy's address or a subnet dedicated
 to trusted proxies. Find the subnet with
 `docker network inspect <network> -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}'`.
@@ -226,9 +226,9 @@ docker compose logs --tail=100 web worker
 ```
 
 Once HTTPS is routed to Enc0re, request `/api/version` on the site to verify the
-running version and supported extension contracts.
+running version and the contract versions it supports.
 
-On every start, `enc0re web` and `enc0re worker` first do what `enc0re check` does (refuse to start with a missing or incompatible extension), then what `enc0re migrate` does (create or upgrade the database; web and worker take turns), then serve. The same happens outside Docker. `--no-migrate` skips both, for setups that run `enc0re check` and `enc0re migrate` as a separate step. `docker compose ps` should show `db` and `web` healthy and `worker` running.
+On every start, `enc0re web` and `enc0re worker` first do what `enc0re migrate` does (create or upgrade the database; web and worker take turns), then serve. The same happens outside Docker. `--no-migrate` skips it, for setups that run `enc0re migrate` as a separate step. `docker compose ps` should show `db` and `web` healthy and `worker` running.
 
 Compose drops Linux capabilities and sets no-new-privileges for the web and worker containers. When starting those services with Docker directly, use `--cap-drop=ALL --security-opt=no-new-privileges:true`.
 
@@ -242,7 +242,7 @@ docker compose exec web enc0re create-admin <name>
 
 To reset an active account's password, including an Admin's, run
 `docker compose exec web enc0re reset-password USERNAME`. For local development,
-run `uv run enc0re reset-password USERNAME` from `backend/` with the web
+run `cargo run -- reset-password USERNAME` from `core/` with the web
 server's database settings. Enter the new password twice at the hidden prompts.
 This signs the user out, revokes pending reset links and login challenges, and
 preserves their two-factor settings.
@@ -254,7 +254,7 @@ docker compose exec web enc0re disable-user USERNAME
 docker compose exec web enc0re enable-user USERNAME
 ```
 
-For local development, use `uv run enc0re` from `backend/` in place of
+For local development, use `cargo run --` from `core/` in place of
 `docker compose exec web enc0re`. Disabling preserves the user's role and history,
 signs them out, and revokes their API tokens and pending password reset links.
 Re-enabled users must sign in again and create new API tokens as needed.
@@ -335,7 +335,6 @@ Mount the folder above the build, not the build itself, if it is replaced by ren
 | Command | Does |
 | --- | --- |
 | `docker compose exec web enc0re --version` | The running version. |
-| `docker compose exec web enc0re extensions` | Installed extensions, their settings and problems. |
 | `docker compose exec worker enc0re catalog-refresh` | Copy the catalog now. |
 | `docker compose exec worker enc0re reparse` | Match stored sightings again (after a parser fix). |
 | `docker compose logs --since 1h worker` | Recent worker log. |

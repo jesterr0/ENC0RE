@@ -1,0 +1,237 @@
+{
+ "at missing": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[0].at must be an RFC 3339 time with an offset."
+   }
+  }
+ ],
+ "at naive": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[0].at must be an RFC 3339 time with an offset."
+   }
+  }
+ ],
+ "at no seconds": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[0].at must be an RFC 3339 time with an offset."
+   }
+  }
+ ],
+ "empty": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "'entries' must hold 1 to 100 entries."
+   }
+  }
+ ],
+ "entry not object": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[1] must be an object."
+   }
+  }
+ ],
+ "fold": [
+  200,
+  {
+   "dropped": 0,
+   "stored": 5
+  }
+ ],
+ "level": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[0].level must be one of warning, error, critical."
+   }
+  }
+ ],
+ "logger empty": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[0].logger must be a string of 1 to 128 characters."
+   }
+  }
+ ],
+ "logger long": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[0].logger must be a string of 1 to 128 characters."
+   }
+  }
+ ],
+ "message empty": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[0].message must be a non-empty string."
+   }
+  }
+ ],
+ "no entries": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "The body must be a JSON object with an 'entries' list."
+   }
+  }
+ ],
+ "no token": [
+  401,
+  {
+   "detail": {
+    "code": "bad_token",
+    "message": "Missing or unknown source token."
+   }
+  }
+ ],
+ "not an object": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "The body must be a JSON object with an 'entries' list."
+   }
+  }
+ ],
+ "not json": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_batch",
+    "errors": [],
+    "message": "The body is not JSON."
+   }
+  }
+ ],
+ "one": [
+  200,
+  {
+   "dropped": 0,
+   "stored": 1
+  }
+ ],
+ "second bad": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[1].level must be one of warning, error, critical."
+   }
+  }
+ ],
+ "stored": [
+  [
+   40,
+   "alpha",
+   "adapter.feed",
+   "Feed 12 failed",
+   null,
+   2,
+   true,
+   true
+  ],
+  [
+   40,
+   "alpha",
+   "adapter.feed",
+   "Feed 12 failed",
+   null,
+   1,
+   true,
+   true
+  ],
+  [
+   30,
+   "alpha",
+   "adapter.feed",
+   "token=[redacted] password: [redacted] https://[redacted]@x.io cs_[redacted]",
+   "Authorization: [redacted]\nline 2",
+   1,
+   true,
+   true
+  ],
+  [
+   40,
+   "alpha",
+   "adapter.feed",
+   "From the future",
+   null,
+   1,
+   true,
+   true
+  ],
+  [
+   40,
+   "alpha",
+   "llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll",
+   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm…",
+   null,
+   1,
+   true,
+   true
+  ]
+ ],
+ "stored after refusals": 5,
+ "too big": [
+  413,
+  {
+   "detail": {
+    "code": "batch_too_large",
+    "message": "The body must be at most 256 KB."
+   }
+  }
+ ],
+ "too many": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "'entries' must hold 1 to 100 entries."
+   }
+  }
+ ],
+ "traceback number": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_logs",
+    "errors": [],
+    "message": "entries[0].traceback must be a string."
+   }
+  }
+ ]
+}

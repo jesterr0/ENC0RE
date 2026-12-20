@@ -1,0 +1,369 @@
+{
+ "add items": [
+  204,
+  null
+ ],
+ "bob after unshare": [
+  404,
+  {
+   "detail": "Checklist not found."
+  }
+ ],
+ "create": [
+  201,
+  {
+   "description": "first line \n second",
+   "id": "<id>",
+   "name": "My List One",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "create group": [
+  201,
+  {
+   "description": "",
+   "id": "<id>",
+   "name": "Group list",
+   "updated_at": "<updated_at>",
+   "visibility": "group"
+  }
+ ],
+ "delete item": [
+  204,
+  null
+ ],
+ "delete item again": [
+  404,
+  {
+   "detail": "Checklist item not found."
+  }
+ ],
+ "delete list": [
+  204,
+  null
+ ],
+ "deleted detail": [
+  404,
+  {
+   "detail": "Checklist not found."
+  }
+ ],
+ "detail with members": [
+  200,
+  {
+   "can_edit": true,
+   "can_manage": true,
+   "description": "first line \n second",
+   "id": "<id>",
+   "items": [
+    [
+     "Done",
+     "with note",
+     true
+    ],
+    [
+     "plain bullet",
+     "",
+     false
+    ],
+    [
+     "bare task",
+     "",
+     false
+    ],
+    [
+     "only note",
+     "",
+     false
+    ],
+    [
+     "word - dash",
+     "n",
+     false
+    ],
+    [
+     "separator line",
+     "",
+     false
+    ]
+   ],
+   "members": [
+    {
+     "can_edit": false,
+     "user_id": "<user_id>",
+     "username": "bob"
+    },
+    {
+     "can_edit": true,
+     "user_id": "<user_id>",
+     "username": "boss"
+    }
+   ],
+   "name": "My List One",
+   "owner": "ann",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "export": [
+  200,
+  "text/plain; charset=utf-8",
+  "attachment; filename=\"checklist-<id>.md\"",
+  "# My List One\n\n> first line \n>  second\n\n- [x] New title - a b\n- [ ] bare task\n- [ ] only note\n- [ ] word \\- dash - n\n- [ ] separator line\n"
+ ],
+ "group list editable": [
+  204,
+  null
+ ],
+ "group list manage": [
+  403,
+  {
+   "detail": "Only the owner or authorized staff can manage this checklist."
+  }
+ ],
+ "index": [
+  [
+   "My List One",
+   "ann",
+   "group",
+   5,
+   1
+  ],
+  [
+   "Group list",
+   "ann",
+   "group",
+   0,
+   0
+  ]
+ ],
+ "owner detail": [
+  200,
+  {
+   "can_edit": true,
+   "can_manage": true,
+   "description": "first line \n second",
+   "id": "<id>",
+   "items": [
+    [
+     "Done",
+     "with note",
+     true
+    ],
+    [
+     "plain bullet",
+     "",
+     false
+    ],
+    [
+     "bare task",
+     "",
+     false
+    ],
+    [
+     "only note",
+     "",
+     false
+    ],
+    [
+     "word - dash",
+     "n",
+     false
+    ],
+    [
+     "separator line",
+     "",
+     false
+    ]
+   ],
+   "members": [],
+   "name": "My List One",
+   "owner": "ann",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "patch bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "title"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "note"
+     ],
+     "msg": "String should have at most 1000 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "done"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "patch item": [
+  204,
+  null
+ ],
+ "patch nothing": [
+  204,
+  null
+ ],
+ "patch nulls": [
+  204,
+  null
+ ],
+ "patch other list's item": [
+  404,
+  {
+   "detail": "Checklist item not found."
+  }
+ ],
+ "share bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "username"
+     ],
+     "msg": "String should have at least 2 characters",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "can_edit"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "share bob": [
+  204,
+  null
+ ],
+ "share boss editor": [
+  204,
+  null
+ ],
+ "share inactive": [
+  404,
+  {
+   "detail": "Active member not found."
+  }
+ ],
+ "share owner": [
+  422,
+  {
+   "detail": "The owner already has access."
+  }
+ ],
+ "share unknown": [
+  404,
+  {
+   "detail": "Active member not found."
+  }
+ ],
+ "unshare bob": [
+  204,
+  null
+ ],
+ "unshare nobody": [
+  204,
+  null
+ ],
+ "viewer add": [
+  403,
+  {
+   "detail": "You have view-only access to this checklist."
+  }
+ ],
+ "viewer detail": [
+  200,
+  {
+   "can_edit": false,
+   "can_manage": false,
+   "description": "first line \n second",
+   "id": "<id>",
+   "items": [
+    [
+     "Done",
+     "with note",
+     true
+    ],
+    [
+     "plain bullet",
+     "",
+     false
+    ],
+    [
+     "bare task",
+     "",
+     false
+    ],
+    [
+     "only note",
+     "",
+     false
+    ],
+    [
+     "word - dash",
+     "n",
+     false
+    ],
+    [
+     "separator line",
+     "",
+     false
+    ]
+   ],
+   "members": [],
+   "name": "My List One",
+   "owner": "ann",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "viewer index": [
+  [
+   "My List One",
+   "ann",
+   6,
+   1
+  ],
+  [
+   "Group list",
+   "ann",
+   0,
+   0
+  ]
+ ],
+ "viewer visibility": [
+  403,
+  {
+   "detail": "Only the owner or authorized staff can manage this checklist."
+  }
+ ],
+ "visibility": [
+  204,
+  null
+ ]
+}

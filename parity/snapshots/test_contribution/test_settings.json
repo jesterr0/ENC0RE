@@ -1,0 +1,568 @@
+{
+ "activity": [
+  [
+   "site",
+   "",
+   {
+    "changes": {
+     "contribution.enabled": [
+      false,
+      true
+     ],
+     "contribution.minimum": [
+      null,
+      10.0
+     ],
+     "contribution.round_up_seasons": [
+      false,
+      true
+     ],
+     "contribution.rules": null,
+     "contribution.window_days": [
+      42,
+      30
+     ]
+    }
+   }
+  ],
+  [
+   "site",
+   "",
+   {
+    "changes": {
+     "contribution.minimum": [
+      10.0,
+      null
+     ]
+    }
+   }
+  ]
+ ],
+ "clear minimum": [
+  200,
+  {
+   "backfilled": null,
+   "enabled": true,
+   "grace_days": 42,
+   "minimum": null,
+   "round_up_seasons": true,
+   "rules": [
+    {
+     "episode": null,
+     "label": "UHD",
+     "match": {
+      "res": "2160p\n"
+     },
+     "movie": 3.0
+    },
+    {
+     "episode": 0.35,
+     "label": "Default",
+     "match": {},
+     "movie": 1.0
+    }
+   ],
+   "unbackfilled": 0,
+   "warning_days": 14,
+   "window_days": 30
+  }
+ ],
+ "defaults": [
+  200,
+  {
+   "backfilled": null,
+   "enabled": false,
+   "grace_days": 42,
+   "minimum": null,
+   "round_up_seasons": false,
+   "rules": [
+    {
+     "episode": 0.5,
+     "label": "Default",
+     "match": {},
+     "movie": 1.0
+    }
+   ],
+   "unbackfilled": 4,
+   "warning_days": 14,
+   "window_days": 42
+  }
+ ],
+ "entries": [
+  [
+   "ann",
+   "claim",
+   "1.00",
+   null,
+   "Default",
+   true
+  ],
+  [
+   "ann",
+   "claim",
+   "3.00",
+   7,
+   "Default",
+   true
+  ],
+  [
+   "Bob",
+   "claim",
+   null,
+   null,
+   "Default",
+   true
+  ],
+  [
+   "Bob",
+   "claim",
+   "1.00",
+   null,
+   "Default",
+   true
+  ]
+ ],
+ "patch enable": [
+  200,
+  {
+   "backfilled": 4,
+   "enabled": true,
+   "grace_days": 42,
+   "minimum": 10.0,
+   "round_up_seasons": true,
+   "rules": [
+    {
+     "episode": null,
+     "label": "UHD",
+     "match": {
+      "res": "2160p\n"
+     },
+     "movie": 3.0
+    },
+    {
+     "episode": 0.35,
+     "label": "Default",
+     "match": {},
+     "movie": 1.0
+    }
+   ],
+   "unbackfilled": 0,
+   "warning_days": 14,
+   "window_days": 30
+  }
+ ],
+ "patch last not default": [
+  422,
+  {
+   "detail": {
+    "code": "bad_rules",
+    "message": "Value error, the last rule is the default: it matches everything and values movies and episodes"
+   }
+  }
+ ],
+ "patch last values only movies": [
+  422,
+  {
+   "detail": {
+    "code": "bad_rules",
+    "message": "Value error, the last rule is the default: it matches everything and values movies and episodes"
+   }
+  }
+ ],
+ "patch not object": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "patch nothing": [
+  200,
+  {
+   "backfilled": null,
+   "enabled": false,
+   "grace_days": 42,
+   "minimum": null,
+   "round_up_seasons": false,
+   "rules": [
+    {
+     "episode": 0.5,
+     "label": "Default",
+     "match": {},
+     "movie": 1.0
+    }
+   ],
+   "unbackfilled": 4,
+   "warning_days": 14,
+   "window_days": 42
+  }
+ ],
+ "patch rule fields": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules",
+      0,
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "rules",
+      0,
+      "match",
+      "A"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "rules",
+      0,
+      "movie"
+     ],
+     "msg": "Input should be greater than or equal to 0",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "rules",
+      0,
+      "episode"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number",
+     "type": "float_parsing"
+    }
+   ]
+  }
+ ],
+ "patch rule match too many": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules",
+      0,
+      "match"
+     ],
+     "msg": "Dictionary should have at most 8 items after validation, not more",
+     "type": "too_long"
+    }
+   ]
+  }
+ ],
+ "patch rule match type": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules",
+      0,
+      "match"
+     ],
+     "msg": "Input should be a valid dictionary",
+     "type": "dict_type"
+    }
+   ]
+  }
+ ],
+ "patch rule not object": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules",
+      0
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    },
+    {
+     "loc": [
+      "body",
+      "rules",
+      1
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "patch rule slug": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules",
+      0
+     ],
+     "msg": "Value error, rule matches use variant keys and values (lowercase slugs)",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "patch rule values nothing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules",
+      0
+     ],
+     "msg": "Value error, rule 'Big' values nothing",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "patch rule values nothing quote": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules",
+      0
+     ],
+     "msg": "Value error, rule \"it's\" values nothing",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "patch rules empty": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    }
+   ]
+  }
+ ],
+ "patch rules not list": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules"
+     ],
+     "msg": "Input should be a valid list",
+     "type": "list_type"
+    }
+   ]
+  }
+ ],
+ "patch too many rules": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "rules"
+     ],
+     "msg": "List should have at most 32 items after validation, not 33",
+     "type": "too_long"
+    }
+   ]
+  }
+ ],
+ "patch types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "enabled"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "window_days"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "round_up_seasons"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "minimum"
+     ],
+     "msg": "Input should be greater than or equal to 0",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "grace_days"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "warning_days"
+     ],
+     "msg": "Input should be less than or equal to 3650",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "backfill"
+     ],
+     "msg": "Input should be a valid boolean",
+     "type": "bool_type"
+    }
+   ]
+  }
+ ],
+ "same values again": [
+  200,
+  {
+   "backfilled": null,
+   "enabled": true,
+   "grace_days": 42,
+   "minimum": 10.0,
+   "round_up_seasons": true,
+   "rules": [
+    {
+     "episode": null,
+     "label": "UHD",
+     "match": {
+      "res": "2160p\n"
+     },
+     "movie": 3.0
+    },
+    {
+     "episode": 0.35,
+     "label": "Default",
+     "match": {},
+     "movie": 1.0
+    }
+   ],
+   "unbackfilled": 0,
+   "warning_days": 14,
+   "window_days": 30
+  }
+ ],
+ "standings": [
+  [
+   "ann",
+   "below",
+   false
+  ],
+  [
+   "Bob",
+   "below",
+   false
+  ],
+  [
+   "boss",
+   "below",
+   false
+  ],
+  [
+   "cat",
+   "new",
+   false
+  ],
+  [
+   "dee",
+   "below",
+   false
+  ],
+  [
+   "root",
+   "below",
+   false
+  ]
+ ],
+ "stored": [
+  [
+   "contribution.enabled",
+   true
+  ],
+  [
+   "contribution.minimum",
+   null
+  ],
+  [
+   "contribution.round_up_seasons",
+   true
+  ],
+  [
+   "contribution.rules",
+   [
+    {
+     "episode": null,
+     "label": "UHD",
+     "match": {
+      "res": "2160p\n"
+     },
+     "movie": 3.0
+    },
+    {
+     "episode": 0.35,
+     "label": "Default",
+     "match": {},
+     "movie": 1.0
+    }
+   ]
+  ],
+  [
+   "contribution.window_days",
+   30
+  ]
+ ]
+}

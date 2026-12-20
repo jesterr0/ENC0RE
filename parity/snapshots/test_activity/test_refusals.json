@@ -1,0 +1,413 @@
+{
+ "actor": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "actor"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "area": [
+  422,
+  {
+   "detail": "Unknown area."
+  }
+ ],
+ "area and target": [
+  422,
+  {
+   "detail": "Unknown area."
+  }
+ ],
+ "bad area, bad date": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, input is too short",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from ''": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, input is too short",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '-1'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Datetimes provided to dates should have zero time - e.g. be exact dates",
+     "type": "date_from_datetime_inexact"
+    }
+   ]
+  }
+ ],
+ "from '0000-01-01'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date in the format YYYY-MM-DD, year 0 is out of range",
+     "type": "date_parsing"
+    }
+   ]
+  }
+ ],
+ "from '2026-01-01T0'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, input is too short",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '2026-01-01T00:00:00 '": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, invalid timezone sign",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '2026-01-01T00:00:00+24:00'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, timezone offset must be less than 24 hours",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '2026-01-01T00:00:00.'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, second fraction digits missing after `.`",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '2026-01-01T01:00'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Datetimes provided to dates should have zero time - e.g. be exact dates",
+     "type": "date_from_datetime_inexact"
+    }
+   ]
+  }
+ ],
+ "from '2026-01-01T25:00'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, hour value is outside expected range of 0-23",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '2026-01-01Z'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, invalid datetime separator, expected `T`, `t`, `_` or space",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '2026-02-30'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, day value is outside expected range",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '2026-1-1'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, input is too short",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '2026/01/01'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, invalid date separator, expected `-`",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "from '20260101'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Datetimes provided to dates should have zero time - e.g. be exact dates",
+     "type": "date_from_datetime_inexact"
+    }
+   ]
+  }
+ ],
+ "from '86400.5'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Datetimes provided to dates should have zero time - e.g. be exact dates",
+     "type": "date_from_datetime_inexact"
+    }
+   ]
+  }
+ ],
+ "from 'x'": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, input is too short",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "long target": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "target"
+     ],
+     "msg": "String should have at most 40 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "member": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "page huge": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be less than or equal to 100000",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "page text": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "page zero": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "several": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "actor"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "from"
+     ],
+     "msg": "Input should be a valid date or datetime, month value is outside expected range of 1-12",
+     "type": "date_from_datetime_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "to"
+     ],
+     "msg": "Input should be a valid date or datetime, input is too short",
+     "type": "date_from_datetime_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "target float": [
+  422,
+  {
+   "detail": "A target is type:number."
+  }
+ ],
+ "target number": [
+  422,
+  {
+   "detail": "A target is type:number."
+  }
+ ],
+ "target type": [
+  422,
+  {
+   "detail": "Unknown target type."
+  }
+ ],
+ "target underscores": [
+  422,
+  {
+   "detail": "A target is type:number."
+  }
+ ]
+}

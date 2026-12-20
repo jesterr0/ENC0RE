@@ -1,0 +1,328 @@
+{
+ "activity": [
+  [
+   "root",
+   "source.created",
+   "source",
+   "tracker",
+   {
+    "mode": "review"
+   }
+  ],
+  [
+   "root",
+   "source.edited",
+   "source",
+   "tracker",
+   {
+    "changes": {
+     "label": [
+      "Tracker",
+      "Renamed"
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "source.edited",
+   "source",
+   "tracker",
+   {
+    "changes": {
+     "enabled": [
+      true,
+      false
+     ],
+     "mode": [
+      "review",
+      "observe"
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "source.edited",
+   "source",
+   "tracker",
+   {
+    "changes": {
+     "enabled": [
+      false,
+      true
+     ],
+     "mode": [
+      "observe",
+      "review"
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "source.token_rotated",
+   "source",
+   "tracker",
+   {}
+  ]
+ ],
+ "bad /api/members/1/tokens/x": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "token_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "bad /api/members/x/tokens/1": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "user_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "bad /api/titles/movie/abc/history": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "tmdb_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "bad id": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "source_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": true,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Tracker",
+   "last_batch_at": "<last_batch_at>",
+   "last_batch_size": 2,
+   "mode": "review",
+   "name": "tracker",
+   "pending": 0,
+   "sightings": 2,
+   "trusted": false,
+   "unresolved": 2
+  }
+ ],
+ "missing": [
+  404,
+  {
+   "detail": "No such source."
+  }
+ ],
+ "patch back": [
+  200,
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": true,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Renamed",
+   "last_batch_at": "<last_batch_at>",
+   "last_batch_size": 2,
+   "mode": "review",
+   "name": "tracker",
+   "pending": 1,
+   "sightings": 2,
+   "trusted": false,
+   "unresolved": 1
+  }
+ ],
+ "patch bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "label"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "mode"
+     ],
+     "msg": "Input should be 'trusted', 'review' or 'observe'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "patch label": [
+  200,
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": true,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Renamed",
+   "last_batch_at": "<last_batch_at>",
+   "last_batch_size": 2,
+   "mode": "review",
+   "name": "tracker",
+   "pending": 0,
+   "sightings": 2,
+   "trusted": false,
+   "unresolved": 2
+  }
+ ],
+ "patch nothing": [
+  200,
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": true,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Tracker",
+   "last_batch_at": "<last_batch_at>",
+   "last_batch_size": 2,
+   "mode": "review",
+   "name": "tracker",
+   "pending": 0,
+   "sightings": 2,
+   "trusted": false,
+   "unresolved": 2
+  }
+ ],
+ "patch nulls": [
+  200,
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": true,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Tracker",
+   "last_batch_at": "<last_batch_at>",
+   "last_batch_size": 2,
+   "mode": "review",
+   "name": "tracker",
+   "pending": 0,
+   "sightings": 2,
+   "trusted": false,
+   "unresolved": 2
+  }
+ ],
+ "patch observe": [
+  200,
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": false,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Renamed",
+   "last_batch_at": "<last_batch_at>",
+   "last_batch_size": 2,
+   "mode": "observe",
+   "name": "tracker",
+   "pending": 1,
+   "sightings": 2,
+   "trusted": false,
+   "unresolved": 1
+  }
+ ],
+ "patch same": [
+  200,
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": true,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Renamed",
+   "last_batch_at": "<last_batch_at>",
+   "last_batch_size": 2,
+   "mode": "review",
+   "name": "tracker",
+   "pending": 0,
+   "sightings": 2,
+   "trusted": false,
+   "unresolved": 2
+  }
+ ],
+ "rotate missing": [
+  404,
+  {
+   "detail": "No such source."
+  }
+ ],
+ "rotated": [
+  200,
+  {
+   "checkpoint": null,
+   "created_at": "<created_at>",
+   "enabled": true,
+   "id": "<id>",
+   "ignored": 0,
+   "label": "Renamed",
+   "last_batch_at": "<last_batch_at>",
+   "last_batch_size": 2,
+   "mode": "review",
+   "name": "tracker",
+   "pending": 1,
+   "sightings": 2,
+   "trusted": false,
+   "unresolved": 1
+  }
+ ],
+ "sightings": [
+  [
+   "1",
+   "pending",
+   null
+  ],
+  [
+   "2",
+   "unresolved",
+   "missing_evidence"
+  ]
+ ]
+}

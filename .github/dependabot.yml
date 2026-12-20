@@ -1,7 +1,15 @@
 version: 2
 updates:
+  - package-ecosystem: cargo
+    directory: /core
+    schedule:
+      interval: weekly
+    groups:
+      cargo-minor-patch:
+        update-types: [minor, patch]
+
   - package-ecosystem: uv
-    directory: /backend
+    directory: /parity
     schedule:
       interval: weekly
     groups:

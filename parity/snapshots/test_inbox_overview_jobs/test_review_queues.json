@@ -1,0 +1,44 @@
+{
+ "empty": [
+  200,
+  {
+   "claims": {
+    "count": 0,
+    "oldest_at": null
+   },
+   "requests": {
+    "count": 0,
+    "oldest_at": null
+   },
+   "sightings": {
+    "count": 0,
+    "oldest_at": null
+   }
+  }
+ ],
+ "filled": {
+  "claims": {
+   "count": 2,
+   "oldest_at": "<oldest_at>"
+  },
+  "requests": {
+   "count": 2,
+   "oldest_at": "<oldest_at>"
+  },
+  "sightings": {
+   "count": 2,
+   "oldest_at": "<oldest_at>"
+  }
+ },
+ "member": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "times": [
+  "2026-01-02T00:00:00Z",
+  "2026-02-02T00:00:00Z",
+  "2026-03-02T00:00:00Z"
+ ]
+}

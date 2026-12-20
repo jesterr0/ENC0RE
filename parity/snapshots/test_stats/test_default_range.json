@@ -1,0 +1,68 @@
+{
+ "members": [
+  {
+   "active": true,
+   "episodes": 6,
+   "id": "<id>",
+   "last_completed_at": "<last_completed_at>",
+   "movies": 2,
+   "points": null,
+   "points_all_time": null,
+   "seasons": 1,
+   "username": "ann"
+  },
+  {
+   "active": true,
+   "episodes": 12,
+   "id": "<id>",
+   "last_completed_at": "<last_completed_at>",
+   "movies": 0,
+   "points": null,
+   "points_all_time": null,
+   "seasons": 2,
+   "username": "Bob"
+  },
+  {
+   "active": false,
+   "episodes": 0,
+   "id": "<id>",
+   "last_completed_at": "<last_completed_at>",
+   "movies": 1,
+   "points": null,
+   "points_all_time": null,
+   "seasons": 0,
+   "username": "old"
+  },
+  {
+   "active": true,
+   "episodes": 0,
+   "id": "<id>",
+   "last_completed_at": "<last_completed_at>",
+   "movies": 1,
+   "points": null,
+   "points_all_time": null,
+   "seasons": 0,
+   "username": "zed"
+  },
+  {
+   "active": true,
+   "episodes": 0,
+   "id": "<id>",
+   "last_completed_at": "<last_completed_at>",
+   "movies": 0,
+   "points": null,
+   "points_all_time": null,
+   "seasons": 0,
+   "username": "boss"
+  }
+ ],
+ "totals": {
+  "active_claims": 1,
+  "active_members": 4,
+  "episodes": 18,
+  "members_completed": 4,
+  "movies": 4,
+  "releases": 4,
+  "seasons": 3
+ }
+}

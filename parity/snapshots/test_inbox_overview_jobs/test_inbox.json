@@ -1,0 +1,276 @@
+{
+ "both": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "first page": [
+  200,
+  30,
+  [
+   [
+    "Notice 24",
+    true
+   ],
+   [
+    "Notice 23",
+    false
+   ],
+   [
+    "Notice 22",
+    false
+   ],
+   [
+    "Notice 21",
+    true
+   ],
+   [
+    "Notice 20",
+    false
+   ],
+   [
+    "Notice 19",
+    false
+   ],
+   [
+    "Notice 18",
+    true
+   ],
+   [
+    "Notice 17",
+    false
+   ],
+   [
+    "Notice 16",
+    false
+   ],
+   [
+    "Notice 15",
+    true
+   ],
+   [
+    "Notice 14",
+    false
+   ],
+   [
+    "Notice 13",
+    false
+   ],
+   [
+    "Notice 12",
+    true
+   ],
+   [
+    "Notice 11",
+    false
+   ],
+   [
+    "Notice 10",
+    false
+   ],
+   [
+    "Notice 9",
+    true
+   ],
+   [
+    "Notice 8",
+    false
+   ],
+   [
+    "Notice 7",
+    false
+   ],
+   [
+    "Notice 6",
+    true
+   ],
+   [
+    "Notice 5",
+    false
+   ],
+   [
+    "Notice 29",
+    false
+   ],
+   [
+    "Notice 4",
+    false
+   ],
+   [
+    "Notice 28",
+    false
+   ],
+   [
+    "Notice 3",
+    true
+   ],
+   [
+    "Notice 27",
+    true
+   ]
+  ]
+ ],
+ "full first": [
+  200,
+  {
+   "items": [
+    {
+     "created_at": "<created_at>",
+     "id": "<id>",
+     "kind": "claim.expired",
+     "message": "Body",
+     "read_at": "<read_at>",
+     "title": "Notice 24"
+    },
+    {
+     "created_at": "<created_at>",
+     "id": "<id>",
+     "kind": "claim.expired",
+     "message": "Body",
+     "read_at": null,
+     "title": "Notice 23"
+    }
+   ],
+   "total": 30
+  }
+ ],
+ "manager counts": [
+  200,
+  {
+   "pending_removals": 2,
+   "unread": 1
+  }
+ ],
+ "member counts": [
+  200,
+  {
+   "pending_removals": 0,
+   "unread": 20
+  }
+ ],
+ "missing": [
+  404,
+  {
+   "detail": "Notice not found."
+  }
+ ],
+ "not a number": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "notice_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "page 2 of 7": [
+  200,
+  30,
+  [
+   [
+    "Notice 17",
+    false
+   ],
+   [
+    "Notice 16",
+    false
+   ],
+   [
+    "Notice 15",
+    true
+   ],
+   [
+    "Notice 14",
+    false
+   ],
+   [
+    "Notice 13",
+    false
+   ],
+   [
+    "Notice 12",
+    true
+   ],
+   [
+    "Notice 11",
+    false
+   ]
+  ]
+ ],
+ "page size big": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be less than or equal to 100",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "page zero": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "past the end": [
+  200,
+  30,
+  []
+ ],
+ "read": [
+  200,
+  {
+   "created_at": "<created_at>",
+   "id": "<id>",
+   "kind": "claim.expired",
+   "message": "Body",
+   "read_at": "<read_at>",
+   "title": "Notice 1"
+  }
+ ],
+ "someone else's": [
+  404,
+  {
+   "detail": "Notice not found."
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 	import { api } from '#lib/api.ts';
 	import { applySession } from '#lib/session.svelte.ts';
 
-	// Mirrors USERNAME_PATTERN in backend/src/enc0re/web/routes/auth.py.
+	// Mirrors username_pattern in core/src/web/routes/auth.rs.
 	// The pattern attribute compiles with the `v` flag, where a literal hyphen
 	// inside a class must be escaped, so the string needs a real backslash.
 	const USERNAME_PATTERN = String.raw`[A-Za-z0-9_.\-]{2,64}`;

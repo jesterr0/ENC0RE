@@ -1,0 +1,990 @@
+{
+ "outcome outbox": [],
+ "outcome requests": [
+  [
+   "conflict",
+   "open",
+   "unresolved",
+   "conflicting_ids",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "episode",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": 5,
+    "group": null,
+    "parser_version": 3,
+    "scope": "episode",
+    "season": 1
+   },
+   "tv",
+   1399,
+   1,
+   5,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "evidence",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "filled",
+   "filled",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   false,
+   0,
+   null
+  ],
+  [
+   "imdb",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "movie season",
+   "open",
+   "unresolved",
+   "scope_conflict",
+   "A movie, but the name says season.",
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "multi",
+   "open",
+   "unresolved",
+   "multi_season",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "multi_season",
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "no ids",
+   "open",
+   "unresolved",
+   "no_external_ids",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "no scope",
+   "open",
+   "unresolved",
+   "unknown_scope",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "not claimable",
+   "open",
+   "unresolved",
+   "variant_not_claimable",
+   "The group doesn't encode this variant.",
+   {
+    "attributes": {
+     "res": [
+      "720p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "pending",
+   "pending",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   false,
+   0,
+   null
+  ],
+  [
+   "season",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "tv",
+   1399,
+   2,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "several",
+   "open",
+   "matched",
+   "whole_unit",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p",
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "tvdb",
+   "open",
+   "unresolved",
+   "no_external_ids",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "unknown",
+   "open",
+   "unresolved",
+   "unknown_title",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "variant",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "whole",
+   "open",
+   "matched",
+   "whole_unit",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ]
+ ],
+ "settings outbox": [],
+ "settings requests": [
+  [
+   "conflict",
+   "open",
+   "unresolved",
+   "conflicting_ids",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "episode",
+   "open",
+   "unresolved",
+   "scope_disabled",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": 5,
+    "group": null,
+    "parser_version": 3,
+    "scope": "episode",
+    "season": 1
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "evidence",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "filled",
+   "filled",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   false,
+   0,
+   null
+  ],
+  [
+   "imdb",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "movie season",
+   "open",
+   "unresolved",
+   "scope_conflict",
+   "A movie, but the name says season.",
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "multi",
+   "open",
+   "unresolved",
+   "multi_season",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "multi_season",
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "no ids",
+   "open",
+   "unresolved",
+   "no_external_ids",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "no scope",
+   "open",
+   "unresolved",
+   "unknown_scope",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "not claimable",
+   "open",
+   "unresolved",
+   "variant_not_claimable",
+   "The group doesn't encode this variant.",
+   {
+    "attributes": {
+     "res": [
+      "720p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "pending",
+   "pending",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   false,
+   0,
+   null
+  ],
+  [
+   "season",
+   "open",
+   "unresolved",
+   "scope_disabled",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "several",
+   "open",
+   "matched",
+   "whole_unit",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p",
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "tvdb",
+   "open",
+   "unresolved",
+   "no_external_ids",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "unknown",
+   "open",
+   "unresolved",
+   "unknown_title",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "variant",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "whole",
+   "open",
+   "matched",
+   "whole_unit",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ]
+ ]
+}

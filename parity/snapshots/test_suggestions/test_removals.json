@@ -1,0 +1,240 @@
+{
+ "again": [
+  409,
+  {
+   "detail": "This movie is already awaiting review or has been removed from Suggestions."
+  }
+ ],
+ "approve": [
+  204,
+  null
+ ],
+ "approve again": [
+  409,
+  {
+   "detail": "This request is no longer pending."
+  }
+ ],
+ "bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "tmdb_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "bad decision": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "decision"
+     ],
+     "msg": "Input should be 'approved' or 'dismissed'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "bad view": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "view"
+     ],
+     "msg": "Input should be 'pending' or 'removed'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "blank reason": [
+  204,
+  null
+ ],
+ "dismiss": [
+  204,
+  null
+ ],
+ "huge id": [
+  404,
+  {
+   "detail": "Movie not found."
+  }
+ ],
+ "long reason": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "String should have at most 500 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "member list": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "notices": [
+  [
+   "suggestions.removal_decision",
+   "Suggestion removal request approved",
+   "Old Classic was removed from Suggestions for the group."
+  ],
+  [
+   "suggestions.removal_decision",
+   "Suggestion removal request dismissed",
+   "Staff dismissed your request to remove TMDb 50 from Suggestions."
+  ]
+ ],
+ "pending": [
+  200,
+  {
+   "items": [
+    {
+     "created_at": "<created_at>",
+     "id": "<id>",
+     "reason": "Not a fit",
+     "requested_by": "ann",
+     "reviewed_at": null,
+     "title": "Old Classic",
+     "tmdb_id": 2
+    },
+    {
+     "created_at": "<created_at>",
+     "id": "<id>",
+     "reason": "\u001c",
+     "requested_by": "ann",
+     "reviewed_at": null,
+     "title": "Not Out Yet",
+     "tmdb_id": 3
+    },
+    {
+     "created_at": "<created_at>",
+     "id": "<id>",
+     "reason": "x",
+     "requested_by": "ann",
+     "reviewed_at": null,
+     "title": "TMDb 50",
+     "tmdb_id": 50
+    }
+   ],
+   "total": 3
+  }
+ ],
+ "ranked after restore": [
+  6,
+  1,
+  11,
+  10
+ ],
+ "ranked without removed": [
+  6,
+  1,
+  10
+ ],
+ "removed": [
+  200,
+  {
+   "items": [
+    {
+     "created_at": "<created_at>",
+     "id": "<id>",
+     "reason": "r",
+     "requested_by": null,
+     "reviewed_at": null,
+     "title": "Removed",
+     "tmdb_id": 11
+    },
+    {
+     "created_at": "<created_at>",
+     "id": "<id>",
+     "reason": "Not a fit",
+     "requested_by": "ann",
+     "reviewed_at": "<reviewed_at>",
+     "title": "Old Classic",
+     "tmdb_id": 2
+    }
+   ],
+   "total": 2
+  }
+ ],
+ "removed already": [
+  409,
+  {
+   "detail": "This movie is already awaiting review or has been removed from Suggestions."
+  }
+ ],
+ "request": [
+  204,
+  null
+ ],
+ "restore": [
+  204,
+  null
+ ],
+ "restore again": [
+  409,
+  {
+   "detail": "This movie is no longer removed."
+  }
+ ],
+ "restore missing": [
+  409,
+  {
+   "detail": "This movie is no longer removed."
+  }
+ ],
+ "restore pending": [
+  409,
+  {
+   "detail": "This movie is no longer removed."
+  }
+ ],
+ "unknown": [
+  404,
+  {
+   "detail": "Movie not found."
+  }
+ ],
+ "untitled": [
+  204,
+  null
+ ]
+}

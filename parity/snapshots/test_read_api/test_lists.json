@@ -1,0 +1,774 @@
+{
+ "bob's lists": [
+  200,
+  [
+   {
+    "can_edit": true,
+    "can_manage": true,
+    "description": "",
+    "done_count": 0,
+    "id": "<id>",
+    "item_count": 0,
+    "name": "Bob's view-only",
+    "owner": "bob",
+    "updated_at": "<updated_at>",
+    "visibility": "private"
+   },
+   {
+    "can_edit": true,
+    "can_manage": true,
+    "description": "",
+    "done_count": 0,
+    "id": "<id>",
+    "item_count": 0,
+    "name": "Bob's",
+    "owner": "bob",
+    "updated_at": "<updated_at>",
+    "visibility": "private"
+   },
+   {
+    "can_edit": true,
+    "can_manage": false,
+    "description": "",
+    "done_count": 0,
+    "id": "<id>",
+    "item_count": 0,
+    "name": "Shared",
+    "owner": "ann",
+    "updated_at": "<updated_at>",
+    "visibility": "group"
+   }
+  ]
+ ],
+ "create blank": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "String should have at most 2000 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "create list": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "create missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "create nul": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should match pattern '^[^\\x00]*$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "String should match pattern '^[^\\x00]*$'",
+     "type": "string_pattern_mismatch"
+    }
+   ]
+  }
+ ],
+ "create types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "visibility"
+     ],
+     "msg": "Input should be 'private' or 'group'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "created": [
+  201,
+  {
+   "can_edit": true,
+   "can_manage": true,
+   "description": "stuff",
+   "done_count": 0,
+   "id": "<id>",
+   "item_count": 0,
+   "items": [],
+   "name": "Groceries and more",
+   "owner": "ann",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "delete bad ids": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "path",
+      "item_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "delete item": [
+  204,
+  null
+ ],
+ "delete missing item": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "Checklist item not found."
+   }
+  }
+ ],
+ "edit item bad ids": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "path",
+      "item_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "title"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  }
+ ],
+ "edit item missing item": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "Checklist item not found."
+   }
+  }
+ ],
+ "edit item nothing": [
+  200,
+  {
+   "done": false,
+   "id": "<id>",
+   "note": "",
+   "title": "Milk fresh"
+  }
+ ],
+ "edit item other list": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "Checklist item not found."
+   }
+  }
+ ],
+ "edit item types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "title"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "note"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "done"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "edit list bad path": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "edit list blank": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  }
+ ],
+ "edit list bob's": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "Checklist not found."
+   }
+  }
+ ],
+ "edit list description": [
+  200,
+  {
+   "can_edit": true,
+   "can_manage": true,
+   "description": "weekly",
+   "done_count": 3,
+   "id": "<id>",
+   "item_count": 3,
+   "items": [
+    {
+     "done": true,
+     "id": "<id>",
+     "note": "",
+     "title": "Oat milk unsweetened"
+    },
+    {
+     "done": true,
+     "id": "<id>",
+     "note": "a dozen brown",
+     "title": "Eggs"
+    },
+    {
+     "done": true,
+     "id": "<id>",
+     "note": "",
+     "title": "Bread"
+    }
+   ],
+   "name": "Food",
+   "owner": "ann",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "edit list name only": [
+  200,
+  {
+   "can_edit": true,
+   "can_manage": true,
+   "description": "stuff",
+   "done_count": 3,
+   "id": "<id>",
+   "item_count": 3,
+   "items": [
+    {
+     "done": true,
+     "id": "<id>",
+     "note": "",
+     "title": "Oat milk unsweetened"
+    },
+    {
+     "done": true,
+     "id": "<id>",
+     "note": "a dozen brown",
+     "title": "Eggs"
+    },
+    {
+     "done": true,
+     "id": "<id>",
+     "note": "",
+     "title": "Bread"
+    }
+   ],
+   "name": "Food",
+   "owner": "ann",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "edit list types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "edit list view only": [
+  403,
+  {
+   "detail": {
+    "code": "forbidden",
+    "message": "You have view-only access to this checklist."
+   }
+  }
+ ],
+ "export": [
+  200,
+  "# Food\n\n> weekly\n\n- [x] Oat milk unsweetened\n- [x] Eggs - a dozen brown\n- [x] Bread\n",
+  "text/plain; charset=utf-8",
+  null
+ ],
+ "export bob's": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "Checklist not found."
+   }
+  }
+ ],
+ "get": [
+  200,
+  {
+   "can_edit": true,
+   "can_manage": true,
+   "description": "weekly",
+   "done_count": 3,
+   "id": "<id>",
+   "item_count": 3,
+   "items": [
+    {
+     "done": true,
+     "id": "<id>",
+     "note": "",
+     "title": "Oat milk unsweetened"
+    },
+    {
+     "done": true,
+     "id": "<id>",
+     "note": "a dozen brown",
+     "title": "Eggs"
+    },
+    {
+     "done": true,
+     "id": "<id>",
+     "note": "",
+     "title": "Bread"
+    }
+   ],
+   "name": "Food",
+   "owner": "ann",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "get bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "get bob's": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "Checklist not found."
+   }
+  }
+ ],
+ "get view only": [
+  200,
+  {
+   "can_edit": false,
+   "can_manage": false,
+   "description": "",
+   "done_count": 0,
+   "id": "<id>",
+   "item_count": 0,
+   "items": [],
+   "name": "Bob's view-only",
+   "owner": "bob",
+   "updated_at": "<updated_at>",
+   "visibility": "private"
+  }
+ ],
+ "item edited": [
+  200,
+  {
+   "done": true,
+   "id": "<id>",
+   "note": "",
+   "title": "Oat milk unsweetened"
+  }
+ ],
+ "items added": [
+  201,
+  [
+   {
+    "done": false,
+    "id": "<id>",
+    "note": "",
+    "title": "Milk fresh"
+   },
+   {
+    "done": true,
+    "id": "<id>",
+    "note": "a dozen brown",
+    "title": "Eggs"
+   },
+   {
+    "done": true,
+    "id": "<id>",
+    "note": "",
+    "title": "Bread"
+   }
+  ]
+ ],
+ "items bad path": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "list_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "items"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    }
+   ]
+  }
+ ],
+ "items blank": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "items",
+      0,
+      "title"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "items",
+      1,
+      "title"
+     ],
+     "msg": "String should have at most 300 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "items",
+      1,
+      "note"
+     ],
+     "msg": "String should have at most 1000 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "items empty": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "items"
+     ],
+     "msg": "List should have at least 1 item after validation, not 0",
+     "type": "too_short"
+    }
+   ]
+  }
+ ],
+ "items missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "items"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "items not a list": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "items"
+     ],
+     "msg": "Input should be a valid list",
+     "type": "list_type"
+    }
+   ]
+  }
+ ],
+ "items types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "items",
+      0
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    },
+    {
+     "loc": [
+      "body",
+      "items",
+      1,
+      "title"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "items",
+      2,
+      "note"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "items",
+      2,
+      "done"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "last ones": [
+  201
+ ],
+ "lists": [
+  200,
+  [
+   {
+    "can_edit": true,
+    "can_manage": true,
+    "description": "weekly",
+    "done_count": 3,
+    "id": "<id>",
+    "item_count": 3,
+    "name": "Food",
+    "owner": "ann",
+    "updated_at": "<updated_at>",
+    "visibility": "private"
+   },
+   {
+    "can_edit": false,
+    "can_manage": false,
+    "description": "",
+    "done_count": 0,
+    "id": "<id>",
+    "item_count": 0,
+    "name": "Bob's view-only",
+    "owner": "bob",
+    "updated_at": "<updated_at>",
+    "visibility": "private"
+   },
+   {
+    "can_edit": true,
+    "can_manage": true,
+    "description": "",
+    "done_count": 0,
+    "id": "<id>",
+    "item_count": 0,
+    "name": "Shared",
+    "owner": "ann",
+    "updated_at": "<updated_at>",
+    "visibility": "group"
+   }
+  ]
+ ],
+ "too many": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "A checklist can hold up to 10000 items."
+   }
+  }
+ ],
+ "view only items": [
+  403,
+  {
+   "detail": {
+    "code": "forbidden",
+    "message": "You have view-only access to this checklist."
+   }
+  }
+ ]
+}

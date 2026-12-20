@@ -1,0 +1,143 @@
+{
+ "basic": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  },
+  {
+   "cache-control": "no-store",
+   "www-authenticate": "Bearer"
+  }
+ ],
+ "cookie": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "deactivated": [
+  401,
+  {
+   "detail": {
+    "code": "invalid_token",
+    "message": "This API token is invalid or revoked, or its member is deactivated."
+   }
+  }
+ ],
+ "empty": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  },
+  {
+   "cache-control": "no-store",
+   "www-authenticate": "Bearer"
+  }
+ ],
+ "invalid": [
+  401,
+  {
+   "detail": {
+    "code": "invalid_token",
+    "message": "This API token is invalid or revoked, or its member is deactivated."
+   }
+  },
+  {
+   "www-authenticate": "Bearer error=\"invalid_token\""
+  }
+ ],
+ "limited": [
+  429,
+  {
+   "detail": {
+    "code": "rate_limited",
+    "message": "Too many failed attempts. Try again in 15 minutes."
+   }
+  }
+ ],
+ "lower": [
+  200,
+  {
+   "account_role": "member",
+   "contribution": null,
+   "group": {
+    "name": ""
+   },
+   "id": "<id>",
+   "labels": [],
+   "member_since": "<member_since>",
+   "role": "member",
+   "username": "ann"
+  },
+  {
+   "cache-control": "no-store",
+   "www-authenticate": null
+  }
+ ],
+ "no scheme": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  },
+  {
+   "cache-control": "no-store",
+   "www-authenticate": "Bearer"
+  }
+ ],
+ "none": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  },
+  {
+   "cache-control": "no-store",
+   "www-authenticate": "Bearer"
+  }
+ ],
+ "revoked": [
+  401,
+  {
+   "detail": {
+    "code": "invalid_token",
+    "message": "This API token is invalid or revoked, or its member is deactivated."
+   }
+  }
+ ],
+ "scheme only": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  },
+  {
+   "cache-control": "no-store",
+   "www-authenticate": "Bearer"
+  }
+ ],
+ "two factor": [
+  403,
+  {
+   "detail": {
+    "code": "two_factor_setup_required",
+    "message": "The group requires two-factor login: set it up on your Account page."
+   }
+  }
+ ]
+}

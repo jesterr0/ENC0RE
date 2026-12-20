@@ -1,0 +1,6899 @@
+[
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "  padded name  ",
+"published_at": "2026-01-02T03:04:05Z",
+"url": "https://t.example/x?id=1",
+"checkpoint_ignored": 1
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "padded name",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": "https://t.example/x?id=1",
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05.123456+05:30"
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05.123456+05:30",
+"url": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02 03:04:05+00:00"
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05.1Z"
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05.100000+00:00",
+"url": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04Z"
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:00+00:00",
+"url": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tmdb": {
+"media_type": "tv",
+"id": 5,
+"x": 1
+},
+"imdb": "tt0123",
+"tvdb": 7,
+"other": "y"
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": null,
+"evidence": {},
+"external_ids": {
+"tmdb": {
+"media_type": "tv",
+"id": 5
+},
+"imdb": "tt0123",
+"tvdb": 7
+}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tmdb": null,
+"imdb": null
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"group": "GRP",
+"scope": "season",
+"season": 2,
+"episode": 3,
+"resolution": " 2160P ",
+"dynamic_range": [
+"DV",
+"hdr10"
+],
+"cut": "extended",
+"extra": [
+"imax"
+],
+"attributes": {
+"Audio": "Atmos",
+"src": [
+"web",
+"bluray"
+]
+},
+"unknown": 1
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": null,
+"evidence": {
+"group": "GRP",
+"scope": "season",
+"season": 2,
+"episode": 3,
+"resolution": "2160p",
+"dynamic_range": [
+"dv",
+"hdr10"
+],
+"cut": "extended",
+"extra": [
+"imax"
+],
+"attributes": {
+"audio": "atmos",
+"src": [
+"web",
+"bluray"
+]
+}
+},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"season": 0,
+"episode": 0,
+"attributes": {}
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": null,
+"evidence": {
+"season": 0,
+"episode": 0,
+"attributes": {}
+},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"group": null,
+"resolution": null
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "source_item_id",
+"message": "String should have at least 1 character"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": 5,
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "source_item_id",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "source_item_id",
+"message": "String should have at most 255 characters"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "source_item_id",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "raw_name",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "   ",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "raw_name",
+"message": "Value error, must not be blank"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "raw_name",
+"message": "String should have at least 1 character"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "raw_name",
+"message": "String should have at most 512 characters"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": 3,
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "raw_name",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": 1700000000
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Value error, must be an RFC 3339 timestamp string with an offset"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Input should have timezone info"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "yesterday"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Input should be a valid datetime or date, input is too short"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-13-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Input should be a valid datetime or date, month value is outside expected range of 1-12"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Input should have timezone info"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": ""
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Input should be a valid datetime or date, input is too short"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-32T00:00:00Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Input should be a valid datetime or date, day value is outside expected range"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T25:00:00Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Input should be a valid datetime or date, unexpected extra characters at the end of the input"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026/01/02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Input should be a valid datetime or date, invalid date separator, expected `-`"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": null
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "published_at",
+"message": "Value error, must be an RFC 3339 timestamp string with an offset"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"url": "ftp://x"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "url",
+"message": "Value error, must be an http or https URL"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"url": "https://has space"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "url",
+"message": "Value error, must be an http or https URL"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"url": "http://xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "url",
+"message": "String should have at most 2048 characters"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"url": 5
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "url",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": "tt1"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids",
+"message": "Input should be a valid dictionary or instance of ExternalIds"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tmdb": {
+"media_type": "person",
+"id": 5
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.tmdb.media_type",
+"message": "Input should be 'movie' or 'tv'"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tmdb": {
+"media_type": "movie",
+"id": 0
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.tmdb.id",
+"message": "Input should be greater than 0"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tmdb": {
+"media_type": "movie",
+"id": "5"
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.tmdb.id",
+"message": "Input should be a valid integer"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tmdb": {
+"media_type": "movie",
+"id": 5.0
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.tmdb.id",
+"message": "Input should be a valid integer"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tmdb": {
+"media_type": "movie",
+"id": true
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.tmdb.id",
+"message": "Input should be a valid integer"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tmdb": {
+"id": 5
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.tmdb.media_type",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tmdb": 5
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.tmdb",
+"message": "Input should be a valid dictionary or instance of TmdbId"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"imdb": "nm123"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.imdb",
+"message": "String should match pattern '^tt\\d{1,10}$'"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"imdb": 123
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.imdb",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tvdb": -1
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.tvdb",
+"message": "Input should be greater than 0"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"external_ids": {
+"tvdb": "1"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "external_ids.tvdb",
+"message": "Input should be a valid integer"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": []
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence",
+"message": "Input should be a valid dictionary or instance of Evidence"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"group": ""
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.group",
+"message": "String should have at least 1 character"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"group": "ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.group",
+"message": "String should have at most 64 characters"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"group": 5
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.group",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"scope": "film"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.scope",
+"message": "Input should be 'movie', 'season', 'episode' or 'multi_season'"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"season": -1
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.season",
+"message": "Input should be greater than or equal to 0"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"season": 10000
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.season",
+"message": "Input should be less than or equal to 9999"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"season": "1"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.season",
+"message": "Input should be a valid integer"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"season": 1.0
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.season",
+"message": "Input should be a valid integer"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"episode": 100000
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.episode",
+"message": "Input should be less than or equal to 99999"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"episode": false
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.episode",
+"message": "Input should be a valid integer"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"resolution": "BAD SLUG"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.resolution",
+"message": "Value error, must be a lowercase slug like '2160p' or 'hdr10plus'"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"resolution": 1080
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.resolution",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"resolution": []
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.resolution",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"resolution": [
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a"
+]
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.resolution",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"resolution": [
+"ok",
+"NOT OK!"
+]
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.resolution",
+"message": "Input should be a valid string"
+},
+{
+"index": 0,
+"field": "evidence.resolution.1",
+"message": "Value error, must be a lowercase slug like '2160p' or 'hdr10plus'"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"resolution": [
+"ok",
+5
+]
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.resolution",
+"message": "Input should be a valid string"
+},
+{
+"index": 0,
+"field": "evidence.resolution.1",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"resolution": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.resolution",
+"message": "Value error, must be a lowercase slug like '2160p' or 'hdr10plus'"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"dynamic_range": {
+"a": 1
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.dynamic_range",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"attributes": {
+"BAD KEY": "x"
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.attributes.BAD KEY",
+"message": "Value error, must be a lowercase slug like '2160p' or 'hdr10plus'"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"attributes": {
+"k": "BAD VAL"
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.attributes.k",
+"message": "Value error, must be a lowercase slug like '2160p' or 'hdr10plus'"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"attributes": {
+"k0": "v",
+"k1": "v",
+"k2": "v",
+"k3": "v",
+"k4": "v",
+"k5": "v",
+"k6": "v",
+"k7": "v",
+"k8": "v",
+"k9": "v",
+"k10": "v",
+"k11": "v",
+"k12": "v",
+"k13": "v",
+"k14": "v",
+"k15": "v",
+"k16": "v"
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.attributes",
+"message": "Dictionary should have at most 16 items after validation, not more"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"attributes": []
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.attributes",
+"message": "Input should be a valid dictionary"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z",
+"evidence": {
+"attributes": {
+"k": null
+}
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "evidence.attributes.k",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "",
+"raw_name": "",
+"published_at": "x",
+"url": "y",
+"evidence": {
+"season": -1,
+"group": ""
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "source_item_id",
+"message": "String should have at least 1 character"
+},
+{
+"index": 0,
+"field": "raw_name",
+"message": "String should have at least 1 character"
+},
+{
+"index": 0,
+"field": "published_at",
+"message": "Input should be a valid datetime or date, input is too short"
+},
+{
+"index": 0,
+"field": "url",
+"message": "Value error, must be an http or https URL"
+},
+{
+"index": 0,
+"field": "evidence.group",
+"message": "String should have at least 1 character"
+},
+{
+"index": 0,
+"field": "evidence.season",
+"message": "Input should be greater than or equal to 0"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+5
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "",
+"message": "Input should be a valid dictionary or instance of SightingIn"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+"text"
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "",
+"message": "Input should be a valid dictionary or instance of SightingIn"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+null
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "",
+"message": "Input should be a valid dictionary or instance of SightingIn"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+[]
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "",
+"message": "Input should be a valid dictionary or instance of SightingIn"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "source_item_id",
+"message": "Field required"
+},
+{
+"index": 0,
+"field": "raw_name",
+"message": "Field required"
+},
+{
+"index": 0,
+"field": "published_at",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"checkpoint": "cp-1",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a2",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": null,
+"evidence": {},
+"external_ids": {}
+},
+{
+"source_id": 1,
+"source_item_id": "a2",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05+00:00",
+"url": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": "cp-1"
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 1,
+"field": "source_item_id",
+"message": "duplicates sighting 0 in this batch"
+},
+{
+"index": 2,
+"field": "source_item_id",
+"message": "String should have at least 1 character"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": []
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": null,
+"field": "sightings",
+"message": "List should have at least 1 item after validation, not 0"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+},
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": null,
+"field": "sightings",
+"message": "List should have at most 500 items after validation, not 501"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"sightings": "x"
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": null,
+"field": "sightings",
+"message": "Input should be a valid list"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0"
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": null,
+"field": "sightings",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"checkpoint": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": null,
+"field": "checkpoint",
+"message": "String should have at most 1024 characters"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "1.0",
+"checkpoint": 5,
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": null,
+"field": "checkpoint",
+"message": "Input should be a valid string"
+}
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": "2.0",
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract '2.0' is not supported.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract None is not supported.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": {
+"contract": 1.0,
+"sightings": [
+{
+"source_item_id": "a1",
+"raw_name": "Movie.2020.1080p.BluRay-GRP",
+"published_at": "2026-01-02T03:04:05Z"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract 1.0 is not supported.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": [],
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract None is not supported.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": "x",
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract None is not supported.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "sightings",
+"payload": null,
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract None is not supported.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0",
+"source_item_ids": [
+"a",
+"b",
+"a"
+]
+},
+"result": {
+"ok": {
+"contract": "1.0",
+"source_item_ids": [
+"a",
+"b",
+"a"
+],
+"force": false
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0",
+"source_item_ids": [
+"a"
+],
+"force": true,
+"x": 1
+},
+"result": {
+"ok": {
+"contract": "1.0",
+"source_item_ids": [
+"a"
+],
+"force": true
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0",
+"source_item_ids": []
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The withdrawal is not valid.",
+"errors": [
+{
+"index": null,
+"field": "source_item_ids",
+"message": "List should have at least 1 item after validation, not 0"
+}
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0",
+"source_item_ids": [
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a"
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The withdrawal is not valid.",
+"errors": [
+{
+"index": null,
+"field": "source_item_ids",
+"message": "List should have at most 500 items after validation, not 501"
+}
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0",
+"source_item_ids": [
+""
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The withdrawal is not valid.",
+"errors": [
+{
+"index": null,
+"field": "source_item_ids.0",
+"message": "String should have at least 1 character"
+}
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0",
+"source_item_ids": [
+5,
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The withdrawal is not valid.",
+"errors": [
+{
+"index": null,
+"field": "source_item_ids.0",
+"message": "Input should be a valid string"
+},
+{
+"index": null,
+"field": "source_item_ids.1",
+"message": "String should have at most 255 characters"
+}
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0",
+"source_item_ids": "a"
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The withdrawal is not valid.",
+"errors": [
+{
+"index": null,
+"field": "source_item_ids",
+"message": "Input should be a valid list"
+}
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0"
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The withdrawal is not valid.",
+"errors": [
+{
+"index": null,
+"field": "source_item_ids",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0",
+"source_item_ids": [
+"a"
+],
+"force": "yes"
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The withdrawal is not valid.",
+"errors": [
+{
+"index": null,
+"field": "force",
+"message": "Input should be a valid boolean"
+}
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "1.0",
+"source_item_ids": [
+"a"
+],
+"force": 1
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The withdrawal is not valid.",
+"errors": [
+{
+"index": null,
+"field": "force",
+"message": "Input should be a valid boolean"
+}
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {
+"contract": "3.0",
+"source_item_ids": [
+"a"
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract '3.0' has no withdrawals.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": {},
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract None has no withdrawals.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "withdrawal",
+"payload": 7,
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract None has no withdrawals.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00"
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": null,
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "open",
+"claimed_on_tracker": null,
+"reward_amount": null,
+"reward_unit": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "pending",
+"claimed_on_tracker": true,
+"url": "http://t/1",
+"reward": {
+"amount": 2.675,
+"unit": " BP "
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": "http://t/1",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "pending",
+"claimed_on_tracker": true,
+"reward_amount": "2.68",
+"reward_unit": "BP",
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 2.665,
+"unit": "GB"
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": null,
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "open",
+"claimed_on_tracker": null,
+"reward_amount": "2.66",
+"reward_unit": "GB",
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 10,
+"unit": "x"
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": null,
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "open",
+"claimed_on_tracker": null,
+"reward_amount": "10.00",
+"reward_unit": "x",
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 1e+16,
+"unit": "x"
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": null,
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "open",
+"claimed_on_tracker": null,
+"reward_amount": "10000000000000000.00",
+"reward_unit": "x",
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 0.005,
+"unit": "x"
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": null,
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "open",
+"claimed_on_tracker": null,
+"reward_amount": "0.00",
+"reward_unit": "x",
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 0.015,
+"unit": "x"
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": null,
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "open",
+"claimed_on_tracker": null,
+"reward_amount": "0.02",
+"reward_unit": "x",
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 123456.789,
+"unit": "x"
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": null,
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "open",
+"claimed_on_tracker": null,
+"reward_amount": "123456.79",
+"reward_unit": "x",
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": null,
+"claimed_on_tracker": null,
+"status": "filled"
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": null,
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "filled",
+"claimed_on_tracker": null,
+"reward_amount": null,
+"reward_unit": null,
+"evidence": {},
+"external_ids": {}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"evidence": {
+"resolution": "1080p",
+"scope": "movie"
+},
+"external_ids": {
+"tmdb": {
+"media_type": "movie",
+"id": 9
+}
+}
+}
+]
+},
+"result": {
+"ok": [
+{
+"source_id": 1,
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"url": null,
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "open",
+"claimed_on_tracker": null,
+"reward_amount": null,
+"reward_unit": null,
+"evidence": {
+"scope": "movie",
+"resolution": "1080p"
+},
+"external_ids": {
+"tmdb": {
+"media_type": "movie",
+"id": 9
+}
+}
+}
+],
+"checkpoint": null
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "  ",
+"requested_at": "2026-01-02T03:04:05+02:00"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "name",
+"message": "Value error, must not be blank"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"requested_at": "2026-01-02T03:04:05+02:00"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "name",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "requested_at",
+"message": "Input should have timezone info"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"status": "closed"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "status",
+"message": "Input should be 'open', 'pending' or 'filled'"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"claimed_on_tracker": "yes"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "claimed_on_tracker",
+"message": "Input should be a valid boolean"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"claimed_on_tracker": 1
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "claimed_on_tracker",
+"message": "Input should be a valid boolean"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": "1,000",
+"unit": "x"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "reward.amount",
+"message": "Value error, must be a number"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": true,
+"unit": "x"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "reward.amount",
+"message": "Value error, must be a number"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": -1,
+"unit": "x"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "reward.amount",
+"message": "Input should be greater than or equal to 0"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 1e+17,
+"unit": "x"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "reward.amount",
+"message": "Input should be less than Decimal('1E+17')"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 1,
+"unit": "  "
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "reward.unit",
+"message": "Value error, must not be blank"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 1,
+"unit": "uuuuuuuuuuuuuuuuu"
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "reward.unit",
+"message": "String should have at most 16 characters"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": {
+"amount": 1
+}
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "reward.unit",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"reward": 5
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "reward",
+"message": "Input should be a valid dictionary or instance of Reward"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00",
+"url": "mailto:x"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "url",
+"message": "Value error, must be an http or https URL"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+3
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 0,
+"field": "",
+"message": "Input should be a valid dictionary or instance of RequestIn"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00"
+},
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": 1,
+"field": "source_item_id",
+"message": "duplicates request 0 in this batch"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0",
+"requests": []
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": null,
+"field": "requests",
+"message": "List should have at least 1 item after validation, not 0"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "1.0"
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "invalid_batch",
+"message": "The batch is not valid.",
+"errors": [
+{
+"index": null,
+"field": "requests",
+"message": "Field required"
+}
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": {
+"contract": "9",
+"requests": [
+{
+"source_item_id": "r1",
+"name": "Movie 2020 1080p",
+"requested_at": "2026-01-02T03:04:05+02:00"
+}
+]
+},
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract '9' has no requests.",
+"supported": [
+"1.0"
+]
+}
+}
+},
+{
+"kind": "requests",
+"payload": null,
+"result": {
+"status": 422,
+"detail": {
+"code": "unsupported_contract",
+"message": "Contract None has no requests.",
+"supported": [
+"1.0"
+]
+}
+}
+}
+]

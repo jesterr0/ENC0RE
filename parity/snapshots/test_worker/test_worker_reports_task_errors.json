@@ -1,0 +1,24 @@
+{
+ "events": [
+  {
+   "error": {
+    "label": "Expire claims and send reminders",
+    "message": "<Exception>. See the worker log for details.",
+    "origin": "worker",
+    "task": "claim-expiry",
+    "traceback": true
+   },
+   "occurred_at": "<occurred_at iso>",
+   "type": "ops.error",
+   "version": 1
+  }
+ ],
+ "stored error": "<Exception>. See the worker log for details.",
+ "stored log lines": [
+  [
+   40,
+   "worker",
+   "enc0re.worker"
+  ]
+ ]
+}

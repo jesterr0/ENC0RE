@@ -1,0 +1,83 @@
+{
+ "contribution off": "2020-01-01T00:00:00+00:00",
+ "first check starts the clock": [
+  true,
+  []
+ ],
+ "invalid config": [
+  null,
+  []
+ ],
+ "last moved": true,
+ "no subscriber": [
+  1,
+  true
+ ],
+ "not configured": [
+  null,
+  []
+ ],
+ "not due": [],
+ "sent": [
+  {
+   "occurred_at": "<occurred_at iso>",
+   "report": {
+    "counts": {
+     "at_risk": 1,
+     "on_track": 3
+    },
+    "generated_at": "<generated_at iso>",
+    "members": [
+     {
+      "active": 6.0,
+      "all_time": 6.0,
+      "exempt": false,
+      "falling": 0.0,
+      "last_completion": null,
+      "member": "ann",
+      "minimum": 5.0,
+      "needs_value": 0,
+      "status": "on_track"
+     },
+     {
+      "active": 2.0,
+      "all_time": 2.0,
+      "exempt": false,
+      "falling": 0.0,
+      "last_completion": null,
+      "member": "bob",
+      "minimum": 2.0,
+      "needs_value": 0,
+      "status": "on_track"
+     },
+     {
+      "active": 0.0,
+      "all_time": 0.0,
+      "exempt": true,
+      "falling": 0.0,
+      "last_completion": null,
+      "member": "cat",
+      "minimum": null,
+      "needs_value": 0,
+      "status": "on_track"
+     },
+     {
+      "active": 6.0,
+      "all_time": 6.0,
+      "exempt": false,
+      "falling": 6.0,
+      "last_completion": null,
+      "member": "dee",
+      "minimum": 5.0,
+      "needs_value": 0,
+      "status": "at_risk"
+     }
+    ],
+    "minimum": 5.0,
+    "window_days": 30
+   },
+   "type": "ops.points_report",
+   "version": 1
+  }
+ ]
+}

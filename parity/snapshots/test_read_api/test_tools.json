@@ -1,0 +1,83 @@
+{
+ "acks off": [
+  200,
+  [
+   {
+    "download_url": null,
+    "id": "<id>",
+    "latest": {
+     "created_at": "<created_at>",
+     "important": false,
+     "version": "0.9"
+    },
+    "name": "Muxer",
+    "up_to_date": true
+   },
+   {
+    "download_url": "https://e.example",
+    "id": "<id>",
+    "latest": {
+     "created_at": "<created_at>",
+     "important": true,
+     "version": "1.1"
+    },
+    "name": "Encoder",
+    "up_to_date": false
+   },
+   {
+    "download_url": null,
+    "id": "<id>",
+    "latest": null,
+    "name": "Empty",
+    "up_to_date": true
+   }
+  ]
+ ],
+ "acks on": [
+  200,
+  [
+   {
+    "download_url": null,
+    "id": "<id>",
+    "latest": {
+     "created_at": "<created_at>",
+     "important": false,
+     "version": "0.9"
+    },
+    "name": "Muxer",
+    "up_to_date": true
+   },
+   {
+    "download_url": "https://e.example",
+    "id": "<id>",
+    "latest": {
+     "created_at": "<created_at>",
+     "important": true,
+     "version": "1.1"
+    },
+    "name": "Encoder",
+    "up_to_date": false
+   },
+   {
+    "download_url": null,
+    "id": "<id>",
+    "latest": null,
+    "name": "Empty",
+    "up_to_date": true
+   }
+  ]
+ ],
+ "none": [
+  200,
+  []
+ ],
+ "off": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "The Tools module is off."
+   }
+  }
+ ]
+}

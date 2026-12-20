@@ -1,0 +1,7 @@
+# Python in this repository: the adapters, the parity suite and scripts/.
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008", "E501"]  # line length is left to `ruff format`

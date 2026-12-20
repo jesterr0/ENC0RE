@@ -60,7 +60,7 @@ nav = [
       { "Command line" = "reference/cli.md" },
       {
         Contracts = [
-          { "Extension registration" = "reference/contracts/extensions.md" },
+          { "Compatibility and deprecation" = "reference/contracts/extensions.md" },
           { "Release source" = "reference/contracts/release-source.md" },
           { "Completion events" = "reference/contracts/completion-event.md" },
           { "Read API" = "reference/contracts/read-api.md" },

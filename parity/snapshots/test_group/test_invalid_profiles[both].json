@@ -1,0 +1,45 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Value error, 'res' is both an attribute and a qualifier",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Value error, 'res' is both an attribute and a qualifier",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition"
+     ],
+     "msg": "Value error, 'res' is both an attribute and a qualifier",
+     "type": "value_error"
+    }
+   ]
+  }
+ ]
+}

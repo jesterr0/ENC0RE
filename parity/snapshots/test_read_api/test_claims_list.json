@@ -1,0 +1,354 @@
+{
+ "all": [
+  200,
+  {
+   "items": [
+    {
+     "close_reason": null,
+     "closed_at": "<closed_at>",
+     "completion": {
+      "mode": "manual",
+      "published_at": null,
+      "release_name": null,
+      "source": null,
+      "url": null
+     },
+     "created_at": "<created_at>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "movie",
+     "renewed_at": null,
+     "season_number": null,
+     "state": "completed",
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "close_reason": null,
+     "closed_at": null,
+     "completion": null,
+     "created_at": "<created_at>",
+     "expires_at": "<expires_at>",
+     "id": "<id>",
+     "media_type": "tv",
+     "renewed_at": null,
+     "season_number": 1,
+     "state": "active",
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "cut=directors|res=1080p",
+     "variant_label": "1080p · Director's Cut"
+    },
+    {
+     "close_reason": "changed my mind",
+     "closed_at": "<closed_at>",
+     "completion": null,
+     "created_at": "<created_at>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "tv",
+     "renewed_at": null,
+     "season_number": 2,
+     "state": "canceled",
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "variant_label": "1080p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 3
+  }
+ ],
+ "attributes": [
+  200,
+  {
+   "items": [
+    {
+     "attributes": [
+      {
+       "key": "res",
+       "label": "Resolution",
+       "value": "2160p",
+       "value_label": "2160p"
+      }
+     ],
+     "close_reason": null,
+     "closed_at": "<closed_at>",
+     "completion": {
+      "mode": "manual",
+      "published_at": null,
+      "release_name": null,
+      "source": null,
+      "url": null
+     },
+     "created_at": "<created_at>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "movie",
+     "qualifiers": [],
+     "renewed_at": null,
+     "season_number": null,
+     "state": "completed",
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "attributes": [
+      {
+       "key": "res",
+       "label": "Resolution",
+       "value": "1080p",
+       "value_label": "1080p"
+      }
+     ],
+     "close_reason": null,
+     "closed_at": null,
+     "completion": null,
+     "created_at": "<created_at>",
+     "expires_at": "<expires_at>",
+     "id": "<id>",
+     "media_type": "tv",
+     "qualifiers": [
+      {
+       "key": "cut",
+       "label": "Cut",
+       "value": "directors",
+       "value_label": "Director's Cut"
+      }
+     ],
+     "renewed_at": null,
+     "season_number": 1,
+     "state": "active",
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "cut=directors|res=1080p",
+     "variant_label": "1080p · Director's Cut"
+    },
+    {
+     "attributes": [
+      {
+       "key": "res",
+       "label": "Resolution",
+       "value": "1080p",
+       "value_label": "1080p"
+      }
+     ],
+     "close_reason": "changed my mind",
+     "closed_at": "<closed_at>",
+     "completion": null,
+     "created_at": "<created_at>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "tv",
+     "qualifiers": [],
+     "renewed_at": null,
+     "season_number": 2,
+     "state": "canceled",
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "variant_label": "1080p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 3
+  }
+ ],
+ "attributes twice": [
+  200,
+  {
+   "items": [
+    {
+     "attributes": [
+      {
+       "key": "res",
+       "label": "Resolution",
+       "value": "1080p",
+       "value_label": "1080p"
+      }
+     ],
+     "close_reason": null,
+     "closed_at": null,
+     "completion": null,
+     "created_at": "<created_at>",
+     "expires_at": "<expires_at>",
+     "id": "<id>",
+     "media_type": "tv",
+     "qualifiers": [
+      {
+       "key": "cut",
+       "label": "Cut",
+       "value": "directors",
+       "value_label": "Director's Cut"
+      }
+     ],
+     "renewed_at": null,
+     "season_number": 1,
+     "state": "active",
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "cut=directors|res=1080p",
+     "variant_label": "1080p · Director's Cut"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 1
+  }
+ ],
+ "bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "state"
+     ],
+     "msg": "Input should be 'active', 'completed', 'canceled' or 'expired'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "include",
+      0
+     ],
+     "msg": "Input should be 'attributes'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "include",
+      2
+     ],
+     "msg": "Input should be 'attributes'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be less than or equal to 100",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "canceled": [
+  200,
+  {
+   "items": [
+    {
+     "close_reason": "changed my mind",
+     "closed_at": "<closed_at>",
+     "completion": null,
+     "created_at": "<created_at>",
+     "expires_at": null,
+     "id": "<id>",
+     "media_type": "tv",
+     "renewed_at": null,
+     "season_number": 2,
+     "state": "canceled",
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "res=1080p",
+     "variant_label": "1080p"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "total": 1
+  }
+ ],
+ "empty state": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "state"
+     ],
+     "msg": "Input should be 'active', 'completed', 'canceled' or 'expired'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "not ints": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "page 2": [
+  200,
+  {
+   "items": [
+    {
+     "close_reason": null,
+     "closed_at": null,
+     "completion": null,
+     "created_at": "<created_at>",
+     "expires_at": "<expires_at>",
+     "id": "<id>",
+     "media_type": "tv",
+     "renewed_at": null,
+     "season_number": 1,
+     "state": "active",
+     "title": "The Show",
+     "tmdb_id": 100,
+     "variant_key": "cut=directors|res=1080p",
+     "variant_label": "1080p · Director's Cut"
+    }
+   ],
+   "page": 2,
+   "page_size": 1,
+   "total": 3
+  }
+ ],
+ "past the end": [
+  200,
+  {
+   "items": [],
+   "page": 9,
+   "page_size": 50,
+   "total": 3
+  }
+ ]
+}

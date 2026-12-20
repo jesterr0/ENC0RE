@@ -1,0 +1,17 @@
+{
+ "count": 10000,
+ "last one": [
+  204,
+  null
+ ],
+ "over": [
+  409,
+  {
+   "detail": "You can hide up to 10,000 suggestions. Unhide some first."
+  }
+ ],
+ "replay": [
+  204,
+  null
+ ]
+}

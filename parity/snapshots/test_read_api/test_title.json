@@ -1,0 +1,308 @@
+{
+ "bad path": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "path",
+      "tmdb_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "bad type": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "movie": [
+  200,
+  {
+   "blocks": [],
+   "imdb_id": null,
+   "in_catalog": true,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": "/m.jpg",
+   "release_date": "1999-03-31",
+   "releases": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "id": "<id>",
+     "name": "The.Movie.2160p-GRP",
+     "season_number": null,
+     "variant_key": "res=2160p"
+    }
+   ],
+   "seasons": [],
+   "title": "The Movie",
+   "tmdb_id": 100,
+   "variants": [
+    {
+     "key": "res=1080p",
+     "label": "1080p"
+    },
+    {
+     "key": "res=2160p",
+     "label": "2160p"
+    }
+   ],
+   "works": [
+    {
+     "claim": null,
+     "released": false,
+     "season_number": null,
+     "state": "open",
+     "variant_key": "res=1080p"
+    },
+    {
+     "claim": null,
+     "released": true,
+     "season_number": null,
+     "state": "released",
+     "variant_key": "res=2160p"
+    }
+   ]
+  }
+ ],
+ "not in catalog": [
+  200,
+  {
+   "blocks": [],
+   "imdb_id": null,
+   "in_catalog": false,
+   "media_type": "movie",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": null,
+   "releases": [],
+   "seasons": [],
+   "title": "Gone Movie",
+   "tmdb_id": 555,
+   "variants": [
+    {
+     "key": "res=1080p",
+     "label": "1080p"
+    },
+    {
+     "key": "res=2160p",
+     "label": "2160p"
+    }
+   ],
+   "works": [
+    {
+     "claim": {
+      "created_at": "<created_at>",
+      "expires_at": "<expires_at>",
+      "id": "<id>",
+      "member": "ann"
+     },
+     "released": false,
+     "season_number": null,
+     "state": "claimed",
+     "variant_key": "res=1080p"
+    },
+    {
+     "claim": null,
+     "released": false,
+     "season_number": null,
+     "state": "open",
+     "variant_key": "res=2160p"
+    }
+   ]
+  }
+ ],
+ "tv": [
+  200,
+  {
+   "blocks": [
+    {
+     "blocked_at": "<blocked_at>",
+     "reason": "Whole show",
+     "season_number": null
+    },
+    {
+     "blocked_at": "<blocked_at>",
+     "reason": "Waiting for the remux",
+     "season_number": 2
+    }
+   ],
+   "imdb_id": "<imdb_id>",
+   "in_catalog": true,
+   "media_type": "tv",
+   "original_title": null,
+   "poster_path": null,
+   "release_date": null,
+   "releases": [
+    {
+     "first_seen_at": "<first_seen_at>",
+     "id": "<id>",
+     "name": "The.Show.S01.1080p-GRP",
+     "season_number": 1,
+     "variant_key": "res=1080p"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "id": "<id>",
+     "name": null,
+     "season_number": 1,
+     "variant_key": "cut=directors|res=1080p"
+    },
+    {
+     "first_seen_at": "<first_seen_at>",
+     "id": "<id>",
+     "name": "The.Show.S02.1080p-GRP",
+     "season_number": 2,
+     "variant_key": "res=1080p"
+    }
+   ],
+   "seasons": [
+    {
+     "air_date": "2001-02-03",
+     "episode_count": 8,
+     "listed": true,
+     "name": "Season 1",
+     "season_number": 1
+    },
+    {
+     "air_date": null,
+     "episode_count": null,
+     "listed": true,
+     "name": "Season 2",
+     "season_number": 2
+    },
+    {
+     "air_date": null,
+     "episode_count": null,
+     "listed": false,
+     "name": null,
+     "season_number": 7
+    }
+   ],
+   "title": "The Show",
+   "tmdb_id": 100,
+   "variants": [
+    {
+     "key": "res=1080p",
+     "label": "1080p"
+    },
+    {
+     "key": "res=2160p",
+     "label": "2160p"
+    },
+    {
+     "key": "cut=directors|res=1080p",
+     "label": "1080p · Director's Cut"
+    },
+    {
+     "key": "cut=extended|res=2160p",
+     "label": "2160p · Extended"
+    }
+   ],
+   "works": [
+    {
+     "claim": null,
+     "released": true,
+     "season_number": 1,
+     "state": "released",
+     "variant_key": "res=1080p"
+    },
+    {
+     "claim": null,
+     "released": false,
+     "season_number": 1,
+     "state": "open",
+     "variant_key": "res=2160p"
+    },
+    {
+     "claim": null,
+     "released": true,
+     "season_number": 1,
+     "state": "released",
+     "variant_key": "cut=directors|res=1080p"
+    },
+    {
+     "claim": {
+      "created_at": "<created_at>",
+      "expires_at": "<expires_at>",
+      "id": "<id>",
+      "member": "ann"
+     },
+     "released": false,
+     "season_number": 1,
+     "state": "claimed",
+     "variant_key": "cut=extended|res=2160p"
+    },
+    {
+     "claim": {
+      "created_at": "<created_at>",
+      "expires_at": "<expires_at>",
+      "id": "<id>",
+      "member": "ann"
+     },
+     "released": true,
+     "season_number": 2,
+     "state": "released",
+     "variant_key": "res=1080p"
+    },
+    {
+     "claim": null,
+     "released": false,
+     "season_number": 2,
+     "state": "open",
+     "variant_key": "res=2160p"
+    },
+    {
+     "claim": {
+      "created_at": "<created_at>",
+      "expires_at": "<expires_at>",
+      "id": "<id>",
+      "member": "ann"
+     },
+     "released": false,
+     "season_number": 7,
+     "state": "claimed",
+     "variant_key": "res=1080p"
+    },
+    {
+     "claim": null,
+     "released": false,
+     "season_number": 7,
+     "state": "open",
+     "variant_key": "res=2160p"
+    }
+   ]
+  }
+ ],
+ "unknown": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "Unknown title."
+   }
+  }
+ ]
+}

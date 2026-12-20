@@ -1,0 +1,9 @@
+{
+ "refusal": [
+  422,
+  {
+   "code": "unknown_variant",
+   "message": "That variant is not claimable."
+  }
+ ]
+}

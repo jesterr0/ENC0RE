@@ -1,0 +1,239 @@
+{
+ "activity": [
+  [
+   "boss",
+   "label.created",
+   "label",
+   "L31",
+   {}
+  ],
+  [
+   "boss",
+   "label.reordered",
+   "site",
+   "",
+   {}
+  ],
+  [
+   "boss",
+   "member.labels_set",
+   "member",
+   "ann",
+   {
+    "changes": {
+     "labels": [
+      [],
+      [
+       "L1",
+       "L0"
+      ]
+     ]
+    }
+   }
+  ],
+  [
+   "boss",
+   "label.deleted",
+   "label",
+   "L0",
+   {}
+  ]
+ ],
+ "assign": [
+  200,
+  [
+   {
+    "assigned_at": "<assigned_at>",
+    "assigned_by": "boss",
+    "label_id": "<label_id>"
+   },
+   {
+    "assigned_at": "<assigned_at>",
+    "assigned_by": "boss",
+    "label_id": "<label_id>"
+   }
+  ]
+ ],
+ "delete": [
+  204,
+  null
+ ],
+ "delete again": [
+  404,
+  {
+   "detail": "No such label."
+  }
+ ],
+ "duplicate": [
+  422,
+  {
+   "detail": "Send every label's ID once, in the new order."
+  }
+ ],
+ "left": [
+  [
+   true
+  ]
+ ],
+ "limit": [
+  409,
+  {
+   "detail": "A site has at most 32 labels."
+  }
+ ],
+ "missing ids": [
+  422,
+  {
+   "detail": "Send every label's ID once, in the new order."
+  }
+ ],
+ "positions": [
+  [
+   "L31",
+   1
+  ],
+  [
+   "L30",
+   2
+  ],
+  [
+   "L29",
+   3
+  ],
+  [
+   "L28",
+   4
+  ],
+  [
+   "L27",
+   5
+  ],
+  [
+   "L26",
+   6
+  ],
+  [
+   "L25",
+   7
+  ],
+  [
+   "L24",
+   8
+  ],
+  [
+   "L23",
+   9
+  ],
+  [
+   "L22",
+   10
+  ],
+  [
+   "L21",
+   11
+  ],
+  [
+   "L20",
+   12
+  ],
+  [
+   "L19",
+   13
+  ],
+  [
+   "L18",
+   14
+  ],
+  [
+   "L17",
+   15
+  ],
+  [
+   "L16",
+   16
+  ],
+  [
+   "L15",
+   17
+  ],
+  [
+   "L14",
+   18
+  ],
+  [
+   "L13",
+   19
+  ],
+  [
+   "L12",
+   20
+  ],
+  [
+   "L11",
+   21
+  ],
+  [
+   "L10",
+   22
+  ],
+  [
+   "L9",
+   23
+  ],
+  [
+   "L8",
+   24
+  ],
+  [
+   "L7",
+   25
+  ],
+  [
+   "L6",
+   26
+  ],
+  [
+   "L5",
+   27
+  ],
+  [
+   "L4",
+   28
+  ],
+  [
+   "L3",
+   29
+  ],
+  [
+   "L2",
+   30
+  ],
+  [
+   "L1",
+   31
+  ],
+  [
+   "L0",
+   32
+  ]
+ ],
+ "reordered": [
+  204,
+  null
+ ],
+ "too many": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "ids"
+     ],
+     "msg": "List should have at most 32 items after validation, not 33",
+     "type": "too_long"
+    }
+   ]
+  }
+ ]
+}

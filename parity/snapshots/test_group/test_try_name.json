@@ -1,0 +1,280 @@
+{
+ "current Movie-GRP": [
+  200,
+  {
+   "attributes": {},
+   "group": "GRP",
+   "missing": "Resolution",
+   "outcome": "missing",
+   "scope": null,
+   "season": null,
+   "variants": []
+  }
+ ],
+ "current Movie.1080p-GRP": [
+  200,
+  {
+   "attributes": {
+    "res": [
+     "1080p"
+    ]
+   },
+   "group": "GRP",
+   "missing": null,
+   "outcome": "ok",
+   "scope": null,
+   "season": null,
+   "variants": [
+    {
+     "assignment": {
+      "res": "1080p"
+     },
+     "key": "res=1080p",
+     "label": "1080p"
+    }
+   ]
+  }
+ ],
+ "current Movie.2160p.DV.HDR10-GRP": [
+  200,
+  {
+   "attributes": {
+    "dr": [
+     "dv",
+     "hdr"
+    ],
+    "res": [
+     "2160p"
+    ]
+   },
+   "group": "GRP",
+   "missing": null,
+   "outcome": "ok",
+   "scope": null,
+   "season": null,
+   "variants": [
+    {
+     "assignment": {
+      "res": "2160p"
+     },
+     "key": "res=2160p",
+     "label": "2160p"
+    }
+   ]
+  }
+ ],
+ "current Movie.Extended.2160p.HDR-GRP": [
+  200,
+  {
+   "attributes": {
+    "cut": [
+     "extended"
+    ],
+    "dr": [
+     "hdr"
+    ],
+    "res": [
+     "2160p"
+    ]
+   },
+   "group": "GRP",
+   "missing": null,
+   "outcome": "ok",
+   "scope": null,
+   "season": null,
+   "variants": [
+    {
+     "assignment": {
+      "res": "2160p"
+     },
+     "key": "res=2160p",
+     "label": "2160p"
+    }
+   ]
+  }
+ ],
+ "current Show.S01.720p-GRP": [
+  200,
+  {
+   "attributes": {
+    "res": [
+     "720p"
+    ]
+   },
+   "group": "GRP",
+   "missing": null,
+   "outcome": "none",
+   "scope": "season",
+   "season": 1,
+   "variants": []
+  }
+ ],
+ "draft Movie-GRP": [
+  200,
+  {
+   "attributes": {},
+   "group": "GRP",
+   "missing": "Resolution",
+   "outcome": "missing",
+   "scope": null,
+   "season": null,
+   "variants": []
+  }
+ ],
+ "draft Movie.1080p-GRP": [
+  200,
+  {
+   "attributes": {
+    "res": [
+     "1080p"
+    ]
+   },
+   "group": "GRP",
+   "missing": null,
+   "outcome": "ok",
+   "scope": null,
+   "season": null,
+   "variants": [
+    {
+     "assignment": {
+      "dr": "sdr",
+      "res": "1080p"
+     },
+     "key": "dr=sdr|res=1080p",
+     "label": "1080p · SDR"
+    }
+   ]
+  }
+ ],
+ "draft Movie.2160p.DV.HDR10-GRP": [
+  200,
+  {
+   "attributes": {
+    "dr": [
+     "dv",
+     "hdr"
+    ],
+    "res": [
+     "2160p"
+    ]
+   },
+   "group": "GRP",
+   "missing": null,
+   "outcome": "ok",
+   "scope": null,
+   "season": null,
+   "variants": [
+    {
+     "assignment": {
+      "dr": "dv",
+      "res": "2160p"
+     },
+     "key": "dr=dv|res=2160p",
+     "label": "2160p · Dolby Vision"
+    }
+   ]
+  }
+ ],
+ "draft Movie.Extended.2160p.HDR-GRP": [
+  200,
+  {
+   "attributes": {
+    "cut": [
+     "extended"
+    ],
+    "dr": [
+     "hdr10"
+    ],
+    "res": [
+     "2160p"
+    ]
+   },
+   "group": "GRP",
+   "missing": null,
+   "outcome": "ok",
+   "scope": null,
+   "season": null,
+   "variants": [
+    {
+     "assignment": {
+      "cut": "extended",
+      "dr": "hdr10",
+      "res": "2160p"
+     },
+     "key": "cut=extended|dr=hdr10|res=2160p",
+     "label": "2160p · HDR10 · Extended"
+    }
+   ]
+  }
+ ],
+ "draft Show.S01.720p-GRP": [
+  200,
+  {
+   "attributes": {
+    "res": [
+     "720p"
+    ]
+   },
+   "group": "GRP",
+   "missing": null,
+   "outcome": "none",
+   "scope": "season",
+   "season": 1,
+   "variants": []
+  }
+ ],
+ "invalid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "definition",
+      "variants"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ]
+}

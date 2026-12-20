@@ -1,0 +1,45 @@
+{
+ "request-withdrawals": [
+  403,
+  {
+   "detail": {
+    "code": "source_disabled",
+    "message": "This source is disabled."
+   }
+  }
+ ],
+ "requests": [
+  403,
+  {
+   "detail": {
+    "code": "source_disabled",
+    "message": "This source is disabled."
+   }
+  }
+ ],
+ "sightings": [
+  403,
+  {
+   "detail": {
+    "code": "source_disabled",
+    "message": "This source is disabled."
+   }
+  }
+ ],
+ "status": [
+  200,
+  {
+   "key": "k",
+   "state": "ok"
+  }
+ ],
+ "withdrawals": [
+  403,
+  {
+   "detail": {
+    "code": "source_disabled",
+    "message": "This source is disabled."
+   }
+  }
+ ]
+}

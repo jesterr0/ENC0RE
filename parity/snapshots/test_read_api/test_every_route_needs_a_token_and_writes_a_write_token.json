@@ -1,0 +1,251 @@
+{
+ "anonymous DELETE /api/v1/lists/1/items/1": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/claims": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/claims/check": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/lists": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/lists/1": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/lists/1/export": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/me": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/releases": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/requests": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/titles/tv/100": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous GET /api/v1/tools": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous PATCH /api/v1/lists/1": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous PATCH /api/v1/lists/1/items/1": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous POST /api/v1/claims": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous POST /api/v1/claims/1/cancel": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous POST /api/v1/claims/1/renew": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous POST /api/v1/lists": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "anonymous POST /api/v1/lists/1/items": [
+  401,
+  {
+   "detail": {
+    "code": "token_required",
+    "message": "Send a personal API token: Authorization: Bearer pt_…"
+   }
+  }
+ ],
+ "bad json, no token": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      1
+     ],
+     "msg": "JSON decode error",
+     "type": "json_invalid"
+    }
+   ]
+  }
+ ],
+ "read DELETE /api/v1/lists/1/items/1": [
+  403,
+  {
+   "detail": {
+    "code": "write_scope_required",
+    "message": "This token is read-only: create a token with write access on your Account page."
+   }
+  }
+ ],
+ "read PATCH /api/v1/lists/1": [
+  403,
+  {
+   "detail": {
+    "code": "write_scope_required",
+    "message": "This token is read-only: create a token with write access on your Account page."
+   }
+  }
+ ],
+ "read PATCH /api/v1/lists/1/items/1": [
+  403,
+  {
+   "detail": {
+    "code": "write_scope_required",
+    "message": "This token is read-only: create a token with write access on your Account page."
+   }
+  }
+ ],
+ "read POST /api/v1/claims": [
+  403,
+  {
+   "detail": {
+    "code": "write_scope_required",
+    "message": "This token is read-only: create a token with write access on your Account page."
+   }
+  }
+ ],
+ "read POST /api/v1/claims/1/cancel": [
+  403,
+  {
+   "detail": {
+    "code": "write_scope_required",
+    "message": "This token is read-only: create a token with write access on your Account page."
+   }
+  }
+ ],
+ "read POST /api/v1/claims/1/renew": [
+  403,
+  {
+   "detail": {
+    "code": "write_scope_required",
+    "message": "This token is read-only: create a token with write access on your Account page."
+   }
+  }
+ ],
+ "read POST /api/v1/lists": [
+  403,
+  {
+   "detail": {
+    "code": "write_scope_required",
+    "message": "This token is read-only: create a token with write access on your Account page."
+   }
+  }
+ ],
+ "read POST /api/v1/lists/1/items": [
+  403,
+  {
+   "detail": {
+    "code": "write_scope_required",
+    "message": "This token is read-only: create a token with write access on your Account page."
+   }
+  }
+ ]
+}

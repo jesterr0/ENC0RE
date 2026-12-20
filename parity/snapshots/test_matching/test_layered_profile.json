@@ -1,0 +1,796 @@
+{
+ "first claims": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.DV.HDR10-GRP from Trusted Source.",
+   "automatic",
+   "show.s01.2160p.dv.hdr10-grp",
+   "trusted-0",
+   true,
+   null
+  ],
+  [
+   "movie",
+   "completed",
+   "Matched Movie.1999.1080p.Extended-GRP from Trusted Source.",
+   "automatic",
+   "movie.1999.1080p.extended-grp",
+   "trusted-3",
+   true,
+   null
+  ]
+ ],
+ "first events": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.DV.HDR10-GRP from Trusted Source."
+  ],
+  [
+   "movie",
+   "completed",
+   "Matched Movie.1999.1080p.Extended-GRP from Trusted Source."
+  ]
+ ],
+ "first outbox": [
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "tv",
+    "member": "ann",
+    "season_number": 1,
+    "title": "Snap season",
+    "tmdb_id": 1399,
+    "variant_key": "dr=dv|res=2160p",
+    "year": 2011
+   },
+   "completion": {
+    "actor": null,
+    "episode_count": 10,
+    "mode": "automatic",
+    "reason": "Matched Show.S01.2160p.DV.HDR10-GRP from Trusted Source."
+   },
+   "occurred_at": "<occurred_at iso>",
+   "release": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.DV.HDR10-GRP"
+   },
+   "sighting": {
+    "id": "<id>",
+    "published_at": "<published_at iso>",
+    "source": "trusted",
+    "source_item_id": "<source_item_id>",
+    "url": null
+   },
+   "type": "claim.completed",
+   "version": 1
+  },
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "movie",
+    "member": "ann",
+    "season_number": null,
+    "title": "Snap movie",
+    "tmdb_id": 603,
+    "variant_key": "cut=extended|dr=sdr|res=1080p",
+    "year": 1999
+   },
+   "completion": {
+    "actor": null,
+    "episode_count": null,
+    "mode": "automatic",
+    "reason": "Matched Movie.1999.1080p.Extended-GRP from Trusted Source."
+   },
+   "occurred_at": "<occurred_at iso>",
+   "release": {
+    "id": "<id>",
+    "name": "Movie.1999.1080p.Extended-GRP"
+   },
+   "sighting": {
+    "id": "<id>",
+    "published_at": "<published_at iso>",
+    "source": "trusted",
+    "source_item_id": "<source_item_id>",
+    "url": null
+   },
+   "type": "claim.completed",
+   "version": 1
+  }
+ ],
+ "first points": [],
+ "first releases": [
+  [
+   "movie.1999.1080p.directors.cut-grp",
+   "Movie.1999.1080p.Directors.Cut-GRP",
+   "movie",
+   603,
+   null,
+   "dr=sdr|res=1080p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "movie.1999.1080p.extended-grp",
+   "Movie.1999.1080p.Extended-GRP",
+   "movie",
+   603,
+   null,
+   "cut=extended|dr=sdr|res=1080p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "movie.1999.2160p.hdr-grp",
+   "Movie.1999.2160p.HDR-GRP",
+   "movie",
+   603,
+   null,
+   "dr=hdr10|res=2160p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "show.s01.2160p.dv.hdr10-grp",
+   "Show.S01.2160p.DV.HDR10-GRP",
+   "tv",
+   1399,
+   1,
+   "dr=dv|res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "show.s02.2160p.dv.hdr-grp",
+   "Show.S02.2160p.DV.HDR-GRP",
+   "tv",
+   1399,
+   2,
+   "dr=dv|res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "show.s02.2160p.hdr-grp",
+   "Show.S02.2160p.HDR-GRP",
+   "tv",
+   1399,
+   2,
+   "dr=hdr10|res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ]
+ ],
+ "first sightings": [
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv",
+      "hdr"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "completed",
+   "release": "show.s01.2160p.dv.hdr10-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "hdr10"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "reason": "no_active_claim",
+   "release": "show.s02.2160p.hdr-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv",
+      "hdr"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "reason": "no_active_claim",
+   "release": "show.s02.2160p.dv.hdr-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": "movie",
+   "detail": null,
+   "item": "trusted-3",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "cut": [
+      "extended"
+     ],
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "completed",
+   "release": "movie.1999.1080p.extended-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": "ambiguous_variant",
+   "claim": null,
+   "detail": "Could be: 1080p · SDR · Extended, 1080p · SDR · Theatrical.",
+   "item": "trusted-4",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "cut": [
+      "theatrical",
+      "extended"
+     ],
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "ambiguous_variant",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-5",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "no_active_claim",
+   "release": "movie.1999.1080p.directors.cut-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-6",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "hdr10"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "no_active_claim",
+   "release": "movie.1999.2160p.hdr-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-7",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "variant_not_claimable",
+   "release": null,
+   "status": "ignored"
+  }
+ ],
+ "layers claims": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.DV.HDR10-GRP from Trusted Source.",
+   "automatic",
+   "show.s01.2160p.dv.hdr10-grp",
+   "trusted-0",
+   true,
+   null
+  ],
+  [
+   "movie",
+   "completed",
+   "Matched Movie.1999.1080p.Extended-GRP from Trusted Source.",
+   "automatic",
+   "movie.1999.1080p.extended-grp",
+   "trusted-3",
+   true,
+   null
+  ]
+ ],
+ "layers events": [
+  [
+   "season",
+   "completed",
+   "Matched Show.S01.2160p.DV.HDR10-GRP from Trusted Source."
+  ],
+  [
+   "movie",
+   "completed",
+   "Matched Movie.1999.1080p.Extended-GRP from Trusted Source."
+  ]
+ ],
+ "layers outbox": [
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "tv",
+    "member": "ann",
+    "season_number": 1,
+    "title": "Snap season",
+    "tmdb_id": 1399,
+    "variant_key": "dr=dv|res=2160p",
+    "year": 2011
+   },
+   "completion": {
+    "actor": null,
+    "episode_count": 10,
+    "mode": "automatic",
+    "reason": "Matched Show.S01.2160p.DV.HDR10-GRP from Trusted Source."
+   },
+   "occurred_at": "<occurred_at iso>",
+   "release": {
+    "id": "<id>",
+    "name": "Show.S01.2160p.DV.HDR10-GRP"
+   },
+   "sighting": {
+    "id": "<id>",
+    "published_at": "<published_at iso>",
+    "source": "trusted",
+    "source_item_id": "<source_item_id>",
+    "url": null
+   },
+   "type": "claim.completed",
+   "version": 1
+  },
+  {
+   "claim": {
+    "created_at": "<created_at iso>",
+    "expires_at": null,
+    "id": "<id>",
+    "media_type": "movie",
+    "member": "ann",
+    "season_number": null,
+    "title": "Snap movie",
+    "tmdb_id": 603,
+    "variant_key": "cut=extended|dr=sdr|res=1080p",
+    "year": 1999
+   },
+   "completion": {
+    "actor": null,
+    "episode_count": null,
+    "mode": "automatic",
+    "reason": "Matched Movie.1999.1080p.Extended-GRP from Trusted Source."
+   },
+   "occurred_at": "<occurred_at iso>",
+   "release": {
+    "id": "<id>",
+    "name": "Movie.1999.1080p.Extended-GRP"
+   },
+   "sighting": {
+    "id": "<id>",
+    "published_at": "<published_at iso>",
+    "source": "trusted",
+    "source_item_id": "<source_item_id>",
+    "url": null
+   },
+   "type": "claim.completed",
+   "version": 1
+  }
+ ],
+ "layers points": [],
+ "layers releases": [
+  [
+   "movie.1999.1080p.directors.cut-grp",
+   "Movie.1999.1080p.Directors.Cut-GRP",
+   "movie",
+   603,
+   null,
+   "dr=sdr|res=1080p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "movie.1999.1080p.extended-grp",
+   "Movie.1999.1080p.Extended-GRP",
+   "movie",
+   603,
+   null,
+   "cut=extended|dr=sdr|res=1080p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "movie.1999.2160p.hdr-grp",
+   "Movie.1999.2160p.HDR-GRP",
+   "movie",
+   603,
+   null,
+   "dr=hdr10|res=2160p",
+   "Movie",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "show.s01.2160p.dv.hdr10-grp",
+   "Show.S01.2160p.DV.HDR10-GRP",
+   "tv",
+   1399,
+   1,
+   "dr=dv|res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "show.s02.2160p.dv.hdr-grp",
+   "Show.S02.2160p.DV.HDR-GRP",
+   "tv",
+   1399,
+   2,
+   "dr=dv|res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ],
+  [
+   "show.s02.2160p.hdr-grp",
+   "Show.S02.2160p.HDR-GRP",
+   "tv",
+   1399,
+   2,
+   "dr=dv|res=2160p",
+   "Show",
+   "GRP",
+   "2026-11-21 12:00:00+00"
+  ]
+ ],
+ "layers sightings": [
+  {
+   "alerted": null,
+   "claim": "season",
+   "detail": null,
+   "item": "trusted-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv",
+      "hdr"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "completed",
+   "release": "show.s01.2160p.dv.hdr10-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "hdr10"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "reason": "no_active_claim",
+   "release": "show.s02.2160p.hdr-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-2",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv",
+      "hdr"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "reason": "no_active_claim",
+   "release": "show.s02.2160p.dv.hdr-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": "movie",
+   "detail": null,
+   "item": "trusted-3",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "cut": [
+      "extended"
+     ],
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "completed",
+   "release": "movie.1999.1080p.extended-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": "ambiguous_variant",
+   "claim": null,
+   "detail": "Could be: 1080p · SDR · Extended, 1080p · SDR · Theatrical.",
+   "item": "trusted-4",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "cut": [
+      "theatrical",
+      "extended"
+     ],
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "ambiguous_variant",
+   "release": null,
+   "status": "unresolved"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-5",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "no_active_claim",
+   "release": "movie.1999.1080p.directors.cut-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-6",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "hdr10"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "no_active_claim",
+   "release": "movie.1999.2160p.hdr-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "trusted-7",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "reason": "variant_not_claimable",
+   "release": null,
+   "status": "ignored"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-0",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "dv"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "reason": "no_active_claim",
+   "release": "show.s02.2160p.hdr-grp",
+   "status": "matched"
+  },
+  {
+   "alerted": null,
+   "claim": null,
+   "detail": null,
+   "item": "observe-1",
+   "matched": true,
+   "parsed": {
+    "attributes": {
+     "dr": [
+      "hdr10"
+     ],
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": "GRP",
+    "parser_version": 3,
+    "scope": "season",
+    "season": 1
+   },
+   "reason": "no_active_claim",
+   "release": "show.s01.2160p.dv.hdr10-grp",
+   "status": "matched"
+  }
+ ]
+}

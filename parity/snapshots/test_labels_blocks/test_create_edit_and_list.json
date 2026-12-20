@@ -1,0 +1,604 @@
+{
+ "activity": [
+  [
+   "boss",
+   "label.created",
+   "label",
+   "Encoder of the Month",
+   {}
+  ],
+  [
+   "boss",
+   "label.created",
+   "label",
+   "Encoder of the month!",
+   {}
+  ],
+  [
+   "boss",
+   "label.created",
+   "label",
+   "Café Crème",
+   {}
+  ],
+  [
+   "root",
+   "label.created",
+   "label",
+   "Mods",
+   {}
+  ],
+  [
+   "root",
+   "label.created",
+   "label",
+   "Big",
+   {}
+  ],
+  [
+   "boss",
+   "label.edited",
+   "label",
+   "Encoder of the Year",
+   {
+    "changes": {
+     "color": [
+      "#aabbcc",
+      "#abcdef"
+     ],
+     "name": [
+      "Encoder of the Month",
+      "Encoder of the Year"
+     ]
+    }
+   }
+  ],
+  [
+   "boss",
+   "label.edited",
+   "label",
+   "Encoder of the Year",
+   {
+    "changes": {
+     "icon": [
+      "trophy",
+      null
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "label.edited",
+   "label",
+   "Mods",
+   {
+    "changes": {
+     "exempt": [
+      false,
+      true
+     ],
+     "min_points": [
+      0.12,
+      null
+     ]
+    }
+   }
+  ]
+ ],
+ "admin create bad minimum": [
+  422,
+  {
+   "detail": "A minimum is between 0 and 99,999,999."
+  }
+ ],
+ "admin create huge minimum": [
+  422,
+  {
+   "detail": "A minimum is between 0 and 99,999,999."
+  }
+ ],
+ "admin create minimum": [
+  201,
+  {
+   "color": "#123456",
+   "colors_name": false,
+   "exempt": false,
+   "forum_moderator": false,
+   "icon": null,
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": 5.0,
+   "name": "Big",
+   "position": 5,
+   "slug": "big",
+   "visible": true
+  }
+ ],
+ "admin create policy": [
+  201,
+  {
+   "color": "#123456",
+   "colors_name": false,
+   "exempt": false,
+   "forum_moderator": true,
+   "icon": null,
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": 0.12,
+   "name": "Mods",
+   "position": 4,
+   "slug": "mods",
+   "visible": true
+  }
+ ],
+ "admin edit minimum": [
+  200,
+  {
+   "color": "#123456",
+   "colors_name": false,
+   "exempt": false,
+   "forum_moderator": false,
+   "icon": null,
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": 5.0,
+   "name": "Big",
+   "position": 5,
+   "slug": "big",
+   "visible": true
+  }
+ ],
+ "admin edit policy": [
+  200,
+  {
+   "color": "#123456",
+   "colors_name": false,
+   "exempt": true,
+   "forum_moderator": true,
+   "icon": null,
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": null,
+   "name": "Mods",
+   "position": 4,
+   "slug": "mods",
+   "visible": true
+  }
+ ],
+ "create bad color": [
+  422,
+  {
+   "detail": "A colour is #rrggbb."
+  }
+ ],
+ "create bad icon": [
+  422,
+  {
+   "detail": "Unknown icon 'nope'."
+  }
+ ],
+ "create café": [
+  201,
+  {
+   "color": "#123456",
+   "colors_name": false,
+   "exempt": false,
+   "forum_moderator": false,
+   "icon": null,
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": null,
+   "name": "Café Crème",
+   "position": 3,
+   "slug": "cafe-creme",
+   "visible": false
+  }
+ ],
+ "create clash": [
+  409,
+  {
+   "detail": "A label named 'encoder of the MONTH' already exists."
+  }
+ ],
+ "create empty name": [
+  422,
+  {
+   "detail": "A label name has 1 to 32 characters."
+  }
+ ],
+ "create long name": [
+  422,
+  {
+   "detail": "A label name has 1 to 32 characters."
+  }
+ ],
+ "create plain": [
+  201,
+  {
+   "color": "#aabbcc",
+   "colors_name": true,
+   "exempt": false,
+   "forum_moderator": false,
+   "icon": "trophy",
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": null,
+   "name": "Encoder of the Month",
+   "position": 1,
+   "slug": "encoder-of-the-month",
+   "visible": true
+  }
+ ],
+ "create policy by manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "create same slug": [
+  201,
+  {
+   "color": "#000000",
+   "colors_name": false,
+   "exempt": false,
+   "forum_moderator": false,
+   "icon": null,
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": null,
+   "name": "Encoder of the month!",
+   "position": 2,
+   "slug": "encoder-of-the-month-2",
+   "visible": true
+  }
+ ],
+ "create too long": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at most 200 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "color"
+     ],
+     "msg": "String should have at most 20 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "edit bad": [
+  422,
+  {
+   "detail": "A colour is #rrggbb."
+  }
+ ],
+ "edit clash": [
+  409,
+  {
+   "detail": "A label named 'café crème' already exists."
+  }
+ ],
+ "edit make policy": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "edit missing": [
+  404,
+  {
+   "detail": "No such label."
+  }
+ ],
+ "edit nulls": [
+  200,
+  {
+   "color": "#abcdef",
+   "colors_name": true,
+   "exempt": false,
+   "forum_moderator": false,
+   "icon": null,
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": null,
+   "name": "Encoder of the Year",
+   "position": 1,
+   "slug": "encoder-of-the-year",
+   "visible": true
+  }
+ ],
+ "edit policy label": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "edit rename": [
+  200,
+  {
+   "color": "#abcdef",
+   "colors_name": true,
+   "exempt": false,
+   "forum_moderator": false,
+   "icon": "trophy",
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": null,
+   "name": "Encoder of the Year",
+   "position": 1,
+   "slug": "encoder-of-the-year",
+   "visible": true
+  }
+ ],
+ "edit same": [
+  200,
+  {
+   "color": "#abcdef",
+   "colors_name": true,
+   "exempt": false,
+   "forum_moderator": false,
+   "icon": null,
+   "id": "<id>",
+   "member_count": 0,
+   "min_points": null,
+   "name": "Encoder of the Year",
+   "position": 1,
+   "slug": "encoder-of-the-year",
+   "visible": true
+  }
+ ],
+ "manager list": [
+  200,
+  {
+   "icons": [
+    "award",
+    "badge-check",
+    "ban",
+    "bookmark",
+    "bot",
+    "bug",
+    "camera",
+    "captions",
+    "circle-pause",
+    "clapperboard",
+    "clock",
+    "coffee",
+    "crown",
+    "eye",
+    "film",
+    "flag",
+    "flame",
+    "gem",
+    "ghost",
+    "globe",
+    "graduation-cap",
+    "hammer",
+    "hand-heart",
+    "headphones",
+    "heart",
+    "hourglass",
+    "languages",
+    "leaf",
+    "medal",
+    "moon",
+    "palette",
+    "pen-tool",
+    "rocket",
+    "scissors",
+    "shield",
+    "shield-check",
+    "snowflake",
+    "sparkles",
+    "star",
+    "sun",
+    "trophy",
+    "tv",
+    "user-check",
+    "user-x",
+    "users",
+    "wrench",
+    "zap"
+   ],
+   "labels": [
+    {
+     "color": "#abcdef",
+     "colors_name": true,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "Encoder of the Year",
+     "position": 1,
+     "slug": "encoder-of-the-year",
+     "visible": true
+    },
+    {
+     "color": "#000000",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "Encoder of the month!",
+     "position": 2,
+     "slug": "encoder-of-the-month-2",
+     "visible": true
+    },
+    {
+     "color": "#123456",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "Café Crème",
+     "position": 3,
+     "slug": "cafe-creme",
+     "visible": false
+    },
+    {
+     "color": "#123456",
+     "colors_name": false,
+     "exempt": true,
+     "forum_moderator": true,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "Mods",
+     "position": 4,
+     "slug": "mods",
+     "visible": true
+    },
+    {
+     "color": "#123456",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": 5.0,
+     "name": "Big",
+     "position": 5,
+     "slug": "big",
+     "visible": true
+    }
+   ],
+   "max_labels": 32,
+   "max_per_member": 8,
+   "members": {}
+  }
+ ],
+ "member list": [
+  200,
+  {
+   "icons": [
+    "award",
+    "badge-check",
+    "ban",
+    "bookmark",
+    "bot",
+    "bug",
+    "camera",
+    "captions",
+    "circle-pause",
+    "clapperboard",
+    "clock",
+    "coffee",
+    "crown",
+    "eye",
+    "film",
+    "flag",
+    "flame",
+    "gem",
+    "ghost",
+    "globe",
+    "graduation-cap",
+    "hammer",
+    "hand-heart",
+    "headphones",
+    "heart",
+    "hourglass",
+    "languages",
+    "leaf",
+    "medal",
+    "moon",
+    "palette",
+    "pen-tool",
+    "rocket",
+    "scissors",
+    "shield",
+    "shield-check",
+    "snowflake",
+    "sparkles",
+    "star",
+    "sun",
+    "trophy",
+    "tv",
+    "user-check",
+    "user-x",
+    "users",
+    "wrench",
+    "zap"
+   ],
+   "labels": [
+    {
+     "color": "#abcdef",
+     "colors_name": true,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "Encoder of the Year",
+     "position": 1,
+     "slug": "encoder-of-the-year",
+     "visible": true
+    },
+    {
+     "color": "#000000",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "Encoder of the month!",
+     "position": 2,
+     "slug": "encoder-of-the-month-2",
+     "visible": true
+    },
+    {
+     "color": "#123456",
+     "colors_name": false,
+     "exempt": true,
+     "forum_moderator": true,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": null,
+     "name": "Mods",
+     "position": 4,
+     "slug": "mods",
+     "visible": true
+    },
+    {
+     "color": "#123456",
+     "colors_name": false,
+     "exempt": false,
+     "forum_moderator": false,
+     "icon": null,
+     "id": "<id>",
+     "member_count": 0,
+     "min_points": 5.0,
+     "name": "Big",
+     "position": 5,
+     "slug": "big",
+     "visible": true
+    }
+   ],
+   "max_labels": 32,
+   "max_per_member": 8,
+   "members": {}
+  }
+ ]
+}

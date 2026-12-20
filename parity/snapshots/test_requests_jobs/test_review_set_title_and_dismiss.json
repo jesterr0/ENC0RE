@@ -1,0 +1,707 @@
+{
+ "activity": [
+  [
+   "boss",
+   "request.title_set",
+   "request",
+   "Mystery 2160p",
+   {
+    "title": "Other Movie"
+   }
+  ],
+  [
+   "boss",
+   "request.title_set",
+   "request",
+   "Weird S01-S03",
+   {
+    "title": "Show season 2"
+   }
+  ],
+  [
+   "boss",
+   "request.dismissed",
+   "request",
+   "Strange",
+   {
+    "reason": "Not a real title"
+   }
+  ],
+  [
+   "boss",
+   "request.dismissed",
+   "request",
+   "Stranger",
+   {}
+  ]
+ ],
+ "after matching": [
+  200,
+  {
+   "items": [
+    {
+     "claimed_by": null,
+     "claimed_on_tracker": null,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "variant",
+     "match_status": "matched",
+     "media_type": "movie",
+     "message": "Asks for one variant.",
+     "name": "Movie 1999 2160p",
+     "requested_at": "<requested_at>",
+     "reward_amount": "10.00",
+     "reward_unit": "BP",
+     "season_number": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "state": "open",
+     "title": "Movie",
+     "tmdb_id": 603,
+     "url": "https://t.example/big",
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "claimed_by": null,
+     "claimed_on_tracker": true,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "variant",
+     "match_status": "matched",
+     "media_type": "movie",
+     "message": "Asks for one variant.",
+     "name": "Movie 1999 1080p",
+     "requested_at": "<requested_at>",
+     "reward_amount": "2.50",
+     "reward_unit": "BP",
+     "season_number": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "state": "open",
+     "title": "Movie",
+     "tmdb_id": 603,
+     "url": null,
+     "variant_key": "res=1080p",
+     "variant_label": "1080p"
+    },
+    {
+     "claimed_by": "ann",
+     "claimed_on_tracker": null,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "variant",
+     "match_status": "matched",
+     "media_type": "tv",
+     "message": "Asks for one variant.",
+     "name": "Show S01 2160p",
+     "requested_at": "<requested_at>",
+     "reward_amount": null,
+     "reward_unit": null,
+     "season_number": 1,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "state": "open",
+     "title": "Show",
+     "tmdb_id": 1399,
+     "url": null,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "claimed_by": null,
+     "claimed_on_tracker": null,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "variant",
+     "match_status": "matched",
+     "media_type": "movie",
+     "message": "Asks for one variant.",
+     "name": "Mystery 2160p",
+     "requested_at": "<requested_at>",
+     "reward_amount": null,
+     "reward_unit": null,
+     "season_number": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "state": "open",
+     "title": "Other Movie",
+     "tmdb_id": 604,
+     "url": null,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "claimed_by": null,
+     "claimed_on_tracker": null,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "variant",
+     "match_status": "matched",
+     "media_type": "movie",
+     "message": "Asks for one variant.",
+     "name": "Movie 1999 2160p",
+     "requested_at": "<requested_at>",
+     "reward_amount": null,
+     "reward_unit": null,
+     "season_number": null,
+     "source": "other",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Other",
+     "state": "open",
+     "title": "Movie",
+     "tmdb_id": 603,
+     "url": null,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "claimed_by": null,
+     "claimed_on_tracker": null,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "whole_unit",
+     "match_status": "matched",
+     "media_type": "tv",
+     "message": "The name doesn't pick one variant; asks for the whole title or season.",
+     "name": "Weird S01-S03",
+     "requested_at": "<requested_at>",
+     "reward_amount": null,
+     "reward_unit": null,
+     "season_number": 2,
+     "source": "other",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Other",
+     "state": "open",
+     "title": "Show",
+     "tmdb_id": 1399,
+     "url": null,
+     "variant_key": null,
+     "variant_label": null
+    },
+    {
+     "claimed_by": null,
+     "claimed_on_tracker": null,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "variant",
+     "match_status": "matched",
+     "media_type": "tv",
+     "message": "Asks for one variant.",
+     "name": "Show S02 1080p",
+     "requested_at": "<requested_at>",
+     "reward_amount": null,
+     "reward_unit": null,
+     "season_number": 2,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "state": "open",
+     "title": "Show",
+     "tmdb_id": 1399,
+     "url": null,
+     "variant_key": "res=1080p",
+     "variant_label": "1080p"
+    },
+    {
+     "claimed_by": "ann",
+     "claimed_on_tracker": null,
+     "episode_number": 2,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "variant",
+     "match_status": "matched",
+     "media_type": "tv",
+     "message": "Asks for one variant.",
+     "name": "Show S01E02 2160p",
+     "requested_at": "<requested_at>",
+     "reward_amount": null,
+     "reward_unit": null,
+     "season_number": 1,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "state": "pending",
+     "title": "Show",
+     "tmdb_id": 1399,
+     "url": null,
+     "variant_key": "res=2160p",
+     "variant_label": "2160p"
+    },
+    {
+     "claimed_by": null,
+     "claimed_on_tracker": null,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "whole_unit",
+     "match_status": "matched",
+     "media_type": "movie",
+     "message": "The name doesn't pick one variant; asks for the whole title or season.",
+     "name": "Movie 1999",
+     "requested_at": "<requested_at>",
+     "reward_amount": null,
+     "reward_unit": null,
+     "season_number": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "state": "filled",
+     "title": "Movie",
+     "tmdb_id": 603,
+     "url": null,
+     "variant_key": null,
+     "variant_label": null
+    }
+   ],
+   "page": 1,
+   "page_size": 100,
+   "sources": [
+    {
+     "label": "Other",
+     "name": "other"
+    },
+    {
+     "label": "Tracker",
+     "name": "tracker"
+    }
+   ],
+   "total": 9
+  }
+ ],
+ "dismiss again": [
+  409,
+  {
+   "detail": "Only a request waiting for review can be dismissed."
+  }
+ ],
+ "dismiss matched": [
+  409,
+  {
+   "detail": "Only a request waiting for review can be dismissed."
+  }
+ ],
+ "dismiss missing": [
+  404,
+  {
+   "detail": "No such request."
+  }
+ ],
+ "dismiss no body": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "dismiss plain": [
+  200,
+  {
+   "claimed_by": null,
+   "claimed_on_tracker": null,
+   "episode_number": null,
+   "fulfilled": false,
+   "id": "<id>",
+   "match_reason": "no_external_ids",
+   "match_status": "dismissed",
+   "media_type": null,
+   "message": "The source sent no TMDb or IMDb ID. Dismissed by boss.",
+   "name": "Stranger",
+   "requested_at": "<requested_at>",
+   "reward_amount": null,
+   "reward_unit": null,
+   "season_number": null,
+   "source": "other",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Other",
+   "state": "open",
+   "title": null,
+   "tmdb_id": null,
+   "url": null,
+   "variant_key": null,
+   "variant_label": null
+  }
+ ],
+ "dismiss too long": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "String should have at most 500 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "dismiss with reason": [
+  200,
+  {
+   "claimed_by": null,
+   "claimed_on_tracker": null,
+   "episode_number": null,
+   "fulfilled": false,
+   "id": "<id>",
+   "match_reason": "no_external_ids",
+   "match_status": "dismissed",
+   "media_type": null,
+   "message": "The source sent no TMDb or IMDb ID. Dismissed by boss: Not a real title",
+   "name": "Strange",
+   "requested_at": "<requested_at>",
+   "reward_amount": null,
+   "reward_unit": null,
+   "season_number": null,
+   "source": "other",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Other",
+   "state": "open",
+   "title": null,
+   "tmdb_id": null,
+   "url": null,
+   "variant_key": null,
+   "variant_label": null
+  }
+ ],
+ "member review": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "member title": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "review": [
+  200,
+  {
+   "items": [
+    {
+     "claimed_by": null,
+     "claimed_on_tracker": null,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "no_external_ids",
+     "match_status": "unresolved",
+     "media_type": null,
+     "message": "The source sent no TMDb or IMDb ID.",
+     "name": "Mystery 2160p",
+     "requested_at": "<requested_at>",
+     "reward_amount": null,
+     "reward_unit": null,
+     "season_number": null,
+     "source": "tracker",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Tracker",
+     "state": "open",
+     "title": null,
+     "tmdb_id": null,
+     "url": null,
+     "variant_key": null,
+     "variant_label": null
+    },
+    {
+     "claimed_by": null,
+     "claimed_on_tracker": null,
+     "episode_number": null,
+     "fulfilled": false,
+     "id": "<id>",
+     "match_reason": "multi_season",
+     "match_status": "unresolved",
+     "media_type": null,
+     "message": "The release covers several seasons.",
+     "name": "Weird S01-S03",
+     "requested_at": "<requested_at>",
+     "reward_amount": null,
+     "reward_unit": null,
+     "season_number": null,
+     "source": "other",
+     "source_item_id": "<source_item_id>",
+     "source_label": "Other",
+     "state": "open",
+     "title": null,
+     "tmdb_id": null,
+     "url": null,
+     "variant_key": null,
+     "variant_label": null
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "sources": [
+    {
+     "label": "Other",
+     "name": "other"
+    },
+    {
+     "label": "Tracker",
+     "name": "tracker"
+    }
+   ],
+   "total": 2
+  }
+ ],
+ "review after": [
+  200,
+  {
+   "items": [],
+   "page": 1,
+   "page_size": 50,
+   "sources": [
+    {
+     "label": "Other",
+     "name": "other"
+    },
+    {
+     "label": "Tracker",
+     "name": "tracker"
+    }
+   ],
+   "total": 0
+  }
+ ],
+ "review page": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "page_size"
+     ],
+     "msg": "Input should be less than or equal to 100",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "big",
+   "matched",
+   null,
+   null,
+   false
+  ],
+  [
+   "filled",
+   "matched",
+   null,
+   null,
+   false
+  ],
+  [
+   "gone",
+   "pending",
+   null,
+   null,
+   false
+  ],
+  [
+   "new",
+   "matched",
+   null,
+   null,
+   false
+  ],
+  [
+   "o1",
+   "matched",
+   null,
+   null,
+   false
+  ],
+  [
+   "o2",
+   "matched",
+   null,
+   {
+    "media_type": "tv",
+    "season_number": 2,
+    "tmdb_id": 1399
+   },
+   false
+  ],
+  [
+   "o3",
+   "dismissed",
+   "Dismissed by boss: Not a real title",
+   null,
+   true
+  ],
+  [
+   "o4",
+   "dismissed",
+   "Dismissed by boss.",
+   null,
+   true
+  ],
+  [
+   "old",
+   "matched",
+   null,
+   null,
+   false
+  ],
+  [
+   "pending",
+   "matched",
+   null,
+   null,
+   false
+  ],
+  [
+   "small",
+   "matched",
+   null,
+   null,
+   false
+  ],
+  [
+   "unknown",
+   "matched",
+   null,
+   {
+    "media_type": "movie",
+    "season_number": null,
+    "tmdb_id": 604
+   },
+   false
+  ]
+ ],
+ "title invalid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "tmdb_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "season_number"
+     ],
+     "msg": "Input should be less than or equal to 9999",
+     "type": "less_than_equal"
+    }
+   ]
+  }
+ ],
+ "title movie": [
+  200,
+  {
+   "claimed_by": null,
+   "claimed_on_tracker": null,
+   "episode_number": null,
+   "fulfilled": false,
+   "id": "<id>",
+   "match_reason": null,
+   "match_status": "pending",
+   "media_type": null,
+   "message": null,
+   "name": "Mystery 2160p",
+   "requested_at": "<requested_at>",
+   "reward_amount": null,
+   "reward_unit": null,
+   "season_number": null,
+   "source": "tracker",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Tracker",
+   "state": "open",
+   "title": null,
+   "tmdb_id": null,
+   "url": null,
+   "variant_key": null,
+   "variant_label": null
+  }
+ ],
+ "title movie season": [
+  422,
+  {
+   "detail": "A movie has no season."
+  }
+ ],
+ "title no such": [
+  404,
+  {
+   "detail": "No such request."
+  }
+ ],
+ "title not in catalog": [
+  422,
+  {
+   "detail": "That title is not in the catalog."
+  }
+ ],
+ "title season": [
+  200,
+  {
+   "claimed_by": null,
+   "claimed_on_tracker": null,
+   "episode_number": null,
+   "fulfilled": false,
+   "id": "<id>",
+   "match_reason": null,
+   "match_status": "pending",
+   "media_type": null,
+   "message": null,
+   "name": "Weird S01-S03",
+   "requested_at": "<requested_at>",
+   "reward_amount": null,
+   "reward_unit": null,
+   "season_number": null,
+   "source": "other",
+   "source_item_id": "<source_item_id>",
+   "source_label": "Other",
+   "state": "open",
+   "title": null,
+   "tmdb_id": null,
+   "url": null,
+   "variant_key": null,
+   "variant_label": null
+  }
+ ],
+ "title withdrawn": [
+  404,
+  {
+   "detail": "No such request."
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "admin": [
+  409,
+  {
+   "detail": {
+    "code": "not_active",
+    "message": "This claim is no longer active."
+   }
+  }
+ ],
+ "manager": [
+  200,
+  {
+   "id": "<id>",
+   "state": "completed"
+  }
+ ],
+ "manager queue": [
+  200,
+  []
+ ]
+}

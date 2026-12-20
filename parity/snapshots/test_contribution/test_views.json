@@ -1,0 +1,553 @@
+{
+ "bob me": [
+  200,
+  {
+   "entries": [
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 11",
+      "tmdb_id": 11,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": null,
+     "reason": null,
+     "rule": "Default"
+    }
+   ],
+   "minimum": 5.0,
+   "notice": {
+    "since": true,
+    "status": "below"
+   },
+   "pending": [
+    {
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 4",
+      "tmdb_id": 4,
+      "variant_label": "1080p"
+     },
+     "episodes": null,
+     "points": 1.0,
+     "rule": "Default"
+    },
+    {
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 10",
+      "tmdb_id": 10,
+      "variant_label": "2160p"
+     },
+     "episodes": 8,
+     "points": 10.0,
+     "rule": "UHD"
+    }
+   ],
+   "summary": {
+    "active_points": 0.0,
+    "all_time_points": 0.0,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 1,
+    "status": "below",
+    "username": "Bob"
+   },
+   "warning_days": 10,
+   "window_days": 30
+  }
+ ],
+ "dismiss": [
+  204,
+  null
+ ],
+ "me": [
+  200,
+  {
+   "entries": [
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 1",
+      "tmdb_id": 1,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 1.0,
+     "reason": null,
+     "rule": "Default"
+    },
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 10",
+      "tmdb_id": 10,
+      "variant_label": "2160p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": 8,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 10.0,
+     "reason": null,
+     "rule": "UHD"
+    }
+   ],
+   "minimum": 5.0,
+   "notice": {
+    "since": true,
+    "status": "at_risk"
+   },
+   "pending": [],
+   "summary": {
+    "active_points": 11.0,
+    "all_time_points": 12.0,
+    "exempt": false,
+    "falling_points": 10.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "at_risk",
+    "username": "ann"
+   },
+   "warning_days": 10,
+   "window_days": 30
+  }
+ ],
+ "me all": [
+  200,
+  {
+   "entries": [
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 1",
+      "tmdb_id": 1,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 1.0,
+     "reason": null,
+     "rule": "Default"
+    },
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 10",
+      "tmdb_id": 10,
+      "variant_label": "2160p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": 8,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 10.0,
+     "reason": null,
+     "rule": "UHD"
+    },
+    {
+     "active": false,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 3",
+      "tmdb_id": 3,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 1.0,
+     "reason": null,
+     "rule": "Default"
+    }
+   ],
+   "minimum": 5.0,
+   "notice": {
+    "since": true,
+    "status": "at_risk"
+   },
+   "pending": [],
+   "summary": {
+    "active_points": 11.0,
+    "all_time_points": 12.0,
+    "exempt": false,
+    "falling_points": 10.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "at_risk",
+    "username": "ann"
+   },
+   "warning_days": 10,
+   "window_days": 30
+  }
+ ],
+ "me bad all": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "all"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "me dismissed": null,
+ "member": [
+  200,
+  {
+   "entries": [
+    {
+     "active": true,
+     "actor": "boss",
+     "category": "bonus",
+     "claim": null,
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "adjustment",
+     "points": 3.5,
+     "reason": "help",
+     "rule": null
+    }
+   ],
+   "minimum": 2.0,
+   "notice": null,
+   "pending": [],
+   "summary": {
+    "active_points": 3.5,
+    "all_time_points": 3.5,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": false,
+    "member_id": "<member_id>",
+    "minimum": 2.0,
+    "needs_value": 0,
+    "status": "on_track",
+    "username": "dee"
+   },
+   "warning_days": 10,
+   "window_days": 30
+  }
+ ],
+ "member all": [
+  200,
+  {
+   "entries": [
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 1",
+      "tmdb_id": 1,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 1.0,
+     "reason": null,
+     "rule": "Default"
+    },
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 10",
+      "tmdb_id": 10,
+      "variant_label": "2160p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": 8,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 10.0,
+     "reason": null,
+     "rule": "UHD"
+    },
+    {
+     "active": false,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 3",
+      "tmdb_id": 3,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 1.0,
+     "reason": null,
+     "rule": "Default"
+    }
+   ],
+   "minimum": 5.0,
+   "notice": null,
+   "pending": [],
+   "summary": {
+    "active_points": 11.0,
+    "all_time_points": 12.0,
+    "exempt": false,
+    "falling_points": 10.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "at_risk",
+    "username": "ann"
+   },
+   "warning_days": 10,
+   "window_days": 30
+  }
+ ],
+ "member bad path": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "member_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "query",
+      "all"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "member inactive": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such active member."
+   }
+  }
+ ],
+ "members": [
+  200,
+  [
+   {
+    "active_points": 0.0,
+    "all_time_points": 0.0,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 1,
+    "status": "below",
+    "username": "Bob"
+   },
+   {
+    "active_points": 0.0,
+    "all_time_points": 0.0,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": false,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "below",
+    "username": "root"
+   },
+   {
+    "active_points": 11.0,
+    "all_time_points": 12.0,
+    "exempt": false,
+    "falling_points": 10.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "at_risk",
+    "username": "ann"
+   },
+   {
+    "active_points": 0.0,
+    "all_time_points": 0.0,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": false,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "new",
+    "username": "cat"
+   },
+   {
+    "active_points": 0.0,
+    "all_time_points": 0.0,
+    "exempt": true,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": false,
+    "member_id": "<member_id>",
+    "minimum": null,
+    "needs_value": 0,
+    "status": "on_track",
+    "username": "boss"
+   },
+   {
+    "active_points": 3.5,
+    "all_time_points": 3.5,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": false,
+    "member_id": "<member_id>",
+    "minimum": 2.0,
+    "needs_value": 0,
+    "status": "on_track",
+    "username": "dee"
+   }
+  ]
+ ],
+ "members as member": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "members bad status": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "status"
+     ],
+     "msg": "Input should be 'on_track', 'at_risk', 'below' or 'new'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "members below": [
+  200,
+  [
+   {
+    "active_points": 0.0,
+    "all_time_points": 0.0,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 1,
+    "status": "below",
+    "username": "Bob"
+   },
+   {
+    "active_points": 0.0,
+    "all_time_points": 0.0,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": false,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "below",
+    "username": "root"
+   }
+  ]
+ ]
+}

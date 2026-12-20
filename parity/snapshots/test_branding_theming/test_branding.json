@@ -1,0 +1,642 @@
+{
+ "activity": [
+  [
+   "root",
+   "settings.branding",
+   "site",
+   "",
+   {
+    "changes": {
+     "branding.default_scheme": [
+      null,
+      "system"
+     ],
+     "branding.palette": [
+      null,
+      {
+       "dark": {
+        "button": "#123456"
+       },
+       "light": {
+        "accent": "#ABC",
+        "bg": "#000000"
+       }
+      }
+     ],
+     "branding.site_name": [
+      null,
+      "Encoders"
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.branding",
+   "site",
+   "",
+   {
+    "changes": {
+     "branding.site_name": [
+      "Encoders",
+      null
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.branding",
+   "site",
+   "",
+   {
+    "changes": {
+     "branding.default_scheme": [
+      "system",
+      null
+     ],
+     "branding.palette": [
+      {
+       "dark": {
+        "button": "#123456"
+       },
+       "light": {
+        "accent": "#ABC",
+        "bg": "#000000"
+       }
+      },
+      null
+     ]
+    }
+   }
+  ],
+  [
+   "root",
+   "settings.branding_image",
+   "site",
+   "logo",
+   {
+    "change": "uploaded"
+   }
+  ],
+  [
+   "root",
+   "settings.branding_image",
+   "site",
+   "favicon",
+   {
+    "change": "uploaded"
+   }
+  ],
+  [
+   "root",
+   "settings.branding_image",
+   "site",
+   "logo",
+   {
+    "change": "uploaded"
+   }
+  ],
+  [
+   "root",
+   "settings.branding_image",
+   "site",
+   "logo",
+   {
+    "change": "uploaded"
+   }
+  ],
+  [
+   "root",
+   "settings.branding_image",
+   "site",
+   "logo",
+   {
+    "change": "removed"
+   }
+  ],
+  [
+   "root",
+   "settings.branding_image",
+   "site",
+   "logo",
+   {
+    "change": "removed"
+   }
+  ]
+ ],
+ "favicon": [
+  307,
+  "/media/favicon"
+ ],
+ "favicon default": [
+  307,
+  "/favicon.svg",
+  "no-cache"
+ ],
+ "get logo": [
+  405,
+  {
+   "detail": "Method Not Allowed"
+  }
+ ],
+ "group name": "The Group",
+ "logo file": true,
+ "logo removed": true,
+ "manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager upload": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "old logo gone": true,
+ "patch blank name": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "system",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": null,
+   "logo_url": null,
+   "palette": {
+    "dark": {
+     "button": "#123456"
+    },
+    "light": {
+     "accent": "#ABC",
+     "bg": "#000000"
+    }
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "Enc0re",
+   "themes": [
+    {
+     "css_url": "/media/css/theme-default-1a00b695197f685e.css",
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "patch invalid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "site_name"
+     ],
+     "msg": "String should have at most 100 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "palette",
+      "light",
+      "bg"
+     ],
+     "msg": "String should match pattern '^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$'",
+     "type": "string_pattern_mismatch"
+    },
+    {
+     "loc": [
+      "body",
+      "palette",
+      "light",
+      "nope",
+      "[key]"
+     ],
+     "msg": "Input should be 'bg', 'surface', 'raised', 'row', 'input', 'text', 'muted', 'subtle', 'border', 'accent', 'accent-text', 'button', 'button-text' or 'danger'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "palette",
+      "light",
+      "text"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "palette",
+      "dark"
+     ],
+     "msg": "Input should be a valid dictionary",
+     "type": "dict_type"
+    },
+    {
+     "loc": [
+      "body",
+      "default_scheme"
+     ],
+     "msg": "Input should be 'dark', 'light' or 'system'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "patch palette type": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "palette"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "patch reset": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "dark",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": null,
+   "logo_url": null,
+   "palette": {
+    "dark": {},
+    "light": {}
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "Enc0re",
+   "themes": [
+    {
+     "css_url": null,
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "patch same": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "system",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": null,
+   "logo_url": null,
+   "palette": {
+    "dark": {
+     "button": "#123456"
+    },
+    "light": {
+     "accent": "#ABC",
+     "bg": "#000000"
+    }
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "Encoders",
+   "themes": [
+    {
+     "css_url": "/media/css/theme-default-1a00b695197f685e.css",
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "patch set": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "system",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": null,
+   "logo_url": null,
+   "palette": {
+    "dark": {
+     "button": "#123456"
+    },
+    "light": {
+     "accent": "#ABC",
+     "bg": "#000000"
+    }
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "Encoders",
+   "themes": [
+    {
+     "css_url": "/media/css/theme-default-1a00b695197f685e.css",
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "public": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "dark",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": null,
+   "logo_url": null,
+   "palette": {
+    "dark": {},
+    "light": {}
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "Enc0re",
+   "themes": [
+    {
+     "css_url": null,
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "remove": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "dark",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": "/media/favicon-71c81cb88b28442b.svg",
+   "logo_url": null,
+   "palette": {
+    "dark": {},
+    "light": {}
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "The Group",
+   "themes": [
+    {
+     "css_url": null,
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "remove again": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "dark",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": "/media/favicon-71c81cb88b28442b.svg",
+   "logo_url": null,
+   "palette": {
+    "dark": {},
+    "light": {}
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "The Group",
+   "themes": [
+    {
+     "css_url": null,
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "remove bad kind": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "kind"
+     ],
+     "msg": "Input should be 'logo', 'favicon' or 'background'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "upload bad kind": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "kind"
+     ],
+     "msg": "Input should be 'logo', 'favicon' or 'background'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "path",
+      "kind"
+     ],
+     "msg": "Input should be 'logo', 'favicon' or 'background'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "upload doctype svg": [
+  422,
+  {
+   "detail": "SVG files with a DOCTYPE or entities are not allowed."
+  }
+ ],
+ "upload empty": [
+  422,
+  {
+   "detail": "The upload is empty."
+  }
+ ],
+ "upload favicon": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "dark",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": "/media/favicon-71c81cb88b28442b.svg",
+   "logo_url": "/media/logo-8c6806d8d6093084.png",
+   "palette": {
+    "dark": {},
+    "light": {}
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "The Group",
+   "themes": [
+    {
+     "css_url": null,
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "upload foreign svg": [
+  422,
+  {
+   "detail": "SVG <foreignobject> elements are not allowed."
+  }
+ ],
+ "upload handler svg": [
+  422,
+  {
+   "detail": "SVG event handler attributes are not allowed."
+  }
+ ],
+ "upload link svg": [
+  422,
+  {
+   "detail": "SVG links to other resources are not allowed."
+  }
+ ],
+ "upload local link svg": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "dark",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": "/media/favicon-71c81cb88b28442b.svg",
+   "logo_url": "/media/logo-0267f44ff0101da5.svg",
+   "palette": {
+    "dark": {},
+    "light": {}
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "The Group",
+   "themes": [
+    {
+     "css_url": null,
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "upload logo": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "dark",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": null,
+   "logo_url": "/media/logo-8c6806d8d6093084.png",
+   "palette": {
+    "dark": {},
+    "light": {}
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "The Group",
+   "themes": [
+    {
+     "css_url": null,
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "upload not svg root": [
+  422,
+  {
+   "detail": "The file's root element is not <svg>."
+  }
+ ],
+ "upload png again": [
+  200,
+  {
+   "background_url": null,
+   "default_scheme": "dark",
+   "default_theme_id": null,
+   "docs_url": null,
+   "favicon_url": "/media/favicon-71c81cb88b28442b.svg",
+   "logo_url": "/media/logo-e35b6985fc5193b5.png",
+   "palette": {
+    "dark": {},
+    "light": {}
+   },
+   "personal_css": true,
+   "seasonal": "off",
+   "site_css_url": null,
+   "site_name": "The Group",
+   "themes": [
+    {
+     "css_url": null,
+     "id": null,
+     "name": "Default"
+    }
+   ]
+  }
+ ],
+ "upload script svg": [
+  422,
+  {
+   "detail": "SVG <script> elements are not allowed."
+  }
+ ],
+ "upload style svg": [
+  422,
+  {
+   "detail": "SVG styles may not load other resources."
+  }
+ ],
+ "upload text": [
+  422,
+  {
+   "detail": "Use a PNG, JPEG, WebP, GIF, ICO, or SVG image."
+  }
+ ],
+ "upload too large": [
+  413,
+  {
+   "detail": "The favicon must be at most 128 KB."
+  }
+ ],
+ "upload xlink svg": [
+  422,
+  {
+   "detail": "SVG links to other resources are not allowed."
+  }
+ ]
+}

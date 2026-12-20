@@ -32,4 +32,7 @@ Thumbs.db
 .idea/
 
 # Uploaded branding images (dev default for ENC0RE_MEDIA_DIR)
-backend/media/
+/media/
+
+# Local leftovers of the removed Python core (an old .env, uploads).
+/backend/

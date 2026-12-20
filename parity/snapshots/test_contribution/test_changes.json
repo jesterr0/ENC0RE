@@ -1,0 +1,724 @@
+{
+ "adjust": [
+  200,
+  {
+   "entries": [
+    {
+     "active": true,
+     "actor": "boss",
+     "category": "correction",
+     "claim": null,
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "adjustment",
+     "points": -2.56,
+     "reason": "late",
+     "rule": null
+    },
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 1",
+      "tmdb_id": 1,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 1.0,
+     "reason": null,
+     "rule": "Default"
+    },
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 10",
+      "tmdb_id": 10,
+      "variant_label": "2160p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": 8,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 10.0,
+     "reason": null,
+     "rule": "UHD"
+    }
+   ],
+   "minimum": 5.0,
+   "notice": null,
+   "pending": [],
+   "summary": {
+    "active_points": 8.44,
+    "all_time_points": 9.44,
+    "exempt": false,
+    "falling_points": 10.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "at_risk",
+    "username": "ann"
+   },
+   "warning_days": 10,
+   "window_days": 30
+  }
+ ],
+ "adjust backdated": [
+  200,
+  {
+   "entries": [
+    {
+     "active": true,
+     "actor": "boss",
+     "category": "correction",
+     "claim": null,
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "adjustment",
+     "points": -2.56,
+     "reason": "late",
+     "rule": null
+    },
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 1",
+      "tmdb_id": 1,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 1.0,
+     "reason": null,
+     "rule": "Default"
+    },
+    {
+     "active": true,
+     "actor": null,
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 10",
+      "tmdb_id": 10,
+      "variant_label": "2160p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": 8,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 10.0,
+     "reason": null,
+     "rule": "UHD"
+    }
+   ],
+   "minimum": 5.0,
+   "notice": null,
+   "pending": [],
+   "summary": {
+    "active_points": 8.44,
+    "all_time_points": 13.44,
+    "exempt": false,
+    "falling_points": 10.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "at_risk",
+    "username": "ann"
+   },
+   "warning_days": 10,
+   "window_days": 30
+  }
+ ],
+ "adjust bounds": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "points"
+     ],
+     "msg": "Input should be less than or equal to 100000",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "String should have at most 500 characters",
+     "type": "string_too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "earned_on"
+     ],
+     "msg": "Datetimes provided to dates should have zero time - e.g. be exact dates",
+     "type": "date_from_datetime_inexact"
+    }
+   ]
+  }
+ ],
+ "adjust future": [
+  422,
+  {
+   "detail": {
+    "code": "future_date",
+    "message": "An adjustment can't be earned in the future."
+   }
+  }
+ ],
+ "adjust inactive": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such active member."
+   }
+  }
+ ],
+ "adjust missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "points"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "adjust null": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "adjust path and body": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "member_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "points"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number",
+     "type": "float_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "adjust types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "points"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number",
+     "type": "float_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "category"
+     ],
+     "msg": "Input should be 'bonus', 'correction', 'carry_over' or 'other'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "earned_on"
+     ],
+     "msg": "Input should be a valid date or datetime, month value is outside expected range of 1-12",
+     "type": "date_from_datetime_parsing"
+    }
+   ]
+  }
+ ],
+ "adjust zero": [
+  422,
+  {
+   "detail": {
+    "code": "zero_points",
+    "message": "An adjustment needs points."
+   }
+  }
+ ],
+ "contribution.adjusted": [
+  [
+   "member",
+   "ann",
+   {
+    "category": "correction",
+    "points": -2.555,
+    "reason": "late"
+   }
+  ],
+  [
+   "member",
+   "ann",
+   {
+    "earned_on": "2020-02-03",
+    "points": 4.0,
+    "reason": "carry"
+   }
+  ]
+ ],
+ "contribution.recomputed": [
+  [
+   "member",
+   "ann",
+   {
+    "changed": 3
+   }
+  ],
+  [
+   "member",
+   "ann",
+   {
+    "changed": 0
+   }
+  ],
+  [
+   "member",
+   "Bob",
+   {
+    "changed": 1
+   }
+  ]
+ ],
+ "contribution.value_set": [
+  [
+   "member",
+   "Bob",
+   {
+    "changes": {
+     "points": [
+      null,
+      4.125
+     ]
+    },
+    "claim": "Title 11 season 1",
+    "reason": "counted"
+   }
+  ],
+  [
+   "member",
+   "Bob",
+   {
+    "changes": {
+     "points": [
+      4.13,
+      1.0
+     ]
+    },
+    "claim": "Title 11 season 1",
+    "reason": "again"
+   }
+  ]
+ ],
+ "entries": [
+  [
+   "claim",
+   "2.00",
+   null,
+   "Base",
+   null,
+   null,
+   false,
+   true
+  ],
+  [
+   "claim",
+   "2.00",
+   8,
+   "UHD",
+   null,
+   null,
+   false,
+   true
+  ],
+  [
+   "claim",
+   "2.00",
+   null,
+   "Base",
+   null,
+   null,
+   false,
+   true
+  ],
+  [
+   "claim",
+   "1.00",
+   null,
+   "Base",
+   "again",
+   null,
+   true,
+   true
+  ],
+  [
+   "adjustment",
+   "3.50",
+   null,
+   null,
+   "help",
+   "bonus",
+   true,
+   false
+  ],
+  [
+   "adjustment",
+   "-2.56",
+   null,
+   null,
+   "late",
+   "correction",
+   true,
+   false
+  ],
+  [
+   "adjustment",
+   "4.00",
+   null,
+   null,
+   "carry",
+   null,
+   true,
+   false
+  ]
+ ],
+ "member adjusts": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "points": [
+  200,
+  {
+   "entries": [
+    {
+     "active": true,
+     "actor": "boss",
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 11",
+      "tmdb_id": 11,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 4.125,
+     "reason": "counted",
+     "rule": "Default"
+    }
+   ],
+   "minimum": 5.0,
+   "notice": null,
+   "pending": [
+    {
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 4",
+      "tmdb_id": 4,
+      "variant_label": "1080p"
+     },
+     "episodes": null,
+     "points": 1.0,
+     "rule": "Default"
+    },
+    {
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 10",
+      "tmdb_id": 10,
+      "variant_label": "2160p"
+     },
+     "episodes": 8,
+     "points": 10.0,
+     "rule": "UHD"
+    }
+   ],
+   "summary": {
+    "active_points": 4.13,
+    "all_time_points": 4.13,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "below",
+    "username": "Bob"
+   },
+   "warning_days": 10,
+   "window_days": 30
+  }
+ ],
+ "points adjustment entry": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such claim entry."
+   }
+  }
+ ],
+ "points again": [
+  200,
+  {
+   "entries": [
+    {
+     "active": true,
+     "actor": "boss",
+     "category": null,
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 11",
+      "tmdb_id": 11,
+      "variant_label": "1080p"
+     },
+     "earned_at": "<earned_at>",
+     "episodes": null,
+     "falls_off_at": "<falls_off_at>",
+     "id": "<id>",
+     "kind": "claim",
+     "points": 1.0,
+     "reason": "again",
+     "rule": "Default"
+    }
+   ],
+   "minimum": 5.0,
+   "notice": null,
+   "pending": [
+    {
+     "claim": {
+      "id": "<id>",
+      "media_type": "movie",
+      "season_number": null,
+      "title": "Title 4",
+      "tmdb_id": 4,
+      "variant_label": "1080p"
+     },
+     "episodes": null,
+     "points": 1.0,
+     "rule": "Default"
+    },
+    {
+     "claim": {
+      "id": "<id>",
+      "media_type": "tv",
+      "season_number": 1,
+      "title": "Title 10",
+      "tmdb_id": 10,
+      "variant_label": "2160p"
+     },
+     "episodes": 8,
+     "points": 10.0,
+     "rule": "UHD"
+    }
+   ],
+   "summary": {
+    "active_points": 1.0,
+    "all_time_points": 1.0,
+    "exempt": false,
+    "falling_points": 0.0,
+    "joined_at": "<joined_at>",
+    "last_completion": true,
+    "member_id": "<member_id>",
+    "minimum": 5.0,
+    "needs_value": 0,
+    "status": "below",
+    "username": "Bob"
+   },
+   "warning_days": 10,
+   "window_days": 30
+  }
+ ],
+ "points missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "points missing entry": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such claim entry."
+   }
+  }
+ ],
+ "points types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "points"
+     ],
+     "msg": "Input should be greater than or equal to 0",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "recompute": [
+  200,
+  {
+   "changed": 3
+  }
+ ],
+ "recompute again": [
+  200,
+  {
+   "changed": 0
+  }
+ ],
+ "recompute bad path": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "member_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "recompute bob": [
+  200,
+  {
+   "changed": 1
+  }
+ ],
+ "recompute inactive": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such active member."
+   }
+  }
+ ]
+}

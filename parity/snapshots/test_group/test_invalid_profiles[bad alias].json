@@ -1,0 +1,57 @@
+{
+ "preview": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      1,
+      "values",
+      0
+     ],
+     "msg": "Value error, aliases of 'sdr' must have 1 to 60 characters",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "put": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "attributes",
+      1,
+      "values",
+      0
+     ],
+     "msg": "Value error, aliases of 'sdr' must have 1 to 60 characters",
+     "type": "value_error"
+    }
+   ]
+  }
+ ],
+ "try": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "definition",
+      "attributes",
+      1,
+      "values",
+      0
+     ],
+     "msg": "Value error, aliases of 'sdr' must have 1 to 60 characters",
+     "type": "value_error"
+    }
+   ]
+  }
+ ]
+}

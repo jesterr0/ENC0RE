@@ -1,0 +1,578 @@
+{
+ "activity": [
+  [
+   "forum.category_created",
+   "forum_category",
+   "Général Talk!",
+   {}
+  ],
+  [
+   "forum.category_created",
+   "forum_category",
+   "Staff",
+   {}
+  ],
+  [
+   "forum.category_created",
+   "forum_category",
+   "News",
+   {}
+  ],
+  [
+   "forum.category_created",
+   "forum_category",
+   "Search",
+   {}
+  ],
+  [
+   "forum.category_created",
+   "forum_category",
+   "General talk",
+   {}
+  ],
+  [
+   "forum.category_created",
+   "forum_category",
+   "日本",
+   {}
+  ],
+  [
+   "forum.category_edited",
+   "forum_category",
+   "Chat",
+   {
+    "changes": {
+     "description": [
+      "",
+      "talk"
+     ],
+     "name": [
+      "Général Talk!",
+      "Chat"
+     ],
+     "replies_enabled": [
+      true,
+      false
+     ]
+    }
+   }
+  ],
+  [
+   "forum.categories_reordered",
+   "site",
+   "",
+   {}
+  ],
+  [
+   "forum.category_deleted",
+   "forum_category",
+   "日本",
+   {}
+  ]
+ ],
+ "create": [
+  201,
+  {
+   "announce": false,
+   "can_start": true,
+   "description": "",
+   "id": "<id>",
+   "is_news": false,
+   "name": "Général Talk!",
+   "replies_enabled": true,
+   "slug": "general-talk",
+   "topic_policy": "members",
+   "visibility": "members"
+  }
+ ],
+ "create blank": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Name is required."
+   }
+  }
+ ],
+ "create long description": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Description is at most 300 characters."
+   }
+  }
+ ],
+ "create long name": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Name is at most 60 characters."
+   }
+  }
+ ],
+ "create missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "create news": [
+  201,
+  {
+   "announce": true,
+   "can_start": true,
+   "description": "",
+   "id": "<id>",
+   "is_news": true,
+   "name": "News",
+   "replies_enabled": false,
+   "slug": "news",
+   "topic_policy": "moderators",
+   "visibility": "members"
+  }
+ ],
+ "create reserved": [
+  201,
+  {
+   "announce": false,
+   "can_start": true,
+   "description": "",
+   "id": "<id>",
+   "is_news": false,
+   "name": "Search",
+   "replies_enabled": true,
+   "slug": "search-2",
+   "topic_policy": "members",
+   "visibility": "members"
+  }
+ ],
+ "create same slug": [
+  201,
+  {
+   "announce": false,
+   "can_start": true,
+   "description": "",
+   "id": "<id>",
+   "is_news": false,
+   "name": "General talk",
+   "replies_enabled": true,
+   "slug": "general-talk-2",
+   "topic_policy": "members",
+   "visibility": "members"
+  }
+ ],
+ "create staff": [
+  201,
+  {
+   "announce": false,
+   "can_start": true,
+   "description": "private",
+   "id": "<id>",
+   "is_news": false,
+   "name": "Staff",
+   "replies_enabled": true,
+   "slug": "staff",
+   "topic_policy": "members",
+   "visibility": "moderators"
+  }
+ ],
+ "create symbols": [
+  201,
+  {
+   "announce": false,
+   "can_start": true,
+   "description": "",
+   "id": "<id>",
+   "is_news": false,
+   "name": "日本",
+   "replies_enabled": true,
+   "slug": "category",
+   "topic_policy": "members",
+   "visibility": "members"
+  }
+ ],
+ "create taken": [
+  409,
+  {
+   "detail": {
+    "code": "name_taken",
+    "message": "A category named 'staff' already exists."
+   }
+  }
+ ],
+ "create types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "topic_policy"
+     ],
+     "msg": "Input should be 'members' or 'moderators'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "visibility"
+     ],
+     "msg": "Input should be 'members' or 'moderators'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "is_news"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "delete": [
+  204,
+  null
+ ],
+ "delete missing": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such category."
+   }
+  }
+ ],
+ "list": [
+  200,
+  {
+   "categories": [
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "日本",
+     "position": 1,
+     "post_count": 0,
+     "replies_enabled": true,
+     "slug": "category",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "General talk",
+     "position": 2,
+     "post_count": 0,
+     "replies_enabled": true,
+     "slug": "general-talk-2",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "Search",
+     "position": 3,
+     "post_count": 0,
+     "replies_enabled": true,
+     "slug": "search-2",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": true,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": true,
+     "last": null,
+     "name": "News",
+     "position": 4,
+     "post_count": 0,
+     "replies_enabled": false,
+     "slug": "news",
+     "topic_count": 0,
+     "topic_policy": "moderators",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "private",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "Staff",
+     "position": 5,
+     "post_count": 0,
+     "replies_enabled": true,
+     "slug": "staff",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "moderators"
+    },
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "talk",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "Chat",
+     "position": 6,
+     "post_count": 0,
+     "replies_enabled": false,
+     "slug": "chat",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    }
+   ],
+   "limits": {
+    "body": 20000,
+    "categories": 50,
+    "category_description": 300,
+    "category_name": 60,
+    "posts_per_page": 25,
+    "title": 150,
+    "topics_per_page": 30
+   },
+   "moderator": true,
+   "unread": 0
+  }
+ ],
+ "member creates": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "member list": [
+  200,
+  {
+   "categories": [
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "日本",
+     "position": 1,
+     "post_count": 0,
+     "replies_enabled": true,
+     "slug": "category",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "General talk",
+     "position": 2,
+     "post_count": 0,
+     "replies_enabled": true,
+     "slug": "general-talk-2",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "Search",
+     "position": 3,
+     "post_count": 0,
+     "replies_enabled": true,
+     "slug": "search-2",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": true,
+     "can_start": false,
+     "description": "",
+     "id": "<id>",
+     "is_news": true,
+     "last": null,
+     "name": "News",
+     "position": 4,
+     "post_count": 0,
+     "replies_enabled": false,
+     "slug": "news",
+     "topic_count": 0,
+     "topic_policy": "moderators",
+     "unread": 0,
+     "visibility": "members"
+    },
+    {
+     "announce": false,
+     "can_start": true,
+     "description": "talk",
+     "id": "<id>",
+     "is_news": false,
+     "last": null,
+     "name": "Chat",
+     "position": 6,
+     "post_count": 0,
+     "replies_enabled": false,
+     "slug": "chat",
+     "topic_count": 0,
+     "topic_policy": "members",
+     "unread": 0,
+     "visibility": "members"
+    }
+   ],
+   "limits": {
+    "body": 20000,
+    "categories": 50,
+    "category_description": 300,
+    "category_name": 60,
+    "posts_per_page": 25,
+    "title": 150,
+    "topics_per_page": 30
+   },
+   "moderator": false,
+   "unread": 0
+  }
+ ],
+ "order": [
+  204,
+  null
+ ],
+ "order bad": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Send every category's id exactly once."
+   }
+  }
+ ],
+ "patch": [
+  200,
+  {
+   "announce": false,
+   "can_start": true,
+   "description": "talk",
+   "id": "<id>",
+   "is_news": false,
+   "name": "Chat",
+   "replies_enabled": false,
+   "slug": "chat",
+   "topic_policy": "members",
+   "visibility": "members"
+  }
+ ],
+ "patch bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "category_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "visibility"
+     ],
+     "msg": "Input should be 'members' or 'moderators'",
+     "type": "literal_error"
+    }
+   ]
+  }
+ ],
+ "patch missing": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such category."
+   }
+  }
+ ],
+ "patch same": [
+  200,
+  {
+   "announce": false,
+   "can_start": true,
+   "description": "talk",
+   "id": "<id>",
+   "is_news": false,
+   "name": "Chat",
+   "replies_enabled": false,
+   "slug": "chat",
+   "topic_policy": "members",
+   "visibility": "members"
+  }
+ ]
+}

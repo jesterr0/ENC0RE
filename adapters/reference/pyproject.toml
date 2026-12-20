@@ -9,9 +9,7 @@ dependencies = []
 
 [project.scripts]
 enc0re-reference-adapter = "enc0re_reference_adapter.source:main"
-
-[project.entry-points."enc0re.extensions"]
-reference = "enc0re_reference_adapter:EXTENSION"
+enc0re-reference-consumer = "enc0re_reference_adapter.consumer:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

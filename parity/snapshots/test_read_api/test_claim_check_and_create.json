@@ -1,0 +1,450 @@
+{
+ "check bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "query",
+      "tmdb_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "variant_key"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "query",
+      "season_number"
+     ],
+     "msg": "Input should be greater than or equal to 0",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "query",
+      "qualifier"
+     ],
+     "msg": "List should have at most 8 items after validation, not 9",
+     "type": "too_long"
+    }
+   ]
+  }
+ ],
+ "check missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "media_type"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "query",
+      "tmdb_id"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "query",
+      "variant_key"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "check open": [
+  200,
+  {
+   "active_claims": 0,
+   "blocked": null,
+   "blocked_message": null,
+   "claim_limit": null,
+   "existing_release_rule": "warn",
+   "listed_seasons": [
+    1,
+    2
+   ],
+   "needs_confirmation": false,
+   "owner": null,
+   "season_listed": true,
+   "title": "The Show",
+   "unlisted_message": null,
+   "variant_label": "1080p"
+  }
+ ],
+ "check owned": [
+  200,
+  {
+   "active_claims": 0,
+   "blocked": "taken",
+   "blocked_message": "bob already claimed this.",
+   "claim_limit": null,
+   "existing_release_rule": "warn",
+   "listed_seasons": [
+    1,
+    2
+   ],
+   "needs_confirmation": false,
+   "owner": "bob",
+   "season_listed": true,
+   "title": "The Show",
+   "unlisted_message": null,
+   "variant_label": "1080p"
+  }
+ ],
+ "check qualified": [
+  200,
+  {
+   "active_claims": 0,
+   "blocked": null,
+   "blocked_message": null,
+   "claim_limit": null,
+   "existing_release_rule": "warn",
+   "listed_seasons": null,
+   "needs_confirmation": false,
+   "owner": null,
+   "season_listed": true,
+   "title": "The Movie",
+   "unlisted_message": null,
+   "variant_label": "2160p · Director's Cut"
+  }
+ ],
+ "check unknown qualifier": [
+  422,
+  {
+   "detail": {
+    "code": "unknown_variant",
+    "message": "That variant is not claimable."
+   }
+  }
+ ],
+ "check unlisted": [
+  200,
+  {
+   "active_claims": 0,
+   "blocked": null,
+   "blocked_message": null,
+   "claim_limit": null,
+   "existing_release_rule": "warn",
+   "listed_seasons": [
+    1,
+    2
+   ],
+   "needs_confirmation": false,
+   "owner": null,
+   "season_listed": false,
+   "title": "The Show",
+   "unlisted_message": "TMDB lists seasons 1–2. Claim Season 7 anyway? Releases may number seasons differently.",
+   "variant_label": "1080p"
+  }
+ ],
+ "create empty body": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "create list": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body"
+     ],
+     "msg": "Input should be a valid dictionary or object to extract fields from",
+     "type": "model_attributes_type"
+    }
+   ]
+  }
+ ],
+ "create missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "media_type"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "tmdb_id"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "variant_key"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "create qualifier values": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "qualifiers",
+      "cut"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "create ranges": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "tmdb_id"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "season_number"
+     ],
+     "msg": "Input should be less than or equal to 9999",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "variant_key"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    },
+    {
+     "loc": [
+      "body",
+      "qualifiers"
+     ],
+     "msg": "Dictionary should have at most 8 items after validation, not more",
+     "type": "too_long"
+    },
+    {
+     "loc": [
+      "body",
+      "notes"
+     ],
+     "msg": "String should have at most 1000 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "create types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "media_type"
+     ],
+     "msg": "Input should be 'movie' or 'tv'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "tmdb_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "season_number"
+     ],
+     "msg": "Input should be a valid integer, got a number with a fractional part",
+     "type": "int_from_float"
+    },
+    {
+     "loc": [
+      "body",
+      "variant_key"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "qualifiers"
+     ],
+     "msg": "Input should be a valid dictionary",
+     "type": "dict_type"
+    },
+    {
+     "loc": [
+      "body",
+      "confirm"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "notes"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "create unknown qualifier": [
+  422,
+  {
+   "detail": {
+    "code": "unknown_variant",
+    "message": "That variant is not claimable."
+   }
+  }
+ ],
+ "create unknown variant": [
+  422,
+  {
+   "detail": {
+    "code": "unknown_variant",
+    "message": "That variant is not claimable."
+   }
+  }
+ ],
+ "created": [
+  201,
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "created_at": "<created_at>",
+   "expires_at": null,
+   "id": "<id>",
+   "media_type": "tv",
+   "renewed_at": null,
+   "season_number": 2,
+   "state": "active",
+   "title": "The Show",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  }
+ ],
+ "created qualified": [
+  201,
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "created_at": "<created_at>",
+   "expires_at": null,
+   "id": "<id>",
+   "media_type": "movie",
+   "renewed_at": null,
+   "season_number": null,
+   "state": "active",
+   "title": "The Movie",
+   "tmdb_id": 100,
+   "variant_key": "cut=directors|res=2160p",
+   "variant_label": "2160p · Director's Cut"
+  }
+ ],
+ "taken": [
+  409,
+  {
+   "detail": {
+    "code": "taken",
+    "message": "ann already claimed this.",
+    "owner": "ann",
+    "owner_since": "<owner_since iso>"
+   }
+  }
+ ],
+ "unlisted": [
+  409,
+  {
+   "detail": {
+    "code": "season_not_listed",
+    "listed_seasons": [
+     1,
+     2
+    ],
+    "message": "TMDB lists seasons 1–2. Claim Season 7 anyway? Releases may number seasons differently."
+   }
+  }
+ ],
+ "unlisted confirmed": [
+  201,
+  {
+   "close_reason": null,
+   "closed_at": null,
+   "completion": null,
+   "created_at": "<created_at>",
+   "expires_at": null,
+   "id": "<id>",
+   "media_type": "tv",
+   "renewed_at": null,
+   "season_number": 7,
+   "state": "active",
+   "title": "The Show",
+   "tmdb_id": 100,
+   "variant_key": "res=1080p",
+   "variant_label": "1080p"
+  }
+ ]
+}

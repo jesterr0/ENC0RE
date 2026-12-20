@@ -1,0 +1,13 @@
+{
+ "refusal": [
+  409,
+  {
+   "code": "season_not_listed",
+   "listed_seasons": [
+    1,
+    2
+   ],
+   "message": "TMDB lists seasons 1–2. Claim Season 9 anyway? Releases may number seasons differently."
+  }
+ ]
+}

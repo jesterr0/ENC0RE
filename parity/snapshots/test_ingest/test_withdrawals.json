@@ -1,0 +1,150 @@
+{
+ "again": [
+  200,
+  {
+   "already_withdrawn": 1,
+   "contract": "1.0",
+   "unknown": 0,
+   "withdrawn": 1
+  }
+ ],
+ "first": [
+  200,
+  {
+   "already_withdrawn": 0,
+   "contract": "1.0",
+   "unknown": 1,
+   "withdrawn": 2
+  }
+ ],
+ "forced": [
+  200,
+  {
+   "already_withdrawn": 0,
+   "contract": "1.0",
+   "unknown": 0,
+   "withdrawn": 3
+  }
+ ],
+ "invalid": [
+  422,
+  {
+   "detail": {
+    "code": "invalid_batch",
+    "errors": [
+     {
+      "field": "source_item_ids",
+      "index": null,
+      "message": "List should have at least 1 item after validation, not 0"
+     }
+    ],
+    "message": "The withdrawal is not valid."
+   }
+  }
+ ],
+ "mass": [
+  409,
+  {
+   "detail": {
+    "code": "mass_withdrawal",
+    "live": 7,
+    "message": "This would withdraw 3 of the source's 7 live items (30% or more). Send \"force\": true if that is right.",
+    "requested": 3
+   }
+  }
+ ],
+ "restored": [
+  {
+   "evidence": {},
+   "external_ids": {},
+   "match_reason": null,
+   "match_status": "pending",
+   "published_at": "<published_at iso>",
+   "raw_name": "Movie.2020.1080p.BluRay-GRP.s0",
+   "source_item_id": "<source_item_id>",
+   "url": null,
+   "withdrawn": false
+  }
+ ],
+ "rows": [
+  {
+   "match_detail": null,
+   "match_reason": "withdrawn",
+   "match_status": "ignored",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": true
+  },
+  {
+   "match_detail": null,
+   "match_reason": "withdrawn",
+   "match_status": "ignored",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": true
+  },
+  {
+   "match_detail": null,
+   "match_reason": "matched",
+   "match_status": "matched",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": true
+  },
+  {
+   "match_detail": null,
+   "match_reason": null,
+   "match_status": "pending",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": false
+  },
+  {
+   "match_detail": null,
+   "match_reason": null,
+   "match_status": "pending",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": false
+  },
+  {
+   "match_detail": null,
+   "match_reason": null,
+   "match_status": "pending",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": false
+  },
+  {
+   "match_detail": null,
+   "match_reason": null,
+   "match_status": "pending",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": false
+  },
+  {
+   "match_detail": null,
+   "match_reason": null,
+   "match_status": "pending",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": false
+  },
+  {
+   "match_detail": null,
+   "match_reason": null,
+   "match_status": "pending",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": false
+  },
+  {
+   "match_detail": null,
+   "match_reason": null,
+   "match_status": "pending",
+   "source_item_id": "<source_item_id>",
+   "withdrawn": false
+  }
+ ],
+ "under the limit": [
+  200,
+  {
+   "already_withdrawn": 0,
+   "contract": "1.0",
+   "unknown": 0,
+   "withdrawn": 2
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 """The fake core's HTTP behaviour. Its validation rules are checked against the
-real core in backend/tests/test_testkit.py."""
+real core in parity/tests/test_testkit.py."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 
 import pytest
-from enc0re_testkit import SUPPORTED_CONTRACTS, FakeCore, check_registration
+from enc0re_testkit import SUPPORTED_CONTRACTS, FakeCore
 
 PUBLISHED = "2026-12-01T20:00:00+00:00"
 
@@ -96,21 +96,6 @@ def test_injected_faults(core):
     with pytest.raises((ConnectionError, urllib.error.URLError)):
         call(core, "POST", "/sightings", body)
     assert set(core.sightings) == {"i1"} and core.checkpoint == "c1"
-
-
-def test_check_registration():
-    ok = {"contract": "1.0", "capabilities": {"release_source": {"contract": "1.0"}}}
-    assert check_registration("my-source", ok) == []
-    assert check_registration("my-source", lambda: ok) == []
-    problems = check_registration(
-        "Bad ID",
-        {
-            "contract": "2.0",
-            "capabilities": {"completion_consumer": {"contract": "1.0"}},
-            "config": [{"name": "lower", "type": "float"}],
-        },
-    )
-    assert len(problems) == 5, problems
 
 
 def withdraw(core, ids, **over):

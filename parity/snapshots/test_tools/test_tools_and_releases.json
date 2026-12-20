@@ -1,0 +1,1190 @@
+{
+ "ack": [
+  200,
+  {
+   "important_outdated": 0,
+   "outdated": 0
+  }
+ ],
+ "ack all": [
+  200,
+  {
+   "important_outdated": 0,
+   "outdated": 0
+  }
+ ],
+ "ack all bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "releases",
+      "x",
+      "[key]"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "releases",
+      "2"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "ack all empty": [
+  200,
+  {
+   "important_outdated": 1,
+   "outdated": 1
+  }
+ ],
+ "ack all stale": [
+  409,
+  {
+   "detail": {
+    "code": "tool_updated",
+    "message": "A newer release came out. Reload to see it."
+   }
+  }
+ ],
+ "ack all unknown": [
+  409,
+  {
+   "detail": {
+    "code": "tool_updated",
+    "message": "A newer release came out. Reload to see it."
+   }
+  }
+ ],
+ "ack bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "tool_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "release_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "acked"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "ack missing tool": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such tool."
+   }
+  }
+ ],
+ "ack no releases": [
+  409,
+  {
+   "detail": {
+    "code": "no_releases",
+    "message": "This tool has no releases yet."
+   }
+  }
+ ],
+ "ack stale": [
+  409,
+  {
+   "detail": {
+    "code": "tool_updated",
+    "message": "A newer release came out. Reload to see it."
+   }
+  }
+ ],
+ "activity": [
+  [
+   "tool.created",
+   "tool",
+   "Encoder",
+   {}
+  ],
+  [
+   "tool.created",
+   "tool",
+   "Muxer",
+   {}
+  ],
+  [
+   "tool.created",
+   "tool",
+   "it's",
+   {}
+  ],
+  [
+   "tool.edited",
+   "tool",
+   "Muxer 2",
+   {
+    "changes": {
+     "description": null,
+     "download_url": [
+      null,
+      "http://m.x"
+     ],
+     "name": [
+      "Muxer",
+      "Muxer 2"
+     ]
+    }
+   }
+  ],
+  [
+   "tool.edited",
+   "tool",
+   "Muxer 2",
+   {
+    "changes": {
+     "download_url": [
+      "http://m.x",
+      null
+     ]
+    }
+   }
+  ],
+  [
+   "tool.release_published",
+   "tool_release",
+   "Encoder 1.0",
+   {}
+  ],
+  [
+   "tool.release_published",
+   "tool_release",
+   "Encoder 2.0",
+   {
+    "important": true
+   }
+  ],
+  [
+   "tool.release_edited",
+   "tool_release",
+   "Encoder 1.1",
+   {
+    "changes": {
+     "changelog": null,
+     "important": [
+      false,
+      true
+     ],
+     "version": [
+      "1.0",
+      "1.1"
+     ]
+    }
+   }
+  ],
+  [
+   "tool.reordered",
+   "site",
+   "",
+   {}
+  ],
+  [
+   "tool.release_deleted",
+   "tool_release",
+   "Encoder 2.0",
+   {}
+  ],
+  [
+   "tool.deleted",
+   "tool",
+   "it's",
+   {}
+  ]
+ ],
+ "create": [
+  201,
+  {
+   "description": "Does **things**",
+   "download_url": "HTTPS://example.com/dl",
+   "id": "<id>",
+   "name": "Encoder",
+   "position": 1
+  }
+ ],
+ "create blank name": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Name is required."
+   }
+  }
+ ],
+ "create ftp link": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "The download link must be an http(s) URL of at most 500 characters."
+   }
+  }
+ ],
+ "create long description": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Description is at most 10000 characters."
+   }
+  }
+ ],
+ "create long link": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "The download link must be an http(s) URL of at most 500 characters."
+   }
+  }
+ ],
+ "create long name": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Name is at most 100 characters."
+   }
+  }
+ ],
+ "create missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "create no host": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "The download link must be an http(s) URL of at most 500 characters."
+   }
+  }
+ ],
+ "create no scheme": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "The download link must be an http(s) URL of at most 500 characters."
+   }
+  }
+ ],
+ "create quote": [
+  201,
+  {
+   "description": "",
+   "download_url": null,
+   "id": "<id>",
+   "name": "it's",
+   "position": 3
+  }
+ ],
+ "create second": [
+  201,
+  {
+   "description": "",
+   "download_url": null,
+   "id": "<id>",
+   "name": "Muxer",
+   "position": 2
+  }
+ ],
+ "create spaces": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "The download link must be an http(s) URL of at most 500 characters."
+   }
+  }
+ ],
+ "create taken": [
+  409,
+  {
+   "detail": {
+    "code": "name_taken",
+    "message": "A tool named 'encoder' already exists."
+   }
+  }
+ ],
+ "create too long": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at most 1100 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "create types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "description"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "download_url"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "delete release": [
+  204,
+  null
+ ],
+ "delete release missing": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such release."
+   }
+  }
+ ],
+ "delete tool": [
+  204,
+  null
+ ],
+ "delete tool missing": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such tool."
+   }
+  }
+ ],
+ "edit": [
+  200,
+  {
+   "announce": true,
+   "changelog": "changed",
+   "created_at": "<created_at>",
+   "edited_at": "<edited_at>",
+   "id": "<id>",
+   "important": true,
+   "tool_id": "<tool_id>",
+   "version": "1.1"
+  }
+ ],
+ "edit missing": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such release."
+   }
+  }
+ ],
+ "edit nothing": [
+  200,
+  {
+   "announce": true,
+   "changelog": "changed",
+   "created_at": "<created_at>",
+   "edited_at": "<edited_at>",
+   "id": "<id>",
+   "important": true,
+   "tool_id": "<tool_id>",
+   "version": "1.1"
+  }
+ ],
+ "edit taken": [
+  409,
+  {
+   "detail": {
+    "code": "version_taken",
+    "message": "Version '2.0' already exists for this tool."
+   }
+  }
+ ],
+ "events": [
+  [
+   "tool.released",
+   1,
+   null,
+   {
+    "release": {
+     "announce": true,
+     "author": "boss",
+     "changelog": "- fixed\n- [link](https://x.y)\n\n| a | b |\n|---|---|\n| 1 | 2 |",
+     "created_at": "<created_at iso>",
+     "id": "<id>",
+     "important": false,
+     "version": "1.0"
+    },
+    "tool": {
+     "download_url": "HTTPS://example.com/dl",
+     "id": "<id>",
+     "name": "Encoder"
+    },
+    "type": "tool.released",
+    "version": 1
+   }
+  ],
+  [
+   "tool.released",
+   1,
+   null,
+   {
+    "release": {
+     "announce": false,
+     "author": "boss",
+     "changelog": "big",
+     "created_at": "<created_at iso>",
+     "id": "<id>",
+     "important": true,
+     "version": "2.0"
+    },
+    "tool": {
+     "download_url": "HTTPS://example.com/dl",
+     "id": "<id>",
+     "name": "Encoder"
+    },
+    "type": "tool.released",
+    "version": 1
+   }
+  ]
+ ],
+ "manager list": [
+  200,
+  {
+   "acknowledgments": true,
+   "important_outdated": 1,
+   "limits": {
+    "changelog": 20000,
+    "description": 10000,
+    "download_url": 500,
+    "name": 100,
+    "tools": 200,
+    "version": 50
+   },
+   "member_count": 4,
+   "outdated": 1,
+   "tools": [
+    {
+     "description": "",
+     "description_html": "",
+     "download_url": null,
+     "id": "<id>",
+     "name": "it's",
+     "position": 1,
+     "releases": [],
+     "up_to_date": true,
+     "up_to_date_count": 0
+    },
+    {
+     "description": "new",
+     "description_html": "<p>new</p>\n",
+     "download_url": null,
+     "id": "<id>",
+     "name": "Muxer 2",
+     "position": 2,
+     "releases": [],
+     "up_to_date": true,
+     "up_to_date_count": 0
+    },
+    {
+     "description": "Does **things**",
+     "description_html": "<p>Does <strong>things</strong></p>\n",
+     "download_url": "HTTPS://example.com/dl",
+     "id": "<id>",
+     "name": "Encoder",
+     "position": 3,
+     "releases": [
+      {
+       "announce": false,
+       "author": "boss",
+       "changelog": "big",
+       "changelog_html": "<p>big</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": null,
+       "edited_by": null,
+       "id": "<id>",
+       "important": true,
+       "version": "2.0"
+      },
+      {
+       "announce": true,
+       "author": "boss",
+       "changelog": "changed",
+       "changelog_html": "<p>changed</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": "<edited_at>",
+       "edited_by": "boss",
+       "id": "<id>",
+       "important": true,
+       "version": "1.1"
+      }
+     ],
+     "up_to_date": false,
+     "up_to_date_count": 0
+    }
+   ]
+  }
+ ],
+ "manager list after acks": [
+  200,
+  {
+   "acknowledgments": true,
+   "important_outdated": 1,
+   "limits": {
+    "changelog": 20000,
+    "description": 10000,
+    "download_url": 500,
+    "name": 100,
+    "tools": 200,
+    "version": 50
+   },
+   "member_count": 4,
+   "outdated": 1,
+   "tools": [
+    {
+     "description": "",
+     "description_html": "",
+     "download_url": null,
+     "id": "<id>",
+     "name": "it's",
+     "position": 1,
+     "releases": [],
+     "up_to_date": true,
+     "up_to_date_count": 0
+    },
+    {
+     "description": "new",
+     "description_html": "<p>new</p>\n",
+     "download_url": null,
+     "id": "<id>",
+     "name": "Muxer 2",
+     "position": 2,
+     "releases": [],
+     "up_to_date": true,
+     "up_to_date_count": 0
+    },
+    {
+     "description": "Does **things**",
+     "description_html": "<p>Does <strong>things</strong></p>\n",
+     "download_url": "HTTPS://example.com/dl",
+     "id": "<id>",
+     "name": "Encoder",
+     "position": 3,
+     "releases": [
+      {
+       "announce": false,
+       "author": "boss",
+       "changelog": "big",
+       "changelog_html": "<p>big</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": null,
+       "edited_by": null,
+       "id": "<id>",
+       "important": true,
+       "version": "2.0"
+      },
+      {
+       "announce": true,
+       "author": "boss",
+       "changelog": "changed",
+       "changelog_html": "<p>changed</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": "<edited_at>",
+       "edited_by": "boss",
+       "id": "<id>",
+       "important": true,
+       "version": "1.1"
+      }
+     ],
+     "up_to_date": false,
+     "up_to_date_count": 1
+    }
+   ]
+  }
+ ],
+ "member creates": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "member list": [
+  200,
+  {
+   "acknowledgments": true,
+   "important_outdated": 1,
+   "limits": {
+    "changelog": 20000,
+    "description": 10000,
+    "download_url": 500,
+    "name": 100,
+    "tools": 200,
+    "version": 50
+   },
+   "member_count": 0,
+   "outdated": 1,
+   "tools": [
+    {
+     "description": "",
+     "description_html": "",
+     "download_url": null,
+     "id": "<id>",
+     "name": "it's",
+     "position": 1,
+     "releases": [],
+     "up_to_date": true,
+     "up_to_date_count": 0
+    },
+    {
+     "description": "new",
+     "description_html": "<p>new</p>\n",
+     "download_url": null,
+     "id": "<id>",
+     "name": "Muxer 2",
+     "position": 2,
+     "releases": [],
+     "up_to_date": true,
+     "up_to_date_count": 0
+    },
+    {
+     "description": "Does **things**",
+     "description_html": "<p>Does <strong>things</strong></p>\n",
+     "download_url": "HTTPS://example.com/dl",
+     "id": "<id>",
+     "name": "Encoder",
+     "position": 3,
+     "releases": [
+      {
+       "announce": false,
+       "author": "boss",
+       "changelog": "big",
+       "changelog_html": "<p>big</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": null,
+       "edited_by": null,
+       "id": "<id>",
+       "important": true,
+       "version": "2.0"
+      },
+      {
+       "announce": true,
+       "author": "boss",
+       "changelog": "changed",
+       "changelog_html": "<p>changed</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": "<edited_at>",
+       "edited_by": "boss",
+       "id": "<id>",
+       "important": true,
+       "version": "1.1"
+      }
+     ],
+     "up_to_date": false,
+     "up_to_date_count": 0
+    }
+   ]
+  }
+ ],
+ "member list acked": [
+  200,
+  {
+   "acknowledgments": true,
+   "important_outdated": 0,
+   "limits": {
+    "changelog": 20000,
+    "description": 10000,
+    "download_url": 500,
+    "name": 100,
+    "tools": 200,
+    "version": 50
+   },
+   "member_count": 0,
+   "outdated": 0,
+   "tools": [
+    {
+     "description": "",
+     "description_html": "",
+     "download_url": null,
+     "id": "<id>",
+     "name": "it's",
+     "position": 1,
+     "releases": [],
+     "up_to_date": true,
+     "up_to_date_count": 0
+    },
+    {
+     "description": "new",
+     "description_html": "<p>new</p>\n",
+     "download_url": null,
+     "id": "<id>",
+     "name": "Muxer 2",
+     "position": 2,
+     "releases": [],
+     "up_to_date": true,
+     "up_to_date_count": 0
+    },
+    {
+     "description": "Does **things**",
+     "description_html": "<p>Does <strong>things</strong></p>\n",
+     "download_url": "HTTPS://example.com/dl",
+     "id": "<id>",
+     "name": "Encoder",
+     "position": 3,
+     "releases": [
+      {
+       "announce": false,
+       "author": "boss",
+       "changelog": "big",
+       "changelog_html": "<p>big</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": null,
+       "edited_by": null,
+       "id": "<id>",
+       "important": true,
+       "version": "2.0"
+      },
+      {
+       "announce": true,
+       "author": "boss",
+       "changelog": "changed",
+       "changelog_html": "<p>changed</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": "<edited_at>",
+       "edited_by": "boss",
+       "id": "<id>",
+       "important": true,
+       "version": "1.1"
+      }
+     ],
+     "up_to_date": true,
+     "up_to_date_count": 0
+    }
+   ]
+  }
+ ],
+ "order": [
+  204,
+  null
+ ],
+ "order bad": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Send every tool's id exactly once."
+   }
+  }
+ ],
+ "order missing one": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Send every tool's id exactly once."
+   }
+  }
+ ],
+ "order types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "ids",
+      0
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    }
+   ]
+  }
+ ],
+ "patch": [
+  200,
+  {
+   "description": "new",
+   "download_url": "http://m.x",
+   "id": "<id>",
+   "name": "Muxer 2",
+   "position": 2
+  }
+ ],
+ "patch bad path": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "path",
+      "tool_id"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "type": "int_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    }
+   ]
+  }
+ ],
+ "patch clear link": [
+  200,
+  {
+   "description": "new",
+   "download_url": null,
+   "id": "<id>",
+   "name": "Muxer 2",
+   "position": 2
+  }
+ ],
+ "patch missing": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such tool."
+   }
+  }
+ ],
+ "patch nulls": [
+  200,
+  {
+   "description": "",
+   "download_url": null,
+   "id": "<id>",
+   "name": "Muxer",
+   "position": 2
+  }
+ ],
+ "patch same": [
+  200,
+  {
+   "description": "Does **things**",
+   "download_url": "HTTPS://example.com/dl",
+   "id": "<id>",
+   "name": "Encoder",
+   "position": 1
+  }
+ ],
+ "patch taken": [
+  409,
+  {
+   "detail": {
+    "code": "name_taken",
+    "message": "A tool named 'ENCODER' already exists."
+   }
+  }
+ ],
+ "preview": [
+  200,
+  {
+   "html": "<h1>Hi</h1>\n<p>&lt;script&gt;x&lt;/script&gt; <strong>b</strong></p>\n"
+  }
+ ],
+ "preview bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "text"
+     ],
+     "msg": "String should have at most 21000 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "release 1": [
+  201,
+  {
+   "announce": true,
+   "changelog": "- fixed\n- [link](https://x.y)\n\n| a | b |\n|---|---|\n| 1 | 2 |",
+   "created_at": "<created_at>",
+   "edited_at": null,
+   "id": "<id>",
+   "important": false,
+   "tool_id": "<tool_id>",
+   "version": "1.0"
+  }
+ ],
+ "release 2": [
+  201,
+  {
+   "announce": false,
+   "changelog": "big",
+   "created_at": "<created_at>",
+   "edited_at": null,
+   "id": "<id>",
+   "important": true,
+   "tool_id": "<tool_id>",
+   "version": "2.0"
+  }
+ ],
+ "release blank": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Version is required."
+   }
+  }
+ ],
+ "release long version": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Version is at most 50 characters."
+   }
+  }
+ ],
+ "release missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "version"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "changelog"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "release missing tool": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such tool."
+   }
+  }
+ ],
+ "release no changelog": [
+  422,
+  {
+   "detail": {
+    "code": "invalid",
+    "message": "Changelog is required."
+   }
+  }
+ ],
+ "release taken": [
+  409,
+  {
+   "detail": {
+    "code": "version_taken",
+    "message": "Version '1.0' already exists for this tool."
+   }
+  }
+ ],
+ "release types": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "version"
+     ],
+     "msg": "Input should be a valid string",
+     "type": "string_type"
+    },
+    {
+     "loc": [
+      "body",
+      "important"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "announce"
+     ],
+     "msg": "Input should be a valid boolean",
+     "type": "bool_type"
+    }
+   ]
+  }
+ ],
+ "search": [
+  200,
+  {
+   "acknowledgments": true,
+   "important_outdated": 1,
+   "limits": {
+    "changelog": 20000,
+    "description": 10000,
+    "download_url": 500,
+    "name": 100,
+    "tools": 200,
+    "version": 50
+   },
+   "member_count": 4,
+   "outdated": 1,
+   "tools": [
+    {
+     "description": "Does **things**",
+     "description_html": "<p>Does <strong>things</strong></p>\n",
+     "download_url": "HTTPS://example.com/dl",
+     "id": "<id>",
+     "name": "Encoder",
+     "position": 3,
+     "releases": [
+      {
+       "announce": false,
+       "author": "boss",
+       "changelog": "big",
+       "changelog_html": "<p>big</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": null,
+       "edited_by": null,
+       "id": "<id>",
+       "important": true,
+       "version": "2.0"
+      },
+      {
+       "announce": true,
+       "author": "boss",
+       "changelog": "changed",
+       "changelog_html": "<p>changed</p>\n",
+       "created_at": "<created_at>",
+       "edited_at": "<edited_at>",
+       "edited_by": "boss",
+       "id": "<id>",
+       "important": true,
+       "version": "1.1"
+      }
+     ],
+     "up_to_date": false,
+     "up_to_date_count": 0
+    }
+   ]
+  }
+ ],
+ "search like": [
+  200,
+  {
+   "acknowledgments": true,
+   "important_outdated": 1,
+   "limits": {
+    "changelog": 20000,
+    "description": 10000,
+    "download_url": 500,
+    "name": 100,
+    "tools": 200,
+    "version": 50
+   },
+   "member_count": 4,
+   "outdated": 1,
+   "tools": []
+  }
+ ],
+ "search long": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "query",
+      "q"
+     ],
+     "msg": "String should have at most 200 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "unack": [
+  200,
+  {
+   "important_outdated": 1,
+   "outdated": 1
+  }
+ ]
+}

@@ -2,11 +2,11 @@
 
 Enc0re has three kinds of settings:
 
-1. **Environment variables** configure the processes: database connections, cookies, which extensions to load. Put them in `.env` next to `compose.yaml`. Run `docker compose up -d` to apply changes and recreate affected containers. A plain `docker compose restart` uses the configuration already in those containers.
+1. **Environment variables** configure the processes: database connections, cookies, where files live. Put them in `.env` next to `compose.yaml`. Run `docker compose up -d` to apply changes and recreate affected containers. A plain `docker compose restart` uses the configuration already in those containers.
 2. **Instance settings** are the group's rules and look. They live in Enc0re's database and Admins change them under **Settings**. They take effect at once.
-3. **Extension settings** are environment variables that each extension declares for itself. They are not listed here: run `enc0re extensions` (`docker compose exec web enc0re extensions`) to see each installed extension's settings, which are required, and whether they are set. Secret values are never printed.
+3. **Extension settings** belong to each extension's own process (a release source or a completion consumer runs on its own and talks to Enc0re over HTTP). They are not listed here: see the extension's documentation.
 
-`backend/tests/test_configuration_doc.py` fails when a variable or setting is missing from this page or its default here is wrong.
+A core unit test (`core/src/config.rs`, module `documented`) fails when a variable or setting is missing from this page or its default here is wrong.
 
 ## Environment variables
 
@@ -30,17 +30,16 @@ Read by `web`, `worker` and the `enc0re` command.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ENC0RE_DATABASE_URL` | `postgresql+psycopg://postgres:postgres@localhost:5432/enc0re` | Enc0re's own PostgreSQL database. Compose sets it from `ENC0RE_DB_PASSWORD`; don't set it in `.env` there. |
+| `ENC0RE_DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/enc0re` | Enc0re's own PostgreSQL database. The SQLAlchemy form (`postgresql+psycopg://`) is accepted too. Compose sets it from `ENC0RE_DB_PASSWORD`; don't set it in `.env` there. |
 | `ENC0RE_CATALOG_DATABASE_URL` | (empty) | Read-only PostgreSQL URL for TMDB-Service, used by the worker and `enc0re catalog-refresh`. The web process reads Enc0re's local copy. An empty URL disables catalog copies. |
 | `ENC0RE_SETUP_TOKEN` | (empty) | Operator secret required for browser setup of the first Admin. Empty disables browser setup. |
 | `ENC0RE_SECURE_COOKIES` | `true` | Mark the session cookie `Secure`, so browsers send it over HTTPS only. Set `false` only to test over plain HTTP; logins don't work over HTTP while it is `true`. |
 | `ENC0RE_SESSION_DAYS` | `30` | Days a login lasts. Set a whole number of at least 1. |
 | `ENC0RE_SESSION_COOKIE_NAME` | `enc0re_session` | Name of the session cookie. Change it if two installations share a host name (different ports, same name: browsers would mix their cookies). |
-| `ENC0RE_EXTENSIONS` | (empty) | Comma-separated IDs of the extensions to load ([the registration contract](../reference/contracts/extensions.md)). Installed but unlisted extensions are never loaded. `enc0re check` refuses to start when a listed one is missing, incompatible or lacks a required setting. |
 | `ENC0RE_WORKER_POLL_SECONDS` | `15` | Seconds the worker waits between rounds of matching, deliveries, expiry and scheduled catalog copies. Accepts positive fractional values. |
 | `ENC0RE_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. What goes to the container's output. |
 | `ENC0RE_LOG_DB_LEVEL` | `WARNING` | The lowest level that is also stored for the [log viewer](../using/managers/logs.md): `INFO`, `WARNING` or `ERROR`. |
-| `ENC0RE_MEDIA_DIR` | `backend/media` in a checkout; `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files. A persistent volume (`enc0re_media`) in Compose. |
+| `ENC0RE_MEDIA_DIR` | `media` at the top of a checkout (`../media` from `core/`); `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files. A persistent volume (`enc0re_media`) in Compose. |
 | `ENC0RE_FRONTEND_DIR` | `frontend/build` in a checkout; `/app/frontend` in the image | The built web UI that `web` serves. Empty: serve the API only. |
 | `ENC0RE_DOCS_PATH` | (empty) | Serve this user guide at this path, such as `/docs`, and link it from the account menu. Empty: not served. It must start with `/` and can't be under `/api`, `/media` or `/_app`; pick one no page of the app uses ([serving the guide](installation.md#serving-the-user-guide)). |
 | `ENC0RE_DOCS_DIR` | `site` in a checkout; `/app/docs` in the image | The built guide (`zensical build`). The image includes it. Point it at another static build, such as your group's own guide, to serve that instead ([serving the guide](installation.md#serving-the-user-guide)). |
@@ -92,7 +91,7 @@ Read by `compose.yaml` and `deploy/compose.shared-catalog.yaml`, not by Enc0re i
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `ENC0RE_DB_PASSWORD` | (required) | Password of the bundled `db` service's `enc0re` user. Set it before the first start; changing it later needs `ALTER USER` in the database too. |
-| `ENC0RE_PORT` | `127.0.0.1:8080` | Host address and port for the web UI. The default binds only to loopback for a host proxy. For a container proxy, use the [proxy network override](installation.md#5-https-with-a-reverse-proxy) to remove the host port mapping. |
+| `ENC0RE_PORT` | `127.0.0.1:8417` | Host address and port for the web UI. The default binds only to loopback for a host proxy. For a container proxy, use the [proxy network override](installation.md#5-https-with-a-reverse-proxy) to remove the host port mapping. |
 | `ENC0RE_IMAGE` | `enc0re:local` | Image for `web` and `worker`. Set `ghcr.io/jesterr0/enc0re:X.Y.Z` to run a published release instead of building. |
 | `ENC0RE_CATALOG_NETWORK` | (required with the shared-catalog file) | The existing Docker network of a TMDB-Service stack the worker joins. |
 | `COMPOSE_FILE` | `compose.yaml` | Compose's own variable. `compose.yaml:deploy/compose.shared-catalog.yaml` turns on the shared TMDB-Service setup. |
@@ -119,7 +118,7 @@ when using the supplied stack.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ENC0RE_TEST_ADMIN_URL` | `postgresql://postgres:postgres@localhost:5432/postgres` | Export a libpq URL to a disposable PostgreSQL server with a superuser login. The backend tests replace `enc0re_test` and `enc0re_test_catalog`. The upgrade check replaces `enc0re_upgrade` and `enc0re_upgrade_catalog` and removes them on exit unless run with `--keep`. |
+| `ENC0RE_TEST_ADMIN_URL` | `postgresql://postgres:postgres@localhost:5432/postgres` | Export a libpq URL to a disposable PostgreSQL server with a superuser login. The tests in `parity/` replace `enc0re_parity_rust` and a few `enc0re_parity_rust_*` databases. The upgrade check replaces `enc0re_upgrade` and `enc0re_upgrade_catalog` and removes them on exit unless run with `--keep`. |
 
 ## Instance settings
 
@@ -158,7 +157,7 @@ Admins change these in the app under **Settings**. The configuration tabs are **
 | `contribution.minimum` | `null` | **Settings → Contribution**, "Minimum active points" | `null`: no minimum, everyone is on track. |
 | `contribution.grace_days` | `42` | **Settings → Contribution**, "New members' grace (days)" | Members who joined this recently show as "new" instead of at risk or below. |
 | `contribution.warning_days` | `14` | **Settings → Contribution**, "Warn this many days ahead" | "At risk": on track now, below once the points falling off within this many days are gone. |
-| `ops.points_report` | `null` | **Settings → Contribution**, "Weekly points report" | `null`: off. Otherwise `{"weekday": 0-6, "hour": 0-23}` in UTC (Monday is 0): the day and hour the `ops.points_report` event is sent to consumers that name it ([Completion events](../reference/contracts/completion-event.md#operator-events-11)). |
+| `ops.points_report` | `null` | **Settings → Contribution**, "Weekly points report" | `null`: off. Otherwise `{"weekday": 0-6, "hour": 0-23}` in UTC (Monday is 0): the day and hour the `ops.points_report` event is sent to consumers that name it ([Completion events](../reference/contracts/completion-event.md#operator-events)). |
 | `ops.points_report_last` | `null` | (kept by the worker) | When the last report was sent, or when the schedule was last changed. |
 | `logs.retention_days` | `14` | **Settings → Logs**, "Keep entries for" | Log entries older than this many days are deleted by the worker's `log-retention` task. |
 | `logs.max_rows` | `50000` | **Settings → Logs**, "Keep at most" | When more entries are stored, the oldest are deleted. Whichever limit is reached first applies. |

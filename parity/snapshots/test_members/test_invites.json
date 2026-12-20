@@ -1,0 +1,220 @@
+{
+ "activity": [
+  [
+   "boss",
+   "member.invited",
+   "invite",
+   "for Dana",
+   {
+    "days": 7,
+    "role": "member"
+   }
+  ],
+  [
+   "root",
+   "member.invited",
+   "invite",
+   "#<id>",
+   {
+    "days": 1,
+    "role": "manager"
+   }
+  ],
+  [
+   "root",
+   "member.invited",
+   "invite",
+   "#<id>",
+   {
+    "days": 30,
+    "role": "member"
+   }
+  ],
+  [
+   "boss",
+   "member.invite_revoked",
+   "invite",
+   "#<id>",
+   {}
+  ],
+  [
+   "root",
+   "member.invite_revoked",
+   "invite",
+   "#<id>",
+   {}
+  ]
+ ],
+ "admin list": [
+  200,
+  [
+   {
+    "created_at": "<created_at>",
+    "created_by": "root",
+    "expires_at": "<expires_at>",
+    "id": "<id>",
+    "note": null,
+    "role": "member",
+    "status": "revoked",
+    "used_by": null
+   },
+   {
+    "created_at": "<created_at>",
+    "created_by": "root",
+    "expires_at": "<expires_at>",
+    "id": "<id>",
+    "note": null,
+    "role": "manager",
+    "status": "revoked",
+    "used_by": null
+   },
+   {
+    "created_at": "<created_at>",
+    "created_by": "boss",
+    "expires_at": "<expires_at>",
+    "id": "<id>",
+    "note": "for Dana",
+    "role": "member",
+    "status": "expired",
+    "used_by": null
+   }
+  ]
+ ],
+ "admin manager invite": [
+  201,
+  {
+   "expires_at": "<expires_at>",
+   "id": "<id>",
+   "path": "/join/<token>"
+  }
+ ],
+ "admin member invite": [
+  201,
+  {
+   "expires_at": "<expires_at>",
+   "id": "<id>",
+   "path": "/join/<token>"
+  }
+ ],
+ "admin revokes": [
+  204,
+  null
+ ],
+ "days 0": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "days"
+     ],
+     "msg": "Input should be greater than or equal to 1",
+     "type": "greater_than_equal"
+    }
+   ]
+  }
+ ],
+ "invalid": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "role"
+     ],
+     "msg": "Input should be 'manager' or 'member'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "days"
+     ],
+     "msg": "Input should be less than or equal to 30",
+     "type": "less_than_equal"
+    },
+    {
+     "loc": [
+      "body",
+      "note"
+     ],
+     "msg": "String should have at most 200 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "manager invite": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager list": [
+  200,
+  [
+   {
+    "created_at": "<created_at>",
+    "created_by": "root",
+    "expires_at": "<expires_at>",
+    "id": "<id>",
+    "note": null,
+    "role": "member",
+    "status": "pending",
+    "used_by": null
+   },
+   {
+    "created_at": "<created_at>",
+    "created_by": "boss",
+    "expires_at": "<expires_at>",
+    "id": "<id>",
+    "note": "for Dana",
+    "role": "member",
+    "status": "expired",
+    "used_by": null
+   }
+  ]
+ ],
+ "manager revokes": [
+  204,
+  null
+ ],
+ "manager revokes manager invite": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "member creates": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "member invite": [
+  201,
+  {
+   "expires_at": "<expires_at>",
+   "id": "<id>",
+   "path": "/join/<token>"
+  }
+ ],
+ "member list": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "revoke again": [
+  204,
+  null
+ ],
+ "revoke missing": [
+  404,
+  {
+   "detail": "Invite not found."
+  }
+ ]
+}

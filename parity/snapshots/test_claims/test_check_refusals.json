@@ -1,0 +1,71 @@
+{
+ "bad id": [
+  422,
+  [
+   [
+    "int_parsing",
+    [
+     "query",
+     "tmdb_id"
+    ]
+   ]
+  ]
+ ],
+ "bad media type": [
+  422,
+  [
+   [
+    "literal_error",
+    [
+     "query",
+     "media_type"
+    ]
+   ]
+  ]
+ ],
+ "missing": [
+  422,
+  [
+   [
+    "missing",
+    [
+     "query",
+     "media_type"
+    ]
+   ],
+   [
+    "missing",
+    [
+     "query",
+     "tmdb_id"
+    ]
+   ],
+   [
+    "missing",
+    [
+     "query",
+     "variant_key"
+    ]
+   ]
+  ]
+ ],
+ "season range": [
+  422,
+  [
+   [
+    "less_than_equal",
+    [
+     "query",
+     "season_number"
+    ]
+   ]
+  ]
+ ],
+ "unknown variant": [
+  422,
+  {
+   "code": "unknown_variant",
+   "message": "That variant is not claimable."
+  }
+ ]
+}

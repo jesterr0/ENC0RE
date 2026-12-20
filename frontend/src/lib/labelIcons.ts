@@ -1,5 +1,5 @@
-// Icons a member label may use: the backend's enc0re.labels.ICONS, by Lucide name.
-// backend/tests/test_labels.py checks the two lists agree.
+// Icons a member label may use: the core's labels::ICONS (core/src/labels.rs), by Lucide name.
+// A core unit test (labels.rs) checks the two lists agree.
 import type { Component } from 'svelte';
 import Award from '@lucide/svelte/icons/award';
 import BadgeCheck from '@lucide/svelte/icons/badge-check';

@@ -1,0 +1,791 @@
+{
+ "again outbox": [
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": true,
+    "id": "<id>",
+    "name": "Movie 1999 2160p",
+    "requested_at": "<requested_at iso>",
+    "reward": {
+     "amount": 2.5,
+     "unit": "BP"
+    },
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": "https://t.example/1"
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": {
+    "episode_number": null,
+    "media_type": "movie",
+    "path": "/title/movie/603",
+    "season_number": null,
+    "title": "Movie",
+    "tmdb_id": 603,
+    "variant_key": "res=2160p",
+    "variant_label": "2160p"
+   }
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": null,
+    "id": "<id>",
+    "name": "Show S01E02 1080p",
+    "requested_at": "<requested_at iso>",
+    "reward": {
+     "amount": 3.0,
+     "unit": "GB"
+    },
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": null
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": {
+    "episode_number": 2,
+    "media_type": "tv",
+    "path": "/title/tv/1399",
+    "season_number": 1,
+    "title": "Show",
+    "tmdb_id": 1399,
+    "variant_key": "res=1080p",
+    "variant_label": "1080p"
+   }
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": null,
+    "id": "<id>",
+    "name": "Something",
+    "requested_at": "<requested_at iso>",
+    "reward": null,
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": null
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": null
+  }
+ ],
+ "again requests": [
+  [
+   "covered",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "tv",
+   1399,
+   2,
+   null,
+   "res=2160p",
+   true,
+   "show.s02.2160p.web-dl-grp",
+   true,
+   true,
+   0,
+   null
+  ],
+  [
+   "filled",
+   "filled",
+   "matched",
+   "whole_unit",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   false,
+   0,
+   null
+  ],
+  [
+   "matched",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "old",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "season",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": 2,
+    "group": null,
+    "parser_version": 3,
+    "scope": "episode",
+    "season": 1
+   },
+   "tv",
+   1399,
+   1,
+   2,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "unresolved",
+   "open",
+   "unresolved",
+   "no_external_ids",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ]
+ ],
+ "first outbox": [
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": true,
+    "id": "<id>",
+    "name": "Movie 1999 2160p",
+    "requested_at": "<requested_at iso>",
+    "reward": {
+     "amount": 2.5,
+     "unit": "BP"
+    },
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": "https://t.example/1"
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": {
+    "episode_number": null,
+    "media_type": "movie",
+    "path": "/title/movie/603",
+    "season_number": null,
+    "title": "Movie",
+    "tmdb_id": 603,
+    "variant_key": "res=2160p",
+    "variant_label": "2160p"
+   }
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": null,
+    "id": "<id>",
+    "name": "Show S01E02 1080p",
+    "requested_at": "<requested_at iso>",
+    "reward": {
+     "amount": 3.0,
+     "unit": "GB"
+    },
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": null
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": {
+    "episode_number": 2,
+    "media_type": "tv",
+    "path": "/title/tv/1399",
+    "season_number": 1,
+    "title": "Show",
+    "tmdb_id": 1399,
+    "variant_key": "res=1080p",
+    "variant_label": "1080p"
+   }
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": null,
+    "id": "<id>",
+    "name": "Something",
+    "requested_at": "<requested_at iso>",
+    "reward": null,
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": null
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": null
+  }
+ ],
+ "first requests": [
+  [
+   "covered",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "tv",
+   1399,
+   2,
+   null,
+   "res=2160p",
+   true,
+   "show.s02.2160p.web-dl-grp",
+   true,
+   true,
+   0,
+   null
+  ],
+  [
+   "filled",
+   "filled",
+   "matched",
+   "whole_unit",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   false,
+   0,
+   null
+  ],
+  [
+   "matched",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "old",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "season",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": 2,
+    "group": null,
+    "parser_version": 3,
+    "scope": "episode",
+    "season": 1
+   },
+   "tv",
+   1399,
+   1,
+   2,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "unresolved",
+   "open",
+   "unresolved",
+   "no_external_ids",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ]
+ ],
+ "reopened outbox": [
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": null,
+    "id": "<id>",
+    "name": "Movie 1999",
+    "requested_at": "<requested_at iso>",
+    "reward": null,
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": null
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": {
+    "episode_number": null,
+    "media_type": "movie",
+    "path": "/title/movie/603",
+    "season_number": null,
+    "title": "Movie",
+    "tmdb_id": 603,
+    "variant_key": null,
+    "variant_label": null
+   }
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": true,
+    "id": "<id>",
+    "name": "Movie 1999 2160p",
+    "requested_at": "<requested_at iso>",
+    "reward": {
+     "amount": 2.5,
+     "unit": "BP"
+    },
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": "https://t.example/1"
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": {
+    "episode_number": null,
+    "media_type": "movie",
+    "path": "/title/movie/603",
+    "season_number": null,
+    "title": "Movie",
+    "tmdb_id": 603,
+    "variant_key": "res=2160p",
+    "variant_label": "2160p"
+   }
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": null,
+    "id": "<id>",
+    "name": "Show S01E02 1080p",
+    "requested_at": "<requested_at iso>",
+    "reward": {
+     "amount": 3.0,
+     "unit": "GB"
+    },
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": null
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": {
+    "episode_number": 2,
+    "media_type": "tv",
+    "path": "/title/tv/1399",
+    "season_number": 1,
+    "title": "Show",
+    "tmdb_id": 1399,
+    "variant_key": "res=1080p",
+    "variant_label": "1080p"
+   }
+  },
+  {
+   "occurred_at": "<occurred_at iso>",
+   "request": {
+    "claimed_on_tracker": null,
+    "id": "<id>",
+    "name": "Something",
+    "requested_at": "<requested_at iso>",
+    "reward": null,
+    "source": {
+     "label": "Tracker",
+     "name": "tracker"
+    },
+    "url": null
+   },
+   "type": "request.opened",
+   "version": 1,
+   "work": null
+  }
+ ],
+ "reopened requests": [
+  [
+   "covered",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": "season",
+    "season": 2
+   },
+   "tv",
+   1399,
+   2,
+   null,
+   "res=2160p",
+   true,
+   "show.s02.2160p.web-dl-grp",
+   true,
+   true,
+   0,
+   null
+  ],
+  [
+   "filled",
+   "open",
+   "matched",
+   "whole_unit",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "matched",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "2160p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=2160p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "old",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   "movie",
+   603,
+   null,
+   null,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "season",
+   "open",
+   "matched",
+   "variant",
+   null,
+   {
+    "attributes": {
+     "res": [
+      "1080p"
+     ]
+    },
+    "episode": 2,
+    "group": null,
+    "parser_version": 3,
+    "scope": "episode",
+    "season": 1
+   },
+   "tv",
+   1399,
+   1,
+   2,
+   "res=1080p",
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ],
+  [
+   "unresolved",
+   "open",
+   "unresolved",
+   "no_external_ids",
+   null,
+   {
+    "attributes": {},
+    "episode": null,
+    "group": null,
+    "parser_version": 3,
+    "scope": null,
+    "season": null
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   false,
+   true,
+   0,
+   null
+  ]
+ ]
+}

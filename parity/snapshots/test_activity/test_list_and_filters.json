@@ -1,0 +1,3031 @@
+{
+ "actor": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.username_changed",
+    "Boss",
+    "annie",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "label.created",
+    "Boss",
+    "Encoders",
+    "2026-03-02T00:00:00Z"
+   ],
+   [
+    "member.invited",
+    "Boss",
+    "#7",
+    "2026-03-01T23:59:59Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 3
+ },
+ "actor with spaces": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.username_changed",
+    "Boss",
+    "annie",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "label.created",
+    "Boss",
+    "Encoders",
+    "2026-03-02T00:00:00Z"
+   ],
+   [
+    "member.invited",
+    "Boss",
+    "#7",
+    "2026-03-01T23:59:59Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 3
+ },
+ "area": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "label.edited",
+    "root",
+    "Top encoders",
+    "2026-03-02T12:00:00Z"
+   ],
+   [
+    "label.created",
+    "Boss",
+    "Encoders",
+    "2026-03-02T00:00:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 2
+ },
+ "area forum": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:04:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:03:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:02:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:01:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:00:00Z"
+   ]
+  ],
+  "page": 2,
+  "page_size": 50,
+  "target_label": null,
+  "total": 55
+ },
+ "empty target": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.username_changed",
+    "Boss",
+    "annie",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "member.role_changed",
+    "root",
+    "ann",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "block.set",
+    "gone",
+    "Fight Club (1999)",
+    "2026-03-03T08:00:00Z"
+   ],
+   [
+    "label.edited",
+    "root",
+    "Top encoders",
+    "2026-03-02T12:00:00Z"
+   ],
+   [
+    "label.created",
+    "Boss",
+    "Encoders",
+    "2026-03-02T00:00:00Z"
+   ],
+   [
+    "member.invited",
+    "Boss",
+    "#7",
+    "2026-03-01T23:59:59Z"
+   ],
+   [
+    "settings.group",
+    "root",
+    "",
+    "2026-03-01T10:00:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:54:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:53:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:52:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:51:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:50:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:49:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:48:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:47:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:46:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:45:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:44:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:43:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:42:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:41:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:40:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:39:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:38:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:37:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:36:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:35:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:34:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:33:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:32:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:31:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:30:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:29:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:28:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:27:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:26:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:25:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:24:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:23:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:22:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:21:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:20:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:19:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:18:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:17:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:16:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:15:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:14:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:13:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:12:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 62
+ },
+ "everything": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.role_changed",
+    "root",
+    "ann",
+    "2026-03-04T09:00:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": "annie",
+  "total": 1
+ },
+ "first page": [
+  200,
+  {
+   "actors": [
+    {
+     "id": "<id>",
+     "username": "Boss"
+    },
+    {
+     "id": "<id>",
+     "username": "root"
+    }
+   ],
+   "areas": [
+    {
+     "key": "settings",
+     "name": "Settings"
+    },
+    {
+     "key": "members",
+     "name": "Members"
+    },
+    {
+     "key": "labels",
+     "name": "Member labels"
+    },
+    {
+     "key": "claims",
+     "name": "Claims"
+    },
+    {
+     "key": "releases",
+     "name": "Releases"
+    },
+    {
+     "key": "sources",
+     "name": "Sources"
+    },
+    {
+     "key": "blocks",
+     "name": "Blocked titles"
+    },
+    {
+     "key": "contribution",
+     "name": "Contribution"
+    },
+    {
+     "key": "tools",
+     "name": "Tools"
+    },
+    {
+     "key": "forum",
+     "name": "Forum"
+    }
+   ],
+   "items": [
+    {
+     "action": "member.username_changed",
+     "actor_id": "<actor_id>",
+     "actor_name": "Boss",
+     "area": "members",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "renamed {target}",
+     "target_id": "<target_id>",
+     "target_label": "annie",
+     "target_type": "member"
+    },
+    {
+     "action": "member.role_changed",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "members",
+     "at": "<at>",
+     "details": {
+      "changes": {
+       "role": [
+        "member",
+        "manager"
+       ]
+      }
+     },
+     "id": "<id>",
+     "sentence": "changed the role of {target}",
+     "target_id": "<target_id>",
+     "target_label": "ann",
+     "target_type": "member"
+    },
+    {
+     "action": "block.set",
+     "actor_id": null,
+     "actor_name": "gone",
+     "area": "blocks",
+     "at": "<at>",
+     "details": {
+      "reason": "x"
+     },
+     "id": "<id>",
+     "sentence": "blocked {target}",
+     "target_id": "<target_id>",
+     "target_label": "Fight Club (1999)",
+     "target_type": "movie"
+    },
+    {
+     "action": "label.edited",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "labels",
+     "at": "<at>",
+     "details": {
+      "changes": {}
+     },
+     "id": "<id>",
+     "sentence": "edited label {target}",
+     "target_id": "<target_id>",
+     "target_label": "Top encoders",
+     "target_type": "label"
+    },
+    {
+     "action": "label.created",
+     "actor_id": "<actor_id>",
+     "actor_name": "Boss",
+     "area": "labels",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "added label {target}",
+     "target_id": "<target_id>",
+     "target_label": "Encoders",
+     "target_type": "label"
+    },
+    {
+     "action": "member.invited",
+     "actor_id": "<actor_id>",
+     "actor_name": "Boss",
+     "area": "members",
+     "at": "<at>",
+     "details": {
+      "days": 1,
+      "role": "member"
+     },
+     "id": "<id>",
+     "sentence": "created an invite link {target}",
+     "target_id": "<target_id>",
+     "target_label": "#7",
+     "target_type": "invite"
+    },
+    {
+     "action": "settings.group",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "settings",
+     "at": "<at>",
+     "details": {
+      "changes": {
+       "name": [
+        "a",
+        "b"
+       ]
+      }
+     },
+     "id": "<id>",
+     "sentence": "changed the group settings",
+     "target_id": null,
+     "target_label": "",
+     "target_type": "site"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    },
+    {
+     "action": "forum.topic_moderated",
+     "actor_id": "<actor_id>",
+     "actor_name": "root",
+     "area": "forum",
+     "at": "<at>",
+     "details": {},
+     "id": "<id>",
+     "sentence": "moderated topic {target}",
+     "target_id": null,
+     "target_label": "Topic",
+     "target_type": "forum_topic"
+    }
+   ],
+   "page": 1,
+   "page_size": 50,
+   "target_label": null,
+   "total": 62
+  }
+ ],
+ "from": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.username_changed",
+    "Boss",
+    "annie",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "member.role_changed",
+    "root",
+    "ann",
+    "2026-03-04T09:00:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 2
+ },
+ "member colon": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.username_changed",
+    "Boss",
+    "annie",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "member.role_changed",
+    "root",
+    "ann",
+    "2026-03-04T09:00:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": "annie",
+  "total": 2
+ },
+ "midnight datetime": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.username_changed",
+    "Boss",
+    "annie",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "member.role_changed",
+    "root",
+    "ann",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "block.set",
+    "gone",
+    "Fight Club (1999)",
+    "2026-03-03T08:00:00Z"
+   ],
+   [
+    "label.edited",
+    "root",
+    "Top encoders",
+    "2026-03-02T12:00:00Z"
+   ],
+   [
+    "label.created",
+    "Boss",
+    "Encoders",
+    "2026-03-02T00:00:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 5
+ },
+ "one day": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "label.edited",
+    "root",
+    "Top encoders",
+    "2026-03-02T12:00:00Z"
+   ],
+   [
+    "label.created",
+    "Boss",
+    "Encoders",
+    "2026-03-02T00:00:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 2
+ },
+ "past the end": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [],
+  "page": 9,
+  "page_size": 50,
+  "target_label": null,
+  "total": 62
+ },
+ "reversed": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 0
+ },
+ "second page": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:11:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:10:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:09:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:08:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:07:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:06:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:05:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:04:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:03:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:02:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:01:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:00:00Z"
+   ]
+  ],
+  "page": 2,
+  "page_size": 50,
+  "target_label": null,
+  "total": 62
+ },
+ "target": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.username_changed",
+    "Boss",
+    "annie",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "member.role_changed",
+    "root",
+    "ann",
+    "2026-03-04T09:00:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": "annie",
+  "total": 2
+ },
+ "target nothing": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 0
+ },
+ "target python int": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.username_changed",
+    "Boss",
+    "annie",
+    "2026-03-04T09:00:00Z"
+   ],
+   [
+    "member.role_changed",
+    "root",
+    "ann",
+    "2026-03-04T09:00:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": "annie",
+  "total": 2
+ },
+ "target type": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "label.edited",
+    "root",
+    "Top encoders",
+    "2026-03-02T12:00:00Z"
+   ],
+   [
+    "label.created",
+    "Boss",
+    "Encoders",
+    "2026-03-02T00:00:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": "Top encoders",
+  "total": 2
+ },
+ "to": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.invited",
+    "Boss",
+    "#7",
+    "2026-03-01T23:59:59Z"
+   ],
+   [
+    "settings.group",
+    "root",
+    "",
+    "2026-03-01T10:00:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:54:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:53:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:52:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:51:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:50:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:49:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:48:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:47:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:46:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:45:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:44:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:43:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:42:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:41:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:40:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:39:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:38:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:37:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:36:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:35:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:34:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:33:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:32:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:31:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:30:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:29:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:28:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:27:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:26:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:25:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:24:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:23:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:22:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:21:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:20:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:19:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:18:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:17:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:16:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:15:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:14:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:13:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:12:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:11:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:10:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:09:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:08:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:07:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 57
+ },
+ "unix day": {
+  "actors": [
+   {
+    "id": "<id>",
+    "username": "Boss"
+   },
+   {
+    "id": "<id>",
+    "username": "root"
+   }
+  ],
+  "areas": [
+   {
+    "key": "settings",
+    "name": "Settings"
+   },
+   {
+    "key": "members",
+    "name": "Members"
+   },
+   {
+    "key": "labels",
+    "name": "Member labels"
+   },
+   {
+    "key": "claims",
+    "name": "Claims"
+   },
+   {
+    "key": "releases",
+    "name": "Releases"
+   },
+   {
+    "key": "sources",
+    "name": "Sources"
+   },
+   {
+    "key": "blocks",
+    "name": "Blocked titles"
+   },
+   {
+    "key": "contribution",
+    "name": "Contribution"
+   },
+   {
+    "key": "tools",
+    "name": "Tools"
+   },
+   {
+    "key": "forum",
+    "name": "Forum"
+   }
+  ],
+  "items": [
+   [
+    "member.invited",
+    "Boss",
+    "#7",
+    "2026-03-01T23:59:59Z"
+   ],
+   [
+    "settings.group",
+    "root",
+    "",
+    "2026-03-01T10:00:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:54:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:53:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:52:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:51:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:50:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:49:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:48:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:47:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:46:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:45:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:44:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:43:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:42:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:41:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:40:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:39:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:38:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:37:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:36:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:35:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:34:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:33:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:32:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:31:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:30:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:29:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:28:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:27:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:26:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:25:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:24:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:23:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:22:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:21:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:20:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:19:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:18:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:17:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:16:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:15:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:14:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:13:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:12:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:11:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:10:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:09:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:08:00Z"
+   ],
+   [
+    "forum.topic_moderated",
+    "root",
+    "Topic",
+    "2026-01-01T00:07:00Z"
+   ]
+  ],
+  "page": 1,
+  "page_size": 50,
+  "target_label": null,
+  "total": 57
+ }
+}

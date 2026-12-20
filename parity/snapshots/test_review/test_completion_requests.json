@@ -1,0 +1,202 @@
+{
+ "after": [
+  409,
+  {
+   "detail": {
+    "code": "not_active",
+    "message": "This claim is already completed."
+   }
+  }
+ ],
+ "approved": [
+  204,
+  null
+ ],
+ "bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "requested_at"
+     ],
+     "msg": "Input should be a valid datetime or date, input is too short",
+     "type": "datetime_from_date_parsing"
+    },
+    {
+     "loc": [
+      "body",
+      "decision"
+     ],
+     "msg": "Input should be 'approve' or 'decline'",
+     "type": "literal_error"
+    },
+    {
+     "loc": [
+      "body",
+      "reason"
+     ],
+     "msg": "String should have at most 500 characters",
+     "type": "string_too_long"
+    }
+   ]
+  }
+ ],
+ "decline without reason": [
+  422,
+  {
+   "detail": {
+    "code": "reason_required",
+    "message": "Give a reason for declining the request."
+   }
+  }
+ ],
+ "declined": [
+  204,
+  null
+ ],
+ "declined again": [
+  409,
+  {
+   "detail": {
+    "code": "completion_request_changed",
+    "message": "This request has changed. Reload the queue."
+   }
+  }
+ ],
+ "effects": {
+  "activity": [
+   [
+    "boss",
+    "claim.completion_declined",
+    "claim",
+    "Show season 1",
+    {
+     "owner": "ann",
+     "reason": "Link please",
+     "variant": "res=2160p"
+    }
+   ],
+   [
+    "boss",
+    "claim.completed",
+    "claim",
+    "Show season 1",
+    {
+     "owner": "ann",
+     "reason": "Uploaded the season pack",
+     "variant": "res=2160p"
+    }
+   ]
+  ],
+  "claims": [
+   [
+    "completed",
+    "manual",
+    "Uploaded the season pack",
+    false,
+    false,
+    false
+   ]
+  ],
+  "events": [
+   [
+    "completed",
+    "Uploaded the season pack"
+   ]
+  ],
+  "inbox": [
+   [
+    "claims.completion_declined",
+    "Completion request declined",
+    "Your request to complete Show · Season 1 · 2160p was declined. Reason: Link please"
+   ],
+   [
+    "claims.completed",
+    "Claim completed",
+    "boss marked your claim on Show · Season 1 · 2160p complete. Reason: Uploaded the season pack"
+   ]
+  ],
+  "outbox": [
+   [
+    "claim.completed",
+    {
+     "actor": "boss",
+     "episode_count": null,
+     "mode": "manual",
+     "reason": "Uploaded the season pack"
+    }
+   ]
+  ],
+  "sightings": []
+ },
+ "member decides": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "member queue": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ],
+ "missing": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "requested_at"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    },
+    {
+     "loc": [
+      "body",
+      "decision"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  }
+ ],
+ "no claim": [
+  404,
+  {
+   "detail": {
+    "code": "not_found",
+    "message": "No such claim."
+   }
+  }
+ ],
+ "queue": [
+  200,
+  [
+   {
+    "claim_id": "<claim_id>",
+    "member": "ann",
+    "reason": "Uploaded the season pack",
+    "release_url": "https://tracker.example/42",
+    "requested_at": "<requested_at>",
+    "season_number": 1,
+    "title": "Show",
+    "variant_label": "2160p"
+   }
+  ]
+ ],
+ "stale": [
+  409,
+  {
+   "detail": {
+    "code": "completion_request_changed",
+    "message": "This request has changed. Reload the queue."
+   }
+  }
+ ]
+}

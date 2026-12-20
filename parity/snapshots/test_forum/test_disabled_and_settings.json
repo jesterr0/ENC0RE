@@ -1,0 +1,101 @@
+{
+ "activity": [
+  [
+   "settings.forum",
+   "site",
+   "",
+   {
+    "changes": {
+     "forum.enabled": [
+      false,
+      true
+     ]
+    }
+   }
+  ]
+ ],
+ "anonymous get /api/forum/categories": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "The forum is off."
+   }
+  }
+ ],
+ "anonymous get /api/forum/search": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "The forum is off."
+   }
+  }
+ ],
+ "anonymous get /api/forum/topics/1": [
+  404,
+  {
+   "detail": {
+    "code": "module_disabled",
+    "message": "The forum is off."
+   }
+  }
+ ],
+ "anonymous post /api/forum/categories": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous post /api/forum/preview": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "anonymous post /api/forum/read-all": [
+  403,
+  {
+   "detail": "Missing CSRF token."
+  }
+ ],
+ "bad": [
+  422,
+  {
+   "detail": [
+    {
+     "loc": [
+      "body",
+      "enabled"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "type": "bool_parsing"
+    }
+   ]
+  }
+ ],
+ "enable": [
+  200,
+  {
+   "enabled": true
+  }
+ ],
+ "manager patch": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager settings": [
+  200,
+  {
+   "enabled": false
+  }
+ ],
+ "member settings": [
+  403,
+  {
+   "detail": "Staff permission required."
+  }
+ ]
+}

@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [python, javascript-typescript]
+        # Python: the adapters, the parity suite and scripts/.
+        language: [rust, python, javascript-typescript]
     steps:
       - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v4

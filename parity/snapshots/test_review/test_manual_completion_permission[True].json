@@ -1,0 +1,21 @@
+{
+ "admin": [
+  200,
+  {
+   "id": "<id>",
+   "state": "completed"
+  }
+ ],
+ "manager": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ],
+ "manager queue": [
+  403,
+  {
+   "detail": "Admin permission required."
+  }
+ ]
+}
