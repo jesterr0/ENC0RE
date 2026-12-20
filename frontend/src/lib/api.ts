@@ -591,8 +591,10 @@ export interface WorkerStatus {
 }
 
 export interface ExtensionStatusReport {
+	/** The release source's or completion consumer's name and label. */
 	source: string;
 	source_label: string;
+	kind: 'source' | 'consumer';
 	key: string;
 	label: string;
 	state: 'ok' | 'degraded' | 'down';

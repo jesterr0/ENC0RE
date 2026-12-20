@@ -25,8 +25,11 @@ pub fn router() -> Router<AppState> {
 
 #[derive(Serialize)]
 struct ExtensionStatusOut {
+    /// The source's or consumer's name and label.
     source: String,
     source_label: String,
+    /// "source" or "consumer".
+    kind: String,
     key: String,
     label: String,
     state: String,
@@ -35,25 +38,31 @@ struct ExtensionStatusOut {
     reported_at: Ts,
 }
 
-type StatusRow = (String, String, String, String, String, Option<String>, i32, Ts);
+type StatusRow = (String, String, String, String, String, String, Option<String>, i32, Ts);
 
 async fn extension_status(State(state): State<AppState>, Manager(_): Manager) -> ApiResult<Json<Vec<ExtensionStatusOut>>> {
     let now = Utc::now();
+    // A source's reports, then a consumer's under its label (or its name).
     let rows: Vec<StatusRow> = sqlx::query_as(
-        "SELECT rs.name, rs.label, e.key, e.label, e.state, e.detail, e.ttl_seconds, e.reported_at \
-         FROM extension_status e JOIN release_source rs ON rs.id = e.source_id \
-         WHERE rs.enabled ORDER BY rs.name, e.label",
+        "SELECT coalesce(rs.name, c.name), coalesce(rs.label, c.label, c.name), \
+                CASE WHEN rs.id IS NULL THEN 'consumer' ELSE 'source' END, \
+                e.key, e.label, e.state, e.detail, e.ttl_seconds, e.reported_at \
+         FROM extension_status e \
+         LEFT JOIN release_source rs ON rs.id = e.source_id \
+         LEFT JOIN consumer c ON c.name = e.consumer \
+         WHERE coalesce(rs.enabled, c.enabled) ORDER BY rs.id IS NULL, 1, e.label",
     )
     .fetch_all(&state.pool)
     .await?;
     Ok(Json(
         rows.into_iter()
-            .map(|(source, source_label, key, label, state, detail, ttl, reported_at)| {
+            .map(|(source, source_label, kind, key, label, state, detail, ttl, reported_at)| {
                 // A report older than its TTL no longer says the thing is up.
                 let stale = now - *reported_at > Duration::seconds(i64::from(ttl));
                 ExtensionStatusOut {
                     source,
                     source_label,
+                    kind,
                     key,
                     label,
                     state: if stale { "down".into() } else { state },

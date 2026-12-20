@@ -8,7 +8,9 @@
 It implements `GET /api/consumer/v2/consumer`, `GET /api/consumer/v2/events`
 and `POST /api/consumer/v2/acks` with the core's rules: bearer token, disabled
 consumer, the `limit` range, oldest first, leases, and acknowledgements (an
-unknown or already delivered event id is `ignored`, not an error).
+unknown or already delivered event id is `ignored`, not an error). It also
+takes the consumer's own reports, `POST /api/consumer/v2/status` (kept in
+`statuses` by key) and `POST /api/consumer/v2/logs` (kept in `logs`).
 
 Leases: a handed-out event is not handed out again until its lease runs out.
 `expire_leases()` ends every lease at once, as if `lease_seconds` had passed,
@@ -26,6 +28,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+from enc0re_testkit.contract import MAX_LOG_BYTES, ContractError, check_log_batch
+
 PREFIX = "/api/consumer/v2"
 CONTRACTS = ("2.0",)
 LEASE_SECONDS = 300
@@ -34,6 +38,8 @@ MAX_LIMIT = 100
 MAX_ACKS = 500
 MAX_ACK_BYTES = 256 * 1024
 MAX_ERROR_CHARS = 500
+MAX_STATUS_BYTES = 64 * 1024
+STATUS_STATES = ("ok", "degraded", "down")
 
 
 class ConsumerContractError(Exception):
@@ -120,6 +126,30 @@ def check_ack(body: Any) -> tuple[list[str], list[tuple[str, str]]]:
     return delivered, failed
 
 
+def check_status(body: Any) -> dict:
+    """The core's rules for a status report (extension-status contract)."""
+
+    def refuse(message: str) -> ConsumerContractError:
+        return ConsumerContractError(422, "invalid_status", message, [])
+
+    if not isinstance(body, dict):
+        raise refuse("The body must be a JSON object.")
+    key = body.get("key")
+    if not isinstance(key, str) or not 1 <= len(key) <= 64 or not key.isascii():
+        raise refuse("'key' must be a string of 1 to 64 ASCII characters.")
+    label = body.get("label")
+    if not isinstance(label, str) or not 1 <= len(label.strip()) <= 80:
+        raise refuse("'label' must be a string of 1 to 80 characters.")
+    if body.get("state") not in STATUS_STATES:
+        raise refuse(f"'state' must be one of {', '.join(STATUS_STATES)}.")
+    if body.get("detail") is not None and not isinstance(body["detail"], str):
+        raise refuse("'detail' must be a string.")
+    ttl = body.get("ttl_seconds", 300)
+    if isinstance(ttl, bool) or not isinstance(ttl, int) or not 30 <= ttl <= 86400:
+        raise refuse("'ttl_seconds' must be a whole number from 30 to 86400.")
+    return body
+
+
 @dataclass
 class Delivery:
     event: dict
@@ -139,6 +169,10 @@ class FakeConsumerCore:
     deliveries: dict[str, Delivery] = field(default_factory=dict)
     # Every request: (method, path, status, body, answer).
     requests: list[tuple[str, str, int, Any, Any]] = field(default_factory=list)
+    # The consumer's status reports, the latest for each key.
+    statuses: dict[str, dict] = field(default_factory=dict)
+    # Log entries the consumer sent, in order.
+    logs: list[dict] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self._lock = threading.Lock()
@@ -307,6 +341,8 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
+        if self.path in (PREFIX + "/status", PREFIX + "/logs"):
+            return self._report(length, raw)
         if self.path != PREFIX + "/acks":
             return self._send(404, {"detail": "Not Found"})
         with self.fake._lock:
@@ -329,3 +365,34 @@ class _Handler(BaseHTTPRequestHandler):
             if disabled := self._disabled():
                 return self._error(disabled, body)
             self._send(200, self.fake.acknowledge(body), body)
+
+    def _report(self, length: int, raw: bytes) -> None:
+        status = self.path.endswith("/status")
+        code = "invalid_status" if status else "invalid_logs"
+        limit = MAX_STATUS_BYTES if status else MAX_LOG_BYTES
+        with self.fake._lock:
+            if refusal := self._refusal():
+                return self._error(refusal)
+            if length > limit:
+                return self._error(
+                    ConsumerContractError(
+                        413, "body_too_large", f"The body must be at most {limit // 1024} KB."
+                    )
+                )
+            try:
+                body = json.loads(raw)
+            except ValueError:
+                return self._error(ConsumerContractError(422, code, "The body is not JSON.", []))
+            # Stored while the consumer is paused, too, as the core does.
+            try:
+                if status:
+                    check_status(body)
+                    self.fake.statuses[body["key"]] = body
+                    return self._send(200, {"key": body["key"], "state": body["state"]}, body)
+                entries = check_log_batch(body)
+            except ConsumerContractError as exc:
+                return self._error(exc, body)
+            except ContractError as exc:
+                return self._error(ConsumerContractError(exc.status, code, str(exc), []), body)
+            self.fake.logs.extend(entries)
+            self._send(200, {"stored": len(entries), "dropped": 0}, body)

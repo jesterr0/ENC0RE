@@ -232,3 +232,58 @@ def test_reference_consumer_against_the_core(admin, db, base_url, tmp_path, monk
     assert poll_once(core, broken).failed == 1
     assert db.execute("SELECT status, last_error FROM outbox_delivery WHERE event_id = %s", (failing,)
                       ).fetchone() == ("pending", "OSError: disk full")
+
+
+def test_status_reports(admin, db, base_url):
+    token = create(admin)["token"]
+    c = httpx.Client(base_url=base_url, headers=bearer(token))
+    r = c.post("/api/consumer/v2/status", json={"key": "webhook", "label": "Chat webhook", "state": "degraded",
+                                                 "detail": "Slow", "ttl_seconds": 120})
+    assert (r.status_code, r.json()) == (200, {"key": "webhook", "state": "degraded"})
+    # A second report on the same key replaces the first.
+    c.post("/api/consumer/v2/status", json={"key": "webhook", "label": "Chat webhook", "state": "ok"})
+    listed = admin.get("/api/settings/overview/extension-status").json()
+    assert [(s["kind"], s["source"], s["source_label"], s["key"], s["state"], s["detail"]) for s in listed] == [
+        ("consumer", "chat", "Chat room", "webhook", "ok", None)]
+
+    r = c.post("/api/consumer/v2/status", json={"key": "webhook", "label": "x", "state": "fine"})
+    assert (r.status_code, r.json()["detail"]["code"]) == (422, "invalid_status")
+    assert r.json()["detail"]["message"] == "'state' must be one of ok, degraded, down."
+    r = c.post("/api/consumer/v2/status", content=b"{")
+    assert (r.status_code, r.json()["detail"]["code"]) == (422, "invalid_status")
+    assert c.post("/api/consumer/v2/status", content=b"x" * (64 * 1024 + 1)).status_code == 413
+    assert httpx.post(f"{base_url}/api/consumer/v2/status", json={}).status_code == 401
+
+    # As a source's, a paused consumer's reports are stored but not shown.
+    admin.patch("/api/consumers/chat", json={"enabled": False})
+    r = c.post("/api/consumer/v2/status", json={"key": "webhook", "label": "Chat webhook", "state": "down"})
+    assert r.status_code == 200
+    assert admin.get("/api/settings/overview/extension-status").json() == []
+    # Deleting the consumer deletes its reports.
+    assert admin.delete("/api/consumers/chat").status_code == 204
+    assert db.execute("SELECT count(*) FROM extension_status").fetchone()[0] == 0
+
+
+def test_log_reports(admin, db, base_url):
+    token = create(admin)["token"]
+    c = httpx.Client(base_url=base_url, headers=bearer(token))
+    entry = {"level": "error", "at": "2026-01-01T10:00:00Z", "logger": "announcer",
+             "message": "Webhook answered 502, token=abcdef"}
+    r = c.post("/api/consumer/v2/logs", json={"entries": [entry, {**entry, "level": "warning"}]})
+    assert (r.status_code, r.json()) == (200, {"stored": 2, "dropped": 0})
+    rows = db.execute("SELECT component, consumer, source_id, logger, message FROM log_entry ORDER BY id").fetchall()
+    assert rows == [("chat", "chat", None, "announcer", "Webhook answered 502, token=[redacted]")] * 2
+    # Settings → Logs lists them under the consumer's name.
+    assert admin.get("/api/settings/logs/components").json() == ["chat"]
+
+    r = c.post("/api/consumer/v2/logs", json={"entries": [{**entry, "level": "info"}]})
+    assert (r.status_code, r.json()["detail"]["code"]) == (422, "invalid_logs")
+    assert c.post("/api/consumer/v2/logs", content=b"x" * (256 * 1024 + 1)).status_code == 413
+
+    # At most 600 entries an hour per consumer, as for a source.
+    db.execute("UPDATE log_entry SET repeat_count = 300, last_at = now()")
+    r = c.post("/api/consumer/v2/logs", json={"entries": [{**entry, "message": f"m{i}"} for i in range(3)]})
+    assert r.json() == {"stored": 0, "dropped": 3}
+
+    assert admin.delete("/api/consumers/chat").status_code == 204
+    assert db.execute("SELECT count(*) FROM log_entry WHERE consumer IS NOT NULL").fetchone()[0] == 0

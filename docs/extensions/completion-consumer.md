@@ -62,6 +62,7 @@ The rules:
 - **Report failures, don't swallow them.** A failed event comes back later and managers see your `error` text, so make it a short sentence a manager can act on, without secrets.
 - **Stop on `401` and `403`.** The token was replaced or the consumer was paused: that won't fix itself, so exit or wait for an operator rather than hammering the core.
 - **Ignore fields you don't know.** Later core releases may add some; within version 1 they are additive.
+- **Report your own health** if it can fail on its own (a chat webhook, a login): `POST /api/consumer/v2/status`, and send warnings and errors to `POST /api/consumer/v2/logs` so admins see them under **Settings → Logs** ([the contract](../reference/contracts/completion-event.md#post-apiconsumerv2status-and-post-apiconsumerv2logs)).
 - **Keep your state in your own storage:** a file on a volume, your own database. Not in Enc0re's tables.
 
 ## Event fields worth knowing

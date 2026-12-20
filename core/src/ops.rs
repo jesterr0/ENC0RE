@@ -25,8 +25,15 @@ fn invalid<T>(message: impl Into<String>) -> Result<T, StatusError> {
     Err(StatusError::Invalid(message.into()))
 }
 
-/// Store one report; returns (key, state). The caller holds the source's lock.
-pub async fn record_status(db: &mut PgConnection, source_id: i64, body: &Value) -> Result<(String, String), StatusError> {
+/// Who sends a status report or log entries: a release source or a completion consumer.
+#[derive(Clone, Copy, Debug)]
+pub enum Reporter<'a> {
+    Source(i64),
+    Consumer(&'a str),
+}
+
+/// Store one report; returns (key, state). For a source, the caller holds its lock.
+pub async fn record_status(db: &mut PgConnection, reporter: Reporter<'_>, body: &Value) -> Result<(String, String), StatusError> {
     let Value::Object(body) = body else { return invalid("The body must be a JSON object.") };
     let key = match body.get("key") {
         Some(Value::String(k)) if (1..=64).contains(&k.chars().count()) && k.is_ascii() => k.clone(),
@@ -50,13 +57,18 @@ pub async fn record_status(db: &mut PgConnection, source_id: i64, body: &Value) 
         Some(Value::Number(n)) if n.as_i64().is_some_and(|t| (30..=MAX_TTL).contains(&t)) => n.as_i64().unwrap_or(0),
         Some(_) => return invalid(format!("'ttl_seconds' must be a whole number from 30 to {MAX_TTL}.")),
     };
-    sqlx::query(
-        "INSERT INTO extension_status (source_id, key, label, state, detail, ttl_seconds, reported_at) \
-         VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp()) \
-         ON CONFLICT (source_id, key) DO UPDATE SET label = excluded.label, state = excluded.state, \
+    let (owner, source_id, consumer) = match reporter {
+        Reporter::Source(id) => ("source_id", Some(id), None),
+        Reporter::Consumer(name) => ("consumer", None, Some(name)),
+    };
+    sqlx::query(&format!(
+        "INSERT INTO extension_status (source_id, consumer, key, label, state, detail, ttl_seconds, reported_at) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, clock_timestamp()) \
+         ON CONFLICT ({owner}, key) DO UPDATE SET label = excluded.label, state = excluded.state, \
          detail = excluded.detail, ttl_seconds = excluded.ttl_seconds, reported_at = excluded.reported_at",
-    )
+    ))
     .bind(source_id)
+    .bind(consumer)
     .bind(&key)
     .bind(&label)
     .bind(&state)

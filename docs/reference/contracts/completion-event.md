@@ -74,6 +74,14 @@ Answer: `{"delivered": 1, "failed": 1, "ignored": []}`.
 - `ignored` lists event ids that are not waiting for this consumer (unknown, already delivered, or a failure for an event no longer pending). It is not an error, so sending an acknowledgement twice is safe.
 - Either list may be left out.
 
+### `POST /api/consumer/v2/status` and `POST /api/consumer/v2/logs`
+
+The consumer's own health and its warnings and errors, with the same bodies, limits and answers as a release source's [status reports](release-source.md#status-reports) and [log reports](release-source.md#log-reports). They are shown under the consumer's label on **Settings → Overview** and under its ID on **Settings → Logs**. A status body is at most 64 KB (`413` `body_too_large`). A paused consumer's reports are stored but not shown; a deleted consumer's go with it.
+
+```js
+{"key": "webhook", "label": "Chat webhook", "state": "degraded", "detail": "Answered 502 twice", "ttl_seconds": 300}
+```
+
 ## Delivery guarantees
 
 - **At least once.** A consumer may receive the same event more than once (a lease that ran out, an acknowledgement that was lost). Deduplicate on `event_id`.

@@ -5,6 +5,7 @@
    {
     "detail": "Slow",
     "key": "api",
+    "kind": "source",
     "label": "API",
     "reported_at": "<reported_at>",
     "source": "alpha",
@@ -15,6 +16,7 @@
    {
     "detail": null,
     "key": "disk",
+    "kind": "source",
     "label": "Disk space",
     "reported_at": "<reported_at>",
     "source": "alpha",
@@ -25,6 +27,7 @@
    {
     "detail": "xxxxxxxxxx",
     "key": "feed",
+    "kind": "source",
     "label": "Feed",
     "reported_at": "<reported_at>",
     "source": "beta",

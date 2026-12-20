@@ -88,3 +88,26 @@ def test_refusals():
             {"detail": {"code": "consumer_disabled", "message": "This consumer is disabled."}},
         )
         assert call(core, "GET", "/consumer")[0] == 200
+
+
+def test_status_and_log_reports():
+    with FakeConsumerCore() as core:
+        report = {"key": "webhook", "label": "Chat webhook", "state": "degraded", "detail": "Slow"}
+        assert call(core, "POST", "/status", report) == (
+            200,
+            {"key": "webhook", "state": "degraded"},
+        )
+        assert core.statuses == {"webhook": report}
+        status, answer = call(core, "POST", "/status", {**report, "state": "fine"})
+        assert (status, answer["detail"]["code"]) == (422, "invalid_status")
+        entry = {"level": "error", "at": "2026-01-01T10:00:00Z", "logger": "x", "message": "boom"}
+        assert call(core, "POST", "/logs", {"entries": [entry]}) == (
+            200,
+            {"stored": 1, "dropped": 0},
+        )
+        assert core.logs == [entry]
+        status, answer = call(core, "POST", "/logs", {"entries": [{**entry, "level": "info"}]})
+        assert (status, answer["detail"]["code"]) == (422, "invalid_logs")
+        assert call(core, "POST", "/status", report, token="cc_wrong")[0] == 401
+        core.enabled = False
+        assert call(core, "POST", "/logs", {"entries": [entry]})[0] == 200

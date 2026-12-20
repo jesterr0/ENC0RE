@@ -12,6 +12,7 @@ use regex::Regex;
 use serde_json::Value;
 use sqlx::PgConnection;
 
+use crate::ops::Reporter;
 use crate::settings;
 
 pub const MESSAGE_LIMIT: usize = 4_000;
@@ -92,6 +93,7 @@ pub struct Entry {
     pub message: String,
     pub traceback: Option<String>,
     pub source_id: Option<i64>,
+    pub consumer: Option<String>,
 }
 
 impl Entry {
@@ -113,6 +115,7 @@ impl Entry {
             message: clip(&redact(message), MESSAGE_LIMIT),
             traceback: traceback.filter(|t| !t.is_empty()).map(|t| clip(&redact(t), TRACEBACK_LIMIT)),
             source_id,
+            consumer: None,
         }
     }
 
@@ -183,13 +186,14 @@ impl Collapser {
                 }
             }
             let id: i64 = sqlx::query_scalar(
-                "INSERT INTO log_entry (at, last_at, level, component, source_id, logger, message, traceback) \
-                 VALUES ($1, $1, $2, $3, $4, $5, $6, $7) RETURNING id",
+                "INSERT INTO log_entry (at, last_at, level, component, source_id, consumer, logger, message, traceback) \
+                 VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
             )
             .bind(entry.at)
             .bind(entry.level)
             .bind(&entry.component)
             .bind(entry.source_id)
+            .bind(&entry.consumer)
             .bind(&entry.logger)
             .bind(&entry.message)
             .bind(&entry.traceback)
@@ -318,23 +322,34 @@ fn parse(body: &Value) -> Result<Vec<Parsed>, LogsError> {
 
 /// Store an extension's entries; returns (stored, dropped by the hourly
 /// limit). The caller holds the source's write lock, so the count is not racy.
+/// Log entries a release source or a completion consumer sent, under its
+/// name as the component; at most `INGEST_PER_HOUR` an hour for each.
 pub async fn record_ingested(
     db: &mut PgConnection,
-    source_id: i64,
-    source_name: &str,
+    reporter: Reporter<'_>,
+    name: &str,
     body: &Value,
 ) -> Result<(usize, usize), LogsError> {
     let parsed = parse(body)?;
     let now = Utc::now();
+    let (source_id, consumer) = match reporter {
+        Reporter::Source(id) => (Some(id), None),
+        Reporter::Consumer(c) => (None, Some(c.to_owned())),
+    };
     let used: i64 = sqlx::query_scalar(
         "SELECT coalesce(sum(repeat_count), 0)::bigint FROM log_entry \
-         WHERE source_id = $1 AND last_at >= $2 AND logger <> $3",
+         WHERE (source_id = $1 OR consumer = $2) AND last_at >= $3 AND logger <> $4",
     )
     .bind(source_id)
+    .bind(&consumer)
     .bind(now - Duration::hours(1))
     .bind(DROP_LOGGER)
     .fetch_one(&mut *db)
     .await?;
+    let owned = |mut entry: Entry| {
+        entry.consumer = consumer.clone();
+        entry
+    };
     let room = (INGEST_PER_HOUR - used).max(0) as usize;
     let kept = parsed.len().min(room);
     let dropped = parsed.len() - kept;
@@ -343,19 +358,19 @@ pub async fn record_ingested(
         .take(kept)
         // A source's clock is not trusted: nothing from the future.
         .map(|(when, level, logger, message, trace)| {
-            Entry::new(when.min(now), level, source_name, &logger, &message, trace.as_deref(), Some(source_id))
+            owned(Entry::new(when.min(now), level, name, &logger, &message, trace.as_deref(), source_id))
         })
         .collect();
     if dropped > 0 {
-        entries.push(Entry::new(
+        entries.push(owned(Entry::new(
             now,
             WARNING,
-            source_name,
+            name,
             DROP_LOGGER,
             &format!("{dropped} log entries dropped: more than {INGEST_PER_HOUR} per hour"),
             None,
-            Some(source_id),
-        ));
+            source_id,
+        )));
     }
     write_collapsed(db, entries).await?;
     Ok((kept, dropped))

@@ -206,7 +206,7 @@ async fn post_status(
     body: Bytes,
 ) -> ApiResult<Json<StatusAck>> {
     write(&state, &source, &body, MAX_BODY_BYTES, async |db, s, p| {
-        match ops::record_status(db, s.id, p).await {
+        match ops::record_status(db, ops::Reporter::Source(s.id), p).await {
             Ok((key, state)) => Ok(StatusAck { key, state }),
             Err(StatusError::Invalid(message)) => {
                 Err(IngestError::new(422, "invalid_status", message).with("errors", json!([])).into())
@@ -230,7 +230,7 @@ async fn post_logs(
     body: Bytes,
 ) -> ApiResult<Json<LogsAck>> {
     write(&state, &source, &body, logs::MAX_INGEST_BYTES, async |db, s, p| {
-        match logs::record_ingested(db, s.id, &s.name, p).await {
+        match logs::record_ingested(db, ops::Reporter::Source(s.id), &s.name, p).await {
             Ok((stored, dropped)) => Ok(LogsAck { stored, dropped }),
             Err(logs::LogsError::Invalid(message)) => {
                 Err(IngestError::new(422, "invalid_logs", message).with("errors", json!([])).into())

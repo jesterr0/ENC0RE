@@ -251,7 +251,7 @@ returns 404. Enc0re reports offline after 60 seconds without a heartbeat.
 
 ## Status reports
 
-Any extension that authenticates with a source token can report one thing about its own health, such as an IRC connection or the age of its last poll. Managers see the reports on **Settings → Overview**. The endpoint is additive: it needs no contract version beyond the source's own.
+Any extension that authenticates with a source token can report one thing about its own health (a completion consumer does the same with its token: [`POST /api/consumer/v2/status`](completion-event.md#post-apiconsumerv2status-and-post-apiconsumerv2logs)), such as an IRC connection or the age of its last poll. Managers see the reports on **Settings → Overview**. The endpoint is additive: it needs no contract version beyond the source's own.
 
 `POST /api/ingest/v1/status`, `Authorization: Bearer <token>`:
 

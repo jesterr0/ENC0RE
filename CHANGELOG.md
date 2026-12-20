@@ -22,6 +22,7 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ### Added
 
+- **Completion consumers report their own health and logs**, as release sources do: `POST /api/consumer/v2/status` (shown under the consumer's label on **Settings → Overview**) and `POST /api/consumer/v2/logs` (under its ID on **Settings → Logs**), with the same bodies and limits. The test kit's `FakeConsumerCore` takes both. API: `kind` (`source` or `consumer`) on `GET /api/settings/overview/extension-status`.
 - `enc0re health`: the Compose health check for `web`, without Python in the image.
 - `/app/rust-third-party-licenses.html` in the image: the licenses of every crate in the binary.
 
