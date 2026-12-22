@@ -23,7 +23,7 @@ dotenvy = "0.15"
 fancy-regex = "0.14"
 futures-util = { version = "0.3", default-features = false }
 hex = "0.4"
-hmac = "0.12"
+hmac = "0.13"
 regex = "1"
 http-body-util = "0.1"
 rust_decimal = "1"
