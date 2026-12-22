@@ -8,8 +8,6 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-22
-
 A reverse proxy that limits uploads needs a higher limit for the new files on the Tools page: `client_max_body_size 130m;` in nginx.
 
 ### Added
