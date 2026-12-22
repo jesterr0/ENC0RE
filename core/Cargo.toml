@@ -28,7 +28,7 @@ regex = "1"
 http-body-util = "0.1"
 rust_decimal = "1"
 qrcode = { version = "0.15", default-features = false, features = ["svg"] }
-rand = "0.8"
+rand = "0.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha1 = "0.10"

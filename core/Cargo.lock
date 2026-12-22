@@ -717,7 +717,7 @@ dependencies = [
  "libc",
  "markdown-it",
  "qrcode",
- "rand 0.8.8",
+ "rand 0.9.5",
  "regex",
  "roxmltree",
  "rust_decimal",
