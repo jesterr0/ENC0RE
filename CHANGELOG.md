@@ -6,8 +6,6 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
-## [Unreleased]
-
 ## [0.5.1] - 2026-12-22
 
 A script that reads `version` from `GET /api/version` without signing in needs a change before this update: use `enc0re --version` on the server instead. The contract versions are still there.
