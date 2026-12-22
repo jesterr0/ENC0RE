@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from conftest import MEDIA_DIR, ROOT, Browser, command, serve
+from conftest import MEDIA_DIR, ROOT, Browser, command, login, make_user, serve
 
 
 @pytest.fixture
@@ -62,12 +62,17 @@ def test_version_reports_the_source_build(db, modified):
     revision = "0123456789abcdef0123456789abcdef01234567"
     with serve("version", ENC0RE_BUILD_REVISION=revision, ENC0RE_BUILD_MODIFIED=modified) as url, \
             Browser(url) as c:
+        assert "revision" not in c.get("/api/version").json()
+        make_user(db, "alice")
+        login(c, "alice")
         body = c.get("/api/version").json()
     assert body["revision"] == revision
     assert body["modified"] is (modified == "1")
 
 
-def test_cli_version(client):
+def test_cli_version(client, db):
+    make_user(db, "alice")
+    login(client, "alice")
     version = client.get("/api/version").json()["version"]
     done = subprocess.run(command("--version"), cwd=ROOT / "parity", capture_output=True, text=True)
     assert done.returncode == 0

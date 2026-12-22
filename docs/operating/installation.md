@@ -225,8 +225,9 @@ docker compose ps
 docker compose logs --tail=100 web worker
 ```
 
-Once HTTPS is routed to Enc0re, request `/api/version` on the site to verify the
-running version and the contract versions it supports.
+Once HTTPS is routed to Enc0re, sign in and open `/api/version` on the site to verify the
+running version and the contract versions it supports. Signed out, it lists only the
+contract versions. On the server, `docker compose exec web enc0re --version` prints the version.
 
 On every start, `enc0re web` and `enc0re worker` first do what `enc0re migrate` does (create or upgrade the database; web and worker take turns), then serve. The same happens outside Docker. `--no-migrate` skips it, for setups that run `enc0re migrate` as a separate step. `docker compose ps` should show `db` and `web` healthy and `worker` running.
 

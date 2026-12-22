@@ -274,7 +274,17 @@ def test_unknown_api_path_is_json_404(client):
     assert r.json() == {"detail": "Not Found"}
 
 
-def test_version_lists_contracts_and_events(client):
+def test_version_signed_out_is_only_the_contracts(client, db):
+    signed_out = client.get("/api/version").json()
+    assert list(signed_out) == ["contracts"]
+    make_user(db, "alice")
+    login(client, "alice")
+    assert client.get("/api/version").json()["contracts"] == signed_out["contracts"]
+
+
+def test_version_lists_contracts_and_events(client, db):
+    make_user(db, "alice")
+    login(client, "alice")
     body = client.get("/api/version").json()
     assert body["name"] == "Enc0re"
     assert body["contracts"]["release_source"] == ["1.0"]

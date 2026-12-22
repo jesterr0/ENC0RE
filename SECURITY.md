@@ -7,7 +7,7 @@ GitHub's **Report a vulnerability** button on the repository's Security tab
 (private vulnerability reporting).
 
 Include what you found, how to reproduce it, and the version
-(`GET /api/version` reports it). You'll get a reply as soon as possible, and
+(`enc0re --version` prints it, and the site footer shows it to members). You'll get a reply as soon as possible, and
 a fix is released before the details are made public.
 
 ## Supported versions
