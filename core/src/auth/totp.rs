@@ -7,9 +7,9 @@
 
 use chrono::{DateTime, Utc};
 use data_encoding::BASE32_NOPAD;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use rand::rngs::OsRng;
-use rand::{Rng, RngCore};
+use rand::{Rng, RngCore, TryRngCore};
 use sha1::Sha1;
 use sqlx::{FromRow, PgConnection};
 
@@ -37,7 +37,7 @@ pub const CHALLENGE_ATTEMPTS: i32 = 5;
 /// A fresh 160-bit key, base32 without padding (32 characters).
 pub fn new_secret() -> String {
     let mut key = [0u8; 20];
-    OsRng.fill_bytes(&mut key);
+    OsRng.unwrap_err().fill_bytes(&mut key);
     BASE32_NOPAD.encode(&key)
 }
 
@@ -165,7 +165,7 @@ pub async fn new_recovery_codes(db: &mut PgConnection, user_id: i64) -> sqlx::Re
     let mut hashes = Vec::with_capacity(RECOVERY_CODES);
     for _ in 0..RECOVERY_CODES {
         let raw: String = (0..RECOVERY_LENGTH)
-            .map(|_| RECOVERY_ALPHABET[OsRng.gen_range(0..RECOVERY_ALPHABET.len())] as char)
+            .map(|_| RECOVERY_ALPHABET[OsRng.unwrap_err().random_range(0..RECOVERY_ALPHABET.len())] as char)
             .collect();
         codes.push(format!("{}-{}", &raw[..5], &raw[5..]));
         hashes.push(sha256_hex(&raw));
