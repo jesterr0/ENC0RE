@@ -39,7 +39,7 @@ Read by `web`, `worker` and the `enc0re` command.
 | `ENC0RE_WORKER_POLL_SECONDS` | `15` | Seconds the worker waits between rounds of matching, deliveries, expiry and scheduled catalog copies. Accepts positive fractional values. |
 | `ENC0RE_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. What goes to the container's output. |
 | `ENC0RE_LOG_DB_LEVEL` | `WARNING` | The lowest level that is also stored for the [log viewer](../using/managers/logs.md): `INFO`, `WARNING` or `ERROR`. |
-| `ENC0RE_MEDIA_DIR` | `media` at the top of a checkout (`../media` from `core/`); `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files. A persistent volume (`enc0re_media`) in Compose. |
+| `ENC0RE_MEDIA_DIR` | `media` at the top of a checkout (`../media` from `core/`); `/data/media` in the image | Uploaded files: logos, favicons, avatars, theme and CSS files, and the Tools page's files. A persistent volume (`enc0re_media`) in Compose. |
 | `ENC0RE_FRONTEND_DIR` | `frontend/build` in a checkout; `/app/frontend` in the image | The built web UI that `web` serves. Empty: serve the API only. |
 | `ENC0RE_DOCS_PATH` | (empty) | Serve this user guide at this path, such as `/docs`, and link it from the account menu. Empty: not served. It must start with `/` and can't be under `/api`, `/media` or `/_app`; pick one no page of the app uses ([serving the guide](installation.md#serving-the-user-guide)). |
 | `ENC0RE_DOCS_DIR` | `site` in a checkout; `/app/docs` in the image | The built guide (`zensical build`). The image includes it. Point it at another static build, such as your group's own guide, to serve that instead ([serving the guide](installation.md#serving-the-user-guide)). |

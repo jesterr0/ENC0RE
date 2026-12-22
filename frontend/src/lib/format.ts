@@ -14,6 +14,13 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 	['second', 1]
 ];
 
+/** 20480 -> "20 KB". */
+export function fileSize(bytes: number): string {
+	if (bytes < 1024) return `${bytes} B`;
+	const kb = bytes / 1024;
+	return kb < 1024 ? `${Math.round(kb)} KB` : `${(kb / 1024).toFixed(kb < 10240 ? 1 : 0)} MB`;
+}
+
 /** "3 hours ago", "in 2 minutes". */
 export function ago(iso: string | null, now = Date.now()): string {
 	if (!iso) return 'never';

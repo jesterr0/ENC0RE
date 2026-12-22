@@ -13,7 +13,7 @@ pub fn contracts() -> Value {
     json!({
         "release_source": RELEASE_SOURCE_CONTRACTS,
         "completion_consumer": crate::consumers::CONTRACTS,
-        "read_api": ["1.0", "1.1", "1.2"],
+        "read_api": ["1.0", "1.1", "1.2", "1.3"],
     })
 }
 

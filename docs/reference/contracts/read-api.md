@@ -1,4 +1,4 @@
-# Read API 1.2
+# Read API 1.3
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -28,8 +28,8 @@ The read API is for members' own tools: an uploader plugin, a script, a bot. The
 | 403 | `forbidden` | The member may view the checklist but not change it. |
 | 429 | `rate_limited` | Too many wrong tokens or failed logins from this address. `Retry-After` gives the seconds to wait. |
 | 404 | `not_found` | The title is not in the catalog and has no claims. |
-| 404 | `module_disabled` | `/tools` while the group's Tools module is off. |
-| 404 | `not_found` | Also: a checklist or claim the member can't see or doesn't own. |
+| 404 | `module_disabled` | `/tools`, `/plugins.json` or `/files` while the group's Tools module is off. |
+| 404 | `not_found` | Also: a checklist or claim the member can't see or doesn't own, or a file that was removed. |
 
 ## Endpoints
 
@@ -218,7 +218,14 @@ The group's tools (Tools module) in the managers' order, each with its newest re
     "id": 3,
     "name": "Encode helper",
     "download_url": "https://example.org/encode-helper",
-    "latest": { "version": "2.4.0", "important": true, "created_at": "2026-12-01T20:15:00-05:00" },
+    "latest": {
+      "version": "2.4.0",
+      "important": true,
+      "created_at": "2026-12-01T20:15:00-05:00",
+      "files": [
+        { "name": "helper-2.4.0.zip", "size": 48213, "sha256": "9f2c…", "url": "/api/v1/files/12/helper-2.4.0.zip" }
+      ]
+    },
     "up_to_date": false
   }
 ]
@@ -226,7 +233,96 @@ The group's tools (Tools module) in the managers' order, each with its newest re
 
 - `latest` is the most recently published release (versions are free text and never compared), or `null` when the tool has none.
 - `up_to_date` says whether the token's member ticked "I'm up to date" on the newest release. It is `true` for a tool without releases and `null` while the group has acknowledgments turned off.
+- `files` (1.3) are the files uploaded with that release; `url` is a path on this site, for the same token. Empty when it has none.
 - `download_url` may be `null`. Descriptions and changelogs are on the site's **Tools** page, not here.
+
+### `GET /api/v1/files/{id}/{name}` (1.3)
+
+A file of a published release, as `application/octet-stream`. Take the address from `/tools` or `/plugins.json`: `id` finds the file, and `name` is only there to read. `Range` requests work. A file is up to 128 MB.
+
+### `GET /api/v1/plugins.json` (1.3)
+
+The plugins among the tools' files, as a plugin repository. NfoForge reads this format: a member adds this address and a read-only token there ([Tools](../../using/modules/tools.md#plugins)). `404 module_disabled` while the module is off.
+
+```json
+{
+  "schema": 1,
+  "name": "My Group",
+  "plugins": [
+    {
+      "app": "nfoforge",
+      "id": "example.titles",
+      "name": "Titles",
+      "summary": "Our title rules",
+      "author": "ann",
+      "homepage": "",
+      "versions": [
+        {
+          "version": "1.2.0",
+          "api": 3,
+          "min_app": "2.1.0",
+          "date": "2026-12-01",
+          "changes": "Fixes the year in series titles.",
+          "files": [
+            {
+              "url": "files/12/titles-1.2.0.zip",
+              "sha256": "9f2c…",
+              "size": 48213,
+              "python": "3.13",
+              "platform": "win_amd64"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- A plugin is an uploaded ZIP with an `<app>-plugin.toml` at its top or in its only top folder. `app` is the start of that file's name, so other programs can use the same repository.
+- `versions` are the published releases, newest first. `date` and `changes` are the release's date and changelog (Markdown).
+- `url` is relative to this address and takes the same token.
+- `python` and `platform` are there only for a compiled plugin.
+
+### `GET /api/v1/releases/check` (1.3)
+
+What a release would mean to the group, before it exists: the work its name stands for, by the group's own [matching rules](../../using/concepts.md), and who has claimed it. An uploader can ask this before an upload. Nothing is recorded.
+
+| Parameter | Meaning |
+| --- | --- |
+| `name` | The release name, up to 512 characters. Required. |
+| `media_type` | `movie` or `tv`. Required. |
+| `tmdb_id` | The title's TMDB ID. Required. |
+
+```json
+{
+  "media_type": "tv",
+  "tmdb_id": 100,
+  "title": "The Show",
+  "problem": null,
+  "problem_message": null,
+  "season_number": 2,
+  "variant_key": "res=1080p",
+  "variant_label": "1080p",
+  "claim": {
+    "id": 41,
+    "member": "ann",
+    "mine": false,
+    "created_at": "2026-11-20T10:00:00Z",
+    "expires_at": "2026-12-20T10:00:00Z"
+  },
+  "releases": 0,
+  "blocked": "taken",
+  "blocked_message": "ann already claimed this.",
+  "needs_confirmation": false,
+  "unlisted_message": null
+}
+```
+
+- `problem` is `null` when the name stands for a work the group claims. Otherwise it is release matching's reason code (`not_our_group`, `episode`, `missing_evidence`, …), `problem_message` says it for people, and the fields after them are empty.
+- `claim` is the active claim on that work, or `null`; `mine` says whether it is the token's member's. `releases` counts the releases of that work the group already has.
+- `blocked`, `blocked_message` and `needs_confirmation` say whether the member could claim it now, as in `GET /claims/check`. `unlisted_message` is set when TMDB doesn't list the season: claiming it then needs `confirm_unlisted`.
+- To claim it, send `media_type`, `tmdb_id`, `season_number` and `variant_key` to `POST /api/v1/claims`.
 
 ### `GET /api/v1/requests`
 
@@ -301,5 +397,6 @@ Deleting a list, its visibility and sharing are not in the API.
 | Version | Core | Change |
 | --- | --- | --- |
 | 1.0 | 0.1.0 | First version. |
+| 1.3 | 0.5.0 | `GET /plugins.json`, `GET /files/{id}/{name}` and `GET /releases/check`; `files` in `GET /tools`. |
 | 1.2 | unreleased | `include=attributes` on `GET /claims` adds each claim's `attributes` and `qualifiers`. |
 | 1.1 | unreleased | Tokens have a scope. Write-scope tokens can change checklists and the member's own claims; `GET /lists` and `GET /claims/check` read them. |

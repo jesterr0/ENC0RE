@@ -522,6 +522,8 @@
     "changelog": 20000,
     "description": 10000,
     "download_url": 500,
+    "file_bytes": 134217728,
+    "files": 20,
     "name": 100,
     "tools": 200,
     "version": 50
@@ -567,6 +569,7 @@
        "created_at": "<created_at>",
        "edited_at": null,
        "edited_by": null,
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "2.0"
@@ -579,6 +582,7 @@
        "created_at": "<created_at>",
        "edited_at": "<edited_at>",
        "edited_by": "boss",
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "1.1"
@@ -599,6 +603,8 @@
     "changelog": 20000,
     "description": 10000,
     "download_url": 500,
+    "file_bytes": 134217728,
+    "files": 20,
     "name": 100,
     "tools": 200,
     "version": 50
@@ -644,6 +650,7 @@
        "created_at": "<created_at>",
        "edited_at": null,
        "edited_by": null,
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "2.0"
@@ -656,6 +663,7 @@
        "created_at": "<created_at>",
        "edited_at": "<edited_at>",
        "edited_by": "boss",
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "1.1"
@@ -682,6 +690,8 @@
     "changelog": 20000,
     "description": 10000,
     "download_url": 500,
+    "file_bytes": 134217728,
+    "files": 20,
     "name": 100,
     "tools": 200,
     "version": 50
@@ -727,6 +737,7 @@
        "created_at": "<created_at>",
        "edited_at": null,
        "edited_by": null,
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "2.0"
@@ -739,6 +750,7 @@
        "created_at": "<created_at>",
        "edited_at": "<edited_at>",
        "edited_by": "boss",
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "1.1"
@@ -759,6 +771,8 @@
     "changelog": 20000,
     "description": 10000,
     "download_url": 500,
+    "file_bytes": 134217728,
+    "files": 20,
     "name": 100,
     "tools": 200,
     "version": 50
@@ -804,6 +818,7 @@
        "created_at": "<created_at>",
        "edited_at": null,
        "edited_by": null,
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "2.0"
@@ -816,6 +831,7 @@
        "created_at": "<created_at>",
        "edited_at": "<edited_at>",
        "edited_by": "boss",
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "1.1"
@@ -1101,6 +1117,8 @@
     "changelog": 20000,
     "description": 10000,
     "download_url": 500,
+    "file_bytes": 134217728,
+    "files": 20,
     "name": 100,
     "tools": 200,
     "version": 50
@@ -1124,6 +1142,7 @@
        "created_at": "<created_at>",
        "edited_at": null,
        "edited_by": null,
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "2.0"
@@ -1136,6 +1155,7 @@
        "created_at": "<created_at>",
        "edited_at": "<edited_at>",
        "edited_by": "boss",
+       "files": [],
        "id": "<id>",
        "important": true,
        "version": "1.1"
@@ -1156,6 +1176,8 @@
     "changelog": 20000,
     "description": 10000,
     "download_url": 500,
+    "file_bytes": 134217728,
+    "files": 20,
     "name": 100,
     "tools": 200,
     "version": 50

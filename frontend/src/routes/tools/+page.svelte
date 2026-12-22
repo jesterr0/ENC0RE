@@ -7,8 +7,9 @@
 	import { api, type ToolCounts, type ToolInfo, type ToolRelease, type ToolsPage } from '#lib/api.ts';
 	import ReleaseDialog from '#lib/ReleaseDialog.svelte';
 	import ToolDialog from '#lib/ToolDialog.svelte';
+	import CopyButton from '#lib/CopyButton.svelte';
 	import Modal from '#lib/components/Modal.svelte';
-	import { dateTime } from '#lib/format.ts';
+	import { dateTime, fileSize } from '#lib/format.ts';
 	import { session } from '#lib/session.svelte.ts';
 
 	const manager = $derived(isStaff(session.info?.user?.role));
@@ -27,6 +28,12 @@
 	const importantOutdated = $derived(
 		data && acks ? data.tools.filter((t) => !t.up_to_date && t.releases[0]?.important) : []
 	);
+
+	// The apps some tool here has a plugin for, and the address each app asks for.
+	const pluginApps = $derived([
+		...new Set(data?.tools.flatMap((t) => t.releases.flatMap((r) => r.files.flatMap((f) => f.plugin?.app ?? []))) ?? [])
+	]);
+	const repository = $derived(`${page.url.origin}/api/v1/plugins.json`);
 
 	async function load() {
 		try {
@@ -128,6 +135,21 @@
 	}
 </script>
 
+{#snippet downloads(release: ToolRelease)}
+	{#if release.files.length}
+		<ul class="files" aria-label={`Files of ${release.version}`}>
+			{#each release.files as file (file.id)}
+				<li>
+					<a href={`/api/tools/files/${file.id}`} download={file.name}>{file.name}</a>
+					<span class="muted">
+						{fileSize(file.size)}{#if file.plugin}{` · ${file.plugin.app} plugin${file.plugin.platform ? ` for ${file.plugin.platform}` : ''}`}{/if}
+					</span>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+{/snippet}
+
 <main class="stack tools-page">
 	<div class="page-head">
 		<h1>Tools</h1>
@@ -154,6 +176,17 @@
 					</li>
 				{/each}
 			</ul>
+		</section>
+	{/if}
+
+	{#if pluginApps.length}
+		<section class="card stack plugins" aria-labelledby="plugins-heading">
+			<h2 id="plugins-heading">Install the plugins in {pluginApps.join(', ')}</h2>
+			<p>
+				Add this address as a plugin repository there, with a read-only token from
+				<a href="/account#tokens-heading">Account → API tokens</a>. It then installs them and says when there is an update.
+			</p>
+			<p class="address"><code>{repository}</code> <CopyButton text={repository} label="Copy the address" /></p>
 		</section>
 	{/if}
 
@@ -200,6 +233,7 @@
 							{#if latest.edited_at}{` · edited ${dateTime(latest.edited_at)}`}{/if}
 						</p>
 						<div class="markdown">{@html latest.changelog_html}</div>
+						{@render downloads(latest)}
 					</section>
 				{:else}
 					<p class="muted">No release yet.</p>
@@ -234,6 +268,7 @@
 									{/if}
 								</p>
 								<div class="markdown">{@html r.changelog_html}</div>
+								{@render downloads(r)}
 							</section>
 						{/each}
 					</details>
@@ -318,6 +353,29 @@
 		}
 		.tool-head h2 {
 			font-size: var(--text-lg);
+		}
+		.plugins h2 {
+			font-size: var(--text-lg);
+		}
+		.address {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+			align-items: center;
+		}
+		.address code {
+			overflow-wrap: anywhere;
+		}
+		.files {
+			display: grid;
+			gap: 0.25rem;
+			margin: 0.5rem 0 0;
+			padding: 0;
+			list-style: none;
+			font-size: var(--text-sm);
+		}
+		.files a {
+			overflow-wrap: anywhere;
 		}
 		.version {
 			color: var(--muted);

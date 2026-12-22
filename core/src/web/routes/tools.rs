@@ -22,12 +22,14 @@ use crate::markdown::render;
 use crate::outbox;
 use crate::settings;
 use crate::time::Ts;
+use crate::tool_files;
 use crate::web::pyval::py_repr;
 use crate::web::AppState;
 use crate::web::pyval::{self, Loc, at, json_body, loc, py_strip};
 use crate::web::routes::branding::{record_settings, settings_before};
 use crate::web::routes::contribution::PathId;
 use crate::web::routes::me::tools_outdated_counts;
+use crate::web::routes::tool_files::{FileOut, checked_ids, set_files};
 use crate::web::session::{Admin, CurrentUser, Manager};
 
 pub fn router() -> Router<AppState> {
@@ -55,11 +57,11 @@ const SLACK: usize = 1000;
 /// One manager at a time changes tools, so the count and the unique name hold.
 const TOOLS_LOCK: i64 = 7_340_009;
 
-fn error(status: StatusCode, code: &str, message: impl Into<String>) -> ApiError {
+pub(super) fn error(status: StatusCode, code: &str, message: impl Into<String>) -> ApiError {
     ApiError::coded(status, code, message)
 }
 
-fn invalid(message: impl Into<String>) -> ApiError {
+pub(super) fn invalid(message: impl Into<String>) -> ApiError {
     error(StatusCode::UNPROCESSABLE_ENTITY, "invalid", message)
 }
 
@@ -74,7 +76,7 @@ async fn acknowledgments(db: &mut PgConnection) -> sqlx::Result<bool> {
 
 /// The module is on: checked before the sign-in, as FastAPI runs the route's
 /// own dependencies first.
-struct Enabled;
+pub(super) struct Enabled;
 
 impl FromRequestParts<AppState> for Enabled {
     type Rejection = ApiError;
@@ -153,8 +155,8 @@ async fn patch_settings(State(state): State<AppState>, Admin(authed): Admin, bod
 // ---------------------------------------------------------------- reading
 
 #[derive(FromRow)]
-struct ToolRow {
-    id: i64,
+pub(super) struct ToolRow {
+    pub(super) id: i64,
     name: String,
     description: String,
     download_url: Option<String>,
@@ -187,6 +189,7 @@ struct ReleaseOut {
     created_at: Ts,
     edited_by: Option<String>,
     edited_at: Option<Ts>,
+    files: Vec<FileOut>,
 }
 
 #[derive(Serialize)]
@@ -273,6 +276,8 @@ async fn get_tools(_: Enabled, State(state): State<AppState>, CurrentUser(authed
     .bind(&ids)
     .fetch_all(&mut *db)
     .await?;
+    let release_ids: Vec<i64> = releases.iter().map(|r| r.id).collect();
+    let mut files = tool_files::of_releases(&mut db, &release_ids).await?;
     let acked: HashMap<i64, i64> =
         sqlx::query_as::<_, (i64, i64)>("SELECT tool_id, release_id FROM tool_ack WHERE member_id = $1 AND tool_id = ANY($2)")
             .bind(user.id)
@@ -317,6 +322,7 @@ async fn get_tools(_: Enabled, State(state): State<AppState>, CurrentUser(authed
                     .into_iter()
                     .map(|r| ReleaseOut {
                         id: r.id,
+                        files: files.remove(&r.id).unwrap_or_default().into_iter().map(FileOut::from).collect(),
                         changelog_html: render(&r.changelog),
                         version: r.version,
                         changelog: r.changelog,
@@ -346,6 +352,8 @@ async fn get_tools(_: Enabled, State(state): State<AppState>, CurrentUser(authed
             ("download_url", MAX_URL),
             ("version", MAX_VERSION),
             ("changelog", MAX_CHANGELOG),
+            ("files", tool_files::MAX_FILES),
+            ("file_bytes", tool_files::MAX_FILE_BYTES),
         ]
         .map(|(k, v)| (k.to_owned(), json!(v))),
     );
@@ -361,7 +369,7 @@ async fn get_tools(_: Enabled, State(state): State<AppState>, CurrentUser(authed
 
 // ---------------------------------------------------------------- acknowledgments
 
-async fn tool(db: &mut PgConnection, tool_id: i64) -> ApiResult<ToolRow> {
+pub(super) async fn tool(db: &mut PgConnection, tool_id: i64) -> ApiResult<ToolRow> {
     sqlx::query_as("SELECT id, name, description, download_url, position FROM tool WHERE id = $1")
         .bind(tool_id)
         .fetch_optional(db)
@@ -701,6 +709,7 @@ async fn delete_tool(_: Enabled, State(state): State<AppState>, Manager(authed):
     activity::record_plain(&mut tx, Some(&authed.user), "tool.deleted", Target::new("tool", Some(t.id), &t.name)).await?;
     sqlx::query("DELETE FROM tool WHERE id = $1").bind(t.id).execute(&mut *tx).await?;
     tx.commit().await?;
+    tool_files::sweep(&state.pool, &state.config.media_dir).await;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -808,12 +817,17 @@ async fn post_release(
             None => Some(true),
             Some(v) => pyval::boolean(&mut errors, &at(&base, "announce"), v),
         };
-        if let (Some(v), Some(c), Some(i), Some(a)) = (version, changelog, important, announce) {
-            parsed = Some((v, c, i, a));
+        let file_ids = match obj.get("file_ids") {
+            None | Some(Value::Null) => Some(None),
+            Some(v) => pyval::list(&mut errors, &at(&base, "file_ids"), v, 0, None, |e, l, v| pyval::int(e, l, v, None, None)).map(Some),
+        };
+        if let (Some(v), Some(c), Some(i), Some(a), Some(f)) = (version, changelog, important, announce, file_ids) {
+            parsed = Some((v, c, i, a, f));
         }
     }
     errors.finish()?;
-    let (Some(tool_id), Some((version, changelog, important, announce))) = (id, parsed) else { unreachable!("checked above") };
+    let (Some(tool_id), Some((version, changelog, important, announce, file_ids))) = (id, parsed) else { unreachable!("checked above") };
+    let file_ids = checked_ids(file_ids.unwrap_or_default())?;
     let author = &authed.user;
     let mut tx = state.pool.begin().await?;
     let t = tool(&mut tx, tool_id).await?;
@@ -834,6 +848,7 @@ async fn post_release(
     .bind(author.id)
     .fetch_one(&mut *tx)
     .await?;
+    set_files(&mut tx, t.id, saved.id, &saved.version, Some(&file_ids)).await?;
     let sections = Map::from_iter([
         (
             "tool".to_owned(),
@@ -863,12 +878,15 @@ async fn post_release(
     Ok((StatusCode::CREATED, Json(saved)))
 }
 
-fn release_fields(r: &ReleaseSavedOut) -> Map<String, Value> {
-    Map::from_iter([
+async fn release_fields(db: &mut PgConnection, r: &ReleaseSavedOut) -> sqlx::Result<Map<String, Value>> {
+    let files = tool_files::of_releases(db, &[r.id]).await?.remove(&r.id).unwrap_or_default();
+    let files: Vec<String> = files.into_iter().map(|f| f.name).collect();
+    Ok(Map::from_iter([
         ("version".to_owned(), json!(r.version)),
         ("changelog".to_owned(), json!(r.changelog)),
         ("important".to_owned(), json!(r.important)),
-    ])
+        ("files".to_owned(), json!(files.join(", "))),
+    ]))
 }
 
 async fn patch_release(
@@ -888,16 +906,21 @@ async fn patch_release(
             None | Some(Value::Null) => Some(None),
             Some(v) => pyval::boolean(&mut errors, &at(&base, "important"), v).map(Some),
         };
-        if let Some(i) = important {
-            parsed = Some((version.flatten(), changelog.flatten(), i));
+        let file_ids = match obj.get("file_ids") {
+            None | Some(Value::Null) => Some(None),
+            Some(v) => pyval::list(&mut errors, &at(&base, "file_ids"), v, 0, None, |e, l, v| pyval::int(e, l, v, None, None)).map(Some),
+        };
+        if let (Some(i), Some(f)) = (important, file_ids) {
+            parsed = Some((version.flatten(), changelog.flatten(), i, f));
         }
     }
     errors.finish()?;
-    let (Some(release_id), Some((version, changelog, important))) = (id, parsed) else { unreachable!("checked above") };
+    let (Some(release_id), Some((version, changelog, important, file_ids))) = (id, parsed) else { unreachable!("checked above") };
     let mut tx = state.pool.begin().await?;
     let current = release(&mut tx, release_id).await?;
-    let before = release_fields(&current);
     lock_tool(&mut tx, current.tool_id).await?;
+    let before = release_fields(&mut tx, &current).await?;
+    let file_ids = file_ids.map(checked_ids).transpose()?;
     let version = match version {
         Some(v) => {
             let v = text(&v, "Version", MAX_VERSION, true)?;
@@ -921,13 +944,18 @@ async fn patch_release(
     .bind(authed.user.id)
     .fetch_one(&mut *tx)
     .await?;
-    let diff = activity::changes(&before, &release_fields(&saved), &["changelog"]);
+    set_files(&mut tx, saved.tool_id, saved.id, &saved.version, file_ids.as_deref()).await?;
+    let after = release_fields(&mut tx, &saved).await?;
+    let diff = activity::changes(&before, &after, &["changelog"]);
     if !diff.is_empty() {
         let target = release_target(&mut tx, &saved).await?;
         let details = Map::from_iter([("changes".to_owned(), Value::Object(diff))]);
         activity::record(&mut tx, Some(&authed.user), "tool.release_edited", target, details).await?;
     }
     tx.commit().await?;
+    if file_ids.is_some() {
+        tool_files::sweep(&state.pool, &state.config.media_dir).await;
+    }
     Ok(Json(saved))
 }
 
@@ -939,6 +967,7 @@ async fn delete_release(_: Enabled, State(state): State<AppState>, Manager(authe
     activity::record_plain(&mut tx, Some(&authed.user), "tool.release_deleted", target).await?;
     sqlx::query("DELETE FROM tool_release WHERE id = $1").bind(r.id).execute(&mut *tx).await?;
     tx.commit().await?;
+    tool_files::sweep(&state.pool, &state.config.media_dir).await;
     Ok(StatusCode::NO_CONTENT)
 }
 

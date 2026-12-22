@@ -147,7 +147,7 @@ nginx (inside a `server` block that already has `listen 443 ssl` and a certifica
 
 ```nginx
 access_log off;  # invite and reset URLs contain bearer tokens
-client_max_body_size 4m;  # supports the largest upload, the sign-in background
+client_max_body_size 130m;  # supports the largest upload, a file on the Tools page
 location / {
     proxy_pass http://127.0.0.1:8417;
     proxy_set_header Host $host;

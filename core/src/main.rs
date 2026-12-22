@@ -34,6 +34,7 @@ mod sql;
 mod stats;
 mod time;
 mod theming;
+mod tool_files;
 mod tracker_requests;
 mod variants;
 mod version;

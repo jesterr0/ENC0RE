@@ -3,7 +3,7 @@
 A backup is three files:
 
 - `database.dump`: the database without the catalog copy (the worker copies the catalog again). Themes, site CSS and personal CSS are stored here.
-- `media.tar`: the media volume (logo, favicon, avatars, uploaded theme files).
+- `media.tar`: the media volume (logo, favicon, avatars, uploaded theme files, the Tools page's files).
 - `version.txt`: the Enc0re version that made it.
 
 ### Make a backup

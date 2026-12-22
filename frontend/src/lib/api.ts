@@ -317,7 +317,18 @@ export interface ToolsSettings {
 	acknowledgments: boolean;
 }
 
+/** A file of a release, or one just uploaded that a release may take. */
+export interface ToolFile {
+	id: number;
+	name: string;
+	size: number;
+	sha256: string;
+	/** A ZIP that holds a plugin: the app it is for and what its manifest says. */
+	plugin: { app: string; id: string; name: string; version: string; python: string; platform: string } | null;
+}
+
 export interface ToolRelease {
+	files: ToolFile[];
 	id: number;
 	version: string;
 	changelog: string;
@@ -355,7 +366,10 @@ export interface ToolsPage extends ToolCounts {
 	acknowledgments: boolean;
 	/** Managers only: active members. */
 	member_count: number;
-	limits: Record<'tools' | 'name' | 'description' | 'download_url' | 'version' | 'changelog', number>;
+	limits: Record<
+		'tools' | 'name' | 'description' | 'download_url' | 'version' | 'changelog' | 'files' | 'file_bytes',
+		number
+	>;
 }
 
 export interface ToolFields {
@@ -369,6 +383,8 @@ export interface ReleaseFields {
 	changelog: string;
 	important: boolean;
 	announce: boolean;
+	/** Its files, all of them: one left out is removed. */
+	file_ids: number[];
 }
 
 // ---------------------------------------------------------------- contribution
@@ -1528,6 +1544,19 @@ async function uploadAsset(file: File): Promise<Asset> {
 	return res.json();
 }
 
+/** Send a file to a tool. A release takes it with `file_ids`; one no release takes is removed after a day. */
+async function uploadToolFile(toolId: number, file: File): Promise<ToolFile> {
+	const res = await fetch(`/api/tools/${toolId}/files?name=${encodeURIComponent(file.name)}`, {
+		method: 'POST',
+		headers: { 'X-CSRF-Token': csrfToken ?? 'anonymous', Accept: 'application/json' },
+		body: file,
+		credentials: 'same-origin'
+	});
+	const data = await res.json().catch(() => null);
+	if (!res.ok) throw errorFrom(res.status, data);
+	return data as ToolFile;
+}
+
 async function request<T>(
 	method: string,
 	path: string,
@@ -1698,6 +1727,8 @@ export const api = {
 		request<ToolRelease>('POST', `/tools/${toolId}/releases`, body),
 	updateToolRelease: (id: number, patch: Partial<Omit<ReleaseFields, 'announce'>>) =>
 		request<ToolRelease>('PATCH', `/tools/releases/${id}`, patch),
+	uploadToolFile,
+	discardToolFile: (id: number) => request<void>('DELETE', `/tools/files/${id}`),
 	deleteToolRelease: (id: number) => request<void>('DELETE', `/tools/releases/${id}`),
 	ackTool: (toolId: number, releaseId: number | null, acked: boolean) =>
 		request<ToolCounts>('PUT', `/tools/${toolId}/ack`, { release_id: releaseId, acked }),

@@ -8,6 +8,16 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
+A reverse proxy that limits uploads needs a higher limit for the new files on the Tools page: `client_max_body_size 130m;` in nginx.
+
+### Added
+
+- **Files on the Tools page.** Managers upload files with a release, up to 128 MB each, and members download them there. They need a login or a member's token. They are kept in the media volume, so backups include them.
+- **The site as a plugin repository.** An uploaded ZIP that holds an app's plugin, such as `nfoforge-plugin.toml`, is also offered in that app: members add the site's address with their own read-only token, then install and update from inside it. Revoking the token or deactivating the member ends that ([Tools](docs/using/modules/tools.md#plugins)).
+- **Read API 1.3**: `GET /api/v1/plugins.json`, `GET /api/v1/files/{id}/{name}`, `files` in `GET /api/v1/tools`, and `GET /api/v1/releases/check`, which says what work a release name stands for and who has claimed it.
+
 ### Changed
 
 - When documentation is enabled, open it from **Account menu → User Guide & Docs**. This replaces the standalone **Docs** link in the top bar and mobile navigation. Its toggle has been removed from **Settings → Navigation**.

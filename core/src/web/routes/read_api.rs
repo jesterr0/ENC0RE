@@ -12,7 +12,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use axum::body::Bytes;
-use axum::extract::{FromRequestParts, RawPathParams, RawQuery, State};
+use axum::extract::{FromRequestParts, RawPathParams, RawQuery, Request, State};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE, RETRY_AFTER, WWW_AUTHENTICATE};
 use axum::http::request::Parts;
 use axum::http::StatusCode;
@@ -26,11 +26,14 @@ use sqlx::{FromRow, PgConnection};
 
 use super::checklists::{self as lists_routes, Need, RowIds, Visible};
 use super::claims::{self as claims_routes, ClaimOut as BrowserClaim};
+use super::contribution::PathId;
+use super::tool_files as file_routes;
 use crate::auth::tokens::find_token;
 use crate::catalog::browse::series_seasons;
 use crate::checklists::{MAX_DESCRIPTION, MAX_ITEMS, MAX_NOTE, MAX_TITLE, export_tasks, one_line};
 use crate::claiming::{self, Claim, MAX_NOTES, MAX_SEASON, NewClaim, Work};
 use crate::error::{ApiError, ApiResult, ValidationErrors};
+use crate::matching::decide::{Facts, REASONS, decide};
 use crate::models::User;
 use crate::releases::{ReleaseFilter, counts_sql, list_releases};
 use crate::time::Ts;
@@ -41,7 +44,7 @@ use crate::web::client::client_address;
 use crate::web::extract::{check_range, query_int};
 use crate::web::pyval::{self, Loc, at, json_error, loc, py_strip};
 use crate::web::session::two_factor_setup_required;
-use crate::{blocks, contribution, labels, settings};
+use crate::{blocks, contribution, labels, settings, tool_files};
 
 const MAX_PAGE_SIZE: i64 = 100;
 
@@ -55,6 +58,9 @@ pub fn router() -> Router<AppState> {
         .route("/api/v1/titles/{media_type}/{tmdb_id}", get(title))
         .route("/api/v1/releases", get(releases))
         .route("/api/v1/tools", get(tools))
+        .route("/api/v1/plugins.json", get(plugins))
+        .route("/api/v1/files/{file_id}/{name}", get(file))
+        .route("/api/v1/releases/check", get(check_release))
         .route("/api/v1/requests", get(requests))
         .route("/api/v1/lists", get(lists).post(create_list))
         .route("/api/v1/lists/{list_id}", get(get_list).patch(edit_list))
@@ -439,6 +445,127 @@ async fn check_claim(State(state): State<AppState>, bearer: Bearer, RawQuery(raw
         season_listed: e.season_listed,
         unlisted_message: e.unlisted_message,
     }))
+}
+
+/// What a release of this name would mean to the group. `problem` says why it
+/// is no work the group claims, with a reason code of release matching; the
+/// fields after it are then empty.
+#[derive(Serialize)]
+struct ReleaseCheckOut {
+    media_type: String,
+    tmdb_id: i64,
+    title: Option<String>,
+    problem: Option<&'static str>,
+    problem_message: Option<String>,
+    season_number: Option<i32>,
+    variant_key: Option<String>,
+    variant_label: Option<String>,
+    claim: Option<CheckedClaimOut>,
+    releases: i64,
+    /// Whether the token's member could claim it now, as `GET /claims/check` says it.
+    blocked: Option<Value>,
+    blocked_message: Option<Value>,
+    needs_confirmation: bool,
+    unlisted_message: Option<String>,
+}
+
+#[derive(Serialize, FromRow)]
+struct CheckedClaimOut {
+    id: i64,
+    member: String,
+    /// The token's member has it.
+    mine: bool,
+    created_at: Ts,
+    expires_at: Option<Ts>,
+}
+
+/// Read a release name as release matching does, and say who has claimed that
+/// work. Nothing is recorded.
+async fn check_release(State(state): State<AppState>, bearer: Bearer, RawQuery(raw): RawQuery) -> ApiResult<Json<ReleaseCheckOut>> {
+    let user = bearer.read(&state).await?;
+    let pairs = query_pairs(raw);
+    let mut errors = ValidationErrors::default();
+    let (name, media_type) = (one(&pairs, "name"), one(&pairs, "media_type"));
+    for (field, value) in [("name", &name), ("media_type", &media_type), ("tmdb_id", &one(&pairs, "tmdb_id"))] {
+        if value.is_none() {
+            errors.push(&["query", field], "missing", "Field required");
+        }
+    }
+    query_max_len(&mut errors, "name", name.as_deref(), 512);
+    query_literal(&mut errors, "media_type", media_type.as_deref(), &["movie", "tv"]);
+    let tmdb_id = query_int(&mut errors, "tmdb_id", one(&pairs, "tmdb_id").as_deref());
+    check_range(&mut errors, "tmdb_id", tmdb_id, 1, i64::MAX);
+    errors.finish()?;
+    let (name, media_type, tmdb_id) = (name.unwrap_or_default(), media_type.unwrap_or_default(), tmdb_id.unwrap_or_default());
+
+    let mut db = state.pool.acquire().await?;
+    let profile = current_profile(&mut db).await?;
+    let facts = Facts {
+        raw_name: name,
+        published_at: Utc::now(),
+        evidence: json!({}),
+        external_ids: json!({"tmdb": {"media_type": media_type, "id": tmdb_id}}),
+        mode: "trusted".into(),
+        resolved: None,
+    };
+    let decision = decide(&mut db, &facts, &profile).await?;
+    let mut out = ReleaseCheckOut {
+        media_type: media_type.clone(),
+        tmdb_id,
+        title: decision.title.clone(),
+        problem: None,
+        problem_message: None,
+        season_number: None,
+        variant_key: None,
+        variant_label: None,
+        claim: None,
+        releases: 0,
+        blocked: None,
+        blocked_message: None,
+        needs_confirmation: false,
+        unlisted_message: None,
+    };
+    let Some(unit) = decision.unit else {
+        let text = REASONS.iter().find(|(code, _)| *code == decision.reason).map_or("", |(_, text)| text);
+        out.problem = Some(decision.reason);
+        out.problem_message = Some(decision.detail.map_or_else(|| text.to_owned(), |detail| format!("{text} {detail}")));
+        return Ok(Json(out));
+    };
+    let work = Work { media_type, tmdb_id, season_number: unit.season_number, variant_key: unit.variant_key };
+    out.claim = sqlx::query_as(
+        "SELECT c.id, u.username AS member, c.member_id = $5 AS mine, c.created_at, c.expires_at \
+         FROM claim c JOIN app_user u ON u.id = c.member_id \
+         WHERE c.state = 'active' AND c.media_type = $1 AND c.tmdb_id = $2 \
+           AND c.season_number IS NOT DISTINCT FROM $3 AND c.variant_key = $4",
+    )
+    .bind(&work.media_type)
+    .bind(work.tmdb_id)
+    .bind(work.season_number)
+    .bind(&work.variant_key)
+    .bind(user.id)
+    .fetch_optional(&mut *db)
+    .await?;
+    out.season_number = work.season_number;
+    out.variant_label = Some(profile.label_or_key(&work.variant_key));
+    match claiming::check_work(&mut db, user.id, &work).await {
+        Ok(elig) => {
+            let blocked = elig.blocked_reason();
+            out.title = Some(elig.title.clone());
+            out.releases = elig.releases.len() as i64;
+            out.blocked = blocked.as_ref().map(|b| b.detail["code"].clone());
+            out.blocked_message = blocked.as_ref().map(|b| b.detail["message"].clone());
+            out.needs_confirmation = elig.needs_confirmation();
+            out.unlisted_message = elig.unlisted_message(work.season_number);
+        }
+        // Such as a title that is not in the catalog: it can't be claimed.
+        Err(e) if e.status.is_client_error() => {
+            out.blocked = Some(e.detail["code"].clone());
+            out.blocked_message = Some(e.detail["message"].clone());
+        }
+        Err(e) => return Err(e),
+    }
+    out.variant_key = Some(work.variant_key);
+    Ok(Json(out))
 }
 
 /// An optional field: None when left out or null.
@@ -896,6 +1023,7 @@ struct ToolReleaseOut {
     version: String,
     important: bool,
     created_at: Ts,
+    files: Vec<ToolFileOut>,
 }
 
 #[derive(Serialize)]
@@ -909,13 +1037,51 @@ struct ToolOut {
     up_to_date: Option<bool>,
 }
 
+/// A file of a release; `url` is a path on this site, for the same token.
+#[derive(Serialize)]
+struct ToolFileOut {
+    name: String,
+    size: i64,
+    sha256: String,
+    url: String,
+}
+
+impl From<tool_files::ToolFile> for ToolFileOut {
+    fn from(f: tool_files::ToolFile) -> Self {
+        let url = format!("/api/v1/files/{}/{}", f.id, tool_files::percent_encode(&f.name));
+        Self { name: f.name, size: f.size, sha256: f.sha256, url }
+    }
+}
+
+async fn tools_on(db: &mut PgConnection) -> ApiResult<()> {
+    if !settings::get_bool(&mut *db, "tools.enabled").await? {
+        return Err(error(StatusCode::NOT_FOUND, "module_disabled", "The Tools module is off."));
+    }
+    Ok(())
+}
+
+/// The plugins among the tools' files, as a plugin repository.
+async fn plugins(State(state): State<AppState>, bearer: Bearer) -> ApiResult<Json<Value>> {
+    bearer.read(&state).await?;
+    let mut db = state.pool.acquire().await?;
+    tools_on(&mut db).await?;
+    let name = settings::get_str(&mut *db, "group.name").await?;
+    Ok(Json(tool_files::repository(&mut db, &name).await?))
+}
+
+/// One file. Its name in the address is for people; the number finds it.
+async fn file(State(state): State<AppState>, bearer: Bearer, PathId(id, errors): PathId, request: Request) -> ApiResult<Response> {
+    bearer.read(&state).await?;
+    errors.finish()?;
+    tools_on(&mut *state.pool.acquire().await?).await?;
+    file_routes::send(&state, id.unwrap_or_default(), request).await
+}
+
 /// The group's tools in their order, each with its newest release.
 async fn tools(State(state): State<AppState>, bearer: Bearer) -> ApiResult<Json<Vec<ToolOut>>> {
     let user = bearer.read(&state).await?;
     let mut db = state.pool.acquire().await?;
-    if !settings::get_bool(&mut *db, "tools.enabled").await? {
-        return Err(error(StatusCode::NOT_FOUND, "module_disabled", "The Tools module is off."));
-    }
+    tools_on(&mut db).await?;
     let acks = settings::get_bool(&mut *db, "tools.acknowledgments").await?;
     #[derive(FromRow)]
     struct Row {
@@ -940,12 +1106,15 @@ async fn tools(State(state): State<AppState>, bearer: Bearer) -> ApiResult<Json<
     .bind(user.id)
     .fetch_all(&mut *db)
     .await?;
+    let ids: Vec<i64> = rows.iter().filter_map(|r| r.release_id).collect();
+    let mut files = tool_files::of_releases(&mut db, &ids).await?;
     Ok(Json(
         rows.into_iter()
             .map(|r| {
                 let latest = match (r.version, r.important, r.created_at) {
                     (Some(version), Some(important), Some(created_at)) => {
-                        Some(ToolReleaseOut { version, important, created_at })
+                        let files = files.remove(&r.release_id.unwrap_or_default()).unwrap_or_default();
+                        Some(ToolReleaseOut { version, important, created_at, files: files.into_iter().map(ToolFileOut::from).collect() })
                     }
                     _ => None,
                 };

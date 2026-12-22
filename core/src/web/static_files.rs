@@ -17,6 +17,7 @@ use tower_http::services::ServeFile;
 use super::session::{two_factor_setup_required, MaybeSession};
 use super::AppState;
 use crate::config::DocsAccess;
+use crate::tool_files::percent_encode;
 
 const IMMUTABLE: &str = "public, max-age=31536000, immutable";
 
@@ -231,24 +232,11 @@ fn contained(root: &Path, file: &Path) -> bool {
     }
 }
 
-async fn serve_file(path: &Path, request: Request) -> Response {
+pub async fn serve_file(path: &Path, request: Request) -> Response {
     match ServeFile::new(path).oneshot(request).await {
         Ok(response) => response.map(Body::new),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
-}
-
-/// `urllib.parse.quote(s, safe='')`.
-fn percent_encode(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for b in s.bytes() {
-        if b.is_ascii_alphanumeric() || b"_.-~".contains(&b) {
-            out.push(b as char);
-        } else {
-            out.push_str(&format!("%{b:02X}"));
-        }
-    }
-    out
 }
 
 #[cfg(test)]

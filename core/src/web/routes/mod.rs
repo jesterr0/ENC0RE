@@ -31,6 +31,7 @@ mod sources;
 mod stats;
 mod suggestion_removals;
 mod suggestions;
+mod tool_files;
 mod tools;
 mod theming;
 mod tokens;
@@ -73,6 +74,7 @@ pub fn cookie_api() -> Router<AppState> {
         .merge(checklists::router())
         .merge(contribution::router())
         .merge(tools::router())
+        .merge(tool_files::router())
         .merge(forum::router())
         .merge(members::router())
         .merge(group::router())
