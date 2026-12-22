@@ -169,11 +169,12 @@ pub fn inspect(path: &Path, name: &str) -> Result<Option<Plugin>, String> {
         return Ok(None);
     }
     let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
-    let mut zip = zip::ZipArchive::new(file).map_err(|_| "This is not a ZIP that can be read.".to_owned())?;
+    let not_a_zip = |_| "This is not a ZIP that can be read.".to_owned();
+    let mut zip = zip::ZipArchive::new(file).map_err(not_a_zip)?;
     if zip.len() > MAX_ENTRIES {
         return Err(format!("The ZIP has more than {MAX_ENTRIES} files."));
     }
-    let names: Vec<String> = zip.file_names().map(str::to_owned).collect();
+    let names: Vec<String> = zip.file_names().map(|n| n.map(Into::into)).collect::<Result<_, _>>().map_err(not_a_zip)?;
     let mut manifests: Vec<(String, String)> = names
         .iter()
         .filter_map(|n| MANIFEST.captures(n).map(|c| (n.clone(), c[1].to_owned())))

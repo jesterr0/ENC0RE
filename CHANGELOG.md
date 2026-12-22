@@ -8,6 +8,18 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-22
+
+### Security
+
+- Updated the `zip` crate, which reads plugin ZIPs uploaded to the Tools page, from 6.0.0 to 9.7.3 for its published security advisories. Most concern extracting archives, which Enc0re does not do.
+
+### Changed
+
+- Updated the `rand`, `hmac` and `sha1` crates behind tokens and two-factor login. Existing tokens, authenticator apps and recovery codes keep working.
+
+## [0.5.0] - 2026-12-22
+
 A reverse proxy that limits uploads needs a higher limit for the new files on the Tools page: `client_max_body_size 130m;` in nginx.
 
 ### Added

@@ -9,14 +9,14 @@ pub mod totp;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use rand::RngCore;
+use rand::{RngCore, TryRngCore};
 use rand::rngs::OsRng;
 use sha2::{Digest, Sha256};
 
 /// Python's `secrets.token_urlsafe(n)`: n random bytes, base64url without padding.
 pub fn token_urlsafe(bytes: usize) -> String {
     let mut buf = vec![0u8; bytes];
-    OsRng.fill_bytes(&mut buf);
+    OsRng.unwrap_err().fill_bytes(&mut buf);
     URL_SAFE_NO_PAD.encode(buf)
 }
 
