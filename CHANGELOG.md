@@ -10,12 +10,17 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [0.5.1] - 2026-12-22
 
+A script that reads `version` from `GET /api/version` without signing in needs a change before this update: use `enc0re --version` on the server instead. The contract versions are still there.
+
 ### Security
 
 - Updated the `zip` crate, which reads plugin ZIPs uploaded to the Tools page, from 6.0.0 to 9.7.3 for its published security advisories. Most concern extracting archives, which Enc0re does not do.
 
 ### Changed
 
+- **`GET /api/version` lists only `contracts` to anyone signed out.** Signed-in members still get the name, version, build and event types too.
+- `/third-party-licenses.txt` no longer names Enc0re.
+- The sign-in, invite and password reset pages no longer show the footer with Enc0re's name and version. Signed-in members still see it.
 - Updated the `rand`, `hmac` and `sha1` crates behind tokens and two-factor login. Existing tokens, authenticator apps and recovery codes keep working.
 
 ## [0.5.0] - 2026-12-22

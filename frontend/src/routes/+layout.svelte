@@ -52,7 +52,11 @@
 		loadSession().catch((e) => (loadError = e.message));
 		// Branding is cosmetic: if it fails, the built-in look stays.
 		loadBranding().catch(() => {});
-		api.version().then((version) => (coreVersion = version), () => {});
+	});
+
+	// Only the footer shows the version, and only to members.
+	$effect(() => {
+		if (session.info?.user) api.version().then((version) => (coreVersion = version), () => {});
 	});
 
 	// Theme stylesheets follow branding and the member's own choices. Until both
@@ -98,7 +102,7 @@
 <svelte:head>
 	<!-- Until branding loads, app.html's icon (the group's, via /api/branding/favicon) stays. -->
 	{#if brand.info}<link rel="icon" href={brand.info.favicon_url ?? '/favicon.svg'} />{/if}
-	<title>{brand.info?.site_name ?? session.info?.group_name ?? cachedSiteName() ?? 'Enc0re'}</title>
+	<title>{brand.info?.site_name ?? session.info?.group_name ?? cachedSiteName() ?? 'Loading…'}</title>
 </svelte:head>
 
 <!-- Every hover hint (Hint.svelte) shares this provider: one delay, and moving
@@ -145,7 +149,9 @@
 
 {#if snow}<Snow />{/if}
 
-<!-- TMDB's terms require this notice wherever its data or images appear. -->
+<!-- TMDB's terms require this notice wherever its data or images appear: only
+     members see those. Signed out, nothing here names the software. -->
+{#if session.info?.user}
 <footer class="site-footer">
 	<!-- TMDB's official logo (themoviedb.org/about/logos-attribution), kept smaller
 	     than the site's own logo, unmodified. -->
@@ -165,6 +171,7 @@
 		</span>
 	{/if}
 </footer>
+{/if}
 
 <style>
 	@layer components {

@@ -53,7 +53,7 @@ export function thirdPartyLicenses(): Plugin {
 			}
 			const sorted = [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
 			const header =
-				'Third-party software in the Enc0re web interface\n\n' +
+				'Third-party software in this web interface\n\n' +
 				'The packages below are bundled into this build. Each section is the\n' +
 				"package's own license file.\n";
 			const rule = '='.repeat(72);

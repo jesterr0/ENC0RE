@@ -55,8 +55,8 @@ Read by `web`, `worker` and the `enc0re` command.
 ### Build metadata
 
 Pass these as Docker build arguments to include them in the image's
-environment. The version endpoint and site footer use them to identify the
-running build.
+environment. The version endpoint and the site footer show them to
+signed-in members, to identify the running build.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |

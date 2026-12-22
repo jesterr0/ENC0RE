@@ -17,7 +17,7 @@
 | `enc0re migrate` | Apply database migrations, then seed branding from the environment if set. Also what `web` and `worker` run on startup. Refuses a database the Python core created: see `adopt-database`. |
 | `enc0re adopt-database` | Take over the database of an install that ran the Python core (0.3.x): it must be at the last Python release's schema. Run once when moving to core 0.4 ([upgrading](../operating/upgrading.md)). |
 | `enc0re health [--port P]` | Exit 0 when the web server on this machine answers `GET /api/health` (default port 8417). The Compose file's health check for `web`. |
-| `enc0re --version` | Print the core version. `GET /api/version` on a running core reports the same, plus the contract versions it supports. |
+| `enc0re --version` | Print the core version. `GET /api/version` on a running core reports the same to signed-in members, plus the contract versions it supports, which anyone can read. |
 
 ## Accounts
 

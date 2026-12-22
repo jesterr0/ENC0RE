@@ -33,7 +33,8 @@ pub const EVENT_TYPES: &[(&str, i64)] = &[
     ("ops.review_summary", 1),
 ];
 
-/// GET /api/version.
+/// GET /api/version for a signed-in member. Anyone else gets only `contracts`,
+/// which doesn't tell a stranger what software or release this is.
 pub fn version_info() -> Value {
     let events: Map<String, Value> =
         EVENT_TYPES.iter().map(|(name, v)| ((*name).to_owned(), json!([v]))).collect();

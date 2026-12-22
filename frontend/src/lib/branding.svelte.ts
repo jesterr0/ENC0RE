@@ -15,7 +15,7 @@ export function applyBranding(info: Branding) {
 	try {
 		localStorage.setItem(NAME_KEY, info.site_name);
 	} catch {
-		// Storage off: the tab shows "Enc0re" until branding loads.
+		// Storage off: the tab shows "Loading…" until branding loads.
 	}
 }
 
