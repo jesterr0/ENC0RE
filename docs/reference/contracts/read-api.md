@@ -1,4 +1,4 @@
-# Read API 1.3
+# Read API 1.4
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) and [deprecation](extensions.md#deprecation-policy) policy: a minor version only adds, and an old major stays supported for at least 12 months. `GET /api/version` lists the versions a core supports under `contracts.read_api`.
 
@@ -91,7 +91,8 @@ The token owner's claims, newest first.
         "source": "My tracker",
         "published_at": "2026-11-28T21:10:00Z",
         "url": "https://tracker.example/torrents/123"
-      }
+      },
+      "public_label": null
     }
   ]
 }
@@ -102,6 +103,7 @@ The token owner's claims, newest first.
 - `variant_key` is `key=value` pairs joined by `|`, sorted by key, every key and value a lower-case slug (`cut=directors|dr=hdr10|res=2160p`). The keys and values are the group's own variant profile, so they differ between groups. `variant_label` is for people and may change; read `attributes` and `qualifiers` rather than parsing it.
 - `expires_at` is `null` for a claim that never expires. On a closed claim it is the expiry it had when it closed.
 - `completion` is `null` unless the claim is `completed`. `mode` is `automatic` (a release source saw the release) or `manual` (a manager completed it); a manual completion may have no release.
+- `public_label` (1.4) is free text the member put on the claim for others to read, such as `REPACK`: up to 40 characters, or `null`. It says nothing about which release completes the claim. Escape it like any text people type.
 
 #### `include=attributes` (1.2)
 
@@ -140,7 +142,7 @@ What the title page shows: the title, its seasons, and each variant's state. `me
       "variant_key": "res=1080p",
       "state": "claimed",
       "released": false,
-      "claim": { "id": 41, "member": "ann", "created_at": "2026-11-20T10:00:00Z", "expires_at": "2026-12-20T10:00:00Z" }
+      "claim": { "id": 41, "member": "ann", "created_at": "2026-11-20T10:00:00Z", "expires_at": "2026-12-20T10:00:00Z", "public_label": "REPACK" }
     }
   ],
   "releases": [
@@ -155,7 +157,7 @@ What the title page shows: the title, its seasons, and each variant's state. `me
 - `in_catalog` is `false` for a title that left the catalog but still has claims; then the catalog fields are `null` and `title` is the name recorded with a claim.
 - `seasons` (series only) are TMDB's seasons plus any season with a claim or a release that TMDB doesn't list (`listed: false`). Movies have `[]`.
 - `variants` are the group's claimable variants in the manager's order, followed by the qualified variants (a cut or an extra added to a variant, e.g. `{"key": "cut=directors|res=1080p", "label": "1080p · Director's Cut"}`) that have an active claim or a release on this title, and only those.
-- `works` has one entry per season (or one for a movie, with `season_number: null`) per variant. `state` is `released` when a release of that work exists, else `claimed` when it has an active claim, else `open`, as on Browse. A work can be both released and claimed (when the group only warns about existing releases): `released` and `claim` give both. A qualified variant has entries only for the seasons where it has a claim or a release.
+- `works` has one entry per season (or one for a movie, with `season_number: null`) per variant. `state` is `released` when a release of that work exists, else `claimed` when it has an active claim, else `open`, as on Browse. A work can be both released and claimed (when the group only warns about existing releases): `released` and `claim` give both. `claim.public_label` (1.4) is the claim's public label or `null`, as in `GET /claims`. A qualified variant has entries only for the seasons where it has a claim or a release.
 - `releases` lists every release recorded for the title, oldest first per season. `name` can be `null` for a release recorded without one.
 - `blocks` are managers' blocks on new claims: `season_number: null` blocks the whole title, a number blocks that season. A blocked work can't be claimed; its active claims stay and its `state` is unchanged. Who blocked it is not given. Empty when there are none.
 
@@ -309,7 +311,8 @@ What a release would mean to the group, before it exists: the work its name stan
     "member": "ann",
     "mine": false,
     "created_at": "2026-11-20T10:00:00Z",
-    "expires_at": "2026-12-20T10:00:00Z"
+    "expires_at": "2026-12-20T10:00:00Z",
+    "public_label": null
   },
   "releases": 0,
   "blocked": "taken",
@@ -320,7 +323,7 @@ What a release would mean to the group, before it exists: the work its name stan
 ```
 
 - `problem` is `null` when the name stands for a work the group claims. Otherwise it is release matching's reason code (`not_our_group`, `episode`, `missing_evidence`, …), `problem_message` says it for people, and the fields after them are empty.
-- `claim` is the active claim on that work, or `null`; `mine` says whether it is the token's member's. `releases` counts the releases of that work the group already has.
+- `claim` is the active claim on that work, or `null`; `mine` says whether it is the token's member's, and `public_label` (1.4) is its public label or `null`. `releases` counts the releases of that work the group already has.
 - `blocked`, `blocked_message` and `needs_confirmation` say whether the member could claim it now, as in `GET /claims/check`. `unlisted_message` is set when TMDB doesn't list the season: claiming it then needs `confirm_unlisted`.
 - To claim it, send `media_type`, `tmdb_id`, `season_number` and `variant_key` to `POST /api/v1/claims`.
 
@@ -388,7 +391,7 @@ Deleting a list, its visibility and sharing are not in the API.
 | Route | Does |
 | --- | --- |
 | `GET /api/v1/claims/check` | Query: `media_type`, `tmdb_id`, `variant_key`, `season_number?`, repeated `qualifier=key=value`. Says whether the member could claim it now: `blocked` (a code or `null`), `blocked_message`, `needs_confirmation`, `owner`, `active_claims`, `claim_limit`, `season_listed`, … |
-| `POST /api/v1/claims` | `{media_type, tmdb_id, season_number?, variant_key, qualifiers?, confirm?, confirm_unlisted?, notes?}`. `201` with the claim, in the shape of `GET /api/v1/claims`. |
+| `POST /api/v1/claims` | `{media_type, tmdb_id, season_number?, variant_key, qualifiers?, confirm?, confirm_unlisted?, notes?, public_label?}` (`public_label` from 1.4, up to 40 characters). `201` with the claim, in the shape of `GET /api/v1/claims`. |
 | `POST /api/v1/claims/{id}/renew` | Restarts the claim's lifetime. Returns the claim. |
 | `POST /api/v1/claims/{id}/cancel` | `{reason?}`. Returns the claim. |
 
@@ -397,6 +400,7 @@ Deleting a list, its visibility and sharing are not in the API.
 | Version | Core | Change |
 | --- | --- | --- |
 | 1.0 | 0.1.0 | First version. |
+| 1.4 | unreleased | `public_label` on claims in `GET /claims`, `GET /titles/…` and `GET /releases/check`, and in `POST /claims`. |
 | 1.3 | 0.5.0 | `GET /plugins.json`, `GET /files/{id}/{name}` and `GET /releases/check`; `files` in `GET /tools`. |
 | 1.2 | unreleased | `include=attributes` on `GET /claims` adds each claim's `attributes` and `qualifiers`. |
 | 1.1 | unreleased | Tokens have a scope. Write-scope tokens can change checklists and the member's own claims; `GET /lists` and `GET /claims/check` read them. |

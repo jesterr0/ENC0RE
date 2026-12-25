@@ -6,6 +6,14 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Added
+
+- **A public label on claims.** Each claim can carry up to 40 characters of free text that every member sees, such as `REPACK`. It never affects which release completes the claim. The owner and managers can edit it.
+- **Read API 1.4:** `public_label` on claims in `GET /claims`, `GET /titles/…` and `GET /releases/check`, and accepted by `POST /claims`.
+- **Completion consumer contract 2.1:** `claim.public_label` in every event about a claim. Consumers written for 2.0 keep working.
+
 ## [0.5.1] - 2026-12-22
 
 A script that reads `version` from `GET /api/version` without signing in needs a change before this update: use `enc0re --version` on the server instead. The contract versions are still there.

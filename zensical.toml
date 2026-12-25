@@ -74,6 +74,7 @@ nav = [
           { "0004 Contribution" = "reference/decisions/0004-contribution.md" },
           { "0005 Claim form" = "reference/decisions/0005-claim-form.md" },
           { "0006 Custom qualifier values" = "reference/decisions/0006-custom-qualifier-values.md" },
+          { "0007 Public label on claims" = "reference/decisions/0007-claim-public-label.md" },
         ],
       },
     ],

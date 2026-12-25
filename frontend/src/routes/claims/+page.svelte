@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PublicLabel from '#lib/components/PublicLabel.svelte';
 	import { timestampDate } from '#lib/format.ts';
 	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import { api, type ClaimInfo } from '#lib/api.ts';
@@ -183,6 +184,7 @@
 						<div>
 							<strong>{c.title}</strong>
 							<span class="muted">· {scope(c)} · {c.variant_label}</span>
+							<PublicLabel label={c.public_label} />
 							<div class="muted small">
 								{#if view === 'all'}<MemberName name={c.member} />{' · '}{/if}Claimed {date(c.created_at)}
 								{#if c.expires_at}

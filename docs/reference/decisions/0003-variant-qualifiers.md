@@ -23,6 +23,8 @@ A variant profile has two kinds of attribute:
 
 No attribute. A member claims the variant after the original release exists (the existing-release rule warns; they confirm). The repack is published after the claim, has a different release name, and completes it by chronology, like any release; the original never does (`predates_claim`). Proven by `tests/test_qualifiers.py::test_repack_completes_by_chronology`.
 
+The claim can carry a public label ([decision 0007](0007-claim-public-label.md)) to tell members it is a repack.
+
 ## Not done (out of scope)
 
 Several values of one qualifier on one release (IMAX and Open Matte together, if both were in one list); per-qualifier claim limits; qualifiers in Browse availability or Suggestions.

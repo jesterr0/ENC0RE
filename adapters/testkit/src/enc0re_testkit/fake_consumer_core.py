@@ -31,7 +31,7 @@ from urllib.parse import parse_qs, urlsplit
 from enc0re_testkit.contract import MAX_LOG_BYTES, ContractError, check_log_batch
 
 PREFIX = "/api/consumer/v2"
-CONTRACTS = ("2.0",)
+CONTRACTS = ("2.0", "2.1")
 LEASE_SECONDS = 300
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 100

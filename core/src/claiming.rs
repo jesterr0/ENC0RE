@@ -30,6 +30,7 @@ pub const ACTIVE_WORK_INDEX: &str = "uq_claim_active_work";
 /// number in the release-source contract's range can be claimed.
 pub const MAX_SEASON: i32 = 9999;
 pub const MAX_NOTES: usize = 1000;
+pub const MAX_PUBLIC_LABEL: usize = 40;
 
 /// A rule stopped the request: `{"detail": {code, message, ...}}`.
 pub fn claim_error(status: u16, code: &str, message: impl Into<String>) -> ApiError {
@@ -53,13 +54,14 @@ pub struct Claim {
     pub close_reason: Option<String>,
     pub completion_mode: Option<String>,
     pub notes: Option<String>,
+    pub public_label: Option<String>,
     pub completion_requested_at: Option<DateTime<Utc>>,
     pub completion_request_reason: Option<String>,
 }
 
 pub const CLAIM_COLUMNS: &str = "id, member_id, media_type, tmdb_id, season_number, variant_key, \
     title_snapshot, state, created_at, renewed_at, expires_at, closed_at, close_reason, completion_mode, \
-    notes, completion_requested_at, completion_request_reason";
+    notes, public_label, completion_requested_at, completion_request_reason";
 
 impl Claim {
     pub async fn by_id(db: &mut PgConnection, id: i64) -> sqlx::Result<Option<Claim>> {
@@ -278,6 +280,20 @@ pub fn clean_notes(notes: Option<&str>) -> Result<Option<String>, ApiError> {
     Ok(Some(notes.trim().to_owned()))
 }
 
+/// The public label as one line of plain text; None when nothing is left.
+pub fn clean_public_label(label: Option<&str>) -> Result<Option<String>, ApiError> {
+    let spaced: String = label.unwrap_or_default().chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+    let label = spaced.split_whitespace().collect::<Vec<_>>().join(" ");
+    if label.chars().count() > MAX_PUBLIC_LABEL {
+        return Err(claim_error(
+            422,
+            "public_label_too_long",
+            format!("A public label has at most {MAX_PUBLIC_LABEL} characters."),
+        ));
+    }
+    Ok(Some(label).filter(|l| !l.is_empty()))
+}
+
 /// The first rule that stops `work`, or a confirmation it still needs.
 fn enforce(elig: &Eligibility, work: &Work, confirm: bool, confirm_unlisted: bool) -> Result<(), ApiError> {
     if let Some(err) = elig.blocked_reason() {
@@ -326,6 +342,7 @@ pub struct NewClaim<'a> {
     pub confirm: bool,
     pub confirm_unlisted: bool,
     pub notes: Option<&'a str>,
+    pub public_label: Option<&'a str>,
 }
 
 /// Create a claim. `confirm` accepts an existing release (rule "warn");
@@ -337,13 +354,14 @@ pub async fn create_claim(db: &mut PgConnection, member: &User, work: &Work, opt
     let elig = check_work(db, member.id, work).await?;
     enforce(&elig, work, opts.confirm, opts.confirm_unlisted)?;
     let notes = clean_notes(opts.notes)?;
+    let public_label = clean_public_label(opts.public_label)?;
     let version = current_profile(db).await?.version;
     let days = lifetime_days(db).await?.map(|d| d as i32);
     sqlx::query("SAVEPOINT new_claim").execute(&mut *db).await?;
     let inserted: Result<Claim, sqlx::Error> = sqlx::query_as(&format!(
         "INSERT INTO claim (member_id, media_type, tmdb_id, season_number, variant_key, profile_version, \
-         title_snapshot, expires_at, notes) \
-         VALUES ($2, $3, $4, $5, $6, $7, $8, {NEW_EXPIRY}, $9) RETURNING {CLAIM_COLUMNS}"
+         title_snapshot, expires_at, notes, public_label) \
+         VALUES ($2, $3, $4, $5, $6, $7, $8, {NEW_EXPIRY}, $9, $10) RETURNING {CLAIM_COLUMNS}"
     ))
     .bind(days)
     .bind(member.id)
@@ -354,6 +372,7 @@ pub async fn create_claim(db: &mut PgConnection, member: &User, work: &Work, opt
     .bind(version)
     .bind(&elig.title)
     .bind(notes)
+    .bind(public_label)
     .fetch_one(&mut *db)
     .await;
     let claim = match inserted {
@@ -433,15 +452,18 @@ pub struct ClaimEdit {
     pub season_number: Option<Option<i32>>,
     pub variant_key: Option<String>,
     pub notes: Option<Option<String>>,
+    pub public_label: Option<Option<String>>,
     pub confirm: bool,
     pub confirm_unlisted: bool,
 }
 
-/// Change a claim's season, variant or notes. The owner may change their own
-/// claim; a manager anyone's season and variant, but only the owner touches the
-/// notes. The new unit of work passes the same rules as a new claim, except the
+/// Change a claim's season, variant, public label or notes. The owner may change
+/// their own claim; a manager anyone's, except the notes, which only the owner
+/// touches. The new unit of work passes the same rules as a new claim, except the
 /// active-claim limit. Returns the claim and a description of the change
-/// ("2160p → 2160p · DV"), None when only the notes changed.
+/// ("2160p → 2160p · DV"), None when only the notes or the owner's own label
+/// changed. The claim's history, which every member reads, leaves the label out:
+/// a label a manager removed should not live on there.
 pub async fn edit_claim(
     db: &mut PgConnection,
     claim_id: i64,
@@ -460,6 +482,21 @@ pub async fn edit_claim(
         }
         let notes = clean_notes(notes.as_deref())?;
         sqlx::query("UPDATE claim SET notes = $2 WHERE id = $1").bind(claim.id).bind(notes).execute(&mut *db).await?;
+    }
+    let mut label_change = None;
+    if let Some(label) = &edit.public_label {
+        let label = clean_public_label(label.as_deref())?;
+        if label != claim.public_label {
+            sqlx::query("UPDATE claim SET public_label = $2 WHERE id = $1")
+                .bind(claim.id)
+                .bind(&label)
+                .execute(&mut *db)
+                .await?;
+            if !own {
+                let shown = |l: &Option<String>| l.as_ref().map_or("none".to_owned(), |l| format!("“{l}”"));
+                label_change = Some(format!("public label {} → {}", shown(&claim.public_label), shown(&label)));
+            }
+        }
     }
     let season = edit.season_number.unwrap_or(claim.season_number);
     let key = edit.variant_key.clone().unwrap_or_else(|| claim.variant_key.clone());
@@ -502,6 +539,10 @@ pub async fn edit_claim(
     let claim = Claim::by_id(db, claim_id).await?.expect("locked");
     if let Some(change) = &change {
         event(db, &claim, "edited", Some(actor.id), Some(change)).await?;
+    }
+    let changes: Vec<String> = change.into_iter().chain(label_change).collect();
+    let change = (!changes.is_empty()).then(|| changes.join("; "));
+    if let Some(change) = &change {
         let message = format!("{} changed your claim on {}: {change}.", actor.username, claim.title_snapshot);
         notify_owner(db, &claim, Some(actor), "edited", "Claim changed", &message).await?;
     }

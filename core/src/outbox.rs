@@ -45,6 +45,7 @@ pub async fn claim_section(db: &mut PgConnection, claim: &Claim) -> sqlx::Result
         "year": title_year(db, &claim.media_type, claim.tmdb_id).await?,
         "created_at": iso(Some(&claim.created_at)),
         "expires_at": iso(claim.expires_at.as_ref()),
+        "public_label": claim.public_label,
     }))
 }
 

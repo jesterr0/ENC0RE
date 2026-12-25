@@ -117,7 +117,8 @@
       "created_at": "<created_at>",
       "expires_at": "<expires_at>",
       "id": "<id>",
-      "member": "ann"
+      "member": "ann",
+      "public_label": null
      },
      "released": false,
      "season_number": null,
@@ -248,7 +249,8 @@
       "created_at": "<created_at>",
       "expires_at": "<expires_at>",
       "id": "<id>",
-      "member": "ann"
+      "member": "ann",
+      "public_label": null
      },
      "released": false,
      "season_number": 1,
@@ -260,7 +262,8 @@
       "created_at": "<created_at>",
       "expires_at": "<expires_at>",
       "id": "<id>",
-      "member": "ann"
+      "member": "ann",
+      "public_label": null
      },
      "released": true,
      "season_number": 2,
@@ -279,7 +282,8 @@
       "created_at": "<created_at>",
       "expires_at": "<expires_at>",
       "id": "<id>",
-      "member": "ann"
+      "member": "ann",
+      "public_label": null
      },
      "released": false,
      "season_number": 7,

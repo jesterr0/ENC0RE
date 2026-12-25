@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PublicLabel from '#lib/components/PublicLabel.svelte';
 	import { timestampDate } from '#lib/format.ts';
 	import CompletionNote from '#lib/CompletionNote.svelte';
 	import { goto } from '$app/navigation';
@@ -122,6 +123,7 @@
 							<span class="muted">
 								· {c.media_type === 'movie' ? 'Movie' : `Season ${c.season_number}`} · {c.variant_label}
 							</span>
+							<PublicLabel label={c.public_label} />
 							<div class="muted small">
 								{#if everyone || member}<MemberName name={c.member} />{' · '}{/if}Claimed {date(c.created_at)}
 								{#if c.closed_at}· {c.state} {date(c.closed_at)}{/if}

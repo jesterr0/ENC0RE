@@ -98,6 +98,7 @@
     "id": "<id>",
     "media_type": "movie",
     "member": "ann",
+    "public_label": null,
     "season_number": null,
     "title": "Title 1",
     "tmdb_id": 1,

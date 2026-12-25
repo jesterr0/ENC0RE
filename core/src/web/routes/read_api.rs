@@ -31,7 +31,7 @@ use super::tool_files as file_routes;
 use crate::auth::tokens::find_token;
 use crate::catalog::browse::series_seasons;
 use crate::checklists::{MAX_DESCRIPTION, MAX_ITEMS, MAX_NOTE, MAX_TITLE, export_tasks, one_line};
-use crate::claiming::{self, Claim, MAX_NOTES, MAX_SEASON, NewClaim, Work};
+use crate::claiming::{self, Claim, MAX_NOTES, MAX_PUBLIC_LABEL, MAX_SEASON, NewClaim, Work};
 use crate::error::{ApiError, ApiResult, ValidationErrors};
 use crate::matching::decide::{Facts, REASONS, decide};
 use crate::models::User;
@@ -328,6 +328,8 @@ struct ClaimOut {
     closed_at: Option<Ts>,
     close_reason: Option<String>,
     completion: Option<CompletionOut>,
+    /// Free text every member sees (read API 1.4).
+    public_label: Option<String>,
     /// Only with `include=attributes` (read API 1.2); left out otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     attributes: Option<Vec<KeyPart>>,
@@ -358,6 +360,7 @@ impl From<BrowserClaim> for ClaimOut {
                 published_at: x.published_at,
                 url: x.url,
             }),
+            public_label: c.public_label,
             attributes: None,
             qualifiers: None,
         }
@@ -477,6 +480,7 @@ struct CheckedClaimOut {
     mine: bool,
     created_at: Ts,
     expires_at: Option<Ts>,
+    public_label: Option<String>,
 }
 
 /// Read a release name as release matching does, and say who has claimed that
@@ -533,7 +537,7 @@ async fn check_release(State(state): State<AppState>, bearer: Bearer, RawQuery(r
     };
     let work = Work { media_type, tmdb_id, season_number: unit.season_number, variant_key: unit.variant_key };
     out.claim = sqlx::query_as(
-        "SELECT c.id, u.username AS member, c.member_id = $5 AS mine, c.created_at, c.expires_at \
+        "SELECT c.id, u.username AS member, c.member_id = $5 AS mine, c.created_at, c.expires_at, c.public_label \
          FROM claim c JOIN app_user u ON u.id = c.member_id \
          WHERE c.state = 'active' AND c.media_type = $1 AND c.tmdb_id = $2 \
            AND c.season_number IS NOT DISTINCT FROM $3 AND c.variant_key = $4",
@@ -614,6 +618,7 @@ struct ClaimIn {
     confirm: bool,
     confirm_unlisted: bool,
     notes: Option<String>,
+    public_label: Option<String>,
 }
 
 fn claim_in(errors: &mut ValidationErrors, body: &Option<Value>) -> Option<ClaimIn> {
@@ -643,6 +648,10 @@ fn claim_in(errors: &mut ValidationErrors, body: &Option<Value>) -> Option<Claim
         None => Some(None),
         Some(v) => pyval::string(errors, &at(&base, "notes"), v, 0, Some(MAX_NOTES)).map(Some),
     };
+    let public_label = match optional(obj, "public_label") {
+        None => Some(None),
+        Some(v) => pyval::string(errors, &at(&base, "public_label"), v, 0, Some(MAX_PUBLIC_LABEL)).map(Some),
+    };
     Some(ClaimIn {
         work: Work {
             media_type: media_type?,
@@ -654,6 +663,7 @@ fn claim_in(errors: &mut ValidationErrors, body: &Option<Value>) -> Option<Claim
         confirm: confirm?,
         confirm_unlisted: confirm_unlisted?,
         notes: notes?,
+        public_label: public_label?,
     })
 }
 
@@ -666,7 +676,12 @@ async fn create_claim(State(state): State<AppState>, bearer: Bearer, body: Bytes
     let Some(mut c) = parsed else { unreachable!("a valid body is a claim") };
     c.work.variant_key = claims_routes::full_key(&c.work.variant_key, &c.qualifiers)?;
     let mut tx = state.pool.begin().await?;
-    let opts = NewClaim { confirm: c.confirm, confirm_unlisted: c.confirm_unlisted, notes: c.notes.as_deref() };
+    let opts = NewClaim {
+        confirm: c.confirm,
+        confirm_unlisted: c.confirm_unlisted,
+        notes: c.notes.as_deref(),
+        public_label: c.public_label.as_deref(),
+    };
     let created = claiming::create_claim(&mut tx, &user, &c.work, opts).await?;
     tx.commit().await?;
     let mut db = state.pool.acquire().await?;
@@ -736,6 +751,7 @@ struct ActiveClaimOut {
     member: String,
     created_at: Ts,
     expires_at: Option<Ts>,
+    public_label: Option<String>,
 }
 
 /// One claimable unit: a movie or a season, in one variant.
@@ -801,6 +817,7 @@ struct TitleClaim {
     title_snapshot: String,
     created_at: DateTime<Utc>,
     expires_at: Option<DateTime<Utc>>,
+    public_label: Option<String>,
     member: String,
 }
 
@@ -829,7 +846,7 @@ async fn title(State(state): State<AppState>, bearer: Bearer, raw: RawPathParams
     .fetch_optional(&mut *db)
     .await?;
     let claims: Vec<TitleClaim> = sqlx::query_as(
-        "SELECT c.id, c.season_number, c.variant_key, c.state, c.title_snapshot, c.created_at, c.expires_at, \
+        "SELECT c.id, c.season_number, c.variant_key, c.state, c.title_snapshot, c.created_at, c.expires_at, c.public_label, \
                 coalesce(u.username, '') AS member \
          FROM claim c LEFT JOIN app_user u ON u.id = c.member_id \
          WHERE c.media_type = $1 AND c.tmdb_id = $2 \
@@ -865,7 +882,13 @@ async fn title(State(state): State<AppState>, bearer: Bearer, raw: RawPathParams
     for c in claims.iter().filter(|c| c.state == "active") {
         active.insert(
             (c.season_number, c.variant_key.clone()),
-            ActiveClaimOut { id: c.id, member: c.member.clone(), created_at: Ts(c.created_at), expires_at: c.expires_at.map(Ts) },
+            ActiveClaimOut {
+                id: c.id,
+                member: c.member.clone(),
+                created_at: Ts(c.created_at),
+                expires_at: c.expires_at.map(Ts),
+                public_label: c.public_label.clone(),
+            },
         );
     }
     let units: Vec<Option<i32>> = if tv { seasons.iter().map(|s| Some(s.season_number)).collect() } else { vec![None] };

@@ -10,6 +10,7 @@
 	//   to its left: with "1080p · SDR" the only 1080p variant, Dynamic Range is
 	//   fixed at SDR there.
 	// - Each row shows the same check the server enforces (GET /api/claims/check).
+	// - Each row can carry a short public label ("REPACK") every member sees.
 	// - One set of private notes goes with every row; one button claims them all.
 	// - With `editing`, it is one row for an existing claim (PATCH /api/claims/{id}),
 	//   plus its season for a series.
@@ -35,6 +36,8 @@
 		attrs: Record<string, string>;
 		/** Qualifier key -> value key; '' is none. */
 		quals: Record<string, string>;
+		/** Shown to every member; matching never reads it. */
+		publicLabel: string;
 		elig: Eligibility | null;
 		error: string | null;
 		/** The member accepted a warning (a release of this already exists). */
@@ -84,7 +87,7 @@
 		})
 	);
 	const variants = $derived(profile.variants);
-	const columns = $derived(attributes.length + qualifiers.length + (editing ? 0 : 1));
+	const columns = $derived(attributes.length + qualifiers.length + (editing ? 1 : 2));
 
 	let rows = $state<Row[]>([]);
 	let nextId = 0;
@@ -121,7 +124,7 @@
 			attrs = { ...(variants.find((v) => !used(v)) ?? variants[0]).assignment };
 			quals = {};
 		}
-		return { id: nextId++, attrs, quals, elig: null, error: null, confirm: false, seq: 0 };
+		return { id: nextId++, attrs, quals, publicLabel: '', elig: null, error: null, confirm: false, seq: 0 };
 	}
 
 	$effect(() => {
@@ -131,7 +134,7 @@
 			season = editing.season_number;
 			notes = editing.notes ?? '';
 		}
-		rows.push(makeRow(editing?.variant_key ?? initial));
+		rows.push({ ...makeRow(editing?.variant_key ?? initial), publicLabel: editing?.public_label ?? '' });
 		check(rows[0]);
 	});
 
@@ -268,6 +271,7 @@
 				variant_key: variant.key,
 				qualifiers: row.quals,
 				...(notesAllowed && { notes: notes.trim() || null }),
+				public_label: row.publicLabel.trim() || null,
 				confirm: row.confirm,
 				confirm_unlisted: confirmUnlisted
 			});
@@ -290,7 +294,8 @@
 						confirm: row.confirm,
 						confirmUnlisted,
 						qualifiers: row.quals,
-						notes: notes.trim() || null
+						notes: notes.trim() || null,
+						publicLabel: row.publicLabel.trim() || null
 					}
 				);
 				made++;
@@ -334,6 +339,7 @@
 				<tr>
 					{#each attributes as attr (attr.key)}<th scope="col">{attr.label}</th>{/each}
 					{#each qualifiers as q (q.key)}<th scope="col">{q.label}</th>{/each}
+					<th scope="col">Public label</th>
 					{#if !editing}<th scope="col" class="remove-col"><span class="visually-hidden">Remove</span></th>{/if}
 				</tr>
 			</thead>
@@ -367,6 +373,11 @@
 									oncreate={(label) => createValue(q.key, label)}
 								/>							</td>
 						{/each}
+						<td data-label="Public label" class="label-col">
+							<input type="text" maxlength="40" placeholder="e.g. REPACK" autocomplete="off"
+								aria-label={`Public label${n}`} aria-describedby="claim-label-help"
+								bind:value={row.publicLabel} />
+						</td>
 						{#if !editing}
 							<td class="remove-col">
 								<Hint text="Remove this row"><button type="button" class="icon-button danger" disabled={rows.length < 2}
@@ -421,6 +432,10 @@
 			{/each}
 		</table>
 	</div>
+
+	<small id="claim-label-help" class="muted">
+		The public label is optional and every member sees it. It doesn't affect which release completes the claim.
+	</small>
 
 	{#if !editing}
 		<button type="button" class="add-row secondary" onclick={addRow} disabled={!variants.length}>
@@ -500,6 +515,9 @@
 		}
 		.claim-row + .claim-row {
 			border-top: 1px solid var(--border);
+		}
+		.label-col input {
+			width: 100%;
 		}
 		.claim-table .remove-col {
 			width: 1%;
@@ -618,6 +636,7 @@
 			}
 			.claim-table :global(.app-select),
 			.claim-table :global(.app-combobox input),
+			.label-col input,
 			.claim-table .icon-button {
 				min-block-size: 2.75rem;
 			}
