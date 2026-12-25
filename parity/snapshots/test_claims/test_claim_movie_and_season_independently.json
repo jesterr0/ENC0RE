@@ -20,7 +20,8 @@
    "title": "The Movie",
    "tmdb_id": 100,
    "variant_key": "res=2160p",
-   "variant_label": "2160p"
+   "variant_label": "2160p",
+   "year": 1999
   },
   {
    "close_reason": null,
@@ -42,7 +43,8 @@
    "title": "The Show",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": null
   },
   {
    "close_reason": null,
@@ -64,7 +66,8 @@
    "title": "The Movie",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": 1999
   }
  ],
  "movie": {
@@ -87,7 +90,8 @@
   "title": "The Movie",
   "tmdb_id": 100,
   "variant_key": "res=1080p",
-  "variant_label": "1080p"
+  "variant_label": "1080p",
+  "year": 1999
  },
  "season": {
   "close_reason": null,
@@ -109,7 +113,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "res=1080p",
-  "variant_label": "1080p"
+  "variant_label": "1080p",
+  "year": null
  },
  "side effects": {
   "activity": [],

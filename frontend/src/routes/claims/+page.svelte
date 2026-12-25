@@ -182,7 +182,7 @@
 					<div class="claim">
 						<ClaimPoster path={c.poster_path} />
 						<div>
-							<strong>{c.title}</strong>
+							<a href={`/title/${c.media_type}/${c.tmdb_id}`}><strong>{c.title}{#if c.media_type === 'movie' && c.year}{` (${c.year})`}{/if}</strong></a>
 							<span class="muted">· {scope(c)} · {c.variant_label}</span>
 							<PublicLabel label={c.public_label} />
 							<div class="muted small">

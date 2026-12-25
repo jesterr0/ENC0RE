@@ -209,6 +209,8 @@ pub struct ClaimOut {
     /// Free text every member sees ("REPACK"); matching never reads it.
     pub(super) public_label: Option<String>,
     pub(super) poster_path: Option<String>,
+    /// The catalog's year: a movie's release, a series' first air date.
+    pub(super) year: Option<i32>,
 }
 
 #[derive(Serialize, FromRow)]
@@ -302,26 +304,26 @@ pub async fn claims_out(db: &mut PgConnection, claims: &[Claim], viewer: Option<
     let completed: Vec<i64> = claims.iter().filter(|c| c.completion_mode.is_some()).map(|c| c.id).collect();
     let mut completions = completions(db, &completed).await?;
     let (types, ids): (Vec<String>, Vec<i64>) = claims.iter().map(|c| (c.media_type.clone(), c.tmdb_id)).unzip();
-    let posters: HashMap<(String, i64), String> = if claims.is_empty() {
+    let catalog: HashMap<(String, i64), (Option<String>, Option<i32>)> = if claims.is_empty() {
         HashMap::new()
     } else {
-        sqlx::query_as::<_, (String, i64, String)>(
-            "SELECT media_type, tmdb_id, poster_path FROM catalog_title \
-             WHERE (media_type, tmdb_id) IN (SELECT * FROM unnest($1::text[], $2::bigint[])) \
-               AND poster_path IS NOT NULL",
+        sqlx::query_as::<_, (String, i64, Option<String>, Option<i32>)>(
+            "SELECT media_type, tmdb_id, poster_path, extract(year FROM release_date)::int FROM catalog_title \
+             WHERE (media_type, tmdb_id) IN (SELECT * FROM unnest($1::text[], $2::bigint[]))",
         )
         .bind(&types)
         .bind(&ids)
         .fetch_all(&mut *db)
         .await?
         .into_iter()
-        .map(|(mt, id, path)| ((mt, id), path))
+        .map(|(mt, id, path, year)| ((mt, id), (path, year)))
         .collect()
     };
     Ok(claims
         .iter()
         .map(|c| {
             let own = viewer.is_some_and(|v| v.id == c.member_id);
+            let (poster_path, year) = catalog.get(&(c.media_type.clone(), c.tmdb_id)).cloned().unwrap_or_default();
             ClaimOut {
                 id: c.id,
                 member: names.get(&c.member_id).cloned().unwrap_or_default(),
@@ -342,7 +344,8 @@ pub async fn claims_out(db: &mut PgConnection, claims: &[Claim], viewer: Option<
                 completion_request_pending: own && c.state == "active" && c.completion_requested_at.is_some(),
                 notes: if own { c.notes.clone() } else { None },
                 public_label: c.public_label.clone(),
-                poster_path: posters.get(&(c.media_type.clone(), c.tmdb_id)).cloned(),
+                poster_path,
+                year,
             }
         })
         .collect())

@@ -13,6 +13,11 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 - **A public label on claims.** Each claim can carry up to 40 characters of free text that every member sees, such as `REPACK`. It never affects which release completes the claim. The owner and managers can edit it.
 - **Read API 1.4:** `public_label` on claims in `GET /claims`, `GET /titles/…` and `GET /releases/check`, and accepted by `POST /claims`.
 - **Completion consumer contract 2.1:** `claim.public_label` in every event about a claim. Consumers written for 2.0 keep working.
+- Movies on My claims and in claim history show their year, and titles on My claims link to the title page.
+
+### Changed
+
+- **A smoother claim form for series.** Confirming a season TMDB doesn't list is now a checkbox beside the Claim button instead of a box that pushes the form around. Changing the season keeps the rows, labels and notes already filled in. "Another season number…" starts at the next number.
 
 ## [0.5.1] - 2026-12-22
 

@@ -1198,6 +1198,8 @@ export interface ClaimInfo extends WorkRef {
 	public_label: string | null;
 	/** The title's TMDB poster (a season's is its series'), when the catalog has one. */
 	poster_path: string | null;
+	/** The catalog's year: a movie's release, a series' first air date. */
+	year: number | null;
 }
 
 /** What completed a claim (automatic: the matched release; manual: maybe nothing). */

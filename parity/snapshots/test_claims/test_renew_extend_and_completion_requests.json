@@ -20,7 +20,8 @@
    "title": "The Show",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": null
   },
   {
    "close_reason": null,
@@ -42,7 +43,8 @@
    "title": "The Movie",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": 1999
   }
  ],
  "bad url": 422,
@@ -78,7 +80,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "res=1080p",
-  "variant_label": "1080p"
+  "variant_label": "1080p",
+  "year": null
  },
  "member extends": {
   "detail": "Staff permission required."
@@ -104,7 +107,8 @@
    "title": "The Show",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": null
   },
   {
    "close_reason": null,
@@ -126,7 +130,8 @@
    "title": "The Movie",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": 1999
   }
  ],
  "no expiry": {
@@ -173,7 +178,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "res=1080p",
-  "variant_label": "1080p"
+  "variant_label": "1080p",
+  "year": null
  },
  "side effects": {
   "activity": [

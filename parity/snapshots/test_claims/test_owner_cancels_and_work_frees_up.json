@@ -25,7 +25,8 @@
   "title": "The Movie",
   "tmdb_id": 100,
   "variant_key": "res=1080p",
-  "variant_label": "1080p"
+  "variant_label": "1080p",
+  "year": 1999
  },
  "side effects": {
   "activity": [],

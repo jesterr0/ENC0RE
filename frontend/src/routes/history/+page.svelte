@@ -119,7 +119,7 @@
 					<div class="claim">
 						<ClaimPoster path={c.poster_path} />
 						<div>
-							<a href={`/title/${c.media_type}/${c.tmdb_id}`}><strong>{c.title}</strong></a>
+							<a href={`/title/${c.media_type}/${c.tmdb_id}`}><strong>{c.title}{#if c.media_type === 'movie' && c.year}{` (${c.year})`}{/if}</strong></a>
 							<span class="muted">
 								· {c.media_type === 'movie' ? 'Movie' : `Season ${c.season_number}`} · {c.variant_label}
 							</span>

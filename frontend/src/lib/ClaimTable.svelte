@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { timestampDate } from '#lib/format.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// The claim form: one table row per claim, one column per attribute of the
@@ -42,6 +43,8 @@
 		error: string | null;
 		/** The member accepted a warning (a release of this already exists). */
 		confirm: boolean;
+		/** The member picked a value, so a season change keeps the row as it is. */
+		touched: boolean;
 		seq: number;
 	}
 
@@ -94,6 +97,9 @@
 	let notes = $state('');
 	let season = $state<number | null>(null);
 	let confirmUnlisted = $state(false);
+	// From the last finished check, so they don't come and go while one runs.
+	let needsUnlisted = $state(false);
+	let limitCheck = $state<Eligibility | null>(null);
 	let busy = $state(false);
 	let failure = $state<string | null>(null);
 
@@ -114,17 +120,22 @@
 		return { attrs, quals };
 	}
 
+	/** The first variant not claimed here and not in `others`. */
+	function freeAttrs(others: Row[]) {
+		const used = (v: (typeof variants)[number]) =>
+			taken(v.key) || others.some((r) => same(r.attrs, v.assignment));
+		return { ...(variants.find((v) => !used(v)) ?? variants[0]).assignment };
+	}
+
 	function makeRow(key: string | null): Row {
 		let attrs: Record<string, string> = {};
 		let quals: Record<string, string> = {};
 		if (key) ({ attrs, quals } = split(key));
 		if (!variantOf(attrs) || !Object.keys(attrs).length) {
-			const used = (v: (typeof variants)[number]) =>
-				taken(v.key) || rows.some((r) => same(r.attrs, v.assignment));
-			attrs = { ...(variants.find((v) => !used(v)) ?? variants[0]).assignment };
+			attrs = freeAttrs(rows);
 			quals = {};
 		}
-		return { id: nextId++, attrs, quals, publicLabel: '', elig: null, error: null, confirm: false, seq: 0 };
+		return { id: nextId++, attrs, quals, publicLabel: '', elig: null, error: null, confirm: false, touched: false, seq: 0 };
 	}
 
 	$effect(() => {
@@ -136,6 +147,21 @@
 		}
 		rows.push({ ...makeRow(editing?.variant_key ?? initial), publicLabel: editing?.public_label ?? '' });
 		check(rows[0]);
+	});
+
+	// Another season in the dialog: the rows, labels and notes stay, the checks run again.
+	let checkedSeason: number | null | undefined;
+	$effect(() => {
+		const next = work.season_number;
+		untrack(() => {
+			const first = checkedSeason === undefined;
+			if (next === checkedSeason) return;
+			checkedSeason = next;
+			if (first || editing) return;
+			confirmUnlisted = false;
+			if (rows.length === 1 && !rows[0].touched && !initial) rows[0].attrs = freeAttrs([]);
+			rows.forEach(check);
+		});
 	});
 
 	function addRow() {
@@ -154,6 +180,10 @@
 			.join('|');
 	const unchanged = (row: Row) =>
 		!!editing && fullKey(row) === editing.variant_key && season === editing.season_number;
+	const noSeason = $derived.by(() => {
+		const n = editing ? season : work.season_number;
+		return work.media_type === 'tv' && (n === null || n < 0);
+	});
 	const target = () => ({ ...work, season_number: editing ? season : work.season_number });
 
 	async function check(row: Row) {
@@ -162,8 +192,8 @@
 		row.elig = null;
 		row.error = null;
 		row.confirm = false;
-		if (!variant || unchanged(row)) return;
-		if (editing && work.media_type === 'tv' && (season === null || season < 0)) return;
+		if (unchanged(row) || noSeason) needsUnlisted = false;
+		if (!variant || unchanged(row) || noSeason) return;
 		try {
 			const result = await api.checkClaim({ ...target(), variant_key: variant.key }, row.quals);
 			// An edit keeps its own place under the limit.
@@ -171,7 +201,10 @@
 				result.blocked = null;
 				result.blocked_message = null;
 			}
-			if (seq === row.seq) row.elig = result;
+			if (seq !== row.seq) return;
+			row.elig = result;
+			needsUnlisted = !result.season_listed;
+			if (!editing) limitCheck = result;
 		} catch (e) {
 			if (seq === row.seq) row.error = (e as Error).message;
 		}
@@ -200,11 +233,13 @@
 		}
 		if (!variantOf(attrs)) return;
 		row.attrs = attrs;
+		row.touched = true;
 		check(row);
 	}
 
 	function setQual(row: Row, key: string, value: string) {
 		row.quals = { ...row.quals, [key]: value };
+		row.touched = true;
 		check(row);
 	}
 
@@ -230,10 +265,7 @@
 		return i >= 0 && rows[i].id !== row.id ? i + 1 : null;
 	};
 
-	const needsUnlisted = $derived(rows.some((r) => r.elig && !r.elig.season_listed));
-	const limit = $derived(
-		editing ? null : (rows.find((r) => r.elig?.claim_limit != null)?.elig ?? null)
-	);
+	const limit = $derived(limitCheck?.claim_limit != null ? limitCheck : null);
 	const overLimit = $derived(
 		!!limit && limit.claim_limit !== null && limit.active_claims + rows.length > limit.claim_limit
 	);
@@ -395,6 +427,8 @@
 									<span class="error">{row.error}</span>
 								{:else if unchanged(row)}
 									<span class="muted">Current variant.</span>
+								{:else if noSeason}
+									<span class="muted">Enter a season number.</span>
 								{:else if !row.elig}
 									<span class="muted">Checking…</span>
 								{:else if row.elig.blocked}
@@ -450,21 +484,12 @@
 				placeholder="Source details, encoding reminders, things to check…"
 				aria-describedby="claim-notes-help"></textarea>
 			<small id="claim-notes-help" class:error={notesTooLong}>
-				Private: nobody else sees them, managers included.{#if !editing} They go with every row claimed here.{/if}
+				Private: nobody else sees them, managers included.{#if !editing}{' '}They go with every row claimed here.{/if}{' '}
 				{notes.length.toLocaleString()} / 1,000 characters.
 			</small>
 		</div>
 	{/if}
 
-	{#if needsUnlisted}
-		<div class="warn">
-			<p>{rows.find((r) => r.elig && !r.elig.season_listed)?.elig?.unlisted_message}</p>
-			<label class="inline">
-				<input type="checkbox" bind:checked={confirmUnlisted} />
-				I mean this season
-			</label>
-		</div>
-	{/if}
 	{#if limit && limit.claim_limit !== null}
 		<p class={overLimit ? 'error' : 'muted'}>
 			You have {limit.active_claims} of {limit.claim_limit} active claims; this adds {rows.length}.
@@ -473,6 +498,13 @@
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 
 	<div class="actions">
+		<!-- Beside the buttons, so nothing moves when it appears. -->
+		{#if needsUnlisted}
+			<label class="unlisted">
+				<input type="checkbox" bind:checked={confirmUnlisted} />
+				TMDB doesn't list {editing ? `Season ${season}` : scope}. {editing ? 'Use' : 'Claim'} it anyway
+			</label>
+		{/if}
 		{#if oncancel}
 			<button type="button" class="secondary" onclick={oncancel}>Cancel</button>
 		{/if}
@@ -596,8 +628,16 @@
 		.actions {
 			display: flex;
 			flex-wrap: wrap;
+			align-items: center;
 			justify-content: end;
 			gap: var(--space-3);
+		}
+		.unlisted {
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+			margin-inline-end: auto;
+			font-size: var(--text-sm);
 		}
 
 		/* Narrow screens: each row becomes a card with labelled fields. */

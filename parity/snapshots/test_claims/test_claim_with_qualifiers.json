@@ -42,7 +42,8 @@
   "title": "The Movie",
   "tmdb_id": 100,
   "variant_key": "res=1080p",
-  "variant_label": "1080p"
+  "variant_label": "1080p",
+  "year": 1999
  },
  "made": {
   "close_reason": null,
@@ -64,7 +65,8 @@
   "title": "The Movie",
   "tmdb_id": 100,
   "variant_key": "cut=directors|res=1080p",
-  "variant_label": "1080p · Director's Cut"
+  "variant_label": "1080p · Director's Cut",
+  "year": 1999
  },
  "unknown": {
   "detail": {

@@ -59,7 +59,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "manager edit": {
   "close_reason": null,
@@ -81,7 +82,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "res=2160p",
-  "variant_label": "2160p"
+  "variant_label": "2160p",
+  "year": null
  },
  "manager notes": {
   "detail": {
@@ -109,7 +111,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "not yours": {
   "detail": {
@@ -137,7 +140,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "notes cleared": {
   "close_reason": null,
@@ -159,7 +163,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "season": {
   "close_reason": null,
@@ -181,7 +186,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "side effects": {
   "activity": [
@@ -328,7 +334,8 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "variant": {
   "close_reason": null,
@@ -350,6 +357,7 @@
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  }
 }
