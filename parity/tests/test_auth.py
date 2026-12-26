@@ -289,6 +289,6 @@ def test_version_lists_contracts_and_events(client, db):
     assert body["name"] == "Enc0re"
     assert body["contracts"]["release_source"] == ["1.0"]
     # Contract 2.0 (consumers poll over HTTP) is the Rust core's.
-    assert body["contracts"]["completion_consumer"] == ["2.0"]
+    assert body["contracts"]["completion_consumer"] == ["2.0", "2.1"]
     assert body["events"]["claim.completed"] == [1]
     assert body["events"]["ops.review_summary"] == [1]

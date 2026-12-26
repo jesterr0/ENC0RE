@@ -123,6 +123,9 @@
 	function pickSeason(value: string) {
 		picked = value;
 		source = null;
+		// Most often the next one: S02 of a show TMDB has as one long season.
+		if (value === OTHER && typeof otherNumber !== 'number')
+			otherNumber = Math.min(Math.max(0, ...seasons.map((s) => s.n)) + 1, 9999);
 	}
 
 	const taken = (key: string) =>
@@ -182,19 +185,18 @@
 			{#if picked === OTHER}
 				<p id="claim-season-hint" class="subtle hint">
 					{#if source}From {source}.{:else}For a season TMDB doesn't list, numbered the way releases number
-						it (S02 of a show TMDB has as one long season). You confirm it below.{/if}
+						it (S02 of a show TMDB has as one long season).{/if}
 				</p>
 			{/if}
 		{/if}
 
-		{#if work.media_type === 'tv' && season === null}
-			<p class="muted">Enter a season number.</p>
-		{:else}
-			{#key `${opened}:${season}`}
+		<!-- Once the season is preselected; from then on the table stays put while it changes. -->
+		{#if work.media_type === 'movie' || editing || picked}
+			{#key opened}
 				<ClaimTable
 					{profile}
 					work={{ media_type: work.media_type, tmdb_id: work.tmdb_id, season_number: season }}
-					scope={scopeOf(season)}
+					scope={work.media_type === 'tv' && season === null ? 'season' : scopeOf(season)}
 					initial={editing ? null : work.variant_key || null}
 					{editing}
 					notesAllowed={!editing || editing.member === session.info?.user?.username}

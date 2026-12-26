@@ -13,13 +13,15 @@
    "member": "ann",
    "notes": null,
    "poster_path": null,
+   "public_label": null,
    "renewed_at": "<renewed_at>",
    "season_number": 2,
    "state": "active",
    "title": "The Show",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": null
   },
   {
    "close_reason": null,
@@ -34,13 +36,15 @@
    "member": "ann",
    "notes": null,
    "poster_path": "/m.jpg",
+   "public_label": null,
    "renewed_at": null,
    "season_number": null,
    "state": "active",
    "title": "The Movie",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": 1999
   }
  ],
  "bad url": 422,
@@ -69,13 +73,15 @@
   "member": "ann",
   "notes": null,
   "poster_path": null,
+  "public_label": null,
   "renewed_at": "<renewed_at>",
   "season_number": 2,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "res=1080p",
-  "variant_label": "1080p"
+  "variant_label": "1080p",
+  "year": null
  },
  "member extends": {
   "detail": "Staff permission required."
@@ -94,13 +100,15 @@
    "member": "ann",
    "notes": null,
    "poster_path": null,
+   "public_label": null,
    "renewed_at": "<renewed_at>",
    "season_number": 2,
    "state": "active",
    "title": "The Show",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": null
   },
   {
    "close_reason": null,
@@ -115,13 +123,15 @@
    "member": "ann",
    "notes": null,
    "poster_path": "/m.jpg",
+   "public_label": null,
    "renewed_at": null,
    "season_number": null,
    "state": "active",
    "title": "The Movie",
    "tmdb_id": 100,
    "variant_key": "res=1080p",
-   "variant_label": "1080p"
+   "variant_label": "1080p",
+   "year": 1999
   }
  ],
  "no expiry": {
@@ -161,13 +171,15 @@
   "member": "ann",
   "notes": null,
   "poster_path": null,
+  "public_label": null,
   "renewed_at": "<renewed_at>",
   "season_number": 2,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "res=1080p",
-  "variant_label": "1080p"
+  "variant_label": "1080p",
+  "year": null
  },
  "side effects": {
   "activity": [
@@ -192,6 +204,7 @@
      "id": "<id>",
      "media_type": "movie",
      "member": "ann",
+     "public_label": null,
      "season_number": null,
      "title": "The Movie",
      "tmdb_id": 100,
@@ -210,6 +223,7 @@
      "id": "<id>",
      "media_type": "tv",
      "member": "ann",
+     "public_label": null,
      "season_number": 2,
      "title": "The Show",
      "tmdb_id": 100,
@@ -228,6 +242,7 @@
      "id": "<id>",
      "media_type": "tv",
      "member": "ann",
+     "public_label": null,
      "season_number": 2,
      "title": "The Show",
      "tmdb_id": 100,
@@ -251,6 +266,7 @@
      "id": "<id>",
      "media_type": "tv",
      "member": "ann",
+     "public_label": null,
      "season_number": 2,
      "title": "The Show",
      "tmdb_id": 100,

@@ -1,4 +1,4 @@
-# Completion consumer contract 2.0
+# Completion consumer contract 2.1
 
 Status: **stable**. Changes follow the [compatibility](extensions.md#compatibility) policy. Check a consumer with `PollingConsumerChecks` and `ConsumerChecks` from the [adapter test kit](../../extensions/testing.md).
 
@@ -9,7 +9,8 @@ A completion consumer (an "event consumer") is a program that runs next to the c
 | 1.0 | First version: a Python function the worker called in process. |
 | 1.1 | Operator events for staff: `ops.error`, `ops.claim_review`, `ops.points_report`. |
 | 1.2 | `ops.review_summary`: one event when many sightings go to review at once. `ops.claim_review` is sent once per sighting and reason, not on every re-match. |
-| 2.0 | A consumer is its own process that asks the core for its events over HTTP with a token, and acknowledges each one. An admin registers it in the app with the event types it wants. The event payloads are unchanged. Core 0.4 and later support this version only. |
+| 2.0 | A consumer is its own process that asks the core for its events over HTTP with a token, and acknowledges each one. An admin registers it in the app with the event types it wants. The event payloads are unchanged. Core 0.4 and later support 2.x only. |
+| 2.1 | `claim.public_label` in every event with a `claim`. |
 
 ## Registering
 
@@ -108,7 +109,8 @@ The consumer's own health and its warnings and errors, with the same bodies, lim
     "title": "Game of Thrones",
     "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
-    "expires_at": null
+    "expires_at": null,
+    "public_label": null
   },
   "completion": {
     "mode": "automatic",
@@ -139,6 +141,7 @@ The consumer's own health and its warnings and errors, with the same bodies, lim
 - `completion.episode_count` is the season's episode count in the catalog (TMDB) when the claim completed, for credit sheets and announcements. It is `null` for a movie and for a season the catalog doesn't list or lists without a count. It is metadata, not a statement about the release: a season number is the release's own numbering (decision 0002), so a release may hold a different number of episodes.
 - `sighting.source` is the source's name (its short ID, as on **Releases → Sources**). `sighting.url` may be `null`.
 - `claim.expires_at` is when the claim expires unless renewed, or `null` when it doesn't expire (the group sets no lifetime).
+- `claim.public_label` (2.1) is free text the member put on the claim for others to read, such as `REPACK`: up to 40 characters, or `null`. It is the label when the event was written; changing it later sends no event. Escape it like any text people type.
 - Within version 1, later core releases may add fields. Ignore fields you don't know.
 - Payloads carry no secrets and no credentials.
 
@@ -166,7 +169,8 @@ A member claimed a variant. No extra section.
     "title": "Game of Thrones",
     "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
-    "expires_at": "2026-12-20T10:00:00+00:00"
+    "expires_at": "2026-12-20T10:00:00+00:00",
+    "public_label": null
   }
 }
 ```
@@ -191,7 +195,8 @@ The member canceled their claim, or a manager released it. Deleting an active cl
     "title": "Game of Thrones",
     "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
-    "expires_at": "2026-12-20T10:00:00+00:00"
+    "expires_at": "2026-12-20T10:00:00+00:00",
+    "public_label": null
   },
   "cancellation": {
     "actor": "bob",
@@ -222,7 +227,8 @@ The claim passed `claim.expires_at` without being renewed. No extra section; `oc
     "title": "Game of Thrones",
     "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
-    "expires_at": "2026-12-20T10:00:00+00:00"
+    "expires_at": "2026-12-20T10:00:00+00:00",
+    "public_label": null
   }
 }
 ```
@@ -247,7 +253,8 @@ The member renewed the claim (its lifetime restarts), or a manager extended it. 
     "title": "Game of Thrones",
     "year": 2011,
     "created_at": "2026-11-20T10:00:00+00:00",
-    "expires_at": "2027-01-17T08:00:00+00:00"
+    "expires_at": "2027-01-17T08:00:00+00:00",
+    "public_label": null
   },
   "renewal": {
     "mode": "extended",
@@ -409,7 +416,7 @@ The worker sends review alerts once release matching has caught up, at most once
   "occurred_at": "2026-12-01T20:15:00+00:00",
   "review": { "reason": "tolerance_window", "detail": null },
   "sighting": { "id": 19, "source": "tracker", "source_label": "Tracker", "name": "Show.S01.2160p.WEB-DL.DV-GRP" },
-  "claim": { "id": 42, "member": "alice", "media_type": "tv", "tmdb_id": 1399, "season_number": 1, "variant_key": "res=2160p", "title": "Show", "year": 2011, "created_at": "2026-11-20T10:00:00+00:00", "expires_at": null }
+  "claim": { "id": 42, "member": "alice", "media_type": "tv", "tmdb_id": 1399, "season_number": 1, "variant_key": "res=2160p", "title": "Show", "year": 2011, "created_at": "2026-11-20T10:00:00+00:00", "expires_at": null, "public_label": null }
 }
 ```
 

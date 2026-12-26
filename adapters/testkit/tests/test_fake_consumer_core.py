@@ -53,7 +53,7 @@ def test_lease_ack_and_redelivery():
     with FakeConsumerCore() as core:
         first, second = sample_event(), sample_event()
         core.queue(first, second)
-        assert call(core, "GET", "/consumer")[1]["contracts"] == ["2.0"]
+        assert call(core, "GET", "/consumer")[1]["contracts"] == ["2.0", "2.1"]
         status, page = call(core, "GET", "/events?limit=1")
         assert (status, [e["event_id"] for e in page["events"]]) == (200, [first["event_id"]])
         assert [e["event_id"] for e in call(core, "GET", "/events")[1]["events"]] == [

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PublicLabel from '#lib/components/PublicLabel.svelte';
 	import { timestampDate } from '#lib/format.ts';
 	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import { api, type ClaimInfo } from '#lib/api.ts';
@@ -181,8 +182,9 @@
 					<div class="claim">
 						<ClaimPoster path={c.poster_path} />
 						<div>
-							<strong>{c.title}</strong>
+							<a href={`/title/${c.media_type}/${c.tmdb_id}`}><strong>{c.title}{#if c.media_type === 'movie' && c.year}{` (${c.year})`}{/if}</strong></a>
 							<span class="muted">· {scope(c)} · {c.variant_label}</span>
+							<PublicLabel label={c.public_label} />
 							<div class="muted small">
 								{#if view === 'all'}<MemberName name={c.member} />{' · '}{/if}Claimed {date(c.created_at)}
 								{#if c.expires_at}

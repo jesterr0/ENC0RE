@@ -61,7 +61,7 @@ def test_register_validate_and_describe(admin, db, base_url):
     with httpx.Client(base_url=base_url) as c:
         me = c.get("/api/consumer/v2/consumer", headers=bearer(token)).json()
         assert me == {"name": "chat", "label": "Chat room", "enabled": True,
-                      "events": ["claim.created", "ops.error"], "contracts": ["2.0"], "lease_seconds": 300}
+                      "events": ["claim.created", "ops.error"], "contracts": ["2.0", "2.1"], "lease_seconds": 300}
         for headers in ({}, bearer("cc_wrong"), {"Authorization": token}):
             r = c.get("/api/consumer/v2/events", headers=headers)
             assert r.status_code == 401
@@ -217,7 +217,7 @@ def test_reference_consumer_against_the_core(admin, db, base_url, tmp_path, monk
     token = create(admin)["token"]
     ids = [event(db, created=f"now() + interval '{n} seconds'") for n in range(1, 4)]
     core = ConsumerCore(base_url, token)
-    assert core.consumer()["contracts"] == ["2.0"]
+    assert core.consumer()["contracts"] == ["2.0", "2.1"]
     result = poll_once(core)
     assert (result.delivered, result.failed) == (3, 0)
     assert [json.loads(line)["event_id"] for line in out.read_text().splitlines()] == ids

@@ -209,6 +209,7 @@ def sample_event(
                 "year": 2011,
                 "created_at": "2026-11-20T10:00:00+00:00",
                 "expires_at": None,
+                "public_label": None,
             }
         return out
     if event_type == "ops.review_summary":
@@ -342,6 +343,7 @@ def sample_event(
             "year": 2011,
             "created_at": "2026-11-20T10:00:00+00:00",
             "expires_at": None,
+            "public_label": None,
         },
     }
     if event_type == "claim.completed":

@@ -52,13 +52,15 @@
   "member": "ann",
   "notes": null,
   "poster_path": null,
+  "public_label": null,
   "renewed_at": null,
   "season_number": 6,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "manager edit": {
   "close_reason": null,
@@ -73,13 +75,15 @@
   "member": "bob",
   "notes": null,
   "poster_path": null,
+  "public_label": null,
   "renewed_at": null,
   "season_number": 2,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "res=2160p",
-  "variant_label": "2160p"
+  "variant_label": "2160p",
+  "year": null
  },
  "manager notes": {
   "detail": {
@@ -100,13 +104,15 @@
   "member": "ann",
   "notes": "new",
   "poster_path": null,
+  "public_label": null,
   "renewed_at": null,
   "season_number": 6,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "not yours": {
   "detail": {
@@ -127,13 +133,15 @@
   "member": "ann",
   "notes": "new",
   "poster_path": null,
+  "public_label": null,
   "renewed_at": null,
   "season_number": 6,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "notes cleared": {
   "close_reason": null,
@@ -148,13 +156,15 @@
   "member": "ann",
   "notes": null,
   "poster_path": null,
+  "public_label": null,
   "renewed_at": null,
   "season_number": 6,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "season": {
   "close_reason": null,
@@ -169,13 +179,15 @@
   "member": "ann",
   "notes": "private",
   "poster_path": null,
+  "public_label": null,
   "renewed_at": null,
   "season_number": 1,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "side effects": {
   "activity": [
@@ -199,6 +211,7 @@
      "id": "<id>",
      "media_type": "tv",
      "member": "ann",
+     "public_label": null,
      "season_number": 2,
      "title": "The Show",
      "tmdb_id": 100,
@@ -217,6 +230,7 @@
      "id": "<id>",
      "media_type": "tv",
      "member": "bob",
+     "public_label": null,
      "season_number": 2,
      "title": "The Show",
      "tmdb_id": 100,
@@ -313,13 +327,15 @@
   "member": "ann",
   "notes": "private",
   "poster_path": null,
+  "public_label": null,
   "renewed_at": null,
   "season_number": 6,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  },
  "variant": {
   "close_reason": null,
@@ -334,12 +350,14 @@
   "member": "ann",
   "notes": "private",
   "poster_path": null,
+  "public_label": null,
   "renewed_at": null,
   "season_number": 2,
   "state": "active",
   "title": "The Show",
   "tmdb_id": 100,
   "variant_key": "cut=extended|res=2160p",
-  "variant_label": "2160p · Extended"
+  "variant_label": "2160p · Extended",
+  "year": null
  }
 }

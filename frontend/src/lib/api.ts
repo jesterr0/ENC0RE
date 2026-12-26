@@ -802,6 +802,8 @@ export interface ClaimEdit {
 	qualifiers?: Record<string, string>;
 	/** The owner only; null clears them. */
 	notes?: string | null;
+	/** null clears it. */
+	public_label?: string | null;
 	confirm?: boolean;
 	confirm_unlisted?: boolean;
 }
@@ -1192,8 +1194,12 @@ export interface ClaimInfo extends WorkRef {
 	completion_request_pending: boolean;
 	/** The owner's private notes; null for everyone else. */
 	notes: string | null;
+	/** Free text every member sees ("REPACK"); it never affects matching. */
+	public_label: string | null;
 	/** The title's TMDB poster (a season's is its series'), when the catalog has one. */
 	poster_path: string | null;
+	/** The catalog's year: a movie's release, a series' first air date. */
+	year: number | null;
 }
 
 /** What completed a claim (automatic: the matched release; manual: maybe nothing). */
@@ -1868,6 +1874,7 @@ export const api = {
 			confirmUnlisted?: boolean;
 			qualifiers?: Record<string, string>;
 			notes?: string | null;
+			publicLabel?: string | null;
 		} = {}
 	) =>
 		request<ClaimInfo>('POST', '/claims', {
@@ -1875,7 +1882,8 @@ export const api = {
 			qualifiers: Object.fromEntries(Object.entries(opts.qualifiers ?? {}).filter(([, v]) => v)),
 			confirm: opts.confirm ?? false,
 			confirm_unlisted: opts.confirmUnlisted ?? false,
-			notes: opts.notes || null
+			notes: opts.notes || null,
+			public_label: opts.publicLabel || null
 		}),
 	editClaim: (id: number, edit: ClaimEdit) =>
 		request<ClaimInfo>('PATCH', `/claims/${id}`, {

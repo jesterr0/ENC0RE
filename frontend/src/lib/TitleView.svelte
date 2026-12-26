@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PublicLabel from '#lib/components/PublicLabel.svelte';
 	import { calendarDate, timestampDate } from '#lib/format.ts';
 	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
@@ -340,6 +341,7 @@
 								<li>
 									{#if mediaType === 'tv'}{scope(c.season_number)}{#if c.season_number !== null && unlisted.has(c.season_number)}
 											<NotOnTmdb />{/if} · {/if}{c.variant_label}
+									<PublicLabel label={c.public_label} />
 									<span class="muted">· <MemberName name={c.member} /></span>
 									{@render claimActions(c)}
 								</li>
@@ -394,6 +396,7 @@
 							<details>
 								<summary>
 									<strong>{scope(c.season_number)} · {c.variant_label}</strong>
+									<PublicLabel label={c.public_label} />
 									<span class="muted">· <MemberName name={c.member} /> · {c.state} · claimed {date(c.created_at)}</span>
 								</summary>
 								{#if c.notes}<p class="notes"><strong>Your notes:</strong> {c.notes}</p>{/if}

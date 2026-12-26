@@ -343,13 +343,15 @@
      "member": "ann",
      "notes": null,
      "poster_path": null,
+     "public_label": null,
      "renewed_at": null,
      "season_number": 1,
      "state": "active",
      "title": "Show",
      "tmdb_id": 1399,
      "variant_key": "res=2160p",
-     "variant_label": "2160p"
+     "variant_label": "2160p",
+     "year": null
     },
     {
      "close_reason": null,
@@ -365,13 +367,15 @@
      "member": "ann",
      "notes": null,
      "poster_path": null,
+     "public_label": null,
      "renewed_at": null,
      "season_number": 2,
      "state": "active",
      "title": "Show",
      "tmdb_id": 1399,
      "variant_key": "res=2160p",
-     "variant_label": "2160p"
+     "variant_label": "2160p",
+     "year": null
     }
    ],
    "episode_count": null,

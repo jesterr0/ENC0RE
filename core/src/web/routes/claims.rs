@@ -17,7 +17,7 @@ use crate::activity::{self, claim_details, claim_target};
 use crate::blocks::{self, TitleBlock};
 use crate::catalog::browse::{SeasonRow, series_seasons};
 use crate::claiming::{
-    self, Claim, ClaimEdit, MAX_NOTES, MAX_SEASON, NewClaim, Work, claim_error, locked_claim, require_active,
+    self, Claim, ClaimEdit, MAX_NOTES, MAX_PUBLIC_LABEL, MAX_SEASON, NewClaim, Work, claim_error, locked_claim, require_active,
 };
 use crate::error::{ApiError, ApiResult, ValidationErrors};
 use crate::models::User;
@@ -103,6 +103,8 @@ struct ClaimIn {
     confirm_unlisted: bool,
     #[serde(default)]
     notes: Option<String>,
+    #[serde(default)]
+    public_label: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -115,6 +117,8 @@ struct ClaimEditIn {
     qualifiers: BTreeMap<String, Option<String>>,
     #[serde(default, deserialize_with = "present")]
     notes: Option<Option<String>>,
+    #[serde(default, deserialize_with = "present")]
+    public_label: Option<Option<String>>,
     #[serde(default)]
     confirm: bool,
     #[serde(default)]
@@ -202,7 +206,11 @@ pub struct ClaimOut {
     pub(super) completion_request_pending: bool,
     /// The owner's private notes: only in answers to the owner.
     pub(super) notes: Option<String>,
+    /// Free text every member sees ("REPACK"); matching never reads it.
+    pub(super) public_label: Option<String>,
     pub(super) poster_path: Option<String>,
+    /// The catalog's year: a movie's release, a series' first air date.
+    pub(super) year: Option<i32>,
 }
 
 #[derive(Serialize, FromRow)]
@@ -296,26 +304,26 @@ pub async fn claims_out(db: &mut PgConnection, claims: &[Claim], viewer: Option<
     let completed: Vec<i64> = claims.iter().filter(|c| c.completion_mode.is_some()).map(|c| c.id).collect();
     let mut completions = completions(db, &completed).await?;
     let (types, ids): (Vec<String>, Vec<i64>) = claims.iter().map(|c| (c.media_type.clone(), c.tmdb_id)).unzip();
-    let posters: HashMap<(String, i64), String> = if claims.is_empty() {
+    let catalog: HashMap<(String, i64), (Option<String>, Option<i32>)> = if claims.is_empty() {
         HashMap::new()
     } else {
-        sqlx::query_as::<_, (String, i64, String)>(
-            "SELECT media_type, tmdb_id, poster_path FROM catalog_title \
-             WHERE (media_type, tmdb_id) IN (SELECT * FROM unnest($1::text[], $2::bigint[])) \
-               AND poster_path IS NOT NULL",
+        sqlx::query_as::<_, (String, i64, Option<String>, Option<i32>)>(
+            "SELECT media_type, tmdb_id, poster_path, extract(year FROM release_date)::int FROM catalog_title \
+             WHERE (media_type, tmdb_id) IN (SELECT * FROM unnest($1::text[], $2::bigint[]))",
         )
         .bind(&types)
         .bind(&ids)
         .fetch_all(&mut *db)
         .await?
         .into_iter()
-        .map(|(mt, id, path)| ((mt, id), path))
+        .map(|(mt, id, path, year)| ((mt, id), (path, year)))
         .collect()
     };
     Ok(claims
         .iter()
         .map(|c| {
             let own = viewer.is_some_and(|v| v.id == c.member_id);
+            let (poster_path, year) = catalog.get(&(c.media_type.clone(), c.tmdb_id)).cloned().unwrap_or_default();
             ClaimOut {
                 id: c.id,
                 member: names.get(&c.member_id).cloned().unwrap_or_default(),
@@ -335,7 +343,9 @@ pub async fn claims_out(db: &mut PgConnection, claims: &[Claim], viewer: Option<
                 completion: completions.remove(&c.id),
                 completion_request_pending: own && c.state == "active" && c.completion_requested_at.is_some(),
                 notes: if own { c.notes.clone() } else { None },
-                poster_path: posters.get(&(c.media_type.clone(), c.tmdb_id)).cloned(),
+                public_label: c.public_label.clone(),
+                poster_path,
+                year,
             }
         })
         .collect())
@@ -445,6 +455,9 @@ async fn create(
     if let Some(notes) = &body.notes {
         check_len(&mut errors, &["body", "notes"], notes, 0, MAX_NOTES);
     }
+    if let Some(label) = &body.public_label {
+        check_len(&mut errors, &["body", "public_label"], label, 0, MAX_PUBLIC_LABEL);
+    }
     errors.finish()?;
     let key = full_key(&body.variant_key, &body.qualifiers)?;
     let work = Work {
@@ -454,7 +467,12 @@ async fn create(
         variant_key: key,
     };
     let mut tx = state.pool.begin().await?;
-    let opts = NewClaim { confirm: body.confirm, confirm_unlisted: body.confirm_unlisted, notes: body.notes.as_deref() };
+    let opts = NewClaim {
+        confirm: body.confirm,
+        confirm_unlisted: body.confirm_unlisted,
+        notes: body.notes.as_deref(),
+        public_label: body.public_label.as_deref(),
+    };
     let created = claiming::create_claim(&mut tx, &authed.user, &work, opts).await?;
     tx.commit().await?;
     let mut db = state.pool.acquire().await?;
@@ -462,8 +480,8 @@ async fn create(
     Ok((StatusCode::CREATED, Json(out)).into_response())
 }
 
-/// Change a claim's season, variant or private notes (owner; managers: season
-/// and variant of anyone's). Runs the same checks as a new claim.
+/// Change a claim's season, variant, public label or private notes (owner;
+/// managers: anyone's, except the notes). Runs the same checks as a new claim.
 async fn edit(
     State(state): State<AppState>,
     CurrentUser(authed): CurrentUser,
@@ -479,6 +497,9 @@ async fn edit(
     if let Some(Some(notes)) = &body.notes {
         check_len(&mut errors, &["body", "notes"], notes, 0, MAX_NOTES);
     }
+    if let Some(Some(label)) = &body.public_label {
+        check_len(&mut errors, &["body", "public_label"], label, 0, MAX_PUBLIC_LABEL);
+    }
     errors.finish()?;
     let variant_key = match &body.variant_key {
         Some(key) => Some(full_key(key, &body.qualifiers)?),
@@ -488,6 +509,7 @@ async fn edit(
         season_number: body.season_number.map(|s| s.map(|n| n as i32)),
         variant_key,
         notes: body.notes,
+        public_label: body.public_label,
         confirm: body.confirm,
         confirm_unlisted: body.confirm_unlisted,
     };

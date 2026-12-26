@@ -269,6 +269,19 @@ def test_claim_check_and_create(client, db, catalog, snapshot, use_profile):  # 
     snapshot("unlisted confirmed", answer(r))
 
 
+def test_public_label(client, db, catalog):
+    ann = token(db, make_user(db, "ann"), "write")
+    bob = token(db, make_user(db, "bob"))
+    r = client.post("/api/v1/claims", headers=ann, json={**SEASON, "public_label": " REPACK "})
+    assert r.status_code == 201, r.text
+    assert r.json()["public_label"] == "REPACK"
+    assert client.get("/api/v1/claims", headers=ann).json()["items"][0]["public_label"] == "REPACK"
+    works = client.get(f"/api/v1/titles/tv/{SEASON['tmdb_id']}", headers=bob).json()["works"]
+    assert [w["claim"]["public_label"] for w in works if w["claim"]] == ["REPACK"]
+    r = client.post("/api/v1/claims", headers=ann, json={**MOVIE, "public_label": "x" * 41})
+    assert r.status_code == 422
+
+
 def test_cancel_and_renew(client, db, catalog, snapshot):
     ann = make_user(db, "ann")
     bob = make_user(db, "boss", role="manager")

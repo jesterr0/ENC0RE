@@ -314,6 +314,34 @@ def test_cancel_permissions(client, db, catalog, snapshot):
     snapshot("side effects", side_effects(db))
 
 
+def test_public_label(client, db, catalog):
+    as_member(client, db)
+    made = claim(client, SEASON, public_label="  REPACK \n 2 ").json()
+    assert made["public_label"] == "REPACK 2"
+    url = f"/api/claims/{made['id']}"
+    assert client.patch(url, json={"notes": "n"}).json()["public_label"] == "REPACK 2"
+    assert client.patch(url, json={"public_label": "x" * 41}).status_code == 422
+    assert claim(client, MOVIE, public_label="x" * 41).status_code == 422
+    assert client.patch(url, json={"public_label": "   "}).json()["public_label"] is None
+    assert client.patch(url, json={"public_label": "PROPER"}).json()["public_label"] == "PROPER"
+    event = db.execute("SELECT payload FROM outbox_event WHERE type = 'claim.created'").fetchone()[0]
+    assert event["claim"]["public_label"] == "REPACK 2"
+    with client.browser() as bob:
+        as_member(bob, db, "bob")
+        assert bob.get(url).json()["public_label"] == "PROPER"
+        assert bob.patch(url, json={"public_label": "x"}).status_code == 403
+        assert claim(bob, SEASON, public_label="PROPER2").status_code == 409  # same work, label or not
+    assert db.execute("SELECT count(*) FROM activity_entry").fetchone()[0] == 0
+    with client.browser() as boss:
+        as_member(boss, db, "boss", role="manager")
+        assert boss.patch(url, json={"public_label": None}).json()["public_label"] is None
+    wait_for_rows(db, "activity_entry", 1)
+    details = db.execute("SELECT details FROM activity_entry").fetchone()[0]
+    assert details["change"] == "public label “PROPER” → none"
+    # The history every member reads doesn't keep the removed label.
+    assert "PROPER" not in client.get(url).text
+
+
 def test_edit(client, db, catalog, snapshot):
     db.execute("INSERT INTO variant_profile (version, definition) VALUES (2, %s::jsonb)", (json.dumps(QUALIFIED),))
     as_member(client, db)

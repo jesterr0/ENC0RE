@@ -25,7 +25,7 @@ use crate::auth::{sha256_hex, token_urlsafe};
 use crate::ingest::contract::IngestError;
 use crate::version::EVENT_TYPES;
 
-pub const CONTRACTS: &[&str] = &["2.0"];
+pub const CONTRACTS: &[&str] = &["2.0", "2.1"];
 pub const MAX_ATTEMPTS: i32 = 20;
 pub const LEASE_SECONDS: i64 = 300;
 pub const DEFAULT_LIMIT: i64 = 50;

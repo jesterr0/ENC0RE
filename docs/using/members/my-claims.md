@@ -10,7 +10,7 @@ Everything about the claims you hold: **My claims** (`/claims`), your notices, a
 | --- | --- |
 | **Renew** | Extends the expiry, so the claim stays yours. |
 | **Request completion** | Sends a reason and optional release link to staff for review. |
-| **Edit** | Changes the season, variant or your private notes. |
+| **Edit** | Changes the season, variant, public label or your private notes. |
 | **Release** | Cancels the claim with a reason. It stays in your history, and the unit becomes claimable by others. |
 | **Delete** | Removes the claim record. (Completed claims can't be deleted by their owner — an Admin can.) |
 
@@ -20,7 +20,7 @@ Above the list, search by title (managers can also search by member on the Every
 
 Claims that expire soon are highlighted, and a banner warns you when any are close.
 
-Managers get an extra **Everyone** tab on this page: they can **Extend** any member's claim (extra days plus a reason) and edit, release or delete others' claims — but not their private notes.
+Managers get an extra **Everyone** tab on this page: they can **Extend** any member's claim (extra days plus a reason) and edit (public label included), release or delete others' claims — but not their private notes.
 
 ## Expiry and the Inbox
 
