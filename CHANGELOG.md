@@ -8,6 +8,10 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [0.6.0] - 2026-12-26
 
+### Security
+
+- Updated the `ammonia` crate, which cleans the HTML made from members' Markdown, from 4.2.6 to 4.2.7 for RUSTSEC-2026-0716. Enc0re allows neither of the tags the flaw needs (`math` and `set`), so it was not exposed.
+
 ### Added
 
 - **A public label on claims.** Each claim can carry up to 40 characters of free text that every member sees, such as `REPACK`. It never affects which release completes the claim. The owner and managers can edit it.
