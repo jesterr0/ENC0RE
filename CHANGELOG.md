@@ -8,6 +8,8 @@ What counts as a breaking change, from 1.0.0 on: removing or renaming an environ
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
 ### Added
 
 - **A public label on claims.** Each claim can carry up to 40 characters of free text that every member sees, such as `REPACK`. It never affects which release completes the claim. The owner and managers can edit it.

@@ -714,7 +714,7 @@ dependencies = [
 
 [[package]]
 name = "enc0re"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "ammonia",
  "anyhow",
