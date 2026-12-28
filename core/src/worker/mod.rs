@@ -255,6 +255,10 @@ async fn expire_claims(pool: &PgPool) -> anyhow::Result<Option<String>> {
 }
 
 async fn match_sightings(pool: &PgPool) -> anyhow::Result<Option<String>> {
+    let requeued = queue::requeue_newly_claimed(pool).await?;
+    if requeued > 0 {
+        tracing::info!(target: "enc0re.worker", "matching {requeued} sightings again: their work is claimed now");
+    }
     let stats = queue::process_pending(pool, queue::BATCH).await?;
     if stats.processed > 0 || stats.failed > 0 {
         tracing::info!(target: "enc0re.worker", "matched {} sightings ({} failed): {:?}", stats.processed, stats.failed, stats.reasons);

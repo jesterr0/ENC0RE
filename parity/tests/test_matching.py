@@ -11,7 +11,7 @@ import json
 
 import pytest
 
-from conftest import make_user, run_task, set_setting
+from conftest import login, make_user, run_task, set_setting
 
 T0 = "2026-11-20T12:00:00+00:00"
 SHOW = {"tmdb": {"media_type": "tv", "id": 1399}}
@@ -286,6 +286,38 @@ def test_resolved_evidence(client, world, snapshot):
                    " WHERE source_item_id = %s", (json.dumps(resolved), item))
     run_task("release-matching")
     snap(snapshot, world)
+
+
+def test_claim_edited_after_its_release(client, world):
+    """A claim corrected after the release was recorded completes on the next pass."""
+    db, claims = world["db"], world["claims"]
+
+    def state(name):
+        return db.execute(
+            "SELECT c.state, c.completion_mode, s.source_item_id FROM claim c"
+            " LEFT JOIN sighting s ON s.id = c.completed_sighting_id WHERE c.id = %s", (claims[name],)).fetchone()
+
+    def reasons():
+        return dict(db.execute("SELECT source_item_id, match_reason FROM sighting").fetchall())
+
+    post(client, "observe", [s("Movie.1999.2160p.Other-GRP", MOVIE)])
+    post(client, "trusted", [
+        s("Movie.1999.2160p.Old-GRP", MOVIE, hours=-24),  # out before the claim was made
+        s("Show.S02.2160p.WEB-DL-GRP"),
+    ])
+    run_task("release-matching")
+    assert set(reasons().values()) == {"no_active_claim"}
+
+    login(client, "ann")
+    r = client.patch(f"/api/claims/{claims['movie']}", json={"variant_key": "res=2160p", "confirm": True})
+    assert r.status_code == 200, r.text
+    r = client.patch(f"/api/claims/{claims['season']}", json={"season_number": 2, "confirm": True})
+    assert r.status_code == 200, r.text
+    run_task("release-matching")
+    assert state("season") == ("completed", "automatic", "trusted-1")
+    # Neither an observe source nor an older release completes the movie claim.
+    assert state("movie") == ("active", None, None)
+    assert reasons() == {"observe-0": "no_active_claim", "trusted-0": "no_active_claim", "trusted-1": "completed"}
 
 
 def test_contribution_points(client, world, snapshot):

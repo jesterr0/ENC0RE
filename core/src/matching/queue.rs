@@ -35,6 +35,31 @@ pub async fn requeue(db: &mut PgConnection, statuses: &[&str]) -> sqlx::Result<u
     Ok(done.rows_affected())
 }
 
+/// Match again what was recorded without a claim but now has one: a claim edited
+/// after its release came out. Only a release published after the claim was made
+/// counts, and only sightings that may complete a claim are requeued. Each
+/// leaves `no_active_claim` when it is matched, so this runs on every pass.
+pub async fn requeue_newly_claimed(pool: &PgPool) -> sqlx::Result<u64> {
+    // SKIP LOCKED: a row an adapter is writing waits for the next pass.
+    let done = sqlx::query(
+        "UPDATE sighting SET match_status = 'pending', match_reason = NULL, match_detail = NULL, \
+         attempts = 0, next_attempt_at = NULL, last_error = NULL \
+         WHERE id IN (SELECT s.id FROM claim c \
+             JOIN release r ON r.media_type = c.media_type AND r.tmdb_id = c.tmdb_id \
+                 AND coalesce(r.season_number, -1) = coalesce(c.season_number, -1) \
+                 AND r.variant_key = c.variant_key \
+             JOIN sighting s ON s.release_id = r.id \
+             JOIN release_source src ON src.id = s.source_id \
+             WHERE c.state = 'active' AND s.match_status = 'matched' AND s.match_reason = 'no_active_claim' \
+                 AND s.withdrawn_at IS NULL AND s.published_at > c.created_at \
+                 AND (s.confirmed_at IS NOT NULL OR (src.mode = 'trusted' AND src.enabled)) \
+             FOR UPDATE OF s SKIP LOCKED)",
+    )
+    .execute(pool)
+    .await?;
+    Ok(done.rows_affected())
+}
+
 #[derive(Debug, Default)]
 pub struct QueueStats {
     pub processed: usize,

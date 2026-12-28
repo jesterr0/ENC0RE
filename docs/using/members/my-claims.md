@@ -14,6 +14,8 @@ Everything about the claims you hold: **My claims** (`/claims`), your notices, a
 | **Release** | Cancels the claim with a reason. It stays in your history, and the unit becomes claimable by others. |
 | **Delete** | Removes the claim record. (Completed claims can't be deleted by their owner — an Admin can.) |
 
+If you claimed the wrong variant or season, edit the claim, even after your release is out: if the corrected claim matches a release published after you made the claim, it completes on its own shortly after.
+
 Your claim stays active while staff review your request. If approved, the reason appears in claim history. If declined, the reason arrives in your Inbox and you can submit a new request.
 
 Above the list, search by title (managers can also search by member on the Everyone tab), filter to movies or seasons, and order by soonest expiry, newest, oldest or title.
