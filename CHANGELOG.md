@@ -6,6 +6,17 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [0.6.1] - 2026-12-28
+
+### Changed
+
+- Claims show the time as well as the date: when they were made, edited, renewed and closed, and when they expire. This covers title pages, My claims and claim history.
+
+### Fixed
+
+- **Editing a claim after its release is out now completes it.** A claim made with the wrong variant or season stayed open when it was corrected after the release had been recorded. The worker now matches such a release again on its next pass, which also completes claims already stuck this way. Releases published before the claim was made still don't complete it.
+- The missing space in a claim's history on title pages ("createdby").
+
 ## [0.6.0] - 2026-12-26
 
 ### Security
