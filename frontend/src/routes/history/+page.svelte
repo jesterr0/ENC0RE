@@ -1,6 +1,6 @@
 <script lang="ts">
 	import PublicLabel from '#lib/components/PublicLabel.svelte';
-	import { timestampDate } from '#lib/format.ts';
+	import { dateTime } from '#lib/format.ts';
 	import CompletionNote from '#lib/CompletionNote.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -61,7 +61,7 @@
 		goto(`?${next}`);
 	}
 
-	const date = (v: string | null) => (v ? timestampDate(v) : '');
+	const date = (v: string | null) => (v ? dateTime(v) : '');
 </script>
 
 <main>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import PublicLabel from '#lib/components/PublicLabel.svelte';
-	import { timestampDate } from '#lib/format.ts';
+	import { dateTime } from '#lib/format.ts';
 	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import { api, type ClaimInfo } from '#lib/api.ts';
 	import { session } from '#lib/session.svelte.ts';
@@ -127,7 +127,7 @@
 	}
 
 	function date(value: string | null) {
-		return value ? timestampDate(value) : '';
+		return value ? dateTime(value) : '';
 	}
 </script>
 

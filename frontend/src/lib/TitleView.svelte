@@ -1,6 +1,6 @@
 <script lang="ts">
 	import PublicLabel from '#lib/components/PublicLabel.svelte';
-	import { calendarDate, timestampDate } from '#lib/format.ts';
+	import { calendarDate, dateTime } from '#lib/format.ts';
 	import { isAdmin, isStaff } from '#lib/permissions.ts';
 	import Hint from '#lib/components/Hint.svelte';
 	// One title: its details, what is claimed and released (every season), a
@@ -173,7 +173,7 @@
 	/** 135 → "2h 15m". */
 	const duration = (minutes: number) =>
 		minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ''}`;
-	const date = (v: string | null) => (v ? timestampDate(v) : '');
+	const date = (v: string | null) => (v ? dateTime(v) : '');
 	/** A calendar date ("2011-09-20") in the reader's format, without a time-zone shift. */
 	function day(v: string | null) {
 		if (!v) return null;
@@ -404,7 +404,7 @@
 								<ol class="events">
 									{#each c.events as e, i (i)}
 										<li>
-											{date(e.at)} · {e.kind}{#if e.actor} by {e.actor}{/if}
+											{date(e.at)} · {e.kind}{#if e.actor}{` by ${e.actor}`}{/if}
 											{#if e.reason}· “{e.reason}”{/if}
 											{#if e.expires_at && (e.kind === 'created' || e.kind === 'renewed' || e.kind === 'extended')}
 												<span class="muted">· expires {date(e.expires_at)}</span>
