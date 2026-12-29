@@ -20,7 +20,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "serd
 clap = { version = "4", features = ["derive", "env"] }
 data-encoding = "2"
 dotenvy = "0.15"
-fancy-regex = "0.14"
+fancy-regex = "0.16"
 futures-util = { version = "0.3", default-features = false }
 hex = "0.4"
 hmac = "0.13"
