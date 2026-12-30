@@ -13,6 +13,15 @@ overrides and extension environment files. Compare the new `.env.example`
 with your existing configuration and add any required settings. Keep the
 Compose project name the same so the existing data volumes are reused.
 
+**Moving to core 0.7 (one release across trackers).** No migration runs, but releases already recorded twice merge only when they are matched again, and a merge can't be undone except from the backup.
+
+1. Make a backup, and try these steps on a restored copy first.
+2. In **Settings → Variants**, check the dynamic range values. Dolby Vision and HDR10+ must have the keys `dv` and `hdr10plus` and carry HDR10. If your group makes `DV HDR10+` releases, there must be a value that carries both; add it before the next step.
+3. In **Releases → Sources**, check for sources that are disabled or in review mode. Their recorded sightings would go to the review queue.
+4. Run `docker compose exec worker enc0re reparse` and let the worker finish. Open Dolby Vision claims can complete here, which awards points and sends `claim.completed` to consumers such as announcers.
+
+Merged releases lose their IDs, so tools that stored release IDs need to look them up again.
+
 **Moving to core 0.4 (the Rust core).** From 0.4 the core is one Rust binary; the database stays, but the Python core's migration history is replaced, and nothing is loaded into the core any more.
 
 1. Upgrade to the last Python release, 0.3.5, first (as above), so the database is at its final schema. Start it once and check it works.

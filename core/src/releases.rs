@@ -202,7 +202,9 @@ pub async fn list_releases(
         let p = bind(&mut text, like(q));
         where_.push(format!(
             "(coalesce(ct.title, r.title_snapshot) ILIKE {p} ESCAPE '\\' \
-             OR ct.original_title ILIKE {p} ESCAPE '\\' OR r.name ILIKE {p} ESCAPE '\\')"
+             OR ct.original_title ILIKE {p} ESCAPE '\\' OR r.name ILIKE {p} ESCAPE '\\' \
+             OR EXISTS (SELECT 1 FROM sighting n WHERE n.release_id = r.id \
+                 AND n.match_status NOT IN {HIDDEN_SEEN_ON_STATES} AND n.raw_name ILIKE {p} ESCAPE '\\'))"
         ));
     }
     if let Some(mt) = f.media_type.as_deref().filter(|m| !m.is_empty()) {

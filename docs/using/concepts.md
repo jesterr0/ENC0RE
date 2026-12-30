@@ -38,7 +38,7 @@ Release sources report what their tracker shows as **sightings**: the tracker's 
 2. **Media identity:** TMDb ID, else IMDb ID through the catalog.
 3. **Scope:** movie or season; episodes are ignored, multi-season packs go to review.
 4. **Variant:** the evidence projects onto the group's variant profile; missing evidence or ambiguity goes to review.
-5. **Release identity:** the normalized name identifies the release across sources.
+5. **Release identity:** the title, season and words of the name identify the release across sources, whatever their order, punctuation and spelling (`DD+` or `DDP`, `WEB-DL` or `WEBDL`).
 6. **Trust:** each source has a mode — `trusted` completes claims, `review` waits for a manager's confirmation, `observe` records releases but never completes anything ([Sources](managers/sources.md)).
 7. **Completion:** a matched sighting on a title with an active claim, published after the claim, completes it.
 

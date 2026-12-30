@@ -12,12 +12,12 @@
 //! find no value the profile has.
 //!
 //! Adapter-supplied evidence wins over the parser, field by field (`merge`).
-//! Bump PARSER_VERSION whenever the output for some name changes (and in the
-//! Python core while it is the reference).
+//! Bump PARSER_VERSION whenever the output for some name changes, here and in
+//! the golden file and snapshots.
 //!
 //! The patterns use look-around, which the `regex` crate lacks, so they run on
-//! `fancy-regex`. `core/tests/fixtures/parser_golden.json` holds the Python
-//! parser's output for every name in the backend's tests; the unit test below
+//! `fancy-regex`. `core/tests/fixtures/parser_golden.json` started as the Python
+//! parser's output for every name in its tests; the unit test below
 //! checks each one.
 
 use std::collections::{BTreeSet, HashSet};
@@ -27,10 +27,12 @@ use fancy_regex::Regex;
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 use serde_json::Value;
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
 
 use crate::variants::{AttributeDef, QualifierDef, ValueDef, alias_words};
 
-pub const PARSER_VERSION: i64 = 3;
+pub const PARSER_VERSION: i64 = 4;
 
 pub const RES: &str = "res";
 pub const DR: &str = "dr";
@@ -169,11 +171,62 @@ fn is_match(pattern: &Regex, text: &str) -> bool {
 }
 
 fn clean(raw: &str) -> String {
-    let mut name = EXTENSION.replace(raw.trim(), "").into_owned();
-    while is_match(&TRAILING_TAG, &name) {
+    let mut name = raw.trim().to_owned();
+    // An extension can sit before a site tag ("Name-GRP.mkv [site]") or after it.
+    while is_match(&EXTENSION, &name) || is_match(&TRAILING_TAG, &name) {
+        name = EXTENSION.replace(&name, "").into_owned();
         name = TRAILING_TAG.replace(&name, "").into_owned();
     }
     name
+}
+
+/// Lower case without accents: "Café" and "Cafe" are one word.
+fn fold(text: &str) -> String {
+    text.to_lowercase().nfkd().filter(|c| !is_combining_mark(*c)).collect()
+}
+
+/// Spellings of one thing, replaced in this order. The text is lower case with
+/// single spaces for separators ("h.264" is "h 264").
+static SPELLINGS: LazyLock<Vec<(Regex, &str)>> = LazyLock::new(|| {
+    [
+        (r"web[ -]?dl", "webdl"),
+        (r"web[ -]?rip", "webrip"),
+        (r"blu[ -]?ray", "bluray"),
+        (r"hdr10(?:plus|\+|p)", "hdrplus "),
+        (r"hdr10", "hdr "),
+        (r"dolby[ -]?vision|dovi", "dv"),
+        (r"(?:ddp|dd\+)a", "ddp atmos "),
+        (r"e-?ac-?3|ddp|dd\+", "ddp "),
+        (r"ac-?3", "dd "),
+        (r"hevc|h ?265", "h265"),
+        (r"avc|h ?264", "h264"),
+        (r"season 0*(\d+)", "s$1"),
+        (r"s0*(\d+)", "s$1"),
+    ]
+    .into_iter()
+    .map(|(body, with)| (re(&format!(r"(?<![a-z0-9])(?:{body})(?![a-z+])")), with))
+    .collect()
+});
+static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"\p{L}+|\p{N}+"));
+
+/// The words of a release name in a fixed order, spelled one way. Two names of
+/// the same title and season with the same words are the same release, whatever
+/// their punctuation and word order.
+pub fn name_words(raw_name: &str) -> Vec<String> {
+    let plain = raw_name
+        .replace("&amp;", "&")
+        .replace("&#39;", "'")
+        .replace("&#039;", "'")
+        .replace("&apos;", "'")
+        .replace("&quot;", "\"");
+    let folded = fold(&clean(&plain)).replace('&', " and ").replace(['\'', '\u{2019}'], "");
+    let mut text = SEPARATORS.replace_all(&folded, " ").into_owned();
+    for (pattern, with) in SPELLINGS.iter() {
+        text = pattern.replace_all(&text, *with).into_owned();
+    }
+    let mut words: Vec<String> = WORD.find_iter(&text).flatten().map(|m| m.as_str().to_owned()).collect();
+    words.sort();
+    words
 }
 
 /// Python's `re.split`: a separator at either end gives an empty piece.
@@ -209,7 +262,7 @@ fn group(name: &str) -> Option<String> {
 }
 
 fn words(text: &str) -> Vec<String> {
-    alias_words(&text.replace('&', " and ")).split_whitespace().map(str::to_owned).collect()
+    alias_words(&fold(text).replace('&', " and ")).split_whitespace().map(str::to_owned).collect()
 }
 
 /// The name without a leading title (the longest of `titles` it starts with).

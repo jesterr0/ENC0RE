@@ -203,7 +203,7 @@
     },
     "episode": null,
     "group": "grp",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -231,7 +231,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -256,7 +256,7 @@
     },
     "episode": 5,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "episode",
     "season": 1
    },
@@ -281,7 +281,7 @@
     },
     "episode": null,
     "group": "NOPE",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -306,7 +306,7 @@
     },
     "episode": null,
     "group": null,
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -331,7 +331,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -353,7 +353,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -379,7 +379,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -404,7 +404,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 2
    },
@@ -429,7 +429,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -454,7 +454,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "multi_season",
     "season": null
    },
@@ -479,7 +479,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": null,
     "season": null
    },
@@ -501,7 +501,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -526,7 +526,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "movie",
     "season": null
    },
@@ -548,7 +548,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -570,7 +570,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -592,7 +592,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -614,7 +614,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -636,7 +636,7 @@
     },
     "episode": null,
     "group": "Other-Tag",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -661,7 +661,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": null,
     "season": null
    },
@@ -686,7 +686,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -695,7 +695,7 @@
    "status": "matched"
   },
   {
-   "alerted": "no_group",
+   "alerted": null,
    "claim": null,
    "detail": null,
    "item": "trusted-21",
@@ -713,14 +713,14 @@
      ]
     },
     "episode": null,
-    "group": null,
-    "parser_version": 3,
+    "group": "GRP",
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
-   "reason": "no_group",
-   "release": null,
-   "status": "unresolved"
+   "reason": "no_active_claim",
+   "release": "show.s01.2160p.web-dl.dv-grp",
+   "status": "matched"
   }
  ]
 }

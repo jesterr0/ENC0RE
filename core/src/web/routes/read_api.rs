@@ -505,6 +505,7 @@ async fn check_release(State(state): State<AppState>, bearer: Bearer, RawQuery(r
     let mut db = state.pool.acquire().await?;
     let profile = current_profile(&mut db).await?;
     let facts = Facts {
+        sighting_id: None,
         raw_name: name,
         published_at: Utc::now(),
         evidence: json!({}),

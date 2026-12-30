@@ -323,9 +323,9 @@
 						<details open={carryCount(attr) > 0}>
 							<summary>Layers{carryCount(attr) ? ` (${carryCount(attr)})` : ''}</summary>
 							<p class="muted">
-								Tick what a value also is: Dolby Vision carries HDR10, its base layer. When a release
-								could be either (the name says HDR, the files say DV), it matches the value both
-								share instead of going to review.
+								Tick what a value also is: Dolby Vision carries HDR10, its base layer. A release that
+								names several values (DV HDR) matches the one that carries the others, here Dolby
+								Vision, instead of going to review.
 							</p>
 							<ul class="values">
 								{#each attr.values.filter((v) => v.key) as value, i (i)}

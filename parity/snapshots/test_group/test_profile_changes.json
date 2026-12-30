@@ -122,6 +122,19 @@
       "label": "Dolby Vision"
      },
      {
+      "aliases": [
+       "DV HDR10+",
+       "DV HDR10Plus",
+       "DV HDR10P"
+      ],
+      "carries": [
+       "dv",
+       "hdr10plus"
+      ],
+      "key": "dv-hdr10plus",
+      "label": "Dolby Vision HDR10+"
+     },
+     {
       "aliases": [],
       "carries": [],
       "key": "hlg",

@@ -6,6 +6,25 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+Read the [upgrade notes](docs/operating/upgrading.md) first: existing duplicates merge only after one `enc0re reparse`.
+
+### Changed
+
+- **`DV HDR` releases count as Dolby Vision, never HDR10**, and no longer complete HDR10 claims. Open claims no longer change how a name is read. `DV HDR10+` completes only a claim on a variant for both; add one under Settings → Variants if your group makes them. The dynamic range preset now includes it.
+- Tracker requests for `DV HDR` now mean Dolby Vision, not either.
+- Release sources: a list such as `["dv", "hdr10"]` now reads as Dolby Vision. The payload format and contract version are unchanged.
+- Changing the variant profile, or adding a cut, also matches recorded releases again when their name now reads as another variant.
+
+### Fixed
+
+- **The same release on several trackers shows once**, even when each tracker words its name differently.
+- Renaming an item on a tracker no longer leaves the old release behind.
+- Searching releases finds the name used by any tracker.
+- Names ending in `x264 - GRP` or `-GRP.mkv [site]` are recognised as the group's.
+- A title with accents is recognised when the release name leaves them out.
+
 ## [0.6.1] - 2026-12-28
 
 ### Changed

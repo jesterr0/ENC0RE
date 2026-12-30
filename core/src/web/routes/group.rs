@@ -16,7 +16,7 @@ use crate::claiming::clear_deadlines;
 use crate::error::{ApiError, ApiResult, ValidationErrors};
 use crate::matching::decide::{Projection, project_evidence, read_name};
 use crate::matching::parser::Attributes;
-use crate::matching::queue::requeue;
+use crate::matching::queue::{requeue, requeue_reread};
 use crate::settings::{self, NAV_ITEMS, SCOPES};
 use crate::variants::{
     AttributeDef, Profile, ProfileChange, ProfileDef, QualifierDef, ReviewItem, ValueDef, apply_profile,
@@ -386,6 +386,7 @@ async fn replace_profile(State(state): State<AppState>, Admin(authed): Admin, bo
     // Attributes and qualifiers decide what a release name means: match again
     // what waits for review or was ignored (completed claims never reopen).
     requeue(&mut tx, &["unresolved", "ignored"]).await?;
+    requeue_reread(&mut tx).await?;
     let out = change_out(&mut tx, change).await?;
     tx.commit().await?;
     Ok(Json(out))
@@ -426,7 +427,7 @@ async fn try_name(State(state): State<AppState>, Admin(_): Admin, body: Bytes) -
         None => current_profile(&mut *state.pool.acquire().await?).await?,
     };
     let evidence = read_name(&profile, &name, None, &[]);
-    let (outcome, keys, missing) = match project_evidence(&profile, &evidence, true) {
+    let (outcome, keys, missing) = match project_evidence(&profile, &evidence) {
         Projection::Ok(key) => ("ok", vec![key], None),
         Projection::Ambiguous(keys) => ("ambiguous", keys, None),
         Projection::None => ("none", Vec::new(), None),

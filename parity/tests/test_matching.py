@@ -231,9 +231,9 @@ def test_layered_profile(client, world, snapshot, use_profile):
     db.execute("UPDATE claim SET variant_key = 'cut=extended|dr=sdr|res=1080p' WHERE id = %s",
                (world["claims"]["movie"],))
     post(client, "trusted", [
-        s("Show.S01.2160p.DV.HDR10-GRP"),                     # both layers: the claim waits for DV
+        s("Show.S01.2160p.DV.HDR10-GRP"),                     # both layers: Dolby Vision
         s("Show.S02.2160p.HDR-GRP"),                          # HDR10 only
-        s("Show.S02.2160p.DV.HDR-GRP"),                       # no claim: the carried value
+        s("Show.S02.2160p.DV.HDR-GRP"),                       # Dolby Vision, claim or not
         s("Movie.1999.1080p.Extended-GRP", MOVIE),            # completes the qualified claim
         s("Movie.1999.1080p.Theatrical.Extended-GRP", MOVIE), # two cuts
         s("Movie.1999.1080p.Directors.Cut-GRP", MOVIE),

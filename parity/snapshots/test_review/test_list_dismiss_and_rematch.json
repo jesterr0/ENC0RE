@@ -23,7 +23,7 @@
       },
       "episode": null,
       "group": null,
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": null,
       "season": null
      },
@@ -78,7 +78,7 @@
       },
       "episode": null,
       "group": "GRP",
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": "season",
       "season": 1
      },
@@ -141,7 +141,7 @@
       },
       "episode": null,
       "group": null,
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": null,
       "season": null
      },
@@ -186,7 +186,7 @@
       },
       "episode": 1,
       "group": "GRP",
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": "episode",
       "season": 1
      },
@@ -241,7 +241,7 @@
       },
       "episode": null,
       "group": "GRP",
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": "season",
       "season": 1
      },
@@ -322,7 +322,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },
@@ -450,7 +450,7 @@
       },
       "episode": null,
       "group": null,
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": null,
       "season": null
      },
@@ -495,7 +495,7 @@
       },
       "episode": 1,
       "group": "GRP",
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": "episode",
       "season": 1
      },
@@ -550,7 +550,7 @@
       },
       "episode": null,
       "group": "GRP",
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": "season",
       "season": 1
      },
@@ -683,7 +683,7 @@
       },
       "episode": null,
       "group": null,
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": null,
       "season": null
      },
@@ -738,7 +738,7 @@
       },
       "episode": null,
       "group": "GRP",
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": "season",
       "season": 1
      },
@@ -806,7 +806,7 @@
       },
       "episode": 1,
       "group": "GRP",
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": "episode",
       "season": 1
      },
@@ -890,7 +890,7 @@
       },
       "episode": null,
       "group": "GRP",
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": "season",
       "season": 1
      },
@@ -985,7 +985,7 @@
       },
       "episode": 1,
       "group": "GRP",
-      "parser_version": 3,
+      "parser_version": 4,
       "scope": "episode",
       "season": 1
      },
@@ -1056,7 +1056,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },

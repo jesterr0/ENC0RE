@@ -15,6 +15,7 @@ use crate::activity;
 use crate::catalog::sync::{next_run, SYNC_LOCK_ID};
 use crate::catalog::browse::{browse, BrowsePage, BrowseQuery, MAX_PAGE_SIZE};
 use crate::catalog::search::{search_titles, SearchHit, MAX_LIMIT};
+use crate::matching::queue::requeue_reread;
 use crate::releases::releases_for_titles;
 use crate::error::{ApiError, ApiResult, ValidationErrors};
 use crate::settings;
@@ -326,6 +327,10 @@ async fn add_qualifier_value(
             }
         };
     let profile = current_profile(&mut tx).await?;
+    if created {
+        // Releases recorded before the value existed may be named after it.
+        requeue_reread(&mut tx).await?;
+    }
     tx.commit().await?;
     let out = QualifierValueOut {
         custom: profile.custom.contains(&(qualifier_key.clone(), value.key.clone())),
