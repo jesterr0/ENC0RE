@@ -331,8 +331,13 @@ def prepare(api: Api) -> dict:
 def views(api: Api, dropped: int) -> dict:
     """What must survive the upgrade unchanged."""
     branding = api.get("/api/branding")
+    # The presets are what the core offers, not the group's own: a newer core may
+    # add to them. The group's profile is still compared.
+    group = api.get("/api/group")
+    for presets in ("attribute_presets", "qualifier_presets"):
+        del group["profile"][presets]
     return {
-        "group": api.get("/api/group"),
+        "group": group,
         "branding": branding,
         "logo": api.get(branding["logo_url"]),
         "theming": api.get("/api/theming"),
