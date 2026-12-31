@@ -6,6 +6,17 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Added
+
+- **Title pages list releases in a table**, best quality first: resolution, HDR, source, video, audio, cut, version and the trackers that have it. The releases page, search, the home page and phones show the same details on one line. `DV` and `DV HDR10` read differently, and a detail the name doesn't give is left blank. Claims and matching never use these details.
+- **Every tracker's own name for a release**: hover over a tracker's badge, or open Names to copy one.
+
+### Changed
+
+- The releases page and the home page use the same tracker badges as search, so trackers without the release show dimmed. Custom CSS for the releases page's old `.badge` should use `.seen-badge`.
+
 ## [0.7.0] - 2026-12-30
 
 Read the [upgrade notes](docs/operating/upgrading.md) first: existing duplicates merge only after one `enc0re reparse`.

@@ -4,6 +4,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": "Theatrical",
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -14,6 +23,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p.Theatrical-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -27,6 +37,15 @@
      "variant_label": "1080p · SDR · Theatrical"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "DV",
+      "resolution": "2160p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -37,6 +56,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.2160p.DV-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -50,6 +70,15 @@
      "variant_label": "2160p · Dolby Vision"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -60,6 +89,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -73,6 +103,15 @@
      "variant_label": "1080p · SDR"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": "Extended",
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -83,6 +122,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p.Extended-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -154,6 +194,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": "Theatrical",
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -164,6 +213,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p.Theatrical-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -177,6 +227,15 @@
      "variant_label": "1080p · SDR · Theatrical"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -187,6 +246,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -200,6 +260,15 @@
      "variant_label": "1080p · SDR"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": "Extended",
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -210,6 +279,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p.Extended-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -281,6 +351,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": "Extended",
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -291,6 +370,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p.Extended-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -362,6 +442,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -372,6 +461,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -500,6 +590,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": "Theatrical",
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -510,6 +609,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p.Theatrical-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -523,6 +623,15 @@
      "variant_label": "1080p · SDR · Theatrical"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "DV",
+      "resolution": "2160p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -533,6 +642,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.2160p.DV-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -546,6 +656,15 @@
      "variant_label": "2160p · Dolby Vision"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -556,6 +675,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -569,6 +689,15 @@
      "variant_label": "1080p · SDR"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": "Extended",
+      "dynamic_range": "SDR",
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -579,6 +708,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "Movie.1999.1080p.Extended-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",

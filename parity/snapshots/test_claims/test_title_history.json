@@ -115,12 +115,22 @@
   "release_date": null,
   "releases": [
    {
+    "details": {
+     "audio": null,
+     "cut": null,
+     "dynamic_range": null,
+     "resolution": "2160p",
+     "source": null,
+     "version": null,
+     "video": null
+    },
     "first_seen_at": "<first_seen_at>",
     "id": "<id>",
     "name": "The.Show.S01",
     "season_number": 1,
     "seen_on": [
      {
+      "name": "x",
       "source": "trk",
       "source_label": "Tracker",
       "url": "https://t/1",

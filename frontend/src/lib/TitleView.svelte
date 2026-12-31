@@ -28,7 +28,7 @@
 	import TitleDiscussion from './TitleDiscussion.svelte';
 	import NotOnTmdb from './NotOnTmdb.svelte';
 	import { session } from './session.svelte.ts';
-	import SeenBadges from './SeenBadges.svelte';
+	import ReleaseTable from './ReleaseTable.svelte';
 
 	let { mediaType, tmdbId }: { mediaType: 'movie' | 'tv'; tmdbId: number } = $props();
 
@@ -352,7 +352,7 @@
 						<h3>Already released</h3>
 						<ul>
 							{#each released as r (`${r.season_number}|${r.label}`)}
-								<li>{#if mediaType === 'tv'}{scope(r.season_number)} · {/if}{r.label}</li>
+								<li>{#if mediaType === 'tv'}{scope(r.season_number)} ·{' '}{/if}{r.label}</li>
 							{/each}
 						</ul>
 					{/if}
@@ -449,14 +449,7 @@
 		{#if data.releases.length}
 			<section aria-labelledby="releases-heading">
 				<h2 id="releases-heading">Releases</h2>
-				<ul>
-					{#each data.releases as r (r.id)}
-						<li class="release-row">
-							<SeenBadges {sources} seen={r.seen_on} />
-							<span>{scope(r.season_number)} · {r.variant_label} · {#if r.name}<code>{r.name}</code>{:else}{r.title}{/if}
-								<span class="muted">· seen {date(r.first_seen_at)}</span></span></li>
-					{/each}
-				</ul>
+				<ReleaseTable releases={data.releases} {sources} series={mediaType === 'tv'} labelledby="releases-heading" />
 			</section>
 		{/if}
 	{/if}
@@ -482,12 +475,6 @@
 
 <style>
 	@layer components {
-		.release-row {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.3rem var(--space-2);
-			align-items: center;
-		}
 		.title-head {
 			display: grid;
 			grid-template-columns: clamp(7rem, 22vw, 12rem) 1fr;

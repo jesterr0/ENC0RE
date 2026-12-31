@@ -344,3 +344,35 @@ def test_search_finds_every_trackers_name(world, client):
     login(client, "ann")
     for q in ("DD+ 5.1", "DDP 5 1"):
         assert client.get("/api/releases", params={"q": q}).json()["total"] == 1
+
+
+def test_each_tracker_keeps_its_own_name(world, client):
+    """Merged releases say what every tracker calls them, and show the details
+    the names give, wherever members see releases."""
+    world.db.execute("UPDATE catalog_title SET title = 'Charlotte''s Web' WHERE tmdb_id = 603")
+    ours = "Charlottes Web 1999 REPACK 2160p UHD BluRay DD+ 7.1 DV HDR x265-GRP"
+    theirs = "Charlottes.Web.1999.REPACK.UHD.BluRay.2160p.DDP.7.1.DV.HDR.x265-GRP"
+    world.post("a", ours)
+    world.post("b", theirs)
+    login(client, "ann")
+    rows = [
+        client.get("/api/releases").json()["items"],
+        client.get("/api/titles/movie/603/history").json()["releases"],
+        client.get("/api/search", params={"q": "charlotte", "with_releases": True}).json()[0]["release_list"],
+    ]
+    for (release,) in rows:
+        assert {s["source"]: s["name"] for s in release["seen_on"]} == {"a": ours, "b": theirs}
+        assert release["details"] == {
+            "resolution": "2160p", "dynamic_range": "DV HDR10", "source": "UHD BluRay", "video": "x265",
+            "audio": "DDP 7.1", "cut": None, "version": "REPACK"}
+
+
+def test_details_fall_back_to_the_variant(world, client):
+    """A name that gives no range or cut leaves them to the variant; the rest stays blank."""
+    world.profile(WITH_CUTS)
+    world.post("a", "Movie.Part.1986.Extended.1080p-GRP")
+    login(client, "ann")
+    (release,) = client.get("/api/releases").json()["items"]
+    assert release["details"] == {
+        "resolution": "1080p", "dynamic_range": "SDR", "source": None, "video": None,
+        "audio": None, "cut": "Extended", "version": None}

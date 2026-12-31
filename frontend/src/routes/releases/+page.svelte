@@ -4,10 +4,13 @@
 	// "on X but not on Y yet". Filters live in the URL so a view can be shared.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { api, type ReleaseItem, type ReleasePage } from '#lib/api.ts';
+	import { api, type ReleasePage } from '#lib/api.ts';
 	import { ago, dateTime } from '#lib/format.ts';
 	import Poster from '#lib/Poster.svelte';
+	import ReleaseNames from '#lib/ReleaseNames.svelte';
+	import { releaseLine } from '#lib/releases.ts';
 	import ReleasesNav from '#lib/ReleasesNav.svelte';
+	import SeenBadges from '#lib/SeenBadges.svelte';
 	import Select from '#lib/components/Select.svelte';
 
 	const PAGE_SIZE = 50;
@@ -65,32 +68,6 @@
 		next.set('page', String(n));
 		goto(`?${next}`);
 	}
-
-	/** One badge per source; a source can have seen the release more than once.
-	 * Struck through when that source withdrew every one of its sightings. */
-	function bySource(r: ReleaseItem) {
-		const out = new Map<
-			string,
-			{ label: string; urls: string[]; count: number; first: string; withdrawn: boolean }
-		>();
-		for (const s of r.seen_on) {
-			const entry = out.get(s.source) ?? {
-				label: s.source_label,
-				urls: [],
-				count: 0,
-				first: s.published_at,
-				withdrawn: true
-			};
-			entry.count += 1;
-			entry.withdrawn &&= s.withdrawn;
-			if (s.url) entry.urls.push(s.url);
-			out.set(s.source, entry);
-		}
-		return [...out.entries()].map(([source, e]) => ({ source, ...e }));
-	}
-
-	const badgeTitle = (s: { label: string; first: string; withdrawn: boolean }) =>
-		s.withdrawn ? `Withdrawn from ${s.label}` : `Seen on ${s.label} ${dateTime(s.first)}`;
 
 	/** The URL's choice for one qualifier: '' (any), `key=` (none) or `key=value`. */
 	const chosen = (key: string) => params.getAll(QUALIFIER).find((v) => v.startsWith(`${key}=`)) ?? '';
@@ -159,25 +136,17 @@
 						<div>
 							<a href={`/title/${r.media_type}/${r.tmdb_id}`}><strong>{r.title}</strong></a>
 							<span class="muted">
-								· {r.media_type === 'movie' ? 'Movie' : `Season ${r.season_number}`} · {r.variant_label}
+								· {r.media_type === 'movie' ? 'Movie' : `Season ${r.season_number}`}
 							</span>
 						</div>
-						{#if r.name}<code class="name">{r.name}</code>{/if}
+						<strong class="release-line">{releaseLine(r)}</strong>
 						<div class="seen small">
 							<Hint text={dateTime(r.published_at ?? r.first_seen_at)}><span class="muted">
 								{ago(r.published_at ?? r.first_seen_at)}
 							</span></Hint>
-							{#each bySource(r) as s (s.source)}
-								{#if s.urls.length}
-									<Hint text={badgeTitle(s)}>{#snippet trigger(props)}<a {...props} class="badge" class:withdrawn={s.withdrawn} href={s.urls[0]} rel="noopener noreferrer"
-										target="_blank"
-										>{s.label}{#if s.count > 1} ×{s.count}{/if}{#if s.withdrawn}<span class="visually-hidden"> (withdrawn)</span>{/if}</a>{/snippet}</Hint>
-								{:else}
-									<Hint text={badgeTitle(s)}><span class="badge" class:withdrawn={s.withdrawn}
-										>{s.label}{#if s.count > 1} ×{s.count}{/if}{#if s.withdrawn}<span class="visually-hidden"> (withdrawn)</span>{/if}</span></Hint>
-								{/if}
-							{/each}
+							<SeenBadges sources={result.sources} seen={r.seen_on} />
 						</div>
+						<ReleaseNames seen={r.seen_on} name={r.name} />
 					</div>
 				</li>
 			{:else}
@@ -238,10 +207,6 @@
 			gap: 0.3rem;
 			min-width: 0;
 		}
-		.name {
-			font-size: var(--text-sm);
-			overflow-wrap: anywhere;
-		}
 		.small {
 			font-size: var(--text-sm);
 		}
@@ -250,22 +215,6 @@
 			flex-wrap: wrap;
 			gap: 0.4rem;
 			align-items: center;
-		}
-		.badge {
-			font-size: var(--text-xs);
-			padding: 0.05rem 0.55rem;
-			border: 1px solid var(--border);
-			border-radius: 999px;
-			white-space: nowrap;
-			text-decoration: none;
-		}
-		a.badge:hover {
-			border-color: var(--accent);
-		}
-		.badge.withdrawn {
-			text-decoration: line-through;
-			color: var(--muted, inherit);
-			border-style: dashed;
 		}
 		.pager {
 			display: flex;

@@ -16,7 +16,7 @@ use crate::catalog::sync::{next_run, SYNC_LOCK_ID};
 use crate::catalog::browse::{browse, BrowsePage, BrowseQuery, MAX_PAGE_SIZE};
 use crate::catalog::search::{search_titles, SearchHit, MAX_LIMIT};
 use crate::matching::queue::requeue_reread;
-use crate::releases::releases_for_titles;
+use crate::releases::{ReleaseDetails, releases_for_titles};
 use crate::error::{ApiError, ApiResult, ValidationErrors};
 use crate::settings;
 use crate::variants::{add_custom_value, current_profile, MAX_ALIASES};
@@ -126,6 +126,7 @@ struct SearchParams {
 struct SearchSeenOnOut {
     source: String,
     source_label: String,
+    name: String,
     url: Option<String>,
     withdrawn: bool,
 }
@@ -136,6 +137,7 @@ struct SearchReleaseOut {
     season_number: Option<i32>,
     variant_label: String,
     name: Option<String>,
+    details: ReleaseDetails,
     seen_on: Vec<SearchSeenOnOut>,
 }
 
@@ -186,12 +188,14 @@ async fn search_catalog(
                     season_number: r.season_number,
                     variant_label: r.variant_label,
                     name: r.name,
+                    details: r.details,
                     seen_on: r
                         .seen_on
                         .into_iter()
                         .map(|s| SearchSeenOnOut {
                             source: s.source,
                             source_label: s.source_label,
+                            name: s.name,
                             url: s.url,
                             withdrawn: s.withdrawn,
                         })
