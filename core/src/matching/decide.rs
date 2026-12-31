@@ -6,9 +6,11 @@
 //! 1. group identity   evidence group in `matching.group_tags`
 //! 2. media identity   TMDb ID, else IMDb ID through the catalog; disagreement -> review
 //! 3. scope            an episode never completes a season; several seasons -> review
-//! 4. variant          evidence projected onto the current profile; several fits -> review.
+//! 4. variant          evidence projected onto the current profile; several fits -> review,
+//!    unless one value carries the others ("DV HDR" is Dolby Vision).
 //!    Qualifiers must match exactly: none in the name means none
-//! 5. release          the normalized name identifies the release; another unit -> review
+//! 5. release          same title, season and words in the name (`name_words`): the same
+//!    release, whatever variant it was read as; the name on another title -> review
 //! 6. trust            a review-mode source (not confirmed by a manager) -> review
 //! 7. completion       active claim, published after creation + tolerance;
 //!    inside the tolerance window around creation -> review
@@ -23,7 +25,7 @@ use regex::Regex;
 use serde_json::Value;
 use sqlx::PgConnection;
 
-use super::parser::{Evidence, evidence_for};
+use super::parser::{Evidence, evidence_for, name_words};
 use crate::settings;
 use crate::variants::{AttributeDef, Profile, carried, parse_key, variant_key};
 use crate::web::pyval::py_strip;
@@ -68,6 +70,8 @@ pub struct Unit {
 /// What matching needs from a sighting and its source.
 #[derive(Clone, Debug)]
 pub struct Facts {
+    /// The sighting being matched; None for a name that isn't stored.
+    pub sighting_id: Option<i64>,
     pub raw_name: String,
     pub published_at: DateTime<Utc>,
     pub evidence: Value,
@@ -158,19 +162,22 @@ pub async fn tolerance(db: &mut PgConnection) -> sqlx::Result<Duration> {
     Ok(Duration::microseconds((hours * 3_600_000_000.0).round() as i64))
 }
 
-/// Several values, one carried by all the others ("dv or hdr10", and a DV file
-/// has an HDR10 base layer): that one. Otherwise the values unchanged.
-fn base_value(attr: &AttributeDef, values: BTreeSet<String>) -> BTreeSet<String> {
+/// Several values, and one that carries all the others: that one. "DV HDR" is
+/// Dolby Vision (which carries HDR10); "DV HDR10+" is the profile's value that
+/// carries both, when it has exactly one. Otherwise the values unchanged.
+fn covering_value(attr: &AttributeDef, values: BTreeSet<String>) -> BTreeSet<String> {
     if values.len() < 2 {
         return values;
     }
-    let carried_by = carried(&attr.values).unwrap_or_default();
-    let base = values.iter().find(|b| {
-        values.iter().filter(|c| c != b).all(|c| carried_by.get(c.as_str()).is_some_and(|set| set.contains(b.as_str())))
-    });
-    match base {
-        Some(b) => BTreeSet::from([b.clone()]),
-        None => values,
+    let carries = carried(&attr.values).unwrap_or_default();
+    let covers = |key: &str| values.iter().all(|v| v == key || carries.get(key).is_some_and(|set| set.contains(v)));
+    if let Some(named) = values.iter().find(|v| covers(v)) {
+        return BTreeSet::from([named.clone()]);
+    }
+    let mut above = attr.values.iter().filter(|v| covers(&v.key));
+    match (above.next(), above.next()) {
+        (Some(only), None) => BTreeSet::from([only.key.clone()]),
+        _ => values,
     }
 }
 
@@ -186,7 +193,7 @@ pub enum Projection {
 }
 
 /// Fit evidence onto the profile.
-pub fn project_evidence(profile: &Profile, evidence: &Evidence, layered: bool) -> Projection {
+pub fn project_evidence(profile: &Profile, evidence: &Evidence) -> Projection {
     let mut choices: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
     for attr in &profile.definition.attributes {
         let values: BTreeSet<String> = match evidence.attributes.get(&attr.key) {
@@ -196,7 +203,7 @@ pub fn project_evidence(profile: &Profile, evidence: &Evidence, layered: bool) -
                 None => return Projection::Missing(attr.label.clone()),
             },
         };
-        choices.insert(&attr.key, if layered { base_value(attr, values) } else { values });
+        choices.insert(&attr.key, covering_value(attr, values));
     }
     let mut fits: Vec<String> = profile
         .variants
@@ -423,6 +430,11 @@ struct ExistingRelease {
     tmdb_id: i64,
     season_number: Option<i32>,
     variant_key: String,
+    name: Option<String>,
+    /// A claim was completed with it.
+    completed: bool,
+    /// Names its other matched sightings have now (a tracker can rename an item).
+    names: Vec<String>,
 }
 
 impl ExistingRelease {
@@ -442,25 +454,69 @@ impl ExistingRelease {
 
 const SAME_SEASON: &str = "season_number IS NOT DISTINCT FROM $3";
 
-/// The variant for a release the layers read as `unit` but whose evidence also
-/// fits `keys`: the variant a release of this name already has, else the one an
-/// active claim waits for (exactly one), else the carried value.
-async fn prefer(db: &mut PgConnection, unit: &Unit, keys: &[String], existing: Option<&ExistingRelease>) -> sqlx::Result<String> {
-    if let Some(e) = existing
-        && e.same_work(unit) && keys.contains(&e.variant_key) {
-        return Ok(e.variant_key.clone());
-    }
-    let claimed: Vec<String> = sqlx::query_scalar(&format!(
-        "SELECT variant_key FROM claim WHERE state = 'active' AND media_type = $1 AND tmdb_id = $2 \
-         AND {SAME_SEASON} AND variant_key = ANY($4)"
+const EXISTING: &str = "SELECT r.id, r.media_type, r.tmdb_id, r.season_number, r.variant_key, r.name, \
+     EXISTS (SELECT 1 FROM claim c WHERE c.completed_release_id = r.id) AS completed, \
+     ARRAY(SELECT s.raw_name::text FROM sighting s WHERE s.release_id = r.id \
+           AND s.match_status <> 'pending' AND s.id IS DISTINCT FROM $1) AS names \
+     FROM release r";
+
+/// The release this name belongs to. First one of the same title and season
+/// whose name, or one of its sightings' names, has the same words (one that
+/// completed a claim, else the oldest), whatever its variant. Otherwise the one
+/// with exactly this name, which then belongs to other work.
+async fn find_release(db: &mut PgConnection, facts: &Facts, unit: &Unit, nkey: &str) -> sqlx::Result<Option<ExistingRelease>> {
+    // One sighting of a title and season at a time, so two workers can't both
+    // find nothing and record the release twice. Held until the transaction ends.
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'release', $1::text, $2::bigint, $3::int), 0))")
+        .bind(&unit.media_type)
+        .bind(unit.tmdb_id)
+        .bind(unit.season_number)
+        .execute(&mut *db)
+        .await?;
+    let words = name_words(&facts.raw_name);
+    let same = sqlx::query_as::<_, ExistingRelease>(&format!(
+        "{EXISTING} WHERE r.media_type = $2 AND r.tmdb_id = $3 AND coalesce(r.season_number, -1) = coalesce($4, -1) \
+         ORDER BY completed DESC, r.id"
     ))
+    .bind(facts.sighting_id)
     .bind(&unit.media_type)
     .bind(unit.tmdb_id)
     .bind(unit.season_number)
-    .bind(keys)
-    .fetch_all(db)
-    .await?;
-    Ok(if claimed.len() == 1 { claimed[0].clone() } else { unit.variant_key.clone() })
+    .fetch_all(&mut *db)
+    .await?
+    .into_iter()
+    .find(|r| r.name.iter().chain(&r.names).any(|n| name_words(n) == words));
+    let exact: Option<ExistingRelease> = sqlx::query_as(&format!("{EXISTING} WHERE r.name_key = $2"))
+        .bind(facts.sighting_id)
+        .bind(nkey)
+        .fetch_optional(&mut *db)
+        .await?;
+    // This very name is settled on another title or season: that needs a manager.
+    if let Some(e) = &exact
+        && !e.same_work(unit) && release_settled(db, e.id, &facts.mode).await? {
+        return Ok(exact);
+    }
+    Ok(same.or(exact))
+}
+
+/// A manager said which variant another sighting of this release is.
+async fn variant_set_by_manager(db: &mut PgConnection, release_id: i64, except: Option<i64>) -> sqlx::Result<bool> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM sighting WHERE release_id = $1 AND id IS DISTINCT FROM $2 \
+         AND resolved_evidence->'attributes' IS NOT NULL)",
+    )
+    .bind(release_id)
+    .bind(except)
+    .fetch_one(db)
+    .await
+}
+
+/// "x264 - GRP": the group after a spaced hyphen, only when it is one of ours,
+/// because a title can end the same way.
+fn spaced_group(raw_name: &str, tags: &HashSet<String>) -> Option<String> {
+    let (_, last) = raw_name.rsplit_once(" - ")?;
+    let last = last.trim();
+    tags.contains(&last.to_lowercase()).then(|| last.to_owned())
 }
 
 // ---------------------------------------------------------------- decide
@@ -484,6 +540,9 @@ async fn decide_inner(db: &mut PgConnection, facts: &Facts, profile: &Profile) -
     let tags = group_tags(db).await?;
     if tags.is_empty() {
         return Ok(Decision::new("unresolved", "group_tags_unset", &evidence));
+    }
+    if evidence.group.as_ref().is_none_or(String::is_empty) {
+        evidence.group = spaced_group(&facts.raw_name, &tags);
     }
     let Some(group) = evidence.group.clone().filter(|g| !g.is_empty()) else {
         let status = if settings::get_str(&mut *db, "matching.untagged").await? == "ignore" { "ignored" } else { "unresolved" };
@@ -511,6 +570,7 @@ async fn decide_inner(db: &mut PgConnection, facts: &Facts, profile: &Profile) -
     let names = titles(db, &media_type, tmdb_id).await?;
     if !names.is_empty() {
         evidence = resolve(read_name(profile, &facts.raw_name, adapter, &names), resolved);
+        evidence.group = Some(group);
     }
 
     // 3. scope
@@ -545,7 +605,7 @@ async fn decide_inner(db: &mut PgConnection, facts: &Facts, profile: &Profile) -
         let detail = format!("No longer in the profile: {stale}.");
         return Ok(Decision::new("unresolved", "stale_resolution", &evidence).detail(detail));
     }
-    let key = match project_evidence(profile, &evidence, true) {
+    let key = match project_evidence(profile, &evidence) {
         Projection::Ok(key) => key,
         Projection::Missing(label) => {
             return Ok(Decision::new("unresolved", "missing_evidence", &evidence).detail(format!("Missing: {label}.")));
@@ -561,43 +621,42 @@ async fn decide_inner(db: &mut PgConnection, facts: &Facts, profile: &Profile) -
 
     // 5. release identity
     let nkey = name_key(&facts.raw_name);
-    let existing: Option<ExistingRelease> = sqlx::query_as(
-        "SELECT id, media_type, tmdb_id, season_number, variant_key FROM release WHERE name_key = $1 LIMIT 1",
-    )
-    .bind(&nkey)
-    .fetch_optional(&mut *db)
-    .await?;
-    // Layers settled the variant; the evidence fits the carrying values too.
-    if let Projection::Ambiguous(wider) = project_evidence(profile, &evidence, false)
-        && wider.contains(&unit.variant_key) {
-        unit.variant_key = prefer(db, &unit, &wider, existing.as_ref()).await?;
-    }
+    let existing = find_release(db, facts, &unit, &nkey).await?;
+    let by_manager = resolved.and_then(|r| r.get("attributes")).is_some_and(truthy);
     let mut move_release = false;
-    if let Some(e) = existing.as_ref().filter(|e| e.same_work(&unit)) {
-        // The same file read at another layer. A more specific reading moves
-        // the release up unless a claim was completed with it; a less
-        // specific one joins it.
-        let order = layer_order(profile, &unit.variant_key, &e.variant_key);
-        let completed = order == 1
-            && sqlx::query_scalar::<_, bool>("SELECT EXISTS (SELECT 1 FROM claim WHERE completed_release_id = $1)")
-                .bind(e.id)
-                .fetch_one(&mut *db)
-                .await?;
-        if order == -1 || completed {
-            unit.variant_key = e.variant_key.clone();
-        } else if order == 1 {
+    if let Some(e) = existing.as_ref().filter(|e| e.unit() != unit) {
+        let settled = release_settled(db, e.id, &facts.mode).await?;
+        if !e.same_work(&unit) {
+            if settled {
+                let mut d = Decision::new("unresolved", "release_conflict", &evidence);
+                d.unit = Some(unit);
+                d.name_key = Some(nkey);
+                return Ok(d);
+            }
             move_release = true;
+        } else {
+            // The same release read as another variant.
+            let manager_set = variant_set_by_manager(db, e.id, facts.sighting_id).await?;
+            if by_manager {
+                if e.completed || manager_set {
+                    let mut d = Decision::new("unresolved", "release_conflict", &evidence);
+                    d.unit = Some(unit);
+                    d.name_key = Some(nkey);
+                    return Ok(d);
+                }
+                move_release = true;
+            } else {
+                // A more specific reading moves the release up; otherwise a
+                // settled release keeps its variant and this sighting joins it.
+                let order = layer_order(profile, &unit.variant_key, &e.variant_key);
+                let keeps = manager_set || order == -1 || (order == 0 && settled && profile.claimable(&e.variant_key));
+                if e.completed || keeps {
+                    unit.variant_key = e.variant_key.clone();
+                } else {
+                    move_release = true;
+                }
+            }
         }
-    }
-    if let Some(e) = &existing
-        && e.unit() != unit && !move_release {
-        if release_settled(db, e.id, &facts.mode).await? {
-            let mut d = Decision::new("unresolved", "release_conflict", &evidence);
-            d.unit = Some(unit);
-            d.name_key = Some(nkey);
-            return Ok(d);
-        }
-        move_release = true;
     }
 
     let claim: Option<(i64, DateTime<Utc>, String)> = sqlx::query_as(&format!(

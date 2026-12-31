@@ -117,9 +117,9 @@ pub async fn decide_request(db: &mut PgConnection, req: &RequestFacts, profile: 
         return Ok(review("scope_disabled", &evidence, None));
     }
 
-    // 3. variant: nothing known, or several fits, means the whole unit. The
-    // profile's layers don't narrow a request: "DV HDR10" asks for either.
-    let variant = match project_evidence(profile, &evidence, false) {
+    // 3. variant: nothing known, or several fits, means the whole unit. Read as
+    // a release is: "DV HDR10" asks for Dolby Vision.
+    let variant = match project_evidence(profile, &evidence) {
         Projection::None => {
             return Ok(review("variant_not_claimable", &evidence, Some("The group doesn't encode this variant.".into())));
         }

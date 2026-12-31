@@ -7,6 +7,8 @@
 	import { api, type SearchHit } from '#lib/api.ts';
 	import ClaimDialog from '#lib/ClaimDialog.svelte';
 	import Poster from '#lib/Poster.svelte';
+	import ReleaseNames from '#lib/ReleaseNames.svelte';
+	import { releaseLine, seasonShort } from '#lib/releases.ts';
 	import SeenBadges from '#lib/SeenBadges.svelte';
 
 	const LIMIT = 50;
@@ -130,11 +132,12 @@
 						<ul class="releases" aria-label="Releases">
 							{#each h.release_list as r (r.id)}
 								<li>
-									<SeenBadges {sources} seen={r.seen_on} />
 									<span class="rname">
-										{#if r.season_number !== null}<span class="muted">S{String(r.season_number).padStart(2, '0')} ·</span>{/if}
-										{r.name ?? r.variant_label}
+										{#if r.season_number !== null}<span class="muted">{seasonShort(r.season_number)} ·</span>{/if}
+										<strong class="release-line">{releaseLine(r)}</strong>
 									</span>
+									<SeenBadges {sources} seen={r.seen_on} />
+									<ReleaseNames seen={r.seen_on} name={r.name} />
 								</li>
 							{/each}
 							{#if h.releases > h.release_list.length}
@@ -205,13 +208,12 @@
 			margin: 0;
 			padding: 0;
 			display: grid;
-			gap: 0.35rem;
+			gap: var(--space-3);
 		}
 		.releases li {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.3rem var(--space-2);
-			align-items: center;
+			display: grid;
+			gap: 0.3rem;
+			justify-items: start;
 		}
 		.rname {
 			font-size: var(--text-sm);

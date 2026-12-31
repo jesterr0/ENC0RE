@@ -12,12 +12,12 @@
 //! find no value the profile has.
 //!
 //! Adapter-supplied evidence wins over the parser, field by field (`merge`).
-//! Bump PARSER_VERSION whenever the output for some name changes (and in the
-//! Python core while it is the reference).
+//! Bump PARSER_VERSION whenever the output for some name changes, here and in
+//! the golden file and snapshots.
 //!
 //! The patterns use look-around, which the `regex` crate lacks, so they run on
-//! `fancy-regex`. `core/tests/fixtures/parser_golden.json` holds the Python
-//! parser's output for every name in the backend's tests; the unit test below
+//! `fancy-regex`. `core/tests/fixtures/parser_golden.json` started as the Python
+//! parser's output for every name in its tests; the unit test below
 //! checks each one.
 
 use std::collections::{BTreeSet, HashSet};
@@ -27,10 +27,12 @@ use fancy_regex::Regex;
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 use serde_json::Value;
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
 
 use crate::variants::{AttributeDef, QualifierDef, ValueDef, alias_words};
 
-pub const PARSER_VERSION: i64 = 3;
+pub const PARSER_VERSION: i64 = 4;
 
 pub const RES: &str = "res";
 pub const DR: &str = "dr";
@@ -169,11 +171,62 @@ fn is_match(pattern: &Regex, text: &str) -> bool {
 }
 
 fn clean(raw: &str) -> String {
-    let mut name = EXTENSION.replace(raw.trim(), "").into_owned();
-    while is_match(&TRAILING_TAG, &name) {
+    let mut name = raw.trim().to_owned();
+    // An extension can sit before a site tag ("Name-GRP.mkv [site]") or after it.
+    while is_match(&EXTENSION, &name) || is_match(&TRAILING_TAG, &name) {
+        name = EXTENSION.replace(&name, "").into_owned();
         name = TRAILING_TAG.replace(&name, "").into_owned();
     }
     name
+}
+
+/// Lower case without accents: "Café" and "Cafe" are one word.
+fn fold(text: &str) -> String {
+    text.to_lowercase().nfkd().filter(|c| !is_combining_mark(*c)).collect()
+}
+
+/// Spellings of one thing, replaced in this order. The text is lower case with
+/// single spaces for separators ("h.264" is "h 264").
+static SPELLINGS: LazyLock<Vec<(Regex, &str)>> = LazyLock::new(|| {
+    [
+        (r"web[ -]?dl", "webdl"),
+        (r"web[ -]?rip", "webrip"),
+        (r"blu[ -]?ray", "bluray"),
+        (r"hdr10(?:plus|\+|p)", "hdrplus "),
+        (r"hdr10", "hdr "),
+        (r"dolby[ -]?vision|dovi", "dv"),
+        (r"(?:ddp|dd\+)a", "ddp atmos "),
+        (r"e-?ac-?3|ddp|dd\+", "ddp "),
+        (r"ac-?3", "dd "),
+        (r"hevc|h ?265", "h265"),
+        (r"avc|h ?264", "h264"),
+        (r"season 0*(\d+)", "s$1"),
+        (r"s0*(\d+)", "s$1"),
+    ]
+    .into_iter()
+    .map(|(body, with)| (re(&format!(r"(?<![a-z0-9])(?:{body})(?![a-z+])")), with))
+    .collect()
+});
+static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"\p{L}+|\p{N}+"));
+
+/// The words of a release name in a fixed order, spelled one way. Two names of
+/// the same title and season with the same words are the same release, whatever
+/// their punctuation and word order.
+pub fn name_words(raw_name: &str) -> Vec<String> {
+    let plain = raw_name
+        .replace("&amp;", "&")
+        .replace("&#39;", "'")
+        .replace("&#039;", "'")
+        .replace("&apos;", "'")
+        .replace("&quot;", "\"");
+    let folded = fold(&clean(&plain)).replace('&', " and ").replace(['\'', '\u{2019}'], "");
+    let mut text = SEPARATORS.replace_all(&folded, " ").into_owned();
+    for (pattern, with) in SPELLINGS.iter() {
+        text = pattern.replace_all(&text, *with).into_owned();
+    }
+    let mut words: Vec<String> = WORD.find_iter(&text).flatten().map(|m| m.as_str().to_owned()).collect();
+    words.sort();
+    words
 }
 
 /// Python's `re.split`: a separator at either end gives an empty piece.
@@ -209,7 +262,7 @@ fn group(name: &str) -> Option<String> {
 }
 
 fn words(text: &str) -> Vec<String> {
-    alias_words(&text.replace('&', " and ")).split_whitespace().map(str::to_owned).collect()
+    alias_words(&fold(text).replace('&', " and ")).split_whitespace().map(str::to_owned).collect()
 }
 
 /// The name without a leading title (the longest of `titles` it starts with).
@@ -443,6 +496,130 @@ pub fn evidence_for(
     merge(parse(raw_name, qualifiers, titles, attributes), adapter)
 }
 
+// ---------------------------------------------------------------- display details
+
+/// What a release name says about the file, worded for people. Display only:
+/// matching and claims never read it. None: the name doesn't say.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct Details {
+    pub dynamic_range: Option<String>,
+    pub source: Option<String>,
+    /// The name's own word: "x265" is an encode, "HEVC" an untouched stream.
+    pub video: Option<String>,
+    pub audio: Option<String>,
+    /// REPACK, PROPER, REPACK2...
+    pub version: Option<String>,
+}
+
+static VIDEO: LazyLock<Vec<(Regex, &str)>> = LazyLock::new(|| {
+    vec![
+        (token("x265"), "x265"),
+        (token("x264"), "x264"),
+        (token("h ?265"), "H.265"),
+        (token("h ?264"), "H.264"),
+        (token("hevc"), "HEVC"),
+        (token("avc"), "AVC"),
+        (token("av1"), "AV1"),
+        (token("vc-?1"), "VC-1"),
+        (token("mpeg-?2"), "MPEG-2"),
+        (token("xvid"), "XviD"),
+    ]
+});
+/// Codec, then its channels ("DDP5.1" is "DDP5 1" here). The first that matches wins.
+static AUDIO: LazyLock<Vec<(Regex, &str)>> = LazyLock::new(|| {
+    [
+        (r"true-?hd", "TrueHD"),
+        (r"dts[- ]?hd[- ]?ma", "DTS-HD MA"),
+        // Not "DTS x264".
+        (r"dts[-: ]?x(?!\d)", "DTS:X"),
+        (r"dts[- ]?hd(?:[- ]?hra?)?", "DTS-HD HRA"),
+        (r"dts", "DTS"),
+        (r"(?:ddp|dd\+)a", "DDPA"),
+        (r"e-?ac-?3|ddp|dd\+", "DDP"),
+        (r"ac-?3|dd", "DD"),
+        (r"flac", "FLAC"),
+        (r"l?pcm", "LPCM"),
+        (r"aac", "AAC"),
+        (r"opus", "Opus"),
+    ]
+    .into_iter()
+    .map(|(codec, label)| {
+        (re(&format!(r"(?i)(?<![a-z0-9])(?:{codec})(?![a-z+])(?: ?atmos)? ?(?:([1-9]) ([0-2])(?![a-z0-9]))?")), label)
+    })
+    .collect()
+});
+static ATMOS: LazyLock<Regex> = LazyLock::new(|| token("atmos"));
+static UHD: LazyLock<Regex> = LazyLock::new(|| token("uhd"));
+static BLURAY_RIP: LazyLock<Regex> = LazyLock::new(|| token("blu-?ray-?rip"));
+static VERSION: LazyLock<Regex> = LazyLock::new(|| token(r"((?:repack|proper|rerip)\d?)"));
+
+/// `titles`: the catalog's names for the title, so "Charlotte's Web" isn't a source.
+pub fn details(raw_name: &str, titles: &[String]) -> Details {
+    let text = after_title(&SEPARATORS.replace_all(&clean(raw_name), " "), titles);
+    let first = |patterns: &[(Regex, &str)]| patterns.iter().find(|(p, _)| is_match(p, &text)).map(|(_, l)| (*l).to_owned());
+
+    let ranges = all(&DYNAMIC_RANGE, &text);
+    let has = |value: &str| ranges.iter().any(|r| r == value);
+    let mut range: Vec<&str> = Vec::new();
+    if has("dv") {
+        range.push("DV");
+    }
+    if has("hdr10plus") {
+        range.push("HDR10+");
+    } else if has("hdr") {
+        range.push("HDR10");
+    }
+    if has("hlg") {
+        range.push("HLG");
+    }
+
+    let sources = all(&SOURCES, &text);
+    let from = |value: &str| {
+        sources.iter().any(|s| s == value) || (value == "bluray" && is_match(&BLURAY_RIP, &text))
+    };
+    let mut source = Vec::new();
+    if from("bluray") || from("remux") {
+        if is_match(&UHD, &text) {
+            source.push("UHD");
+        }
+        if from("bluray") {
+            source.push("BluRay");
+        }
+        if from("remux") {
+            source.push("REMUX");
+        }
+    } else if from("webrip") {
+        source.push("WEBRip");
+    } else if from("webdl") {
+        source.push("WEB-DL");
+    } else if from("hdtv") {
+        source.push("HDTV");
+    } else if from("dvd") {
+        source.push("DVD");
+    }
+
+    let audio = AUDIO.iter().find_map(|(pattern, label)| {
+        let found = pattern.captures(&text).ok().flatten()?;
+        let mut out = match (*label, is_match(&ATMOS, &text)) {
+            ("DDP", true) => "DDPA".to_owned(),
+            ("TrueHD", true) => "TrueHD Atmos".to_owned(),
+            _ => (*label).to_owned(),
+        };
+        if let (Some(a), Some(b)) = (found.get(1), found.get(2)) {
+            out.push_str(&format!(" {}.{}", a.as_str(), b.as_str()));
+        }
+        Some(out)
+    });
+    let join = |parts: Vec<&str>| (!parts.is_empty()).then(|| parts.join(" "));
+    Details {
+        dynamic_range: join(range),
+        source: join(source),
+        video: first(&VIDEO),
+        audio,
+        version: VERSION.captures(&text).ok().flatten().and_then(|c| c.get(1)).map(|m| m.as_str().to_uppercase()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -468,5 +645,35 @@ mod tests {
             }
         }
         assert!(failures.is_empty(), "{} of {} cases differ:\n{}", failures.len(), cases.len(), failures.join("\n"));
+    }
+}
+
+#[cfg(test)]
+mod details_tests {
+    use super::*;
+
+    #[test]
+    fn details_of_names() {
+        let titles = ["Movie: Part".to_owned(), "Charlotte's Web".to_owned()];
+        for (name, want) in [
+            ("Movie: Part 1986 REPACK 2160p UHD BluRay DD+ 7.1 DV HDR x265-GRP", ["DV HDR10", "UHD BluRay", "x265", "DDP 7.1", "REPACK"]),
+            ("Movie Part 1986 REPACK UHD BluRay 2160p DDP 7 1 DV HDR x265-GRP", ["DV HDR10", "UHD BluRay", "x265", "DDP 7.1", "REPACK"]),
+            ("Movie Part 1986 BluRay 1080p DDP 5 1 x264-GRP", ["", "BluRay", "x264", "DDP 5.1", ""]),
+            ("Movie.Part.1986.2160p.WEB-DL.DDPA5.1.DV.H.265-GRP", ["DV", "WEB-DL", "H.265", "DDPA 5.1", ""]),
+            ("Movie.Part.1986.2160p.WEB-DL.DDP5.1.Atmos.HDR10+.H.265-GRP", ["HDR10+", "WEB-DL", "H.265", "DDPA 5.1", ""]),
+            ("Movie.Part.1986.2160p.WEB-DL.DDP.Atmos.5.1.HEVC-GRP", ["", "WEB-DL", "HEVC", "DDPA 5.1", ""]),
+            ("Movie.Part.1986.PROPER.UHD.BluRay.2160p.TrueHD.Atmos.7.1.DV.HDR10+.HEVC.REMUX-GRP", ["DV HDR10+", "UHD BluRay REMUX", "HEVC", "TrueHD Atmos 7.1", "PROPER"]),
+            ("Movie.Part.1986.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-GRP", ["", "BluRay REMUX", "AVC", "DTS-HD MA 5.1", ""]),
+            ("Movie.Part.1986.REPACK2.1080p.WEBRip.AAC2.0.x264-GRP", ["", "WEBRip", "x264", "AAC 2.0", "REPACK2"]),
+            ("Charlottes Web 2006 1080p BluRay FLAC 2.0 x264-GRP", ["", "BluRay", "x264", "FLAC 2.0", ""]),
+            ("Movie Part 1986 UHD BlurayRip 2160p DDP 5 1 HDR10Plus x265-GRP", ["HDR10+", "UHD BluRay", "x265", "DDP 5.1", ""]),
+            ("Movie Part 1986 1080p BluRay DTS x264-GRP", ["", "BluRay", "x264", "DTS", ""]),
+            ("Movie Part 1986 2160p BluRay DTS-X 7.1 x265-GRP", ["", "BluRay", "x265", "DTS:X 7.1", ""]),
+            ("Movie Part 1986-GRP", ["", "", "", "", ""]),
+        ] {
+            let d = details(name, &titles);
+            let got = [d.dynamic_range, d.source, d.video, d.audio, d.version].map(Option::unwrap_or_default);
+            assert_eq!(got, want.map(str::to_owned), "{name}");
+        }
     }
 }

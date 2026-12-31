@@ -12,7 +12,8 @@ use crate::time::Ts;
 use serde::Serialize;
 use sqlx::{FromRow, PgConnection};
 
-use crate::variants::current_profile;
+use crate::matching::parser::{self, CUT, DR, RES};
+use crate::variants::{Profile, current_profile};
 
 /// SQL condition: the release aliased `alias` still counts.
 pub fn counts_sql(alias: &str) -> String {
@@ -31,10 +32,48 @@ pub const HIDDEN_SEEN_ON_STATES: &str = "('pending', 'dismissed')";
 pub struct SeenOn {
     pub source: String,
     pub source_label: String,
+    /// What this source calls the release.
+    pub name: String,
     pub url: Option<String>,
     pub published_at: Ts,
     /// The source withdrew it; the release still counts through another source.
     pub withdrawn: bool,
+}
+
+/// A release in columns, worded for people. Display only: matching and claims
+/// never read it. None: neither the variant nor the name says.
+#[derive(Clone, Debug, Serialize)]
+pub struct ReleaseDetails {
+    pub resolution: Option<String>,
+    /// As the name writes it ("DV HDR10"), else the variant's.
+    pub dynamic_range: Option<String>,
+    pub source: Option<String>,
+    pub video: Option<String>,
+    pub audio: Option<String>,
+    /// The variant's qualifiers: its cut first, then extras such as IMAX.
+    pub cut: Option<String>,
+    pub version: Option<String>,
+}
+
+impl ReleaseDetails {
+    /// `titles`: the catalog's names for the title, which aren't read for details.
+    pub fn of(profile: &Profile, variant_key: &str, name: Option<&str>, titles: &[Option<&str>]) -> Self {
+        let titles: Vec<String> = titles.iter().flatten().map(|t| (*t).to_owned()).collect();
+        let named = name.map(|n| parser::details(n, &titles)).unwrap_or_default();
+        let (attributes, mut qualifiers) = profile.describe(variant_key);
+        let attribute = |key: &str| attributes.iter().find(|p| p.key == key).map(|p| p.value_label.clone());
+        qualifiers.sort_by_key(|p| p.key != CUT);
+        let cut: Vec<String> = qualifiers.into_iter().map(|p| p.value_label).collect();
+        Self {
+            resolution: attribute(RES),
+            dynamic_range: named.dynamic_range.or_else(|| attribute(DR)),
+            source: named.source,
+            video: named.video,
+            audio: named.audio,
+            cut: (!cut.is_empty()).then(|| cut.join(" · ")),
+            version: named.version,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -51,14 +90,16 @@ pub struct ReleaseRow {
     pub group_tag: Option<String>,
     pub published_at: Option<Ts>,
     pub first_seen_at: Ts,
+    pub details: ReleaseDetails,
     pub seen_on: Vec<SeenOn>,
 }
 
 #[derive(FromRow)]
 struct SeenRow {
     release_id: i64,
-    name: String,
+    source: String,
     label: String,
+    name: String,
     url: Option<String>,
     published_at: Ts,
     withdrawn: bool,
@@ -71,7 +112,7 @@ pub async fn seen_on_map(db: &mut PgConnection, release_ids: &[i64]) -> sqlx::Re
         return Ok(seen);
     }
     let rows: Vec<SeenRow> = sqlx::query_as(&format!(
-        "SELECT s.release_id, rs.name, rs.label, s.url, s.published_at, \
+        "SELECT s.release_id, rs.name AS source, rs.label, s.raw_name AS name, s.url, s.published_at, \
                 s.withdrawn_at IS NOT NULL AS withdrawn \
          FROM sighting s JOIN release_source rs ON rs.id = s.source_id \
          WHERE s.release_id = ANY($1) AND s.match_status NOT IN {HIDDEN_SEEN_ON_STATES} \
@@ -82,8 +123,9 @@ pub async fn seen_on_map(db: &mut PgConnection, release_ids: &[i64]) -> sqlx::Re
     .await?;
     for r in rows {
         seen.entry(r.release_id).or_default().push(SeenOn {
-            source: r.name,
+            source: r.source,
             source_label: r.label,
+            name: r.name,
             url: r.url,
             published_at: r.published_at,
             withdrawn: r.withdrawn,
@@ -100,6 +142,8 @@ struct ReleaseDbRow {
     season_number: Option<i32>,
     variant_key: String,
     title_snapshot: String,
+    catalog_title: Option<String>,
+    original_title: Option<String>,
     name: Option<String>,
     group_tag: Option<String>,
     published_at: Option<Ts>,
@@ -120,7 +164,7 @@ pub async fn releases_for_titles(
     let (types, ids): (Vec<String>, Vec<i64>) = titles.iter().cloned().unzip();
     let rows: Vec<ReleaseDbRow> = sqlx::query_as(&format!(
         "SELECT r.id, r.media_type, r.tmdb_id, r.season_number, r.variant_key, r.title_snapshot, \
-                r.name, r.group_tag, r.published_at, r.first_seen_at \
+                ct.title AS catalog_title, ct.original_title, r.name, r.group_tag, r.published_at, r.first_seen_at \
          FROM release r JOIN ( \
              SELECT x.id, row_number() OVER (PARTITION BY x.media_type, x.tmdb_id \
                  ORDER BY coalesce(x.published_at, x.first_seen_at) DESC, x.id DESC) AS n \
@@ -128,6 +172,7 @@ pub async fn releases_for_titles(
              WHERE (x.media_type, x.tmdb_id) IN (SELECT * FROM unnest($1::text[], $2::bigint[])) \
                AND {} \
          ) ranked ON ranked.id = r.id \
+         LEFT JOIN catalog_title ct ON ct.media_type = r.media_type AND ct.tmdb_id = r.tmdb_id \
          WHERE ranked.n <= $3 ORDER BY ranked.n",
         counts_sql("x")
     ))
@@ -140,8 +185,10 @@ pub async fn releases_for_titles(
     let mut seen = seen_on_map(db, &release_ids).await?;
     let profile = current_profile(db).await?;
     for r in rows {
+        let titles = [r.catalog_title.as_deref(), r.original_title.as_deref()];
         let row = ReleaseRow {
             variant_label: profile.label_or_key(&r.variant_key),
+            details: ReleaseDetails::of(&profile, &r.variant_key, r.name.as_deref(), &titles),
             seen_on: seen.remove(&r.id).unwrap_or_default(),
             id: r.id,
             media_type: r.media_type.clone(),
@@ -202,7 +249,9 @@ pub async fn list_releases(
         let p = bind(&mut text, like(q));
         where_.push(format!(
             "(coalesce(ct.title, r.title_snapshot) ILIKE {p} ESCAPE '\\' \
-             OR ct.original_title ILIKE {p} ESCAPE '\\' OR r.name ILIKE {p} ESCAPE '\\')"
+             OR ct.original_title ILIKE {p} ESCAPE '\\' OR r.name ILIKE {p} ESCAPE '\\' \
+             OR EXISTS (SELECT 1 FROM sighting n WHERE n.release_id = r.id \
+                 AND n.match_status NOT IN {HIDDEN_SEEN_ON_STATES} AND n.raw_name ILIKE {p} ESCAPE '\\'))"
         ));
     }
     if let Some(mt) = f.media_type.as_deref().filter(|m| !m.is_empty()) {
@@ -246,7 +295,7 @@ pub async fn list_releases(
     let n = text.len() + 1;
     let page_sql = format!(
         "SELECT r.id, r.media_type, r.tmdb_id, r.season_number, r.variant_key, \
-                coalesce(ct.title, r.title_snapshot) AS title_snapshot, ct.poster_path, \
+                coalesce(ct.title, r.title_snapshot) AS title_snapshot, ct.original_title, ct.poster_path, \
                 r.name, r.group_tag, r.published_at, r.first_seen_at \
          {from} WHERE {condition} \
          ORDER BY coalesce(r.published_at, r.first_seen_at) DESC, r.id DESC \
@@ -267,6 +316,12 @@ pub async fn list_releases(
         .into_iter()
         .map(|r| ReleaseRow {
             variant_label: profile.label_or_key(&r.variant_key),
+            details: ReleaseDetails::of(
+                &profile,
+                &r.variant_key,
+                r.name.as_deref(),
+                &[Some(&r.title_snapshot), r.original_title.as_deref()],
+            ),
             seen_on: seen.remove(&r.id).unwrap_or_default(),
             id: r.id,
             media_type: r.media_type,
@@ -292,6 +347,7 @@ struct PageRow {
     season_number: Option<i32>,
     variant_key: String,
     title_snapshot: String,
+    original_title: Option<String>,
     poster_path: Option<String>,
     name: Option<String>,
     group_tag: Option<String>,

@@ -770,7 +770,8 @@ export interface ValueDef {
 	/** Release-name spellings the parser matches, besides the label. */
 	aliases: string[];
 	/** Attribute values only: other values of the attribute this one also is
-	 * (Dolby Vision carries HDR10). Evidence naming both reads as the carried one. */
+	 * (Dolby Vision carries HDR10). Evidence naming both reads as the one that
+	 * carries the other. */
 	carries?: string[];
 }
 
@@ -931,13 +932,40 @@ export interface EpisodeGroup {
 	parts: GroupPart[];
 }
 
+/** One tracker's copy of a release. */
+export interface SeenOn {
+	source: string;
+	source_label: string;
+	/** What this tracker calls the release. */
+	name: string;
+	url: string | null;
+	/** Its source withdrew it. */
+	withdrawn: boolean;
+}
+
+/** A release in columns. Display only; null: neither its variant nor its name says. */
+export interface ReleaseDetails {
+	resolution: string | null;
+	/** As the name writes it ("DV HDR10"), else the variant's label. */
+	dynamic_range: string | null;
+	source: string | null;
+	/** The name's own word: "x265" is an encode, "HEVC" an untouched stream. */
+	video: string | null;
+	audio: string | null;
+	/** Every qualifier of the variant: the cut, then extras such as IMAX. */
+	cut: string | null;
+	/** REPACK, PROPER... */
+	version: string | null;
+}
+
 /** A release under a search result, with the sources that saw it. */
 export interface SearchRelease {
 	id: number;
 	season_number: number | null;
 	variant_label: string;
 	name: string | null;
-	seen_on: { source: string; source_label: string; url: string | null; withdrawn: boolean }[];
+	details: ReleaseDetails;
+	seen_on: SeenOn[];
 }
 
 /** One title search result (GET /search). */
@@ -1001,7 +1029,8 @@ export interface TitleHistory {
 		title: string;
 		name: string | null;
 		first_seen_at: string;
-		seen_on: { source: string; source_label: string; url: string | null; withdrawn: boolean }[];
+		details: ReleaseDetails;
+		seen_on: SeenOn[];
 	}[];
 	/** Managers' blocks on new claims, whole-title block first (docs/scope/blocked-titles.md). */
 	blocks: TitleBlock[];
@@ -1251,15 +1280,9 @@ export interface ReleaseItem {
 	group_tag: string | null;
 	published_at: string | null;
 	first_seen_at: string;
+	details: ReleaseDetails;
 	/** One entry per sighting, oldest first; several can share a source. */
-	seen_on: {
-		source: string;
-		source_label: string;
-		url: string | null;
-		published_at: string;
-		/** Its source withdrew it. */
-		withdrawn: boolean;
-	}[];
+	seen_on: (SeenOn & { published_at: string })[];
 }
 
 /** One manager action in the activity log (docs/scope/activity-log.md). */

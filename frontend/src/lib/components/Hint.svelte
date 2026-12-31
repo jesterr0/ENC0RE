@@ -43,6 +43,6 @@
 				{/if}
 			{/snippet}
 		</Tooltip.Trigger>
-		<Tooltip.Content {side}>{text}</Tooltip.Content>
+		<Tooltip.Content {side} class="whitespace-pre-line wrap-anywhere">{text}</Tooltip.Content>
 	</Tooltip.Root>
 {/if}

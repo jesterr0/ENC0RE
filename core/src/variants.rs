@@ -433,6 +433,10 @@ pub fn attribute_presets() -> Vec<AttributeDef> {
                 v("hdr", "HDR10"),
                 carries("hdr10plus", "HDR10+"),
                 carries("dv", "Dolby Vision"),
+                ValueDef {
+                    carries: vec!["dv".into(), "hdr10plus".into()],
+                    ..ValueDef::new("dv-hdr10plus", "Dolby Vision HDR10+", &["DV HDR10+", "DV HDR10Plus", "DV HDR10P"])
+                },
                 v("hlg", "HLG"),
             ],
             default: Some("sdr".into()),

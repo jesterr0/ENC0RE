@@ -25,6 +25,7 @@ struct Pending {
     confirmed_at: Option<chrono::DateTime<chrono::Utc>>,
     confirmed_by: Option<i64>,
     resolved_evidence: Option<Value>,
+    release_id: Option<i64>,
 }
 
 /// Create or join the release. None when the name belongs to other work.
@@ -44,6 +45,18 @@ async fn record_release(db: &mut PgConnection, d: &Decision, s: &Pending) -> sql
         .bind(&title)
         .execute(&mut *db)
         .await?;
+    }
+    if let Some(release_id) = d.release_id {
+        // Join it. The release keeps its own name; no row means it has just been
+        // removed, and the retry starts over.
+        return sqlx::query_scalar(
+            "UPDATE release SET published_at = least(published_at, $2) WHERE id = $1 RETURNING id",
+        )
+        .bind(release_id)
+        .bind(s.published_at)
+        .fetch_one(db)
+        .await
+        .map(Some);
     }
     let row: (i64, String, i64, Option<i32>, String) = sqlx::query_as(
         "INSERT INTO release AS r (media_type, tmdb_id, season_number, variant_key, title_snapshot, \
@@ -68,6 +81,34 @@ async fn record_release(db: &mut PgConnection, d: &Decision, s: &Pending) -> sql
     Ok((found == *unit).then_some(row.0))
 }
 
+/// Remove a release its last sighting has just left, so it stops counting.
+/// Requests it fulfilled follow the sighting. One that completed a claim stays.
+async fn remove_empty_release(db: &mut PgConnection, old: i64, new: Option<i64>) -> sqlx::Result<()> {
+    // Lock it first: a sighting joining it right now either commits before the
+    // check below or finds it gone and is retried.
+    sqlx::query("SELECT id FROM release WHERE id = $1 FOR UPDATE").bind(old).execute(&mut *db).await?;
+    let empty: bool = sqlx::query_scalar(
+        "SELECT NOT EXISTS (SELECT 1 FROM sighting WHERE release_id = $1) \
+         AND NOT EXISTS (SELECT 1 FROM claim WHERE completed_release_id = $1)",
+    )
+    .bind(old)
+    .fetch_one(&mut *db)
+    .await?;
+    if !empty {
+        return Ok(());
+    }
+    sqlx::query(
+        "UPDATE tracker_request SET fulfilled_release_id = $2, \
+         fulfilled_at = CASE WHEN $2::bigint IS NULL THEN NULL ELSE fulfilled_at END WHERE fulfilled_release_id = $1",
+    )
+    .bind(old)
+    .bind(new)
+    .execute(&mut *db)
+    .await?;
+    sqlx::query("DELETE FROM release WHERE id = $1").bind(old).execute(db).await?;
+    Ok(())
+}
+
 async fn username(db: &mut PgConnection, id: Option<i64>) -> sqlx::Result<Option<String>> {
     crate::outbox::username(db, id).await
 }
@@ -75,7 +116,7 @@ async fn username(db: &mut PgConnection, id: Option<i64>) -> sqlx::Result<Option
 pub async fn process_sighting(db: &mut PgConnection, sighting_id: i64) -> sqlx::Result<Option<Decision>> {
     let sighting: Option<Pending> = sqlx::query_as(
         "SELECT id, source_id, source_item_id, raw_name, published_at, url, evidence, external_ids, \
-                confirmed_at, confirmed_by, resolved_evidence \
+                confirmed_at, confirmed_by, resolved_evidence, release_id \
          FROM sighting WHERE id = $1 AND match_status = 'pending' AND withdrawn_at IS NULL \
          FOR UPDATE SKIP LOCKED",
     )
@@ -102,6 +143,7 @@ pub async fn process_sighting(db: &mut PgConnection, sighting_id: i64) -> sqlx::
     let resolver = username(db, resolved_by).await?;
     let profile = current_profile(db).await?;
     let facts = Facts {
+        sighting_id: Some(s.id),
         raw_name: s.raw_name.clone(),
         published_at: s.published_at,
         evidence: s.evidence.clone(),
@@ -165,8 +207,15 @@ pub async fn process_sighting(db: &mut PgConnection, sighting_id: i64) -> sqlx::
     .bind(decision.evidence.to_json())
     .bind(release_id)
     .bind(decision.claim_id)
-    .execute(db)
+    .execute(&mut *db)
     .await?;
+    // It moved to another release, or its corrected name says it was never one
+    // of ours. Other outcomes (review, a variant no longer claimed) say nothing
+    // about the release, so it stays as it was.
+    if let Some(old) = s.release_id.filter(|old| Some(*old) != release_id)
+        && (release_id.is_some() || matches!(decision.reason, "not_our_group" | "episode")) {
+        remove_empty_release(db, old, release_id).await?;
+    }
     // Staff hear about it from ops::send_review_alerts once matching has caught up.
     Ok(Some(decision))
 }

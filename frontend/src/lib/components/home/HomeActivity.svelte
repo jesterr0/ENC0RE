@@ -6,6 +6,8 @@
 	import { api, type ClaimInfo, type ReleaseItem } from '#lib/api.ts';
 	import { ago, dateTime } from '#lib/format.ts';
 	import MemberName from '#lib/MemberName.svelte';
+	import { releaseLine } from '#lib/releases.ts';
+	import SeenBadges from '#lib/SeenBadges.svelte';
 	import Segmented from '../Segmented.svelte';
 	import { navShown } from './nav.ts';
 	import ClaimPoster from '#lib/ClaimPoster.svelte';
@@ -24,13 +26,14 @@
 	const tab = $derived(tabs.some((t) => t.value === chosen) ? chosen : (tabs[0]?.value ?? null));
 
 	let releases = $state<ReleaseItem[] | null>(null);
+	let sources = $state<{ name: string; label: string }[]>([]);
 	let claims = $state<ClaimInfo[] | null>(null);
 	let failed = $state(false);
 
 	$effect(() => {
 		if (tab !== 'releases' || releases) return;
 		api.releases(new URLSearchParams({ page_size: String(COUNT) })).then(
-			(r) => (releases = r.items),
+			(r) => ([releases, sources] = [r.items, r.sources]),
 			() => (failed = true)
 		);
 	});
@@ -63,22 +66,18 @@
 			{:else if releases.length === 0}
 				<p class="muted m-0">No releases yet.</p>
 			{:else}
-				<ul class="m-0 grid list-none gap-2 p-0" role="list">
+				<ul class="m-0 grid list-none gap-3 p-0" role="list">
 					{#each releases as r (r.id)}
 						{@const when = r.published_at ?? r.first_seen_at}
 						<li class="grid gap-0.5">
 							<div class="flex flex-wrap items-baseline justify-between gap-x-4">
-								<span class="min-w-0">
-									<a href={`/title/${r.media_type}/${r.tmdb_id}`}>{r.title}{season(r.season_number)}</a>
-									<span class="text-(--muted)">· {r.variant_label}</span>
-								</span>
+								<a class="min-w-0" href={`/title/${r.media_type}/${r.tmdb_id}`}>{r.title}{season(r.season_number)}</a>
 								<Hint text={dateTime(when)}><time class="text-(length:--text-sm) text-(--subtle)" datetime={when}>
 									{ago(when)}
 								</time></Hint>
 							</div>
-							{#if r.name}
-								<Hint text={r.name} class="truncate text-(length:--text-xs) text-(--subtle)">{r.name}</Hint>
-							{/if}
+							<strong class="release-line text-(length:--text-sm)">{releaseLine(r)}</strong>
+							<SeenBadges {sources} seen={r.seen_on} />
 						</li>
 					{/each}
 				</ul>

@@ -77,7 +77,7 @@
    },
    "episode": null,
    "group": "GRP",
-   "parser_version": 3,
+   "parser_version": 4,
    "scope": "season",
    "season": 1
   },
@@ -222,7 +222,7 @@
     },
     "episode": null,
     "group": "GRP",
-    "parser_version": 3,
+    "parser_version": 4,
     "scope": "season",
     "season": 1
    },

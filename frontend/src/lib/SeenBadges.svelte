@@ -1,13 +1,15 @@
 <script lang="ts">
 	// One badge per release source, in the same order for every release: lit when
 	// the source has seen the release, dim when it hasn't, struck through when the
-	// source withdrew it. A seen badge links to the tracker when it has a URL.
+	// source withdrew it. A seen badge links to the tracker when it has a URL, and
+	// says what the tracker calls the release: every name, when it has several copies.
 	// Stable hooks for custom CSS (docs/operating/theming.md): .seen-badges,
 	// .seen-badge[data-source][data-state="seen|missing|withdrawn"].
 	import Hint from '#lib/components/Hint.svelte';
 
-	type Seen = { source: string; source_label: string; url: string | null; withdrawn: boolean };
-	let { sources, seen }: { sources: { name: string; label: string }[]; seen: Seen[] } = $props();
+	import type { SeenOn } from './api.ts';
+
+	let { sources, seen }: { sources: { name: string; label: string }[]; seen: SeenOn[] } = $props();
 
 	const badges = $derived(
 		sources.map((s) => {
@@ -15,8 +17,10 @@
 			const live = mine.filter((x) => !x.withdrawn);
 			const state = live.length ? 'seen' : mine.length ? 'withdrawn' : 'missing';
 			const url = (live[0] ?? mine[0])?.url ?? null;
+			const names = [...new Set((live.length ? live : mine).map((x) => x.name))];
+			const called = names.length > 1 ? `:\n${names.join('\n')}` : `: ${names[0]}`;
 			const title =
-				state === 'seen' ? `Seen on ${s.label}` : state === 'withdrawn' ? `Withdrawn from ${s.label}` : `Not on ${s.label}`;
+				state === 'missing' ? `Not on ${s.label}` : `${state === 'seen' ? 'Seen on' : 'Withdrawn from'} ${s.label}${called}`;
 			return { ...s, state, url, title };
 		})
 	);

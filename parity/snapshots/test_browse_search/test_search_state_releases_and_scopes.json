@@ -9,11 +9,21 @@
    "release_date": "2011-09-20",
    "release_list": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "id": "<id>",
      "name": "New.Girl.S01-0",
      "season_number": 1,
      "seen_on": [
       {
+       "name": "x",
        "source": "trk",
        "source_label": "Tracker",
        "url": "https://t/0",
@@ -23,11 +33,21 @@
      "variant_label": "2160p"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "720p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "id": "<id>",
      "name": "New.Girl.S02-2",
      "season_number": 2,
      "seen_on": [
       {
+       "name": "x",
        "source": "trk",
        "source_label": "Tracker",
        "url": "https://t/2",
@@ -37,11 +57,21 @@
      "variant_label": "res=720p"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "1080p",
+      "source": null,
+      "version": null,
+      "video": null
+     },
      "id": "<id>",
      "name": "New.Girl.S01-3",
      "season_number": 1,
      "seen_on": [
       {
+       "name": "x",
        "source": "trk",
        "source_label": "Tracker",
        "url": "https://t/3",

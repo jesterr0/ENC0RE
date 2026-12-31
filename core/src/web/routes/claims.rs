@@ -21,7 +21,7 @@ use crate::claiming::{
 };
 use crate::error::{ApiError, ApiResult, ValidationErrors};
 use crate::models::User;
-use crate::releases::{counts_sql, seen_on_map};
+use crate::releases::{ReleaseDetails, counts_sql, seen_on_map};
 use crate::settings;
 use crate::time::Ts;
 use crate::tracker_requests::{OpenRequest, RequestFilter, RequestRow, list_requests, open_for_work};
@@ -1021,6 +1021,7 @@ async fn title_history(
     .await?;
     let ids: Vec<i64> = release_rows.iter().map(|r| r.0).collect();
     let mut seen = seen_on_map(&mut db, &ids).await?;
+    let titles = [title.as_deref(), entry.as_ref().and_then(|e| e.original_title.as_deref())];
     let releases = release_rows
         .into_iter()
         .map(|(id, season, key, title, name, first_seen_at)| {
@@ -1028,7 +1029,7 @@ async fn title_history(
                 .remove(&id)
                 .unwrap_or_default()
                 .into_iter()
-                .map(|x| json!({"source": x.source, "source_label": x.source_label, "url": x.url, "withdrawn": x.withdrawn}))
+                .map(|x| json!({"source": x.source, "source_label": x.source_label, "name": x.name, "url": x.url, "withdrawn": x.withdrawn}))
                 .collect();
             json!({
                 "id": id,
@@ -1036,6 +1037,7 @@ async fn title_history(
                 "variant_key": key,
                 "variant_label": profile.label_or_key(&key),
                 "title": title,
+                "details": ReleaseDetails::of(&profile, &key, name.as_deref(), &titles),
                 "name": name,
                 "first_seen_at": Ts(first_seen_at),
                 "seen_on": seen_on,

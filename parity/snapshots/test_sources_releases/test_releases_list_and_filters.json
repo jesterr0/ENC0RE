@@ -38,6 +38,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "UHD BluRay",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -48,6 +57,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -61,6 +71,15 @@
      "variant_label": "2160p"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -71,6 +90,7 @@
      "season_number": 2,
      "seen_on": [
       {
+       "name": "Show.S02.2160p.WEB-DL-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -84,6 +104,15 @@
      "variant_label": "2160p"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "DV",
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -94,6 +123,7 @@
      "season_number": 1,
      "seen_on": [
       {
+       "name": "Show.S01.2160p.WEB-DL.DV-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -101,6 +131,7 @@
        "withdrawn": false
       },
       {
+       "name": "Show S01 2160p WEB-DL DV-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -149,6 +180,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "UHD BluRay",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -159,6 +199,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -172,6 +213,15 @@
      "variant_label": "2160p"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -182,6 +232,7 @@
      "season_number": 2,
      "seen_on": [
       {
+       "name": "Show.S02.2160p.WEB-DL-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -195,6 +246,15 @@
      "variant_label": "2160p"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "DV",
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -205,6 +265,7 @@
      "season_number": 1,
      "seen_on": [
       {
+       "name": "Show.S01.2160p.WEB-DL.DV-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -212,6 +273,7 @@
        "withdrawn": false
       },
       {
+       "name": "Show S01 2160p WEB-DL DV-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -260,6 +322,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -270,6 +341,7 @@
      "season_number": 2,
      "seen_on": [
       {
+       "name": "Show.S02.2160p.WEB-DL-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -333,6 +405,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -343,6 +424,7 @@
      "season_number": 2,
      "seen_on": [
       {
+       "name": "Show.S02.2160p.WEB-DL-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -459,6 +541,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "UHD BluRay",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -469,6 +560,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -517,6 +609,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "DV",
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -527,6 +628,7 @@
      "season_number": 1,
      "seen_on": [
       {
+       "name": "Show.S01.2160p.WEB-DL.DV-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -534,6 +636,7 @@
        "withdrawn": false
       },
       {
+       "name": "Show S01 2160p WEB-DL DV-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -616,6 +719,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "UHD BluRay",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -626,6 +738,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -639,6 +752,15 @@
      "variant_label": "2160p"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -649,6 +771,7 @@
      "season_number": 2,
      "seen_on": [
       {
+       "name": "Show.S02.2160p.WEB-DL-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -662,6 +785,15 @@
      "variant_label": "2160p"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "DV",
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -672,6 +804,7 @@
      "season_number": 1,
      "seen_on": [
       {
+       "name": "Show.S01.2160p.WEB-DL.DV-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -679,6 +812,7 @@
        "withdrawn": false
       },
       {
+       "name": "Show S01 2160p WEB-DL DV-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -727,6 +861,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "DV",
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -737,6 +880,7 @@
      "season_number": 1,
      "seen_on": [
       {
+       "name": "Show.S01.2160p.WEB-DL.DV-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -744,6 +888,7 @@
        "withdrawn": false
       },
       {
+       "name": "Show S01 2160p WEB-DL DV-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -792,6 +937,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "UHD BluRay",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -802,6 +956,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -884,6 +1039,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "UHD BluRay",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -894,6 +1058,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -942,6 +1107,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": null,
+      "resolution": "2160p",
+      "source": "UHD BluRay",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -952,6 +1126,7 @@
      "season_number": null,
      "seen_on": [
       {
+       "name": "The.Matrix.1999.2160p.UHD.BluRay-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -965,6 +1140,15 @@
      "variant_label": "2160p"
     },
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "DV",
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -975,6 +1159,7 @@
      "season_number": 1,
      "seen_on": [
       {
+       "name": "Show.S01.2160p.WEB-DL.DV-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -982,6 +1167,7 @@
        "withdrawn": false
       },
       {
+       "name": "Show S01 2160p WEB-DL DV-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",
@@ -1030,6 +1216,15 @@
   {
    "items": [
     {
+     "details": {
+      "audio": null,
+      "cut": null,
+      "dynamic_range": "DV",
+      "resolution": "2160p",
+      "source": "WEB-DL",
+      "version": null,
+      "video": null
+     },
      "first_seen_at": "<first_seen_at>",
      "group_tag": "GRP",
      "id": "<id>",
@@ -1040,6 +1235,7 @@
      "season_number": 1,
      "seen_on": [
       {
+       "name": "Show.S01.2160p.WEB-DL.DV-GRP",
        "published_at": "<published_at>",
        "source": "tracker",
        "source_label": "Tracker",
@@ -1047,6 +1243,7 @@
        "withdrawn": false
       },
       {
+       "name": "Show S01 2160p WEB-DL DV-GRP",
        "published_at": "<published_at>",
        "source": "archive",
        "source_label": "Archive",

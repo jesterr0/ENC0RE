@@ -11,6 +11,8 @@ use std::collections::{BTreeMap, HashSet};
 use sqlx::{PgConnection, PgPool};
 
 use super::apply::process_sighting;
+use super::decide::{Projection, project_evidence, read_name, resolve};
+use crate::variants::current_profile;
 
 pub const MAX_ATTEMPTS: i32 = 5;
 const BASE_DELAY_SECONDS: i64 = 30;
@@ -32,6 +34,50 @@ pub async fn requeue(db: &mut PgConnection, statuses: &[&str]) -> sqlx::Result<u
     .await?;
     // Requests read the same profile and parser: match them again too.
     super::requests::requeue_requests(db).await?;
+    Ok(done.rows_affected())
+}
+
+#[derive(sqlx::FromRow)]
+struct Recorded {
+    id: i64,
+    raw_name: String,
+    evidence: serde_json::Value,
+    resolved_evidence: Option<serde_json::Value>,
+    variant_key: String,
+    title: Option<String>,
+    original_title: Option<String>,
+}
+
+/// Match again the recorded sightings whose name now reads as another claimable
+/// variant (the profile gained a cut, say). One that no longer fits any variant
+/// is left alone: dropping a variant must not undo what was recorded.
+pub async fn requeue_reread(db: &mut PgConnection) -> sqlx::Result<u64> {
+    let profile = current_profile(db).await?;
+    let rows: Vec<Recorded> = sqlx::query_as(
+        "SELECT s.id, s.raw_name, s.evidence, s.resolved_evidence, r.variant_key, t.title, t.original_title \
+         FROM sighting s JOIN release r ON r.id = s.release_id \
+         LEFT JOIN catalog_title t ON t.media_type = r.media_type AND t.tmdb_id = r.tmdb_id \
+         WHERE s.match_status = 'matched' AND s.match_reason <> 'completed' AND s.withdrawn_at IS NULL \
+           AND NOT EXISTS (SELECT 1 FROM claim c WHERE c.completed_release_id = r.id)",
+    )
+    .fetch_all(&mut *db)
+    .await?;
+    let ids: Vec<i64> = rows
+        .into_iter()
+        .filter(|r| {
+            let titles: Vec<String> = [r.title.clone(), r.original_title.clone()].into_iter().flatten().collect();
+            let evidence = resolve(read_name(&profile, &r.raw_name, Some(&r.evidence), &titles), r.resolved_evidence.as_ref());
+            matches!(project_evidence(&profile, &evidence), Projection::Ok(key) if key != r.variant_key)
+        })
+        .map(|r| r.id)
+        .collect();
+    let done = sqlx::query(
+        "UPDATE sighting SET match_status = 'pending', match_reason = NULL, match_detail = NULL, \
+         attempts = 0, next_attempt_at = NULL, last_error = NULL WHERE id = ANY($1)",
+    )
+    .bind(&ids)
+    .execute(db)
+    .await?;
     Ok(done.rows_affected())
 }
 
