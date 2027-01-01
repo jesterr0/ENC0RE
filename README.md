@@ -129,6 +129,19 @@ For a manual Docker build, pass `ENC0RE_BUILD_REVISION` and optionally
 `ENC0RE_BUILD_MODIFIED=1` as build arguments: the footer then shows the Git
 commit next to the core version, and `(modified)` for uncommitted changes.
 
+## Releasing
+
+1. Set the version in `core/Cargo.toml` (and `core/Cargo.lock`, with `cargo build`) and give `CHANGELOG.md` a section for it. CI fails when the section is missing.
+2. Merge to `main`, then tag that commit:
+
+    ```sh
+    git switch main && git pull
+    git tag -a 1.2.3 -m ""
+    git push origin 1.2.3
+    ```
+
+CI runs every check, publishes the image, then writes a draft GitHub release: the changelog since the last published release, followed by GitHub's own notes. Read it over and publish it. Running the job again rewrites a draft, never a published release.
+
 ## Deploy
 
 For production, use an exact release tag from GitHub and set `ENC0RE_IMAGE` in `.env` to the corresponding GHCR image tag. The [upgrade guide](docs/operating/upgrading.md) covers pulling the image and choosing when to apply the update.
