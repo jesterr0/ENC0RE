@@ -16,6 +16,7 @@
 	} from '#lib/api.ts';
 	import { ago, dateTime } from '#lib/format.ts';
 	import { page } from '$app/state';
+	import { refreshAttention } from '#lib/attention.svelte.ts';
 	import ReleasesNav from '#lib/ReleasesNav.svelte';
 	import { session } from '#lib/session.svelte.ts';
 	import Modal from '#lib/components/Modal.svelte';
@@ -174,7 +175,7 @@
 						? 'Resolved. The release is recorded.'
 						: `Resolved, but: ${done.message ?? done.reason}${done.detail ? ` ${done.detail}` : ''}`;
 			resolveOpen = false;
-			await Promise.all([reload(), canComplete ? reloadCompletionRequests() : null]);
+			await Promise.all([reload(), canComplete ? reloadCompletionRequests() : null, refreshAttention()]);
 		} catch (e) {
 			resolveError = (e as Error).message;
 		} finally {
@@ -261,7 +262,7 @@
 			await api.reviewCompletionRequest(item, kind, String(form.get('reason') ?? '').trim());
 			requestNotice = kind === 'approve' ? `Claim on ${item.title} completed.` : 'Completion request declined.';
 			decisionOpen = false;
-			await Promise.all([reloadCompletionRequests(), reload()]);
+			await Promise.all([reloadCompletionRequests(), reload(), refreshAttention()]);
 		} catch (e) {
 			decisionError = (e as Error).message;
 			await reloadCompletionRequests();
@@ -287,7 +288,7 @@
 		try {
 			await fn();
 			notice = message;
-			await Promise.all([reload(), canComplete ? reloadCompletionRequests() : null]);
+			await Promise.all([reload(), canComplete ? reloadCompletionRequests() : null, refreshAttention()]);
 		} catch (e) {
 			error = (e as Error).message;
 		}
@@ -404,7 +405,7 @@
 					: `Queued ${n} for matching. The worker works through them shortly.`;
 			error = null;
 			bulkOpen = false;
-			await reload();
+			await Promise.all([reload(), refreshAttention()]);
 		} catch (e) {
 			bulkError = (e as Error).message;
 			await previewBulk();

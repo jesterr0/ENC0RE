@@ -13,6 +13,8 @@ The staff's day-to-day pages: what needs attention, how the machine is doing, an
 - **Extensions** — what an extension says about itself, such as an IRC bot's connection ([status reports](../../reference/contracts/release-source.md#status-reports)). A report that stops arriving shows as **Down**, so a dead extension doesn't look healthy. The section is hidden when no extension reports.
 - **Source jobs** — the heartbeats your long-running sources report ([release source contract](../../reference/contracts/release-source.md#scheduled-jobs)); a source is reported offline after 60 seconds without one.
 
+When an enabled source's job fails, its adapter goes offline, or an extension is down, staff see a red notice under the header on every page, and a red count on **Manage → Overview**. **Dismiss** hides the notice in that tab until the problems change; the count stays until they are solved.
+
 ## Jobs
 
 **Settings → Jobs** (`/settings/jobs`) lists every scheduled job — catalog refresh, source jobs — with its status. Staff see the status; **Admins get "Run now"** buttons (including a catalog refresh, the same as `enc0re catalog-refresh` on the [CLI](../../reference/cli.md)).

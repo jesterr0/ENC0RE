@@ -974,8 +974,13 @@ async fn bulk(State(state): State<AppState>, Manager(authed): Manager, body: Byt
 
 // ---------------------------------------------------------------- completion
 
+/// Whether this manager decides completion requests (Settings → Releases).
+pub(super) async fn may_complete(db: &mut PgConnection, user: &User) -> sqlx::Result<bool> {
+    Ok(user.is_admin() || settings::get_str(&mut *db, "claims.manual_completion_role").await? != "admin")
+}
+
 async fn require_completion_permission(db: &mut PgConnection, user: &User) -> ApiResult<()> {
-    if settings::get_str(&mut *db, "claims.manual_completion_role").await? == "admin" && !user.is_admin() {
+    if !may_complete(db, user).await? {
         return Err(ApiError::forbidden("Admin permission required."));
     }
     Ok(())

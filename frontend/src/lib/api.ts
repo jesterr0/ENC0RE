@@ -574,6 +574,15 @@ export interface QueueSummary {
 	oldest_at: string | null;
 }
 
+/** What the header tells staff, on every page. */
+export interface Attention {
+	/** Members waiting for a decision on their claim; 0 when this manager can't decide them. */
+	completion_requests: number;
+	sightings: number;
+	/** Enabled sources and consumers that aren't working. */
+	problems: { source: string; message: string }[];
+}
+
 export interface ReviewQueues {
 	sightings: QueueSummary;
 	requests: QueueSummary;
@@ -1806,6 +1815,7 @@ export const api = {
 		request<{ topics: ForumTopicRow[] }>('GET', `/forum/titles/${mediaType}/${tmdbId}`),
 	previewForumMarkdown: (text: string) => request<{ html: string }>('POST', '/forum/preview', { text }),
 	catalogStatus: () => request<CatalogStatus>('GET', '/catalog/status'),
+	attention: () => request<Attention>('GET', '/settings/overview/attention'),
 	reviewQueues: () => request<ReviewQueues>('GET', '/settings/overview/review-queues'),
 	requestCatalogRefresh: () => request<CatalogStatus>('POST', '/catalog/refresh'),
 	workerStatus: () => request<WorkerStatus>('GET', '/worker-status'),

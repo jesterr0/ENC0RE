@@ -32,8 +32,9 @@ import psycopg
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-# The database and log names keep the old per-core suffix.
-SERVER = "rust"
+# The database and log names keep the old per-core suffix. Runs side by side each
+# need their own: set PARITY_SERVER to lowercase letters, digits and underscores.
+SERVER = os.environ.get("PARITY_SERVER", "rust")
 RECORD = os.environ.get("PARITY_RECORD") == "1"
 ADMIN_URL = os.environ.get(
     "ENC0RE_TEST_ADMIN_URL", "postgresql://postgres:postgres@localhost:5432/postgres"
