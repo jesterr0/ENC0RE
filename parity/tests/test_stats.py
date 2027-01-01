@@ -102,6 +102,15 @@ def test_points(client, db, data, snapshot):
 
 
 def test_default_range(client, data, db, snapshot):
+    # The default range is the last 12 months: move the data, which is laid out
+    # for January to December 2026, so that December is this month.
+    today = datetime.now(UTC)
+    months = (today.year - 2026) * 12 + today.month - 12
+    for table, column in [("claim", "closed_at"), ("release", "published_at"), ("release", "first_seen_at")]:
+        db.execute(
+            f"UPDATE {table} SET {column} = ({column} AT TIME ZONE 'UTC' + %s * interval '1 month') AT TIME ZONE 'UTC'",
+            (months,),
+        )
     db.execute(
         "INSERT INTO claim (member_id, media_type, tmdb_id, variant_key, title_snapshot, state, closed_at,"
         " completion_mode) VALUES (%s, 'movie', 77, 'res=1080p', 'x', 'completed', now(), 'manual')",

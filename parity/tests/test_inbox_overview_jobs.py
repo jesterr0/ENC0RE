@@ -135,7 +135,8 @@ def test_worker_status(client, db, snapshot):
         assert eventually(lambda: db.execute(
             "SELECT requests ? 'log-retention' FROM worker_status").fetchone()[0])
         stored = db.execute("SELECT requests->>'log-retention' FROM worker_status").fetchone()[0]
-        snapshot("stored format", [stored[:4], stored[-6:], len(stored) in (25, 32)])
+        assert stored[:4] == at[:4]
+        snapshot("stored format", [stored[-6:], len(stored) in (25, 32)])
         listed = {t["key"]: t["requested_at"] for t in client.get("/api/worker-status").json()["tasks"]}
         assert listed["log-retention"] == at
         rows = db.execute(
