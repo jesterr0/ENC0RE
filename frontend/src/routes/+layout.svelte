@@ -3,6 +3,8 @@
 	import tmdbLogo from '#lib/assets/tmdb-logo.svg';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import { attention, watchAttention } from '#lib/attention.svelte.ts';
+	import { isStaff } from '#lib/permissions.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.ts';
@@ -35,6 +37,17 @@
 		contributionNotice = null;
 		api.dismissContributionNotice().catch(() => {});
 	}
+
+	// Staff: counts and source problems, for the header and the Review tab.
+	const staff = $derived(isStaff(session.info?.user?.role) && !session.info?.two_factor_setup_required);
+	$effect(() => (staff ? watchAttention() : undefined));
+	// Dismissing hides the notice in this tab until the problems change; the count stays.
+	const problems = $derived(attention.info?.problems.map((p) => `${p.source}: ${p.message}`).join('; ') ?? '');
+	let dismissedProblems = $state('');
+	$effect(() => {
+		// Solved: the same problem coming back is news again.
+		if (attention.info && !problems) dismissedProblems = '';
+	});
 
 	// Seasonal snow: the site's setting, unless this member turned it off.
 	const snow = $derived(
@@ -131,6 +144,15 @@
 {:else}
 	{#if session.info?.user}
 		<SiteHeader onsignout={logout} />
+		{#if problems && problems !== dismissedProblems}
+			<div class="contribution-notice problem-notice" role="status">
+				<p>
+					<strong>Releases may be missed.</strong> {problems}.
+					<a href="/settings/overview">See the overview</a>
+				</p>
+				<button type="button" class="secondary small" onclick={() => (dismissedProblems = problems)}>Dismiss</button>
+			</div>
+		{/if}
 		{#if contributionNotice}
 			<div class="contribution-notice" role="status">
 				<p>
@@ -195,6 +217,9 @@
 			padding: 0.5rem 1rem;
 			border-left: 4px solid var(--danger);
 			background: var(--surface);
+		}
+		.problem-notice strong {
+			color: var(--danger);
 		}
 		.contribution-notice p {
 			margin: 0;

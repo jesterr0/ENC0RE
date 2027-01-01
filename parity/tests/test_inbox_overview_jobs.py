@@ -3,7 +3,7 @@
 
 import json
 
-from conftest import answer, eventually, login, make_user
+from conftest import answer, eventually, login, make_user, set_setting
 
 
 def test_inbox(client, db, snapshot):
@@ -142,3 +142,66 @@ def test_worker_status(client, db, snapshot):
         rows = db.execute(
             "SELECT actor_name, action, target_type, details FROM activity_entry ORDER BY id").fetchall()
         snapshot("activity", [list(r) for r in rows])
+
+
+def test_attention(client, db):
+    """What the staff header shows (Rust only, so no recorded snapshot)."""
+    url = "/api/settings/overview/attention"
+    ann = make_user(db, "ann")
+    make_user(db, "boss", "manager")
+    make_user(db, "root", "admin")
+    assert client.get(url).status_code == 401
+    with client.browser(same_address=False) as b:
+        login(b, "ann")
+        assert b.get(url).status_code == 403
+    login(client, "boss")
+    assert client.get(url).json() == {"completion_requests": 0, "sightings": 0, "problems": []}
+
+    def source(name, enabled=True, beat="0 seconds", jobs=None):
+        return db.execute(
+            "INSERT INTO release_source (name, label, token_hash, enabled, job_state)"
+            " VALUES (%s, %s, %s, %s, CASE WHEN %s::jsonb IS NULL THEN '{}' ELSE"
+            " jsonb_build_object('heartbeat', now() - %s::interval, 'jobs', %s::jsonb) END) RETURNING id",
+            (name, name.upper(), name, enabled, jobs and json.dumps(jobs), beat, jobs and json.dumps(jobs)),
+        ).fetchone()[0]
+
+    failed = {"label": "Latest sync", "result": "failed"}
+    lst = source("lst", jobs={"poll": failed, "sweep": {"label": "Sweep", "result": "failed"},
+                              "requests": {"label": "Request sync", "result": "succeeded"}})
+    source("off", enabled=False, jobs={"poll": failed})
+    source("old", beat="5 minutes", jobs={"sweep": {"label": "Sweep", "result": "succeeded"}})
+    source("quiet")
+    for key, state, age in [("irc", "down", 0), ("web", "ok", 600), ("fine", "ok", 0), ("slow", "degraded", 0)]:
+        db.execute(
+            "INSERT INTO extension_status (source_id, key, label, state, ttl_seconds, reported_at)"
+            " VALUES (%s, %s, %s, %s, 300, now() - %s * interval '1 second')",
+            (lst, key, key.title(), state, age),
+        )
+    db.execute(
+        "INSERT INTO sighting (source_id, source_item_id, raw_name, published_at, match_status)"
+        " VALUES (%s, '1', 'x', now(), 'unresolved'), (%s, '2', 'x', now(), 'matched')",
+        (lst, lst),
+    )
+    db.execute(
+        "INSERT INTO claim (member_id, media_type, tmdb_id, variant_key, title_snapshot, state,"
+        " completion_requested_at, completion_request_reason)"
+        " VALUES (%s, 'movie', 1, 'res=1080p', 'x', 'active', now(), 'Done'),"
+        " (%s, 'movie', 2, 'res=1080p', 'x', 'active', NULL, NULL)",
+        (ann, ann),
+    )
+    assert client.get(url).json() == {
+        "completion_requests": 1,
+        "sightings": 1,
+        "problems": [
+            {"source": "LST", "message": "Latest sync, Sweep failed"},
+            {"source": "OLD", "message": "adapter offline"},
+            {"source": "LST", "message": "Irc down"},
+            {"source": "LST", "message": "Web down"},
+        ],
+    }
+    # Only administrators decide requests: a manager isn't told about them.
+    set_setting(db, "claims.manual_completion_role", "admin")
+    assert client.get(url).json()["completion_requests"] == 0
+    with client.browser(same_address=False) as root:
+        login(root, "root")
+        assert root.get(url).json()["completion_requests"] == 1

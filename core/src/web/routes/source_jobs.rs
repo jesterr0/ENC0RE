@@ -48,7 +48,7 @@ fn valid_job_key(key: &str) -> bool {
 }
 
 /// Seen within the last minute.
-fn online(state: &Value, now: DateTime<Utc>) -> bool {
+pub(super) fn online(state: &Value, now: DateTime<Utc>) -> bool {
     state
         .get("heartbeat")
         .and_then(Value::as_str)

@@ -44,6 +44,8 @@ The reason codes are what the queue and the API show; the full pipeline is [expl
 
 ## Claim completion requests
 
+A red count on **Manage** and on the **Review** tab shows while a request waits. Sightings that need review count there too, in grey when nobody is waiting on a request.
+
 Members can request completion for their own active claims. Under **Claim completion requests**, review the member’s reason and optional release link. **Approve** completes the claim and records you as the actor. **Decline** sends your reason to the member’s Inbox and leaves the claim active.
 
 Managers and administrators can decide requests by default. Administrators can restrict manual completion and request review to administrators in **Settings → Releases**.

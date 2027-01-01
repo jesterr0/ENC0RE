@@ -152,7 +152,7 @@ body[data-page='browse'] main {
 | `.external-id[data-site]` | A title page's TMDB or IMDb pill (`data-site` is `tmdb` or `imdb`): the label opens the site, the `.copy-button` beside it copies the ID |
 | `.title-blocks`, `.title-blocked-badge`, `.title-blocked` | A title page's list of blocks on new claims; the "Blocked" badge on Browse, Suggestions and a title page's season; the block reason in the claim dialog |
 | `.block-dialog` | The managers' dialog that blocks a title or edits a block |
-| `.nav-count`, `.nav-count.important` | The count on a nav link or menu button (a menu button adds up the counts inside it): open Requests, Tools the member hasn't confirmed (`.important` while one of them is an important release), Forum topics with new posts |
+| `.nav-count`, `.nav-count.important` | The count on a nav link or menu button (a menu button adds up the counts inside it): open Requests, Tools the member hasn't confirmed (`.important` while one of them is an important release), Forum topics with new posts, and for staff what waits under Review (`.important` while a member has asked for a completion) and source problems (always `.important`) |
 | `.markdown` | Text written in Markdown and rendered by the server (tool descriptions, changelogs, forum posts, the editor's preview) |
 | `.tools-page`, `.tool[data-tool]`, `.tool.outdated` | The Tools page; a tool's card (`data-tool` is its id, and `id="tool-<id>"` is its link target); a tool whose newest release the member hasn't confirmed |
 | `.tools-important`, `.tool-important-badge` | The "Important updates" list at the top of Tools; the "Important" badge on a release |

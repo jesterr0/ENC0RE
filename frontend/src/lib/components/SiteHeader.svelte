@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { isAdmin, isStaff } from '#lib/permissions.ts';
-	import Hint from '#lib/components/Hint.svelte';
 	// The signed-in header: brand, the main navigation grouped into menus, the
 	// scheme switch and the account menu. From 64rem the groups are drop-down
 	// menus in one row; below that a menu button opens them in a side drawer, so
@@ -8,6 +7,8 @@
 	// Stable hooks for custom CSS (docs/operating/theming.md): .site-header, .site-brand,
 	// .site-nav, .site-nav-menu, .site-menu-button, .site-drawer, .site-scheme, .nav-count,
 	// .site-search (TitleSearch), .site-search-link (phones).
+	import { problemCount, reviewCount } from '#lib/attention.svelte.ts';
+	import CountBadge, { type Count } from '#lib/components/CountBadge.svelte';
 	import AccountMenu from '#lib/components/AccountMenu.svelte';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
@@ -29,8 +30,6 @@
 
 	let { onsignout }: { onsignout: () => void } = $props();
 
-	/** A count badge: n, how many of those are important, its tooltip and its screen-reader text. */
-	type Count = { n: number; important: number; title: string; sr: string };
 	type NavLink = { href: string; label: string; current: boolean; count?: Count };
 	type NavGroup = {
 		label: string;
@@ -149,7 +148,7 @@
 				kind: 'group',
 				label: 'Manage',
 				links: [
-					link('/settings/overview', 'Overview'),
+					link('/settings/overview', 'Overview', at('/settings/overview'), problemCount()),
 					link('/members', 'Members', at('/members'), resetRequests),
 					link('/activity', 'Activity'),
 					link(isAdmin(info.user.role) ? '/settings' : '/settings/moderation', 'Settings')
@@ -157,7 +156,7 @@
 				sub: {
 					label: 'Releases',
 					links: [
-						link('/releases/review', 'Review'),
+						link('/releases/review', 'Review', at('/releases/review'), reviewCount()),
 						link('/releases/requests', 'Unmatched requests'),
 						link('/releases/sources', 'Sources'),
 						link('/releases/deliveries', 'Deliveries')
@@ -184,7 +183,11 @@
 
 	/** A group's trigger carries the sum of the counts inside it. */
 	function groupCount(g: NavGroup): Count | undefined {
-		const counts = groupLinks(g).flatMap((l) => (l.count ? [l.count] : []));
+		return sumCounts(groupLinks(g));
+	}
+
+	function sumCounts(links: NavLink[]): Count | undefined {
+		const counts = links.flatMap((l) => (l.count ? [l.count] : []));
 		if (!counts.length) return undefined;
 		return {
 			n: counts.reduce((sum, c) => sum + c.n, 0),
@@ -229,15 +232,7 @@
 		'grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border border-transparent text-(--muted) outline-none hover:border-(--border) hover:text-(--text) focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-5 [&_svg]:stroke-[1.8]';
 </script>
 
-{#snippet badge(c: Count)}
-	<Hint text={c.title}><span
-		class={[
-			'nav-count inline-block min-w-[1.3em] rounded-full px-[0.35em] text-center text-xs leading-normal font-semibold',
-			c.important ? 'important bg-(--danger) text-(--bg)' : 'bg-(--row) text-(--text) ring-1 ring-(--border) ring-inset'
-		]}
-		><span aria-hidden="true">{c.n}</span><span class="visually-hidden">, {c.sr}</span></span
-	></Hint>
-{/snippet}
+{#snippet badge(c: Count)}<CountBadge count={c} />{/snippet}
 
 {#snippet menuLink(l: NavLink)}
 	<DropdownMenu.Item>
@@ -286,11 +281,12 @@
 					<DropdownMenu.Content class="site-nav-menu w-auto min-w-44">
 						{#each item.links as l (l.href)}{@render menuLink(l)}{/each}
 						{#if item.sub}
+							{@const subCount = sumCounts(item.sub.links)}
 							<DropdownMenu.Separator />
 							<DropdownMenu.Sub>
 								<DropdownMenu.SubTrigger
 									class={item.sub.links.some((l) => l.current) ? 'font-semibold' : ''}
-									>{item.sub.label}</DropdownMenu.SubTrigger
+									>{item.sub.label}{#if subCount}{@render badge(subCount)}{/if}</DropdownMenu.SubTrigger
 								>
 								<DropdownMenu.SubContent class="site-nav-menu min-w-44">
 									{#each item.sub.links as l (l.href)}{@render menuLink(l)}{/each}

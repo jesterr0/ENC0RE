@@ -6,6 +6,13 @@ Extensions (release sources, completion consumers) depend on the contract versio
 
 What counts as a breaking change, from 1.0.0 on: removing or renaming an environment variable, CLI command or documented API field; dropping support for a contract version; a migration that cannot run from the previous minor release. Each needs a major version.
 
+## [Unreleased]
+
+### Added
+
+- **Staff see a red notice on every page when a release source stops working**: a failed job (a tracker refusing its API token, for example), an offline adapter, or an extension that is down. Before, only the overview showed it.
+- **Manage and the Review tab show what is waiting**: red while a member has asked for a claim completion, grey for sightings that need review.
+
 ## [0.8.0] - 2026-12-30
 
 ### Added

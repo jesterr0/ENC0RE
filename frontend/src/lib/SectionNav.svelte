@@ -2,7 +2,9 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
-	let { label, links }: { label: string; links: { href: string; label: string }[] } = $props();
+	import CountBadge, { type Count } from '#lib/components/CountBadge.svelte';
+
+	let { label, links }: { label: string; links: { href: string; label: string; count?: Count }[] } = $props();
 	const current = $derived(page.route.id ?? page.url.pathname);
 </script>
 
@@ -15,13 +17,13 @@
 	>
 		<option value="" disabled>Select a section</option>
 		{#each links as link (link.href)}
-			<option value={link.href}>{link.label}</option>
+			<option value={link.href}>{link.label}{link.count ? ` (${link.count.n})` : ''}</option>
 		{/each}
 	</select>
 	<div class="subnav">
 		{#each links as link (link.href)}
 			<a href={link.href} aria-current={current === link.href ? 'page' : undefined}>
-				{link.label}
+				{link.label}{#if link.count}{' '}<CountBadge count={link.count} />{/if}
 			</a>
 		{/each}
 	</div>
